@@ -642,7 +642,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:11px;opacity:0.45;margin:-4px 0 6px">Test build 29 Nov, 8am, dandelion puffs</div>
+        <div id="buildTag" style="font-size:11px;opacity:0.45;margin:-4px 0 6px">Test build 29 Nov, 8:05am, quiet records</div>
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
         <div class="row"><span>Vibration<div class="note" id="vibeNote"></div></span><button class="toggle" id="tVibe" aria-label="Vibration"></button></div>
         <div class="row diffrow" style="display:none"><span>Difficulty<div class="note">Easy scores ½ points · Hard scores 2×</div></span>
@@ -2076,35 +2076,12 @@ const Sound = (() => {
         for (let k = 0; k < 4; k++) plip(t + 0.06 + k * R(0.04, 0.07), R(1200, 2200), 0.02, 0.015, R(-0.3, 0.3));
       }
     },
-    crackle() {   // (27 Nov) the needle dropping: a loud thump and burst of static, then a short scratchy old-record groove plays
-      if (!ok()) return; const t = ac.currentTime + 0.42;
-      if (this._rec) { try { this._rec.gain.cancelScheduledValues(ac.currentTime); this._rec.gain.setTargetAtTime(0, ac.currentTime, 0.04); } catch (e) {} }   // a new drop takes over from the last one
-      if (this._vin) { try { this._vin.g.gain.setTargetAtTime(0, ac.currentTime, 0.05); this._vin.src.stop(ac.currentTime + 0.3); } catch (e) {} }
-      // (27 Nov) Mark's own recording of real vinyl static, from the moment the needle touches down
-      const vb = sample('vinyl');
-      if (vb) { const src = ac.createBufferSource(), g = ac.createGain(); src.buffer = vb; g.gain.value = 0.2; src.connect(g); g.connect(out); src.start(t - 0.02); this._vin = { src, g }; }
-      // the needle hitting the vinyl
-      noise(t, { type: 'lowpass', f: 220, q: 0.8, peak: 0.07, attack: 0.002, decay: 0.09 });
-      // the needle skidding across the grooves: a loud raspy zzzrrrt
-      noise(t + 0.01, { type: 'bandpass', f: 3800, f2: 900, q: 2.2, peak: 0.07, attack: 0.004, decay: 0.22 });
-      noise(t + 0.01, { type: 'bandpass', f: 1600, f2: 500, q: 3, peak: 0.05, attack: 0.004, decay: 0.2 });
-      for (let k = 0; k < 9; k++) noise(t + 0.01 + k * 0.022, { type: 'bandpass', f: R(1500, 4000), q: 4, peak: 0.03, attack: 0.001, decay: 0.012 });   // the rasp of the grooves
-      // the music, through an old-record filter (no deep bass, no shiny top), with crackle over it
-      const bus = ac.createGain(), hp = ac.createBiquadFilter(), lp = ac.createBiquadFilter();
-      hp.type = 'highpass'; hp.frequency.value = 180; lp.type = 'lowpass'; lp.frequency.value = 3200; bus.connect(hp); hp.connect(lp); lp.connect(out);
-      const m = t + 0.35, beat = 0.27, end = m + beat * 9;
-      bus.gain.setValueAtTime(0, m - 0.05); bus.gain.linearRampToValueAtTime(0.22, m + 0.15); bus.gain.setValueAtTime(0.22, end - 0.6); bus.gain.linearRampToValueAtTime(0, end);
-      this._rec = bus;
-      const bass = [110, 110, 130.8, 98, 110, 110, 146.8, 130.8];
-      for (let k = 0; k < 8; k++) { const b = m + k * beat;
-        if (k % 2 === 0) tone(b, { f: 120, f2: 50, peak: 0.22, attack: 0.002, decay: 0.18, dest: bus });   // kick
-        else noise(b, { type: 'bandpass', f: 1800, q: 0.8, peak: 0.12, attack: 0.002, decay: 0.12, dest: bus });   // snare
-        noise(b + beat / 2, { type: 'highpass', f: 6000, q: 0.6, peak: 0.04, attack: 0.001, decay: 0.03, dest: bus });   // hat
-        tone(b, { f: bass[k] * 2, type: 'triangle', peak: 0.1, attack: 0.01, decay: beat * 0.9, dest: bus });   // bass line
-        if (k % 4 === 0) for (const r of [1, 1.26, 1.5]) tone(b + 0.02, { f: 220 * r * (k === 4 ? 0.89 : 1), type: 'square', peak: 0.02, attack: 0.005, decay: 0.22, dest: bus });   // a chord stab
-      }
-      // a quick scratch in the middle, like a DJ
-      for (const [o2, f1, f2] of [[3, 600, 2400], [3.25, 2400, 700], [3.5, 700, 2200], [3.62, 2200, 600]]) noise(m + o2 * beat, { type: 'bandpass', f: f1, f2, q: 3, peak: 0.3, attack: 0.008, decay: 0.08, dest: bus });
+    crackle() {   // (29 Nov) putting records down: just Mark's own needle static, soft, one at a time (a new drop takes over from the last)
+      if (!ok()) return; const t = ac.currentTime + 0.05, vb = sample('vinyl'); if (!vb) return;
+      if (this._vin) { try { this._vin.g.gain.cancelScheduledValues(ac.currentTime); this._vin.g.gain.setTargetAtTime(0, ac.currentTime, 0.05); this._vin.src.stop(ac.currentTime + 0.3); } catch (e) {} }
+      const src = ac.createBufferSource(), g = ac.createGain(), len = Math.min(2.2, vb.duration); src.buffer = vb;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.14, t + 0.03); g.gain.setValueAtTime(0.14, t + len - 0.6); g.gain.linearRampToValueAtTime(0, t + len);
+      src.connect(g); g.connect(out); src.start(t); src.stop(t + len + 0.05); this._vin = { src, g };
     },
     slotSpin(stops = [0.7]) {   // (28 Nov, v2) putting pokies down: the reels spin with the same gentle flapper clacking as the chocolate wheels, slowing as they stop, and a soft clunk as each reel lands
       if (!ok()) return; const t = ac.currentTime + 0.02, D = Math.max(0.4, ...stops);
@@ -2258,16 +2235,16 @@ const Sound = (() => {
       if (!ok()) return; const t = ac.currentTime;
       for (let k = 0; k < Math.min(n, 3); k++) tone(t + k * 0.06, { f: R(520, 620), f2: R(760, 880), type: 'sine', peak: 0.025, attack: 0.01, decay: 0.12, pan: R(-0.3, 0.3) });
     },
-    djScratch(pan = 0) {   // (28 Nov) a DJ scratch: the record pushed back and forth under the needle ("wikka-wikka")
+    djScratch(pan = 0, vol = 1) {   // (28 Nov) a DJ scratch: the record pushed back and forth under the needle ("wikka-wikka")
       if (!ok()) return; const t = ac.currentTime; if (t - (this._djs || 0) < 0.12) return; this._djs = t;
       const vb = sample('vinyl');
       if (vb) {   // Mark's own vinyl static, rocked back and forth in speed so it sounds like a hand on the record
         const src = ac.createBufferSource(), g = ac.createGain(), bp = ac.createBiquadFilter(); src.buffer = vb; bp.type = 'bandpass'; bp.frequency.value = 1400; bp.Q.value = 0.8;
         const r = src.playbackRate; r.setValueAtTime(0.4, t); r.linearRampToValueAtTime(2.6, t + 0.07); r.linearRampToValueAtTime(0.3, t + 0.15); r.linearRampToValueAtTime(2.2, t + 0.23); r.linearRampToValueAtTime(0.4, t + 0.32);
-        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.5, t + 0.02); g.gain.setValueAtTime(0.5, t + 0.28); g.gain.linearRampToValueAtTime(0, t + 0.34);
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.5 * vol, t + 0.02); g.gain.setValueAtTime(0.5 * vol, t + 0.28); g.gain.linearRampToValueAtTime(0, t + 0.34);
         src.connect(bp); bp.connect(g); g.connect(out); src.start(t, 0.3); src.stop(t + 0.36);
       }
-      for (const [o2, f1, f2] of [[0, 600, 2600], [0.08, 2600, 500], [0.16, 600, 2300], [0.24, 2300, 500]]) noise(t + o2, { type: 'bandpass', f: f1, f2, q: 3.5, peak: 0.07, attack: 0.008, decay: 0.08, pan });
+      for (const [o2, f1, f2] of [[0, 600, 2600], [0.08, 2600, 500], [0.16, 600, 2300], [0.24, 2300, 500]]) noise(t + o2, { type: 'bandpass', f: f1, f2, q: 3.5, peak: 0.07 * vol, attack: 0.008, decay: 0.08, pan });
     },
     recordStingOld() {},
     recordSting(lines = 1) {   // (28 Nov) a row of records: the groove cuts, then a bright little musical flourish with a drum hit and a crash
@@ -8441,7 +8418,7 @@ function playResult(res, pointerGesture) {
     else if (skin().pizza) Sound.cheese(res.cleared.length);
     if (skin().dandelion) { Sound.gust(res.lines); if (!settings.reduced) res.cleared.forEach((c2, k) => setTimeout(() => releaseSeeds(...cellCentre(c2.x, c2.y), 16, 2), 60 + k * 35)); }
     if (skin().ladybug) Sound.bugs(res.cleared.length);
-    if (skin().vinyl) Sound.recordSting(res.lines);
+    if (skin().vinyl) Sound.djScratch(0, 0.45);   // (29 Nov) a row of records: one soft scratch, nothing else
     if (skin().soap) Sound.soapRow();
     if (skin().singer) { const r = Math.random(), perm = [0, 1, 2, 3, 4, 5, 6, 7]; for (let i = 7; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [perm[i], perm[j]] = [perm[j], perm[i]]; }
       window._singRow = r < 0.4 ? i => i : r < 0.7 ? i => 7 - i : i => perm[i % 8]; }   // (28 Nov) each Singers row picks its tune: up the scale, down the scale, or all mixed up
@@ -8543,7 +8520,7 @@ function updateFX(now, dt) {
       else if (sk.blueberry) berryBurst(x, y, sk.colours[p.colour % sk.colours.length]);
       else if (sk.soap) { soapBurst(x, y, sk.colours[p.colour % sk.colours.length]); Sound.soapPop(((p.gx - 3.5) / 3.5) * 0.6); }
       else if (sk.balloon) { balloonBurst(x, y, sk.colours[p.colour % sk.colours.length]); Sound.balloonPop(((p.gx - 3.5) / 3.5) * 0.6); }
-      else if (sk.vinyl) { recordBurst(x, y, sk.colours[p.colour % sk.colours.length]); Sound.balloonPop(((p.gx - 3.5) / 3.5) * 0.6); }
+      else if (sk.vinyl) { recordBurst(x, y, sk.colours[p.colour % sk.colours.length]); }
       else if (sk.candle) { snuffCandle(x, y, p.gx < 3.5 ? 1 : -1); Sound.snuff(((p.gx - 3.5) / 3.5) * 0.6); }
       else if (sk.drum) { drumBurst(x, y, sk.colours[p.colour % sk.colours.length]); Sound.drum(['tom1', 'tom2', 'floor', 'snare'][Math.floor(Math.random() * 4)], ((p.gx - 3.5) / 3.5) * 0.6, 0.6); }
       else if (sk.lights) { shatterBulb(x, y, sk.colours[p.colour % sk.colours.length]); Sound.bulbPop(((p.gx - 3.5) / 3.5) * 0.6); }
