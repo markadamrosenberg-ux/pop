@@ -1457,7 +1457,7 @@ const SKINS = [
       ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = s * 0.03;
       ctx.beginPath(); ctx.arc(0, 0, r * 0.72, Math.PI * 0.12, Math.PI * 0.38); ctx.stroke();
     } },
-  { name: 'Soap Bubbles', sheen: true, soapy: true, anim: animSoap, colours: ['#ff8fc8', '#7fd3ff', '#8ff5c0', '#ffe98a', '#c3a2ff', '#7ff0e6', '#ffb08a'],
+  { name: 'Soap Bubbles', sheen: true, soapy: true, quietClear: true, anim: animSoap, colours: ['#ff8fc8', '#7fd3ff', '#8ff5c0', '#ffe98a', '#c3a2ff', '#7ff0e6', '#ffb08a'],
     draw(ctx, s, c) {
       const r = s * 0.44;
       const g = ctx.createRadialGradient(-r * 0.2, -r * 0.25, r * 0.1, 0, 0, r);
@@ -1660,9 +1660,9 @@ const SKINS = [
     // soft indigo-lavender glow behind the board and tray, deep plum edges, slate-violet cells,
     // and a fine cool rim + soft shadow so the dark marble edges read against everything
     theme: {
-      bgEdge: '#22112e', glow: ['#fbf3e6', '#d9c9ef', '#2a1538'], glowAlpha: 1, blobs: [], pool: 0,
-      cellTop: 'rgba(120,96,170,0.24)', cellBot: 'rgba(120,96,170,0.34)', cellStroke: 'rgba(90,66,140,0.5)',   // stronger so empty squares show (26 Nov)
-      boardFill: 'rgba(255,252,246,0.45)', border: '#9a86de', ink: 'rgba(70,50,110,0.65)',
+      bgEdge: '#000000', glow: ['#0c0a1a', '#05040c', '#000000'], glowAlpha: 1, blobs: [], pool: 0,   // (29 Nov) deep black space, not the light lavender
+      cellTop: 'rgba(120,100,200,0.10)', cellBot: 'rgba(120,100,200,0.16)', cellStroke: 'rgba(140,120,220,0.28)',
+      boardFill: 'rgba(8,6,20,0.85)', border: '#5a4a9e', ink: 'rgba(200,190,255,0.7)',
       ballRim: 'rgba(255,255,255,0.4)', ballShadow: 0.32,
     },
     draw(ctx, s, c) {
@@ -2172,9 +2172,9 @@ const Sound = (() => {
       if (this._sr) { try { this._sr.g.gain.setTargetAtTime(0, t, 0.05); this._sr.o.stop(t + 0.3); } catch (e) {} }
       const src = ac.createBufferSource(), g = ac.createGain(); src.buffer = b; g.gain.value = 0.75; src.connect(g); g.connect(out); src.start(t); this._sr = { o: src, g };
     },
-    soapSquish(pan = 0) {   // squeezing a bubble: a short random bit of the bubble recording
+    soapSquish(pan = 0, long = false) {   // squeezing a bubble: a short random bit of the bubble recording (a row uses a longer bit of the same sound, 29 Nov)
       if (!ok()) return; const t = ac.currentTime, b = sample('soapbub'); if (!b) return; if (t - (this._ss || 0) < 0.08) return; this._ss = t;
-      const src = ac.createBufferSource(), g = ac.createGain(), len = R(0.35, 0.55); src.buffer = b; src.playbackRate.value = R(0.95, 1.12);
+      const src = ac.createBufferSource(), g = ac.createGain(), len = long ? R(0.7, 0.9) : R(0.35, 0.55); src.buffer = b; src.playbackRate.value = R(0.95, 1.12);
       g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.6, t + 0.015); g.gain.setValueAtTime(0.6, t + len - 0.1); g.gain.linearRampToValueAtTime(0, t + len);
       if (ac.createStereoPanner) { const pn = ac.createStereoPanner(); pn.pan.value = pan * 0.5; src.connect(g); g.connect(pn); pn.connect(out); } else { src.connect(g); g.connect(out); }
       src.start(t, Math.random() * (b.duration - len - 0.1)); src.stop(t + len + 0.05);
@@ -2280,6 +2280,11 @@ const Sound = (() => {
         v.end = t + 0.3; if (v.cell >= 0 && SING_OPEN.has(v.cell)) SING_OPEN.get(v.cell).end = performance.now() + 150;
       }
     },
+    raspSing(pan = 0) {   // (29 Nov) squeeze a Juicy Berry: one of Mark's sung "ba"s, never the same one twice running
+      if (!ok()) return; let k; do { k = 1 + Math.floor(Math.random() * 19); } while (k === this._rbLast); this._rbLast = k;
+      playSample('rb' + k, 0, 0.75, 1);
+    },
+    raspRow() { if (ok()) playSample('rb20', 0, 0.8, 1); },   // (29 Nov) a row of Juicy Berries: one big "baaa"
     singRun(k = 0, pan = 0) {   // (28 Nov) one of Mark's sung notes, short and sweet, for a line of Singers popping: A B C D E F G then the high A
       if (!ok()) return; k = Math.max(0, Math.min(7, k)); const b = sample(k >= 7 ? 'noteA2' : 'note' + 'ABCDEFG'[k]); if (!b) return;
       const t = ac.currentTime, src = ac.createBufferSource(), g = ac.createGain(), len = Math.min(0.2, b.duration);   // short and detached: staccato
@@ -2587,6 +2592,7 @@ const Sound = (() => {
     // a soft, low squelch when you poke a bubble on the board
     squish(pan = 0) {
       if (!ok()) return; const t = ac.currentTime;
+      if (typeof skin === "function" && skin().rasp) { this.raspSing(pan); return; }   // (29 Nov) Juicy Berries sing when squeezed
       if (typeof skin === "function" && skin().dandelion) { this.puff(1.5); return; }   // (29 Nov) dandelions: just a soft breath as the seeds blow
       if (typeof skin === 'function' && skin().singer) { this.sing(window._sqCol | 0, pan, window._sqIdx); return; }   // (28 Nov) singers first, before the double-tap guard, so two fingers at once make a chord
       if (t - (this._sq || 0) < 0.06) return; this._sq = t;
@@ -6017,6 +6023,67 @@ function mouthOpen() {
   if (p && ci === p.i) o = Math.max(o, !p.rel ? Math.min(1, (now - p.t0) / 110) : Math.max(0, 1 - (now - p.rel.t0) / 260));
   return o;
 }
+// (29 Nov) Juicy Berries: a glossy raspberry made of little juicy beads, leaves on top, happy closed eyes with lashes;
+// squeeze one and it throws its head back and sings one of Mark's "ba ba baa"s (open 0..1)
+const NOTESP = [];   // (29 Nov) music notes floating out of a singing berry
+function noteBurst(x, y, col) { if (settings.reduced) return; const now = performance.now();
+  for (let k = 0; k < 4; k++) { const a = -Math.PI / 2 + 0.2 + (Math.random() - 0.3) * 1.4, sp = L.c * (1.2 + Math.random() * 1.2);
+    NOTESP.push({ x: x + L.c * 0.2, y: y - L.c * 0.15, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, t0: now, life: 1100 + Math.random() * 500, two: Math.random() < 0.5, sz: L.c * (0.16 + Math.random() * 0.08), col, rot: (Math.random() - 0.5) * 0.6 }); } }
+function drawNotesP(now, dt) { for (let i = NOTESP.length - 1; i >= 0; i--) { const n = NOTESP[i], u = (now - n.t0) / n.life; if (u >= 1) { NOTESP.splice(i, 1); continue; }
+    n.x += n.vx * dt / 1000 + Math.sin(now / 180 + i) * 0.3; n.y += n.vy * dt / 1000; n.vy *= 0.985; n.vx *= 0.985;
+    ctx.save(); ctx.translate(n.x, n.y); ctx.rotate(n.rot); ctx.globalAlpha = u > 0.7 ? (1 - u) / 0.3 : 1; ctx.fillStyle = mix(n.col, '#ffffff', 0.35); ctx.shadowColor = n.col; ctx.shadowBlur = n.sz * 0.6;
+    const s2 = n.sz; ctx.beginPath(); ctx.ellipse(0, 0, s2 * 0.32, s2 * 0.24, -0.4, 0, Math.PI * 2); ctx.fill(); ctx.fillRect(s2 * 0.24, -s2 * 0.95, s2 * 0.09, s2 * 0.95);
+    if (n.two) { ctx.beginPath(); ctx.ellipse(s2 * 0.62, -s2 * 0.12, s2 * 0.32, s2 * 0.24, -0.4, 0, Math.PI * 2); ctx.fill(); ctx.fillRect(s2 * 0.86, -s2 * 1.07, s2 * 0.09, s2 * 0.95); ctx.fillRect(s2 * 0.24, -s2 * 1.07, s2 * 0.71, s2 * 0.14); }
+    else { ctx.beginPath(); ctx.moveTo(s2 * 0.33, -s2 * 0.95); ctx.quadraticCurveTo(s2 * 0.75, -s2 * 0.7, s2 * 0.55, -s2 * 0.35); ctx.lineWidth = s2 * 0.09; ctx.strokeStyle = ctx.fillStyle; ctx.stroke(); }
+    ctx.restore(); } }
+function drawRaspberry(x, r, open, t, seed, col = '#e0193f') {
+  const o = Math.max(0, Math.min(1, open)), INK = '#3a0612', lift = -r * 0.04 * o;
+  x.save(); x.translate(0, lift);
+  // a soft dark base so the beads read as one berry
+  const bg = x.createRadialGradient(-r * 0.2, -r * 0.25, r * 0.1, 0, 0, r); bg.addColorStop(0, shade(col, -10)); bg.addColorStop(1, shade(col, -80));
+  x.fillStyle = bg; x.beginPath(); x.ellipse(0, r * 0.04, r * 0.9, r * 0.92, 0, 0, Math.PI * 2); x.fill();
+  // the beads (drupelets), back rows first, each a little glossy sphere with a highlight
+  const br = r * 0.2;
+  for (let row = -3; row <= 3; row++) { const y = row * br * 1.38 + r * 0.05, w = Math.sqrt(Math.max(0, 1 - Math.pow(y / (r * 0.95), 2))) * r * 0.86, n = Math.max(1, Math.round(w * 2 / (br * 1.6)));
+    for (let k = 0; k < n; k++) { const bx = (n === 1 ? 0 : -w + (2 * w) * k / (n - 1)) + ((row & 1) ? br * 0.35 : 0) * (k === n - 1 ? 0 : 1), sz = br * (0.95 + 0.1 * Math.sin(seed * 3 + k * 1.7 + row));
+      const g = x.createRadialGradient(bx - sz * 0.35, y - sz * 0.4, sz * 0.08, bx, y, sz); g.addColorStop(0, mix(col, '#ffffff', 0.5)); g.addColorStop(0.35, col); g.addColorStop(1, shade(col, -55));
+      x.fillStyle = g; x.beginPath(); x.arc(bx, y, sz, 0, Math.PI * 2); x.fill();
+      x.fillStyle = 'rgba(255,255,255,0.75)'; x.beginPath(); x.ellipse(bx - sz * 0.35, y - sz * 0.42, sz * 0.22, sz * 0.12, -0.5, 0, Math.PI * 2); x.fill(); } }
+  // a few water droplets
+  x.fillStyle = 'rgba(255,255,255,0.8)'; for (let k = 0; k < 4; k++) { const a = seed * 2.3 + k * 1.9; x.beginPath(); x.arc(Math.cos(a) * r * 0.55, Math.sin(a) * r * 0.55, r * 0.035, 0, Math.PI * 2); x.fill(); }
+  // the face, on a smooth patch in the middle
+  const fg = x.createRadialGradient(0, r * 0.02, r * 0.05, 0, r * 0.05, r * 0.5); fg.addColorStop(0, mix(col, '#ffffff', 0.12)); fg.addColorStop(0.75, col); fg.addColorStop(1, 'rgba(0,0,0,0)');
+  x.fillStyle = fg; x.beginPath(); x.ellipse(0, r * 0.05, r * 0.5, r * 0.46, 0, 0, Math.PI * 2); x.fill();
+  x.strokeStyle = INK; x.lineCap = 'round';
+  for (const sg of [-1, 1]) { const ex = sg * r * 0.22, ey = -r * 0.1 - r * 0.03 * o;   // happy closed eyes, with lashes
+    x.lineWidth = r * 0.075; x.beginPath(); x.arc(ex, ey + r * 0.07, r * 0.14, Math.PI * 1.15, Math.PI * 1.85); x.stroke();
+    x.lineWidth = r * 0.035; for (const a of [1.2, 1.38]) { const an = Math.PI * (sg > 0 ? a + 0.5 : 2.3 - a - 0.5 + 1); }
+    x.beginPath(); x.moveTo(ex + sg * r * 0.11, ey + r * 0.01); x.lineTo(ex + sg * r * 0.18, ey - r * 0.04); x.moveTo(ex + sg * r * 0.08, ey - r * 0.03); x.lineTo(ex + sg * r * 0.13, ey - r * 0.1); x.stroke(); }
+  x.fillStyle = 'rgba(255,140,170,0.45)'; for (const sg of [-1, 1]) { x.beginPath(); x.ellipse(sg * r * 0.36, r * 0.1, r * 0.09, r * 0.055, 0, 0, Math.PI * 2); x.fill(); }
+  // the mouth: a big happy smile, opening wide to sing
+  const my = r * 0.18, mw = r * (0.2 + 0.06 * o), mh = r * (0.1 + 0.2 * o);
+  x.fillStyle = '#5a0a1e'; x.beginPath(); x.moveTo(-mw, my); x.quadraticCurveTo(0, my - r * 0.04, mw, my); x.quadraticCurveTo(mw * 0.9, my + mh * 1.6, 0, my + mh * 1.7); x.quadraticCurveTo(-mw * 0.9, my + mh * 1.6, -mw, my); x.fill();
+  { x.fillStyle = '#ffffff'; x.fillRect(-mw * 0.6, my - r * 0.005, mw * 1.2, mh * 0.3);   // top teeth
+    x.fillStyle = '#ff6f8f'; x.beginPath(); x.ellipse(0, my + mh * 1.15, mw * 0.62, mh * 0.5, 0, 0, Math.PI * 2); x.fill(); }   // tongue
+  // the leaves on top
+  for (const [a, l] of [[-0.55, 1], [0.1, 1.15], [0.65, 0.95]]) { x.save(); x.translate(r * 0.08 * a, -r * 0.82); x.rotate(a - 0.1);
+    const lg = x.createLinearGradient(0, 0, 0, -r * 0.45 * l); lg.addColorStop(0, '#3f8a2a'); lg.addColorStop(1, '#a6d35a'); x.fillStyle = lg;
+    x.beginPath(); x.moveTo(0, 0); x.quadraticCurveTo(r * 0.2 * l, -r * 0.2 * l, 0, -r * 0.46 * l); x.quadraticCurveTo(-r * 0.2 * l, -r * 0.2 * l, 0, 0); x.fill();
+    x.strokeStyle = 'rgba(30,70,20,0.6)'; x.lineWidth = r * 0.02; x.beginPath(); x.moveTo(0, 0); x.lineTo(0, -r * 0.4 * l); x.stroke(); x.restore(); }
+  // a little retro microphone held up to the mouth (it tips in closer when it sings)
+  x.save(); x.translate(r * 0.46, r * 0.4); x.rotate(-0.7 - 0.15 * o); x.scale(1.35, 1.35);
+  const hg = x.createLinearGradient(-r * 0.05, 0, r * 0.05, 0); hg.addColorStop(0, '#6b5a2a'); hg.addColorStop(0.5, '#e8d08a'); hg.addColorStop(1, '#6b5a2a');
+  x.fillStyle = hg; x.fillRect(-r * 0.045, r * 0.02, r * 0.09, r * 0.42);   // gold handle
+  x.fillStyle = shade(col, -30); x.beginPath(); x.ellipse(0, r * 0.3, r * 0.08, r * 0.06, 0, 0, Math.PI * 2); x.fill();   // a little hand round it
+  const mg = x.createRadialGradient(-r * 0.05, -r * 0.08, r * 0.02, 0, 0, r * 0.15); mg.addColorStop(0, '#ffffff'); mg.addColorStop(0.5, '#b8bcc4'); mg.addColorStop(1, '#4a4e58');
+  x.fillStyle = mg; x.beginPath(); x.ellipse(0, -r * 0.06, r * 0.13, r * 0.15, 0, 0, Math.PI * 2); x.fill();   // the chrome head
+  x.strokeStyle = 'rgba(30,32,40,0.75)'; x.lineWidth = r * 0.018; for (let k = -2; k <= 2; k++) { x.beginPath(); x.moveTo(-r * 0.11, -r * 0.06 + k * r * 0.045); x.lineTo(r * 0.11, -r * 0.06 + k * r * 0.045); x.stroke(); }   // the grille
+  x.restore();
+  x.restore();
+  // little music notes floating off while it sings
+  if (o > 0.4) { x.globalAlpha = Math.min(1, (o - 0.4) * 2); x.fillStyle = mix(col, '#ffffff', 0.4); const nx = r * 0.75, ny = -r * 0.55 - ((t * 0.6) % 1) * r * 0.3;
+    x.beginPath(); x.ellipse(nx, ny, r * 0.09, r * 0.065, -0.4, 0, Math.PI * 2); x.fill(); x.fillRect(nx + r * 0.06, ny - r * 0.3, r * 0.03, r * 0.3); x.globalAlpha = 1; }
+}
 function drawMouth(x, r, open, t, seed, col = '#ff7aa8') {   // (28 Nov) the Singers: sleepy faces with big heavy-lidded eyes; press one and its eyes spring wide open, sparkle, and it belts out its note (open 0..1)
   const o = Math.max(0, Math.min(1, open)), INK = '#24101e';
   // the ball, glossy, lit from the top left
@@ -8154,7 +8221,7 @@ const SquishMe = (() => {
     const [x, y] = cellCentre(i % N, Math.floor(i / N));
     const el = document.getElementById('squishMe'); if (!el) return;
     let t; do { t = LINES[Math.floor(Math.random() * LINES.length)]; } while (t === lastLine && LINES.length > 1); lastLine = t;
-    el.textContent = (skin().singer || skin().drum) ? 'Play me ♪♫' : t; { const pw = (el.offsetParent || el.parentElement).clientWidth, hw = el.offsetWidth / 2 + 6; el.style.left = Math.max(hw, Math.min(pw - hw, x)) + 'px'; } el.style.top = (y - L.c * 0.42) + 'px';   /* kept on screen */
+    el.textContent = (skin().singer || skin().drum || skin().rasp) ? 'Play me ♪♫' : t; { const pw = (el.offsetParent || el.parentElement).clientWidth, hw = el.offsetWidth / 2 + 6; el.style.left = Math.max(hw, Math.min(pw - hw, x)) + 'px'; } el.style.top = (y - L.c * 0.42) + 'px';   /* kept on screen */
     el.classList.remove('go'); void el.offsetWidth; el.classList.add('go');
     shownThisLull = true;
   }, 1000);
@@ -8167,7 +8234,7 @@ const SquishMe = (() => {
     const cells = []; state.grid.forEach((v, i) => { if (v) cells.push(i); }); if (!cells.length) return;
     const pool = cells.filter(i => Math.floor(i / N) > 0), i = (pool.length ? pool : cells)[Math.floor(Math.random() * (pool.length || cells.length))];
     const [x, y] = cellCentre(i % N, Math.floor(i / N)), el = document.getElementById('squishMe'); if (!el) return;
-    el.textContent = (skin().singer || skin().drum) ? 'Play me ♪♫' : 'Squish me!'; {   /* (28 Nov) the Singers ask to be played */ const pw = (el.offsetParent || el.parentElement).clientWidth, hw = el.offsetWidth / 2 + 6; el.style.left = Math.max(hw, Math.min(pw - hw, x)) + 'px'; } el.style.top = (y - L.c * 0.42) + 'px';
+    el.textContent = (skin().singer || skin().drum || skin().rasp) ? 'Play me ♪♫' : 'Squish me!'; {   /* (28 Nov) the Singers ask to be played */ const pw = (el.offsetParent || el.parentElement).clientWidth, hw = el.offsetWidth / 2 + 6; el.style.left = Math.max(hw, Math.min(pw - hw, x)) + 'px'; } el.style.top = (y - L.c * 0.42) + 'px';
     el.classList.remove('go'); void el.offsetWidth; el.classList.add('go'); shownThisLull = true;
   }
   let lastNudge = -99, nudgeAt = 0;   // (28 Nov) now and then, on a random frame, a friendly reminder even for looks they've already squished
@@ -8201,7 +8268,7 @@ const Quip = (() => {
     fart: ['EXCUSE YOU!', 'EX-SQUEEZE ME!', 'WHO DID THAT?', 'BETTER OUT!', 'BLAME THE DOG!', 'PARDON ME!', 'OOPS!'],
   };
   // (29 Nov) remarks that suit the look you're playing: about 7 times in 10 a look with its own lines uses them instead of the general ones
-  const THEMED = {"Pizza": ["GREAT SLICE!", "MEDIUM SUPREME!", "ONE SLICE OR TWO?", "EXTRA CHILLI!", "GET IT WHILE IT'S HOT!", "EXTRA CHEESE!", "HOT OUT THE OVEN!"], "Golf Balls": ["GREAT SWING!", "GREAT SHOT!", "WHACK!", "SMASHED IT!", "BEAUTIFUL SHOT!", "FORE!", "HOLE IN ONE!", "WATCH OUT, INCOMING!"], "Baseballs": ["GREAT SWING!", "CRACKED IT!", "SMASHED IT!", "OUT OF THE PARK!", "INCOMING!", "HOME RUN!", "BATTER UP!"], "Tennis Balls": ["ACE!", "GREAT RALLY!", "GAME, SET, MATCH!", "WHAT A SERVE!", "LOVE IT!", "SMASH!"], "Cricket Balls": ["HOWZAT!", "IT'S A SIX!", "OUT OF THE GROUND!", "GREAT KNOCK!", "BOUNDARY!", "CRACKING SHOT!"], "Basketballs": ["SWISH!", "SLAM DUNK!", "NOTHING BUT NET!", "BUZZER BEATER!", "FROM DOWNTOWN!"], "Bowling Balls": ["STRIKE!", "SPARE!", "TURKEY!", "RIGHT DOWN THE LANE!", "PINS EVERYWHERE!"], "Ping-Pong Balls": ["PING PONG!", "GREAT RALLY!", "SPIN SHOT!", "TOP SPIN!", "SMASH!"], "Pokies": ["JACKPOT!", "CHA-CHING!", "BIG WINNER!", "CASH IN!", "LUCKY SPIN!", "HIT THE BIG ONE!"], "Chocolate Wheels": ["ROUND AND ROUND!", "WINNER WINNER!", "SPIN TO WIN!", "LUCKY NUMBER!", "PRIZE TIME!"], "Candles": ["MAKE A WISH!", "BLOW THEM OUT!", "LIGHT IT UP!", "HAPPY BIRTHDAY!", "GLOWING!"], "Balloons": ["UP, UP AND AWAY!", "PARTY TIME!", "POP GOES THE BALLOON!", "FLOATING!", "LET THEM GO!"], "Records": ["DROP THE NEEDLE!", "SPIN IT!", "FAVOURITE TRACK!", "TURN IT UP!", "ON REPEAT!", "GREATEST HITS!"], "Singers": ["ENCORE!", "BRAVO!", "HIT THE HIGH NOTE!", "SING IT!", "WHAT A VOICE!", "STANDING OVATION!"], "Fishbowls": ["JUST KEEP SWIMMING!", "SPLASH!", "FISHY BUSINESS!", "MAKING WAVES!", "BIG FISH!"], "Blueberries": ["BERRY GOOD!", "JUICY!", "SQUEEZE IT!", "BLUE-TIFUL!", "BERRY NICE!"], "Popcorn": ["POP POP POP!", "MOVIE NIGHT!", "EXTRA BUTTER!", "POPPING OFF!", "CORNY!"], "Eggs": ["EGG-CELLENT!", "CHEEP CHEEP!", "CRACKING!", "HATCHED IT!", "EGG-STRA!"], "Ladybugs": ["FLY AWAY HOME!", "BUZZING!", "LUCKY SPOTS!", "CUTE AS A BUG!"], "Butterflies": ["FLUTTER BY!", "SPREAD YOUR WINGS!", "BEAUTIFUL!", "TAKE FLIGHT!"], "Flowers": ["IN FULL BLOOM!", "BLOOMING LOVELY!", "FLOWER POWER!", "SMELL THE ROSES!"], "Dandelions": ["MAKE A WISH!", "BLOW!", "WHOOSH!", "GONE WITH THE WIND!"], "Festoon Lights": ["LIGHT IT UP!", "SHINE BRIGHT!", "GLOWING!", "LIGHTS ON!", "PARTY LIGHTS!"], "Pop Drums": ["NICE GROOVE!", "KEEPING THE BEAT!", "OUT OF TIME!", "IT'S GOT A BACKBEAT!", "BA DUM TSS!", "DRUM ROLL!", "ROCK ON!"], "Cuties": ["SO CUTE!", "AWWW!", "TOO CUTE!", "CUTIE PIE!", "ADORABLE!"], "Eyeballs": ["EYE SEE YOU!", "EYE-CONIC!", "KEEP AN EYE OUT!", "WINK WINK!"], "Cupcakes": ["SWEET!", "ICING ON TOP!", "TREAT YOURSELF!", "YUM!"], "Donuts": ["DOUGH-LICIOUS!", "SPRINKLES!", "GLAZED!", "HOLE IN ONE!"], "Macarons": ["OOH LA LA!", "TRES BIEN!", "MAGNIFIQUE!", "SWEET!"], "Lollipops": ["SWEET!", "LICK IT!", "SUGAR RUSH!", "YUM!"], "Gummy Drops": ["GUMMY GOOD!", "CHEWY!", "SUGAR RUSH!", "SWEET!"], "Citrus Slices": ["JUICY!", "NICE SQUEEZE!", "SQUEEZE ME, PLEASE ME!", "OUT OF JUICE!", "YOU'RE JUICED!", "ZESTY!", "FRESH SQUEEZED!"], "Diamonds": ["BLING!", "SHINE BRIGHT!", "FLAWLESS!", "PRICELESS!"], "Gold Rush": ["STRUCK GOLD!", "GOLD RUSH!", "RICHES!", "EUREKA!"], "Planets": ["OUT OF THIS WORLD!", "BLAST OFF!", "TO THE STARS!", "COSMIC!"], "Galaxy": ["COSMIC!", "STARDUST!", "OUT OF THIS WORLD!", "SUPERNOVA!"], "Snow Globes": ["LET IT SNOW!", "WINTER WONDER!", "SHAKE IT!", "SNOWED IN!"], "Kitties": ["PURR-FECT!", "MEOW!", "CAT-TASTIC!", "PAWSOME!"], "Disco Balls": ["GROOVY!", "DANCE FLOOR!", "DISCO FEVER!", "BOOGIE!"], "Beach Balls": ["SURF UP!", "BEACH DAY!", "SUN, SAND, POP!", "SPLASH!"], "Juicy Bubbles": ["SPLASH!", "JUICY!", "MAKING A SPLASH!", "DRENCHED!"], "Soap Bubbles": ["SQUEAKY CLEAN!", "BUBBLY!", "BUBBLE TROUBLE!", "SUDS!"], "Emojis": ["LOL!", "OMG!", "NO WAY!", "LEGEND!", "MIC DROP!"], "Faces": ["BIG SMILES!", "HAPPY FACE!", "GRINNING!", "ALL SMILES!"], "Fizzy Bubbles": ["FIZZ!", "BUBBLY!", "POP THE BUBBLY!", "SPARKLING!", "CHEERS!"], "Glass Bubbles": ["CRYSTAL CLEAR!", "GLASS ACT!", "SO SHINY!", "SPARKLING!"], "Glass Marbles": ["LOST YOUR MARBLES!", "KEEPSIES!", "SHOOTER!", "MARBLE-OUS!"], "Happy Jellies": ["JIGGLY!", "WOBBLE WOBBLE!", "JELLY GOOD!", "SO SQUISHY!"], "Liquid Metal": ["SLICK!", "MOLTEN!", "METAL!", "SHINY!", "HEAVY METAL!"], "Neon Rings": ["NEON NIGHTS!", "GLOW UP!", "ELECTRIC!", "LIT!"], "Opals": ["TRUE BLUE!", "AUSSIE GEM!", "RAINBOW FIRE!", "PRECIOUS!"]};
+  const THEMED = {"Pizza": ["GREAT SLICE!", "MEDIUM SUPREME!", "ONE SLICE OR TWO?", "EXTRA CHILLI!", "GET IT WHILE IT'S HOT!", "EXTRA CHEESE!", "HOT OUT THE OVEN!"], "Golf Balls": ["GREAT SWING!", "GREAT SHOT!", "WHACK!", "SMASHED IT!", "BEAUTIFUL SHOT!", "FORE!", "HOLE IN ONE!", "WATCH OUT, INCOMING!"], "Baseballs": ["GREAT SWING!", "CRACKED IT!", "SMASHED IT!", "OUT OF THE PARK!", "INCOMING!", "HOME RUN!", "BATTER UP!"], "Tennis Balls": ["ACE!", "GREAT RALLY!", "GAME, SET, MATCH!", "WHAT A SERVE!", "LOVE IT!", "SMASH!"], "Cricket Balls": ["HOWZAT!", "IT'S A SIX!", "OUT OF THE GROUND!", "GREAT KNOCK!", "BOUNDARY!", "CRACKING SHOT!"], "Basketballs": ["SWISH!", "SLAM DUNK!", "NOTHING BUT NET!", "BUZZER BEATER!", "FROM DOWNTOWN!"], "Bowling Balls": ["STRIKE!", "SPARE!", "TURKEY!", "RIGHT DOWN THE LANE!", "PINS EVERYWHERE!"], "Ping-Pong Balls": ["PING PONG!", "GREAT RALLY!", "SPIN SHOT!", "TOP SPIN!", "SMASH!"], "Pokies": ["JACKPOT!", "CHA-CHING!", "BIG WINNER!", "CASH IN!", "LUCKY SPIN!", "HIT THE BIG ONE!"], "Chocolate Wheels": ["ROUND AND ROUND!", "WINNER WINNER!", "SPIN TO WIN!", "LUCKY NUMBER!", "PRIZE TIME!"], "Candles": ["MAKE A WISH!", "BLOW THEM OUT!", "LIGHT IT UP!", "HAPPY BIRTHDAY!", "GLOWING!"], "Balloons": ["UP, UP AND AWAY!", "PARTY TIME!", "POP GOES THE BALLOON!", "FLOATING!", "LET THEM GO!"], "Records": ["DROP THE NEEDLE!", "SPIN IT!", "FAVOURITE TRACK!", "TURN IT UP!", "ON REPEAT!", "GREATEST HITS!"], "Singers": ["ENCORE!", "BRAVO!", "HIT THE HIGH NOTE!", "SING IT!", "WHAT A VOICE!", "STANDING OVATION!"], "Fishbowls": ["JUST KEEP SWIMMING!", "SPLASH!", "FISHY BUSINESS!", "MAKING WAVES!", "BIG FISH!"], "Blueberries": ["BERRY GOOD!", "JUICY!", "SQUEEZE IT!", "BLUE-TIFUL!", "BERRY NICE!"], "Popcorn": ["POP POP POP!", "MOVIE NIGHT!", "EXTRA BUTTER!", "POPPING OFF!", "CORNY!"], "Eggs": ["EGG-CELLENT!", "CHEEP CHEEP!", "CRACKING!", "HATCHED IT!", "EGG-STRA!"], "Ladybugs": ["FLY AWAY HOME!", "BUZZING!", "LUCKY SPOTS!", "CUTE AS A BUG!"], "Butterflies": ["FLUTTER BY!", "SPREAD YOUR WINGS!", "BEAUTIFUL!", "TAKE FLIGHT!"], "Flowers": ["IN FULL BLOOM!", "BLOOMING LOVELY!", "FLOWER POWER!", "SMELL THE ROSES!"], "Dandelions": ["MAKE A WISH!", "BLOW!", "WHOOSH!", "GONE WITH THE WIND!"], "Festoon Lights": ["LIGHT IT UP!", "SHINE BRIGHT!", "GLOWING!", "LIGHTS ON!", "PARTY LIGHTS!"], "Pop Drums": ["NICE GROOVE!", "KEEPING THE BEAT!", "OUT OF TIME!", "IT'S GOT A BACKBEAT!", "BA DUM TSS!", "DRUM ROLL!", "ROCK ON!"], "Cuties": ["SO CUTE!", "AWWW!", "TOO CUTE!", "CUTIE PIE!", "ADORABLE!"], "Eyeballs": ["EYE SEE YOU!", "EYE-CONIC!", "KEEP AN EYE OUT!", "WINK WINK!"], "Cupcakes": ["SWEET!", "ICING ON TOP!", "TREAT YOURSELF!", "YUM!"], "Donuts": ["DOUGH-LICIOUS!", "SPRINKLES!", "GLAZED!", "HOLE IN ONE!"], "Macarons": ["OOH LA LA!", "TRES BIEN!", "MAGNIFIQUE!", "SWEET!"], "Lollipops": ["SWEET!", "LICK IT!", "SUGAR RUSH!", "YUM!"], "Gummy Drops": ["GUMMY GOOD!", "CHEWY!", "SUGAR RUSH!", "SWEET!"], "Citrus Slices": ["JUICY!", "NICE SQUEEZE!", "SQUEEZE ME, PLEASE ME!", "OUT OF JUICE!", "YOU'RE JUICED!", "ZESTY!", "FRESH SQUEEZED!"], "Diamonds": ["BLING!", "SHINE BRIGHT!", "FLAWLESS!", "PRICELESS!"], "Gold Rush": ["STRUCK GOLD!", "GOLD RUSH!", "RICHES!", "EUREKA!"], "Planets": ["OUT OF THIS WORLD!", "BLAST OFF!", "TO THE STARS!", "COSMIC!"], "Galaxy": ["COSMIC!", "STARDUST!", "OUT OF THIS WORLD!", "SUPERNOVA!"], "Snow Globes": ["LET IT SNOW!", "WINTER WONDER!", "SHAKE IT!", "SNOWED IN!"], "Kitties": ["PURR-FECT!", "MEOW!", "CAT-TASTIC!", "PAWSOME!"], "Disco Balls": ["GROOVY!", "DANCE FLOOR!", "DISCO FEVER!", "BOOGIE!"], "Beach Balls": ["SURF UP!", "BEACH DAY!", "SUN, SAND, POP!", "SPLASH!"], "Juicy Bubbles": ["SPLASH!", "JUICY!", "MAKING A SPLASH!", "DRENCHED!"], "Soap Bubbles": ["SQUEAKY CLEAN!", "BUBBLY!", "BUBBLE TROUBLE!", "SUDS!"], "Emojis": ["LOL!", "OMG!", "NO WAY!", "LEGEND!", "MIC DROP!"], "Faces": ["BIG SMILES!", "HAPPY FACE!", "GRINNING!", "ALL SMILES!"], "Fizzy Bubbles": ["FIZZ!", "BUBBLY!", "POP THE BUBBLY!", "SPARKLING!", "CHEERS!"], "Glass Bubbles": ["CRYSTAL CLEAR!", "GLASS ACT!", "SO SHINY!", "SPARKLING!"], "Glass Marbles": ["LOST YOUR MARBLES!", "KEEPSIES!", "SHOOTER!", "MARBLE-OUS!"], "Happy Jellies": ["JIGGLY!", "WOBBLE WOBBLE!", "JELLY GOOD!", "SO SQUISHY!"], "Liquid Metal": ["SLICK!", "MOLTEN!", "METAL!", "SHINY!", "HEAVY METAL!"], "Neon Rings": ["NEON NIGHTS!", "GLOW UP!", "ELECTRIC!", "LIT!"], "Opals": ["TRUE BLUE!", "AUSSIE GEM!", "RAINBOW FIRE!", "PRECIOUS!"], "_unused": ["BERRY GOOD!", "SING IT!", "JUICY!", "ENCORE!", "BERRY NICE!", "RAZZLE DAZZLE!", "TOO JUICY!"]};
   const STREAK_AT = [4, 7, 10, 14, 18, 23, 28, 34, 40];
   const COOLDOWN_CLEARS = 3, COOLDOWN_MS = 8000;   // at least 3 clears and 8 seconds between remarks
   // ===========================================================================================================================
@@ -8437,7 +8504,8 @@ function playResult(res, pointerGesture) {
     if (skin().dandelion) { Sound.gust(res.lines); if (!settings.reduced) res.cleared.forEach((c2, k) => setTimeout(() => releaseSeeds(...cellCentre(c2.x, c2.y), 16, 2), 60 + k * 35)); }
     if (skin().ladybug) Sound.bugs(res.cleared.length);
     if (skin().vinyl) Sound.djScratch(0, 0.45);   // (29 Nov) a row of records: one soft scratch, nothing else
-    if (skin().soap) Sound.soapRow();
+    if (skin().soap || skin().soapy) Sound.soapSquish(0, true);   // (29 Nov) a row sounds like the squish Mark loves, once
+    if (skin().rasp) Sound.raspRow();
     if (skin().singer) { const r = Math.random(), perm = [0, 1, 2, 3, 4, 5, 6, 7]; for (let i = 7; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [perm[i], perm[j]] = [perm[j], perm[i]]; }
       window._singRow = r < 0.4 ? i => i : r < 0.7 ? i => 7 - i : i => perm[i % 8]; }   // (28 Nov) each Singers row picks its tune: up the scale, down the scale, or all mixed up
     if (skin().blueberry) STAIN.wipeAt = performance.now();
@@ -8536,14 +8604,14 @@ function updateFX(now, dt) {
       else if (sk.slot) { const FC = ['#e0102e', '#ffd21f', '#ff8a1a', '#3a4fd0', '#f2384a', '#8a2fb0'], fc = FC[(SLOT_NUM.get(Logic.idx(p.gx, p.gy)) || 0) % 6]; for (let k = 0; k < 12; k++) { const a = Math.random() * 6.28, sp = L.c * (2 + Math.random() * 4); STREAMS.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - L.c * 3, col: k % 3 ? fc : '#ffd24a', t0: now, life: 1100 + Math.random() * 600, ph: Math.random() * 6, rot: Math.random() * 6, conf: true }); } for (let k = 0; k < 8; k++) { const a = Math.random() * 6.28; SHARDS.push({ x, y, vx: Math.cos(a) * L.c * 3, vy: Math.sin(a) * L.c * 3 - L.c * 2, col: k % 2 ? '#ffd24a' : '#f5c542', rot: Math.random() * 6, vr: (Math.random() - 0.5) * 14, t0: now, life: 700, sz: L.c * 0.09, glass: false }); } }   /* gold coins */
       else if (sk.wheel) { for (let k = 0; k < 6; k++) { const a = Math.random() * 6.28; SPARKS.push({ kind: 'spark', x, y, vx: Math.cos(a) * L.c * 3, vy: Math.sin(a) * L.c * 3, col: k % 2 ? '#ffd24a' : '#ffffff', t0: now, life: 400 }); } }
       else if (sk.blueberry) berryBurst(x, y, sk.colours[p.colour % sk.colours.length]);
-      else if (sk.soap) { soapBurst(x, y, sk.colours[p.colour % sk.colours.length]); Sound.soapPop(((p.gx - 3.5) / 3.5) * 0.6); }
+      else if (sk.soap) soapBurst(x, y, sk.colours[p.colour % sk.colours.length]);
       else if (sk.balloon) { balloonBurst(x, y, sk.colours[p.colour % sk.colours.length]); Sound.balloonPop(((p.gx - 3.5) / 3.5) * 0.6); }
       else if (sk.vinyl) { recordBurst(x, y, sk.colours[p.colour % sk.colours.length]); }
       else if (sk.candle) { snuffCandle(x, y, p.gx < 3.5 ? 1 : -1); Sound.snuff(((p.gx - 3.5) / 3.5) * 0.6); }
       else if (sk.drum) drumBurst(x, y, sk.colours[p.colour % sk.colours.length]);   // the tom fill says it all
       else if (sk.lights) { shatterBulb(x, y, sk.colours[p.colour % sk.colours.length]); Sound.bulbPop(((p.gx - 3.5) / 3.5) * 0.6); }
       else if (!sk.dry) spawnSplash(x, y, sk.colours[p.colour % sk.colours.length], p.I || 1, p.dir || 0);   // dry looks (dandelions) make their own effect instead of a splash
-      if (!sk.bounce && sk.hit !== 'pingpong' && sk.hit !== 'tennis' && sk.hit !== 'golf' && !sk.fizz && !sk.pizza) Sound.pop(p.rank, p.combo, ((p.gx - 3.5) / 3.5) * 0.65);   // basketballs stay quiet: the boings say it all
+      if (!sk.bounce && sk.hit !== 'pingpong' && sk.hit !== 'tennis' && sk.hit !== 'golf' && !sk.fizz && !sk.pizza && !sk.soapy) Sound.pop(p.rank, p.combo, ((p.gx - 3.5) / 3.5) * 0.65);   // basketballs stay quiet: the boings say it all
       shownTarget += p.share;
     }
   }
@@ -8637,7 +8705,7 @@ function draw(now) {
   const goT = FX.gameOverAt ? (now - FX.gameOverAt) : -1;
   const wobble = now / 1000;
   const hidden = Input.hiddenId(), lifted = Input.liftedId(), repoOn = Input.repoMode(), pinOn = Input.pinMode();
-  const goo = skin().wheel || skin().slot || skin().singer ? null : Input.goo(now); let gooDraw = null;   /* singers keep their round faces while they sing */   // (28 Nov) wheels don't squash when touched, they just spin
+  const goo = skin().wheel || skin().slot || skin().singer || skin().rasp ? null : Input.goo(now); let gooDraw = null;   /* singers keep their round faces while they sing */   // (28 Nov) wheels don't squash when touched, they just spin
   for (let gy = 0; gy < N; gy++) for (let gx = 0; gx < N; gx++) {
     const v = state.grid[Logic.idx(gx, gy)];
     if (v && goo && goo.i === Logic.idx(gx, gy) && !(state.golden && state.golden.i === goo.i) && !(hidden && state.pid[goo.i] === hidden) && goT < 0) {
@@ -9081,7 +9149,7 @@ function draw(now) {
   }
 
   if (SKINS[state.skin % SKINS.length].lights) drawWires(now);
-  { const dtp = Math.min(50, now - petalLast); petalLast = now; if (PETALS.length) drawPetals(now, dtp); if (SPARKS.length) drawSparks(now, dtp); if (DETS.length) drawDets(now); if (FLIERS.length) drawFliers(now, dtp); if (SEEDS.length) drawSeeds(now, dtp); if (SLICES.length) drawSlices(now); if (SHARDS.length) drawShards(now, dtp); if (SMOKE.length) drawSmoke(now); fishJumps(now); drawStain(now); if (WINS.length) drawWins(now); if (SLOTWINS.length) drawSlotWins(now); if (DISCS.length) drawDiscs(now, dtp); if (STREAMS.length) drawStreams(now, dtp); if (SOAPS.length) drawSoaps(now, dtp); if (MONEY.length) drawMoney(now, dtp); }
+  { const dtp = Math.min(50, now - petalLast); petalLast = now; if (PETALS.length) drawPetals(now, dtp); if (SPARKS.length) drawSparks(now, dtp); if (DETS.length) drawDets(now); if (FLIERS.length) drawFliers(now, dtp); if (SEEDS.length) drawSeeds(now, dtp); if (SLICES.length) drawSlices(now); if (SHARDS.length) drawShards(now, dtp); if (SMOKE.length) drawSmoke(now); fishJumps(now); drawStain(now); if (WINS.length) drawWins(now); if (SLOTWINS.length) drawSlotWins(now); if (DISCS.length) drawDiscs(now, dtp); if (STREAMS.length) drawStreams(now, dtp); if (SOAPS.length) drawSoaps(now, dtp); if (MONEY.length) drawMoney(now, dtp); if (NOTESP.length) drawNotesP(now, dtp); }
   // dragged piece on top
   const d = Input.dragDraw();
   if (d) {
@@ -9802,7 +9870,7 @@ const Input = (() => {
             if (skin().blueberry) { blueSplat(bx, by); STAIN.last = [bx, by]; }
             if (skin().slot) { const si = Logic.idx(gx, gy); SLOT_NUM.set(si, Math.floor(Math.random() * FRUITS)); SLOT_SPIN.set(si, { t0: performance.now(), D: 700 }); Sound.slotCoins(); }   // (28 Nov) touch a reel and it spins
             if (skin().wheel) { const wi = Logic.idx(gx, gy); WHEEL_ANG.set(wi, Math.random() * Math.PI * 2); POPT.set(wi, performance.now()); }   // (28 Nov) touch a wheel and it spins   // (28 Nov) juice squirts out, and the finger smears it from here
-            if (sn === 'Tennis Balls') spawnFluff(bx, by, col); else if (sn === 'Donuts') spawnSprinkles(bx, by, 8); else if (skin().hatch && eggKind() === 'chick') spawnFeathers(bx, by - L.c * 0.15, 9, 0.75); else if (skin().hatch && eggKind() === 'easter') spawnSprinkles(bx, by, 8); else if (skin().hatch) yolkSquirt(bx, by); else if (skin().slot) moneySquirt(bx, by); else if (skin().soapy) bubbleSquirt(bx, by); else if (skin().dandelion) dandeSquish(bx, by); else squishDrops(bx, by, col); }   // chicks: a puff of feathers; Easter eggs: sprinkles; fried eggs: yolk
+            if (sn === 'Tennis Balls') spawnFluff(bx, by, col); else if (sn === 'Donuts') spawnSprinkles(bx, by, 8); else if (skin().hatch && eggKind() === 'chick') spawnFeathers(bx, by - L.c * 0.15, 9, 0.75); else if (skin().hatch && eggKind() === 'easter') spawnSprinkles(bx, by, 8); else if (skin().hatch) yolkSquirt(bx, by); else if (skin().slot) moneySquirt(bx, by); else if (skin().soapy) bubbleSquirt(bx, by); else if (skin().dandelion) dandeSquish(bx, by); else if (skin().rasp) noteBurst(bx, by, col); else squishDrops(bx, by, col); }   // chicks: a puff of feathers; Easter eggs: sprinkles; fried eggs: yolk
           try { SquishMe.squished(); } catch (_) {}
           Sound.squish(((x - L.ix) / (L.c * N)) * 2 - 1); Haptics.pulse(8);
         }
