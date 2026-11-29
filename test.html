@@ -2403,6 +2403,7 @@ const Sound = (() => {
     },
     munch(pan = 0) {   // (29 Nov) a crunchy little bite: crust crackle and a soft chomp
       if (!ok()) return; const t = ac.currentTime, k = R(0.9, 1.15);
+      if (t - (this._mnAt || 0) < 0.12) return; this._mnAt = t;   // (30 Nov) two or more rows at once: bites that land together share one munch, so it never gets louder
       { let n; do { n = 1 + Math.floor(Math.random() * 11); } while (n === this._mnLast); this._mnLast = n; if (playSample('munch' + n, 0, 0.1, R(0.95, 1.08))) return; }   // (30 Nov) a real bite from the eating recording Mark sent; the made-up crunch below only until it loads
       tone(t, { f: 150 * k, f2: 90 * k, type: 'sine', peak: 0.14, attack: 0.004, decay: 0.09, pan });
       for (let j = 0; j < 6; j++) noise(t + j * R(0.008, 0.018), { type: 'bandpass', f: R(1800, 3600) * k, q: 1.2, peak: R(0.05, 0.09), attack: 0.001, decay: R(0.012, 0.03), pan });
