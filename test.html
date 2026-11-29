@@ -642,7 +642,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:11px;opacity:0.45;margin:-4px 0 6px">Test build 30 Nov, 6am, real munching</div>
+        <div id="buildTag" style="font-size:11px;opacity:0.45;margin:-4px 0 6px">Test build 30 Nov, 6am, softer munching</div>
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
         <div class="row"><span>Vibration<div class="note" id="vibeNote"></div></span><button class="toggle" id="tVibe" aria-label="Vibration"></button></div>
         <div class="row diffrow" style="display:none"><span>Difficulty<div class="note">Easy scores ½ points · Hard scores 2×</div></span>
@@ -2403,7 +2403,7 @@ const Sound = (() => {
     },
     munch(pan = 0) {   // (29 Nov) a crunchy little bite: crust crackle and a soft chomp
       if (!ok()) return; const t = ac.currentTime, k = R(0.9, 1.15);
-      { let n; do { n = 1 + Math.floor(Math.random() * 11); } while (n === this._mnLast); this._mnLast = n; if (playSample('munch' + n, 0, 0.6, R(0.95, 1.08))) return; }   // (30 Nov) a real bite from the eating recording Mark sent; the made-up crunch below only until it loads
+      { let n; do { n = 1 + Math.floor(Math.random() * 11); } while (n === this._mnLast); this._mnLast = n; if (playSample('munch' + n, 0, 0.3, R(0.95, 1.08))) return; }   // (30 Nov) a real bite from the eating recording Mark sent; the made-up crunch below only until it loads
       tone(t, { f: 150 * k, f2: 90 * k, type: 'sine', peak: 0.14, attack: 0.004, decay: 0.09, pan });
       for (let j = 0; j < 6; j++) noise(t + j * R(0.008, 0.018), { type: 'bandpass', f: R(1800, 3600) * k, q: 1.2, peak: R(0.05, 0.09), attack: 0.001, decay: R(0.012, 0.03), pan });
       noise(t + 0.05, { type: 'lowpass', f: 900, q: 0.7, peak: 0.05, attack: 0.004, decay: 0.07, pan });
