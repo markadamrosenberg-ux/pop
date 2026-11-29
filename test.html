@@ -642,7 +642,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:11px;opacity:0.45;margin:-4px 0 6px">Test build 29 Nov, 11:40pm, black galaxy</div>
+        <div id="buildTag" style="font-size:11px;opacity:0.45;margin:-4px 0 6px">Test build 29 Nov, 11:50pm, soapy rows</div>
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
         <div class="row"><span>Vibration<div class="note" id="vibeNote"></div></span><button class="toggle" id="tVibe" aria-label="Vibration"></button></div>
         <div class="row diffrow" style="display:none"><span>Difficulty<div class="note">Easy scores ½ points · Hard scores 2×</div></span>
@@ -1457,7 +1457,7 @@ const SKINS = [
       ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = s * 0.03;
       ctx.beginPath(); ctx.arc(0, 0, r * 0.72, Math.PI * 0.12, Math.PI * 0.38); ctx.stroke();
     } },
-  { name: 'Soap Bubbles', sheen: true, soapy: true, anim: animSoap, colours: ['#ff8fc8', '#7fd3ff', '#8ff5c0', '#ffe98a', '#c3a2ff', '#7ff0e6', '#ffb08a'],
+  { name: 'Soap Bubbles', sheen: true, soapy: true, quietClear: true, anim: animSoap, colours: ['#ff8fc8', '#7fd3ff', '#8ff5c0', '#ffe98a', '#c3a2ff', '#7ff0e6', '#ffb08a'],
     draw(ctx, s, c) {
       const r = s * 0.44;
       const g = ctx.createRadialGradient(-r * 0.2, -r * 0.25, r * 0.1, 0, 0, r);
@@ -2172,9 +2172,9 @@ const Sound = (() => {
       if (this._sr) { try { this._sr.g.gain.setTargetAtTime(0, t, 0.05); this._sr.o.stop(t + 0.3); } catch (e) {} }
       const src = ac.createBufferSource(), g = ac.createGain(); src.buffer = b; g.gain.value = 0.75; src.connect(g); g.connect(out); src.start(t); this._sr = { o: src, g };
     },
-    soapSquish(pan = 0) {   // squeezing a bubble: a short random bit of the bubble recording
+    soapSquish(pan = 0, long = false) {   // squeezing a bubble: a short random bit of the bubble recording (a row uses a longer bit of the same sound, 29 Nov)
       if (!ok()) return; const t = ac.currentTime, b = sample('soapbub'); if (!b) return; if (t - (this._ss || 0) < 0.08) return; this._ss = t;
-      const src = ac.createBufferSource(), g = ac.createGain(), len = R(0.35, 0.55); src.buffer = b; src.playbackRate.value = R(0.95, 1.12);
+      const src = ac.createBufferSource(), g = ac.createGain(), len = long ? R(0.7, 0.9) : R(0.35, 0.55); src.buffer = b; src.playbackRate.value = R(0.95, 1.12);
       g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.6, t + 0.015); g.gain.setValueAtTime(0.6, t + len - 0.1); g.gain.linearRampToValueAtTime(0, t + len);
       if (ac.createStereoPanner) { const pn = ac.createStereoPanner(); pn.pan.value = pan * 0.5; src.connect(g); g.connect(pn); pn.connect(out); } else { src.connect(g); g.connect(out); }
       src.start(t, Math.random() * (b.duration - len - 0.1)); src.stop(t + len + 0.05);
@@ -8505,7 +8505,7 @@ function playResult(res, pointerGesture) {
     if (skin().dandelion) { Sound.gust(res.lines); if (!settings.reduced) res.cleared.forEach((c2, k) => setTimeout(() => releaseSeeds(...cellCentre(c2.x, c2.y), 16, 2), 60 + k * 35)); }
     if (skin().ladybug) Sound.bugs(res.cleared.length);
     if (skin().vinyl) Sound.djScratch(0, 0.45);   // (29 Nov) a row of records: one soft scratch, nothing else
-    if (skin().soap) Sound.soapRow();
+    if (skin().soap || skin().soapy) Sound.soapSquish(0, true);   // (29 Nov) a row sounds like the squish Mark loves, once
     if (skin().rasp) Sound.raspRow();
     if (skin().singer) { const r = Math.random(), perm = [0, 1, 2, 3, 4, 5, 6, 7]; for (let i = 7; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [perm[i], perm[j]] = [perm[j], perm[i]]; }
       window._singRow = r < 0.4 ? i => i : r < 0.7 ? i => 7 - i : i => perm[i % 8]; }   // (28 Nov) each Singers row picks its tune: up the scale, down the scale, or all mixed up
@@ -8605,14 +8605,14 @@ function updateFX(now, dt) {
       else if (sk.slot) { const FC = ['#e0102e', '#ffd21f', '#ff8a1a', '#3a4fd0', '#f2384a', '#8a2fb0'], fc = FC[(SLOT_NUM.get(Logic.idx(p.gx, p.gy)) || 0) % 6]; for (let k = 0; k < 12; k++) { const a = Math.random() * 6.28, sp = L.c * (2 + Math.random() * 4); STREAMS.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - L.c * 3, col: k % 3 ? fc : '#ffd24a', t0: now, life: 1100 + Math.random() * 600, ph: Math.random() * 6, rot: Math.random() * 6, conf: true }); } for (let k = 0; k < 8; k++) { const a = Math.random() * 6.28; SHARDS.push({ x, y, vx: Math.cos(a) * L.c * 3, vy: Math.sin(a) * L.c * 3 - L.c * 2, col: k % 2 ? '#ffd24a' : '#f5c542', rot: Math.random() * 6, vr: (Math.random() - 0.5) * 14, t0: now, life: 700, sz: L.c * 0.09, glass: false }); } }   /* gold coins */
       else if (sk.wheel) { for (let k = 0; k < 6; k++) { const a = Math.random() * 6.28; SPARKS.push({ kind: 'spark', x, y, vx: Math.cos(a) * L.c * 3, vy: Math.sin(a) * L.c * 3, col: k % 2 ? '#ffd24a' : '#ffffff', t0: now, life: 400 }); } }
       else if (sk.blueberry) berryBurst(x, y, sk.colours[p.colour % sk.colours.length]);
-      else if (sk.soap) { soapBurst(x, y, sk.colours[p.colour % sk.colours.length]); Sound.soapPop(((p.gx - 3.5) / 3.5) * 0.6); }
+      else if (sk.soap) soapBurst(x, y, sk.colours[p.colour % sk.colours.length]);
       else if (sk.balloon) { balloonBurst(x, y, sk.colours[p.colour % sk.colours.length]); Sound.balloonPop(((p.gx - 3.5) / 3.5) * 0.6); }
       else if (sk.vinyl) { recordBurst(x, y, sk.colours[p.colour % sk.colours.length]); }
       else if (sk.candle) { snuffCandle(x, y, p.gx < 3.5 ? 1 : -1); Sound.snuff(((p.gx - 3.5) / 3.5) * 0.6); }
       else if (sk.drum) drumBurst(x, y, sk.colours[p.colour % sk.colours.length]);   // the tom fill says it all
       else if (sk.lights) { shatterBulb(x, y, sk.colours[p.colour % sk.colours.length]); Sound.bulbPop(((p.gx - 3.5) / 3.5) * 0.6); }
       else if (!sk.dry) spawnSplash(x, y, sk.colours[p.colour % sk.colours.length], p.I || 1, p.dir || 0);   // dry looks (dandelions) make their own effect instead of a splash
-      if (!sk.bounce && sk.hit !== 'pingpong' && sk.hit !== 'tennis' && sk.hit !== 'golf' && !sk.fizz && !sk.pizza) Sound.pop(p.rank, p.combo, ((p.gx - 3.5) / 3.5) * 0.65);   // basketballs stay quiet: the boings say it all
+      if (!sk.bounce && sk.hit !== 'pingpong' && sk.hit !== 'tennis' && sk.hit !== 'golf' && !sk.fizz && !sk.pizza && !sk.soapy) Sound.pop(p.rank, p.combo, ((p.gx - 3.5) / 3.5) * 0.65);   // basketballs stay quiet: the boings say it all
       shownTarget += p.share;
     }
   }
