@@ -642,7 +642,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:11px;opacity:0.45;margin:-4px 0 6px">Test build 29 Nov, 11:50pm, soapy rows</div>
+        <div id="buildTag" style="font-size:11px;opacity:0.45;margin:-4px 0 6px">Test build 30 Nov, 12:05am, munching pizza</div>
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
         <div class="row"><span>Vibration<div class="note" id="vibeNote"></div></span><button class="toggle" id="tVibe" aria-label="Vibration"></button></div>
         <div class="row diffrow" style="display:none"><span>Difficulty<div class="note">Easy scores ½ points · Hard scores 2×</div></span>
@@ -2400,6 +2400,12 @@ const Sound = (() => {
         return;
       }
       for (let k = 0; k < Math.min(14, n * 3); k++) noise(t + 0.08 + k * 0.045 + R(0, 0.03), { type: 'bandpass', f: R(700, 1500), q: 1.5, peak: R(0.03, 0.05), attack: 0.002, decay: R(0.02, 0.04), pan: R(-0.5, 0.5) });
+    },
+    munch(pan = 0) {   // (29 Nov) a crunchy little bite: crust crackle and a soft chomp
+      if (!ok()) return; const t = ac.currentTime, k = R(0.9, 1.15);
+      tone(t, { f: 150 * k, f2: 90 * k, type: 'sine', peak: 0.14, attack: 0.004, decay: 0.09, pan });
+      for (let j = 0; j < 6; j++) noise(t + j * R(0.008, 0.018), { type: 'bandpass', f: R(1800, 3600) * k, q: 1.2, peak: R(0.05, 0.09), attack: 0.001, decay: R(0.012, 0.03), pan });
+      noise(t + 0.05, { type: 'lowpass', f: 900, q: 0.7, peak: 0.05, attack: 0.004, decay: 0.07, pan });
     },
     cheese(n = 8) {   // (28 Nov) a slice pulled out: a slow gooey stretch (Mark's balloon stretch, slowed and muffled), then a soft squelch as the cheese lets go
       if (!ok()) return; const t = ac.currentTime;
@@ -5590,6 +5596,24 @@ function drawPizza(x, r, kind, prog, seed) {
 }
 // a clear: each pizza comes apart one slice at a time, every slice dragging a string of melted cheese
 const SLICES = [];
+// (29 Nov) a pizza with bites taken out of it (0, 1 or 2), with little teeth marks round each bite
+const BITE_CV = document.createElement('canvas');
+function drawBitten(ctx, x, y, r, colour, seed, bites) {
+  const S = Math.ceil(r * 2.4), cv = BITE_CV; if (cv.width !== S) { cv.width = S; cv.height = S; }
+  const b = cv.getContext('2d'); b.setTransform(1, 0, 0, 1, 0, 0); b.clearRect(0, 0, S, S); b.translate(S / 2, S / 2);
+  drawPizza(b, r, colour, 0, seed);
+  if (bites) { b.globalCompositeOperation = 'destination-out'; const a0 = (seed * 1.7) % (Math.PI * 2);
+    for (let k = 0; k < bites; k++) { const a = a0 + k * 1.1, bx = Math.cos(a) * r * 0.98, by = Math.sin(a) * r * 0.98, br = r * (0.42 + 0.06 * k);
+      b.beginPath(); b.arc(bx, by, br, 0, Math.PI * 2); b.fill();
+      for (let j = -2; j <= 2; j++) { const ta = a + Math.PI + j * 0.38; b.beginPath(); b.arc(bx + Math.cos(ta) * br, by + Math.sin(ta) * br, br * 0.16, 0, Math.PI * 2); b.fill(); } }
+    b.globalCompositeOperation = 'source-over'; }
+  ctx.drawImage(cv, x - S / 2, y - S / 2);
+}
+const CRUMBS = [];
+function crumbBurst(x, y) { const now = performance.now(); for (let k = 0; k < 12; k++) { const a = Math.random() * Math.PI * 2, sp = L.c * (0.6 + Math.random() * 1.6);
+  CRUMBS.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - L.c * 1.2, t0: now, life: 600 + Math.random() * 400, r: L.c * (0.025 + Math.random() * 0.035), col: ['#e8b25a', '#d9893a', '#f4d27a', '#c8452f'][k % 4] }); } }
+function drawCrumbs(now, dt) { for (let i = CRUMBS.length - 1; i >= 0; i--) { const q = CRUMBS[i], u = (now - q.t0) / q.life; if (u >= 1) { CRUMBS.splice(i, 1); continue; }
+  q.vy += L.c * 6 * dt / 1000; q.x += q.vx * dt / 1000; q.y += q.vy * dt / 1000; ctx.globalAlpha = 1 - u; ctx.fillStyle = q.col; ctx.beginPath(); ctx.arc(q.x, q.y, q.r, 0, Math.PI * 2); ctx.fill(); } ctx.globalAlpha = 1; }
 function releaseSlices(skinIdx, colour, x, y, delay) {   // (28 Nov) the slices pull apart slowly, so you can watch the cheese stretch between them
   const now = performance.now(), k = Math.floor(Math.random() * 6), a0 = k / 6 * Math.PI * 2 + 0.26;   // (28 Nov) just one slice pulls out; the rest of the pizza stays, then fades
   SLICES.push({ one: true, skinIdx, colour, x, y, a0, a1: a0 + Math.PI / 3, dir: a0 + Math.PI / 6, t0: now + delay, spin: (Math.random() - 0.5) * 1.2, life: 2300 });
@@ -8455,7 +8479,7 @@ function playResult(res, pointerGesture) {
     const cells = res.piece.shape.cells;
     const ox = res.gx + cells.reduce((a, c) => a + c[0], 0) / cells.length;
     const oy = res.gy + cells.reduce((a, c) => a + c[1], 0) / cells.length;
-    const stagger = settings.reduced ? 12 : skin().singer ? 150 : T.popStaggerMs;   // (28 Nov) Singers pop one note at a time, like a xylophone run
+    const stagger = settings.reduced ? 12 : skin().singer ? 150 : skin().pizza ? 230 : T.popStaggerMs;   // (28 Nov) Singers pop one note at a time, like a xylophone run
     // bigger clears and streaks make bigger splashes; ordinary play stays calm
     const intensity = Math.min(2.4, 1 + (res.lines - 1) * 0.4 + (res.combo - 1) * 0.2 + (res.mysteryPlaced ? 0.5 : 0));
     // Faces: a moment of terror (and a scream) before they burst
@@ -8500,8 +8524,7 @@ function playResult(res, pointerGesture) {
     if (skin().lights) Sound.flicker(res.lines);
     if (skin().candle) Sound.blow(res.lines);
     if (skin().drum) Sound.drumRow(res.lines);
-    if (skin().pizza && !settings.reduced) { res.cleared.forEach((c2, k) => releaseSlices(state.skin, (c2.v || 1) - 1, ...cellCentre(c2.x, c2.y), 40 + k * 60)); Sound.cheese(res.cleared.length); }
-    else if (skin().pizza) Sound.cheese(res.cleared.length);
+    // (29 Nov) pizza rows are eaten: munch, munch, munch along the row (drawn and heard as each pizza pops)
     if (skin().dandelion) { Sound.gust(res.lines); if (!settings.reduced) res.cleared.forEach((c2, k) => setTimeout(() => releaseSeeds(...cellCentre(c2.x, c2.y), 16, 2), 60 + k * 35)); }
     if (skin().ladybug) Sound.bugs(res.cleared.length);
     if (skin().vinyl) Sound.djScratch(0, 0.45);   // (29 Nov) a row of records: one soft scratch, nothing else
@@ -8962,7 +8985,14 @@ function draw(now) {
   faceMood = 1;
   for (const p of FX.pops) {
     const [x, y] = cellCentre(p.gx, p.gy);
-    if (SKINS[p.skin % SKINS.length].pizza && !settings.reduced) continue;   /* (28 Nov) the pulled slice and the rest of the pizza are drawn by drawSlices */
+    if (SKINS[p.skin % SKINS.length].pizza && !settings.reduced) {   /* (29 Nov) each pizza gets two bites, munch, munch, then it's gone in a puff of crumbs */
+      const left = p.t0 - now;
+      if (left > 0) { const bites = left < 100 ? 2 : left < 240 ? 1 : 0;
+        if (bites >= 1 && !p.b1) { p.b1 = 1; Sound.munch(((p.gx - 3.5) / 3.5) * 0.6); }
+        if (bites >= 2 && !p.b2) { p.b2 = 1; Sound.munch(((p.gx - 3.5) / 3.5) * 0.6); }
+        drawBitten(ctx, x, y, c * 0.48, p.colour, p.gx * 3 + p.gy * 5, bites); }
+      else if (!p.cr) { p.cr = 1; crumbBurst(x, y); }
+      continue; }
     if (now < p.t0 && SKINS[p.skin % SKINS.length].vinyl) { const sk = SKINS[p.skin % SKINS.length], col = sk.colours[p.colour % sk.colours.length];
       ctx.save(); ctx.translate(x, y); drawRecord(ctx, c * 0.48, col, p.colour, now / 1000 * 9); drawTonearm(ctx, c * 0.48, Math.max(0, Math.min(1, (p.t0 - now) / 300))); ctx.restore(); continue; }   /* spins up fast, the arm lifts away */
     if (now < p.t0 && SKINS[p.skin % SKINS.length].candle) { const sk = SKINS[p.skin % SKINS.length], w = Math.max(0, 1 - (p.t0 - now) / 520), lean = (p.gx < 3.5 ? 1 : -1) * w;
@@ -9150,7 +9180,7 @@ function draw(now) {
   }
 
   if (SKINS[state.skin % SKINS.length].lights) drawWires(now);
-  { const dtp = Math.min(50, now - petalLast); petalLast = now; if (PETALS.length) drawPetals(now, dtp); if (SPARKS.length) drawSparks(now, dtp); if (DETS.length) drawDets(now); if (FLIERS.length) drawFliers(now, dtp); if (SEEDS.length) drawSeeds(now, dtp); if (SLICES.length) drawSlices(now); if (SHARDS.length) drawShards(now, dtp); if (SMOKE.length) drawSmoke(now); fishJumps(now); drawStain(now); if (WINS.length) drawWins(now); if (SLOTWINS.length) drawSlotWins(now); if (DISCS.length) drawDiscs(now, dtp); if (STREAMS.length) drawStreams(now, dtp); if (SOAPS.length) drawSoaps(now, dtp); if (MONEY.length) drawMoney(now, dtp); if (NOTESP.length) drawNotesP(now, dtp); }
+  { const dtp = Math.min(50, now - petalLast); petalLast = now; if (PETALS.length) drawPetals(now, dtp); if (SPARKS.length) drawSparks(now, dtp); if (DETS.length) drawDets(now); if (FLIERS.length) drawFliers(now, dtp); if (SEEDS.length) drawSeeds(now, dtp); if (SLICES.length) drawSlices(now); if (SHARDS.length) drawShards(now, dtp); if (SMOKE.length) drawSmoke(now); fishJumps(now); drawStain(now); if (WINS.length) drawWins(now); if (SLOTWINS.length) drawSlotWins(now); if (DISCS.length) drawDiscs(now, dtp); if (STREAMS.length) drawStreams(now, dtp); if (SOAPS.length) drawSoaps(now, dtp); if (MONEY.length) drawMoney(now, dtp); if (NOTESP.length) drawNotesP(now, dtp); if (CRUMBS.length) drawCrumbs(now, dtp); }
   // dragged piece on top
   const d = Input.dragDraw();
   if (d) {
