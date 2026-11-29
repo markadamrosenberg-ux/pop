@@ -642,7 +642,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 30 Nov, 6:10am, much quieter munching</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 30 Nov, 6:20am, softer cuties</div>
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
         <div class="row"><span>Vibration<div class="note" id="vibeNote"></div></span><button class="toggle" id="tVibe" aria-label="Vibration"></button></div>
         <div class="row diffrow" style="display:none"><span>Difficulty<div class="note">Easy scores ½ points · Hard scores 2×</div></span>
@@ -1881,7 +1881,7 @@ const Sound = (() => {
     cuteSqueak(pan = 0) {   // (28 Nov) a tiny rubber-toy squeak: Mark's chick squeaks pitched up, or a little "eep" if they haven't loaded
       if (!ok()) return; const t = ac.currentTime;
       { const col = (state.grid[window._sqIdx] || 1) - 1;   // (28 Nov) Mark's own squeaks, pitched right up: each of the seven colours of Cutie has its own squeak
-        if (playSample('cutie' + (1 + col % 7), 0, 0.5, 2.45 + R(-0.05, 0.05))) return; }   // seven squeaks, one for each colour
+        if (playSample('cutie' + (1 + col % 7), 0, 0.3, 1.7 + R(-0.04, 0.04))) return; }   // seven squeaks, one for each colour
       if (playSample('squeak' + (1 + Math.floor(Math.random() * 5)), 0, 0.5, R(1.25, 1.5))) return;
       tone(t, { f: R(1100, 1300), f2: R(1700, 1900), peak: 0.08, attack: 0.008, decay: 0.12, pan });
     },
