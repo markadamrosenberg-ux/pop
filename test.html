@@ -642,7 +642,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:11px;opacity:0.45;margin:-4px 0 6px">Test build 29 Nov, 9:40pm, berries removed</div>
+        <div id="buildTag" style="font-size:11px;opacity:0.45;margin:-4px 0 6px">Test build 29 Nov, 11:40pm, black galaxy</div>
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
         <div class="row"><span>Vibration<div class="note" id="vibeNote"></div></span><button class="toggle" id="tVibe" aria-label="Vibration"></button></div>
         <div class="row diffrow" style="display:none"><span>Difficulty<div class="note">Easy scores ½ points · Hard scores 2×</div></span>
@@ -1660,9 +1660,9 @@ const SKINS = [
     // soft indigo-lavender glow behind the board and tray, deep plum edges, slate-violet cells,
     // and a fine cool rim + soft shadow so the dark marble edges read against everything
     theme: {
-      bgEdge: '#22112e', glow: ['#fbf3e6', '#d9c9ef', '#2a1538'], glowAlpha: 1, blobs: [], pool: 0,
-      cellTop: 'rgba(120,96,170,0.24)', cellBot: 'rgba(120,96,170,0.34)', cellStroke: 'rgba(90,66,140,0.5)',   // stronger so empty squares show (26 Nov)
-      boardFill: 'rgba(255,252,246,0.45)', border: '#9a86de', ink: 'rgba(70,50,110,0.65)',
+      bgEdge: '#000000', glow: ['#0c0a1a', '#05040c', '#000000'], glowAlpha: 1, blobs: [], pool: 0,   // (29 Nov) deep black space, not the light lavender
+      cellTop: 'rgba(120,100,200,0.10)', cellBot: 'rgba(120,100,200,0.16)', cellStroke: 'rgba(140,120,220,0.28)',
+      boardFill: 'rgba(8,6,20,0.85)', border: '#5a4a9e', ink: 'rgba(200,190,255,0.7)',
       ballRim: 'rgba(255,255,255,0.4)', ballShadow: 0.32,
     },
     draw(ctx, s, c) {
