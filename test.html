@@ -642,7 +642,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 30 Nov, 6:40am, pool sink</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 30 Nov, 6:40am, puck hits</div>
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
         <div class="row"><span>Vibration<div class="note" id="vibeNote"></div></span><button class="toggle" id="tVibe" aria-label="Vibration"></button></div>
         <div class="row diffrow" style="display:none"><span>Difficulty<div class="note">Easy scores ½ points · Hard scores 2×</div></span>
@@ -2406,6 +2406,7 @@ const Sound = (() => {
       noise(t, { type: 'bandpass', f: 4200, q: 0.8, peak: 0.05 * v, attack: 0.02, decay: 0.38 }); noise(t + 0.05, { type: 'highpass', f: 6500, q: 0.5, peak: 0.025 * v, attack: 0.02, decay: 0.3 });
       tone(t + 0.42, { f: 180, type: 'sine', peak: 0.05 * v, attack: 0.003, decay: 0.06 });
     },
+    puckHit() { if (!ok()) return; let n; do { n = 1 + Math.floor(Math.random() * 3); } while (n === this._phLast); this._phLast = n; if (!playSample('hshot' + n, 0, 0.4, 1)) this.iceSlide(); },   // (30 Nov) putting a puck down: one of Mark's stick hits
     slapshot(lines = 1) {   // (30 Nov) a row of pucks: crack of the stick, then a soft goal horn
       if (!ok()) return; const t = ac.currentTime;
       { let n; do { n = 1 + Math.floor(Math.random() * 3); } while (n === this._hsLast); this._hsLast = n; if (!playSample('hshot' + n, 0, 0.6, 1)) {   // (30 Nov) Mark's real hockey shots (his picks: the 2nd, 3rd and 4th)
@@ -8575,7 +8576,7 @@ function playResult(res, pointerGesture) {
   if (skin().wheel) { res.piece.shape.cells.forEach(([x, y]) => { const i = Logic.idx(res.gx + x, res.gy + y); WHEEL_ANG.set(i, Math.random() * Math.PI * 2); POPT.set(i, now); }); Sound.wheelSpin(); }   // (28 Nov) spin!
   if (skin().soap) { res.piece.shape.cells.forEach(([x, y], k) => POPT.set(Logic.idx(res.gx + x, res.gy + y), now + k * 50)); Sound.soapLand(res.piece.shape.cells.length); }   // (28 Nov) soap bubbles settle with a wobble
   if (skin().balloon) { res.piece.shape.cells.forEach(([x, y], k) => POPT.set(Logic.idx(res.gx + x, res.gy + y), now + k * 40)); Sound.balloonLand(res.piece.shape.cells.length); }
-  if (skin().hockey) { window._puckDir = Math.random() < 0.5 ? -1 : 1; res.piece.shape.cells.forEach(([x, y], k) => POPT.set(Logic.idx(res.gx + x, res.gy + y), now + k * 25)); Sound.iceSlide(); }   // (30 Nov) pucks glide in across the ice
+  if (skin().hockey) { window._puckDir = Math.random() < 0.5 ? -1 : 1; res.piece.shape.cells.forEach(([x, y], k) => POPT.set(Logic.idx(res.gx + x, res.gy + y), now + k * 25)); if (!res.lines) Sound.puckHit(); }   // (30 Nov) the stick hits the puck (a row has its own slapshot)   // (30 Nov) pucks glide in across the ice
   if (skin().pool) { PoolBreak.skip(); Sound.ballClick(0.8); }   // (30 Nov) one clean click per piece   // (28 Nov) balloons bounce in on their strings
   if (skin().vinyl) { res.piece.shape.cells.forEach(([x, y], k) => POPT.set(Logic.idx(res.gx + x, res.gy + y), now + 40 + k * 60)); Sound.crackle(); }   // (27 Nov) the needle drops and the record crackles
   if (skin().singer) res.piece.shape.cells.forEach(([x, y], k) => POPT.set(Logic.idx(res.gx + x, res.gy + y), now + 60 + k * 50));   // (27 Nov) the mouths close as they land
