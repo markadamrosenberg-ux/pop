@@ -642,7 +642,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 30 Nov, 6:20am, softer cuties</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 30 Nov, 6:45am, hockey and pool</div>
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
         <div class="row"><span>Vibration<div class="note" id="vibeNote"></div></span><button class="toggle" id="tVibe" aria-label="Vibration"></button></div>
         <div class="row diffrow" style="display:none"><span>Difficulty<div class="note">Easy scores ½ points · Hard scores 2×</div></span>
@@ -2401,6 +2401,27 @@ const Sound = (() => {
       }
       for (let k = 0; k < Math.min(14, n * 3); k++) noise(t + 0.08 + k * 0.045 + R(0, 0.03), { type: 'bandpass', f: R(700, 1500), q: 1.5, peak: R(0.03, 0.05), attack: 0.002, decay: R(0.02, 0.04), pan: R(-0.5, 0.5) });
     },
+    iceSlide(v = 1) {   // (30 Nov) a puck gliding on ice: a soft hiss that slows, and a little settle
+      if (!ok()) return; const t = ac.currentTime;
+      noise(t, { type: 'bandpass', f: 4200, q: 0.8, peak: 0.05 * v, attack: 0.02, decay: 0.38 }); noise(t + 0.05, { type: 'highpass', f: 6500, q: 0.5, peak: 0.025 * v, attack: 0.02, decay: 0.3 });
+      tone(t + 0.42, { f: 180, type: 'sine', peak: 0.05 * v, attack: 0.003, decay: 0.06 });
+    },
+    slapshot(lines = 1) {   // (30 Nov) a row of pucks: crack of the stick, then a soft goal horn
+      if (!ok()) return; const t = ac.currentTime;
+      noise(t, { type: 'bandpass', f: 1600, q: 0.9, peak: 0.22, attack: 0.001, decay: 0.05 }); tone(t, { f: 160, f2: 70, type: 'sine', peak: 0.2, attack: 0.002, decay: 0.12 });
+      [[0.25, 1.1]].forEach(([at, len]) => { [233, 277, 349].forEach(f => { tone(t + at, { f, type: 'sawtooth', peak: 0.018, attack: 0.05, decay: len }); }); });
+    },
+    ballClick(v = 1) {   // (30 Nov) one pool ball hitting another: a clean, bright click
+      if (!ok()) return; const t = ac.currentTime; if (t - (this._bc || 0) < 0.035) return; this._bc = t;
+      tone(t, { f: R(2400, 3000), type: 'sine', peak: 0.13 * v, attack: 0.001, decay: 0.045 }); tone(t, { f: R(5200, 6000), type: 'sine', peak: 0.04 * v, attack: 0.001, decay: 0.02 });
+      noise(t, { type: 'highpass', f: 3000, q: 0.7, peak: 0.05 * v, attack: 0.001, decay: 0.012 });
+    },
+    pocket() {   // (30 Nov) a ball dropping into a pocket: a soft wooden clunk
+      if (!ok()) return; const t = ac.currentTime; if (t - (this._pk || 0) < 0.09) return; this._pk = t;
+      tone(t, { f: 210, f2: 140, type: 'sine', peak: 0.12, attack: 0.003, decay: 0.12 }); noise(t, { type: 'lowpass', f: 700, q: 0.8, peak: 0.05, attack: 0.002, decay: 0.08 });
+    },
+    breakShot() { if (!ok()) return; const t = ac.currentTime; this.ballClick(1.6); noise(t, { type: 'bandpass', f: 2400, q: 0.7, peak: 0.12, attack: 0.001, decay: 0.08 }); },
+    ballRollSnd() { if (!ok()) return; const t = ac.currentTime; noise(t, { type: 'lowpass', f: 500, q: 0.6, peak: 0.06, attack: 0.03, decay: 0.3 }); },
     munch(pan = 0) {   // (29 Nov) a crunchy little bite: crust crackle and a soft chomp
       if (!ok()) return; const t = ac.currentTime, k = R(0.9, 1.15);
       if (t - (this._mnAt || 0) < 0.12) return; this._mnAt = t;   // (30 Nov) two or more rows at once: bites that land together share one munch, so it never gets louder
@@ -2601,6 +2622,8 @@ const Sound = (() => {
     squish(pan = 0) {
       if (!ok()) return; const t = ac.currentTime;
       if (typeof skin === "function" && skin().rasp) { this.raspSing(pan); return; }   // (29 Nov) Juicy Berries sing when squeezed
+      if (typeof skin === "function" && skin().hockey) { this.iceSlide(0.5); return; }   // (30 Nov) a puck spins with a little skid
+      if (typeof skin === "function" && skin().pool) { this.ballRollSnd(); return; }   // (30 Nov) a ball spins on the felt
       if (typeof skin === "function" && skin().dandelion) { this.puff(1.5); return; }   // (29 Nov) dandelions: just a soft breath as the seeds blow
       if (typeof skin === 'function' && skin().singer) { this.sing(window._sqCol | 0, pan, window._sqIdx); return; }   // (28 Nov) singers first, before the double-tap guard, so two fingers at once make a chord
       if (t - (this._sq || 0) < 0.06) return; this._sq = t;
@@ -3633,6 +3656,20 @@ const NEW_SKINS = [
     draw(ctx, s, c, i) { drawRecord(ctx, s * 0.5, c, i, 0); },
     anim(ctx, s, c, i, t, seed) { if (HAND) return; const r = s * 0.5, arm = RECORD_ARM == null ? 1 : RECORD_ARM; drawRecordLabel(ctx, r, c, i, arm >= 1 ? t * 3.5 + seed : 0); drawTonearm(ctx, r, arm); },
   },
+  { name: 'Ice Hockey', hockey: true, quietClear: true, dry: true, squish: 0.4, colours: ['#e03a3a', '#2f6fe0', '#f2c230', '#2fb36a', '#9a5cf0', '#f07a2a'],   // (30 Nov)
+    theme: { bgEdge: '#04101e', glow: ['#16304e', '#0a1a2e', '#040a14'], glowAlpha: 1, blobs: [], pool: 0,
+      cellTop: 'rgba(120,170,210,0.16)', cellBot: 'rgba(120,170,210,0.24)', cellStroke: 'rgba(90,140,190,0.35)',
+      boardFill: 'rgba(226,240,250,0.95)', border: '#c8263a', ink: 'rgba(20,40,70,0.7)', ballShadow: 0 },
+    draw(ctx, s, c, i) { drawPuck(ctx, s * 0.47, c, 0); },
+    anim(ctx, s, c, i, t, seed) { const o = mouthOpen(); if (o > 0.02) drawPuck(ctx, s * 0.47, c, t * 18 * o); },
+  },
+  { name: 'Pool Table', pool: true, quietClear: true, dry: true, squish: 0.4, fixedColours: true, colours: ['#f2c200', '#1e4fd0', '#d42a2a', '#6b2c93', '#f07a10', '#178a3e', '#7c1c1c'],   // (30 Nov)
+    theme: { bgEdge: '#120a04', glow: ['#3a2412', '#1e1208', '#0a0603'], glowAlpha: 1, blobs: [], pool: 0,
+      cellTop: 'rgba(0,0,0,0.07)', cellBot: 'rgba(0,0,0,0.12)', cellStroke: 'rgba(0,40,15,0.35)',
+      boardFill: 'rgba(22,118,58,0.97)', border: '#7a4a22', ink: 'rgba(230,255,235,0.75)', ballShadow: 0 },
+    draw(ctx, s, c, i) { drawPoolBall(ctx, s * 0.46, POOL_NUMS[i % POOL_NUMS.length], 0); },
+    anim(ctx, s, c, i, t, seed) { const o = mouthOpen(); if (o > 0.02) drawPoolBall(ctx, s * 0.46, POOL_NUMS[i % POOL_NUMS.length], t * 14 * o); },
+  },
   { name: 'Singers', singer: true, quietClear: true, squish: 0.4, fixedColours: true, colours: ['#ff7aa8', '#5fb8ff', '#7fd86a', '#ffcf3f', '#b48cff'],
     // (27 Nov) a smooth round face of just a mouth: open in your hand, it closes when it lands; press one and it opens and sings its note
     draw(ctx, s, c, i) { drawMouth(ctx, s * 0.47, 0, 0, i, c); },
@@ -4412,7 +4449,7 @@ function newGame() {
   // looks you haven't seen yet come first, so every game can show you something new (Mark, 25 Nov)
   if (typeof Library !== 'undefined') state.skinOrder = state.skinOrder.filter(i => !Library.has(i)).concat(state.skinOrder.filter(i => Library.has(i)));
   if (state.tutorial || navigator.webdriver) { state.skinOrder.splice(state.skinOrder.indexOf(0), 1); state.skinOrder.unshift(0); }
-  for (const fl of ['popcorn', 'hatch', 'morph', 'bloom', 'dandelion', 'lights', 'eye', 'ladybug', 'drum', 'fish', 'singer', 'vinyl', 'balloon', 'pizza', 'soap', 'candle', 'blueberry', 'wheel', 'slot']) { const pc = SKINS.findIndex(k => k[fl]); if (pc >= 0) { state.skinOrder = state.skinOrder.filter(i => i !== pc); state.skinOrder.unshift(pc); } }   // TEST PAGE: start on Butterflies, Chicks, Flowers, Popcorn
+  for (const fl of ['popcorn', 'hatch', 'morph', 'bloom', 'dandelion', 'lights', 'eye', 'ladybug', 'drum', 'fish', 'singer', 'vinyl', 'balloon', 'pizza', 'soap', 'candle', 'blueberry', 'wheel', 'slot', 'hockey', 'pool']) { const pc = SKINS.findIndex(k => k[fl]); if (pc >= 0) { state.skinOrder = state.skinOrder.filter(i => i !== pc); state.skinOrder.unshift(pc); } }   // TEST PAGE: start on Butterflies, Chicks, Flowers, Popcorn
   state.skin = state.skinOrder[0]; if (typeof Library !== 'undefined') Library.see(state.skin); applyPalette();
   if (state.tutorial) {
     Store.set('tutNext', false);
@@ -5616,6 +5653,94 @@ function crumbBurst(x, y) { const now = performance.now(); for (let k = 0; k < 1
   CRUMBS.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - L.c * 1.2, t0: now, life: 600 + Math.random() * 400, r: L.c * (0.025 + Math.random() * 0.035), col: ['#e8b25a', '#d9893a', '#f4d27a', '#c8452f'][k % 4] }); } }
 function drawCrumbs(now, dt) { for (let i = CRUMBS.length - 1; i >= 0; i--) { const q = CRUMBS[i], u = (now - q.t0) / q.life; if (u >= 1) { CRUMBS.splice(i, 1); continue; }
   q.vy += L.c * 6 * dt / 1000; q.x += q.vx * dt / 1000; q.y += q.vy * dt / 1000; ctx.globalAlpha = 1 - u; ctx.fillStyle = q.col; ctx.beginPath(); ctx.arc(q.x, q.y, q.r, 0, Math.PI * 2); ctx.fill(); } ctx.globalAlpha = 1; }
+// (30 Nov) ICE HOCKEY: black rubber pucks on an ice rink. They glide in across the ice and settle where you drop them;
+// squeeze one and it spins on the spot; a row is a slapshot and the pucks fly off the rink.
+function drawPuck(x, r, col, spin = 0) {
+  const w = r * 0.92, h = r * 0.5, top = -r * 0.16, depth = r * 0.34;
+  x.fillStyle = 'rgba(0,30,60,0.22)'; x.beginPath(); x.ellipse(r * 0.05, top + depth + h * 0.35, w * 1.02, h * 0.75, 0, 0, Math.PI * 2); x.fill();   // shadow on the ice
+  const sg = x.createLinearGradient(-w, 0, w, 0); sg.addColorStop(0, '#050506'); sg.addColorStop(0.35, '#2a2b30'); sg.addColorStop(0.6, '#111114'); sg.addColorStop(1, '#030304');
+  x.fillStyle = sg; x.beginPath(); x.ellipse(0, top + depth, w, h, 0, 0, Math.PI); x.lineTo(-w, top); x.ellipse(0, top, w, h, 0, Math.PI, 0, true); x.closePath(); x.fill();   // the side
+  x.strokeStyle = 'rgba(255,255,255,0.12)'; x.lineWidth = r * 0.03; for (let k = 1; k <= 3; k++) { x.beginPath(); x.ellipse(0, top + depth * k / 4, w, h, 0, 0.15, Math.PI - 0.15); x.stroke(); }   // grip ridges
+  const tg = x.createRadialGradient(-w * 0.3, top - h * 0.3, r * 0.05, 0, top, w); tg.addColorStop(0, '#3c3d44'); tg.addColorStop(1, '#0b0b0d');
+  x.fillStyle = tg; x.beginPath(); x.ellipse(0, top, w, h, 0, 0, Math.PI * 2); x.fill();   // the top face
+  x.save(); x.translate(0, top); x.scale(1, h / w); x.rotate(spin);
+  x.strokeStyle = col; x.lineWidth = r * 0.07; x.beginPath(); x.arc(0, 0, w * 0.6, 0, Math.PI * 2); x.stroke();   // a team ring in the piece's colour
+  x.fillStyle = col; x.beginPath(); x.moveTo(0, -w * 0.38); x.lineTo(w * 0.12, -w * 0.08); x.lineTo(w * 0.38, -w * 0.06); x.lineTo(w * 0.16, w * 0.1); x.lineTo(w * 0.24, w * 0.36); x.lineTo(0, w * 0.2); x.lineTo(-w * 0.24, w * 0.36); x.lineTo(-w * 0.16, w * 0.1); x.lineTo(-w * 0.38, -w * 0.06); x.lineTo(-w * 0.12, -w * 0.08); x.closePath(); x.fill();   // a star logo, so you can see it spin
+  x.restore();
+  x.fillStyle = 'rgba(255,255,255,0.22)'; x.beginPath(); x.ellipse(-w * 0.35, top - h * 0.35, w * 0.32, h * 0.16, -0.2, 0, Math.PI * 2); x.fill();   // a shine
+}
+const FLYERS2 = [];   // pucks flying off the rink, pool balls rolling to the pockets
+function puckFly(x, y, col, gx) { const dir = gx < N / 2 ? -1 : 1; FLYERS2.push({ k: 'puck', x, y, vx: dir * L.c * (9 + Math.random() * 4), vy: -L.c * (1 + Math.random() * 2), col, t0: performance.now(), life: 700, spin: 0 }); }
+function ballRoll(x, y, num, gx, gy) {   // the nearest pocket: corners and the middle of each long side
+  const bx0 = L.ix, by0 = L.iy, W = N * L.c, P = [[bx0, by0], [bx0 + W, by0], [bx0, by0 + W / 2], [bx0 + W, by0 + W / 2], [bx0, by0 + W], [bx0 + W, by0 + W]];
+  let best = P[0], bd = 1e9; P.forEach(q => { const d = Math.hypot(q[0] - x, q[1] - y); if (d < bd) { bd = d; best = q; } });
+  FLYERS2.push({ k: 'ball', x0: x, y0: y, x1: best[0], y1: best[1], num, t0: performance.now(), life: 380 + bd / L.c * 70, sunk: false });
+}
+function drawFlyers2(now) {
+  for (let i = FLYERS2.length - 1; i >= 0; i--) { const f = FLYERS2[i], u = (now - f.t0) / f.life; if (u >= 1) { if (f.k === 'ball' && !f.sunk) { f.sunk = true; Sound.pocket(); } FLYERS2.splice(i, 1); continue; }
+    ctx.save();
+    if (f.k === 'puck') { const tt = (now - f.t0) / 1000; ctx.translate(f.x + f.vx * tt, f.y + f.vy * tt + L.c * 3 * tt * tt); ctx.globalAlpha = 1 - u * u; drawPuck(ctx, L.c * 0.46, f.col, tt * 14); }
+    else { const e = u * u * (3 - 2 * u), x = f.x0 + (f.x1 - f.x0) * e, y = f.y0 + (f.y1 - f.y0) * e, sc = u > 0.8 ? 1 - (u - 0.8) / 0.2 * 0.7 : 1;
+      ctx.translate(x, y); ctx.scale(sc, sc); drawPoolBall(ctx, L.c * 0.46, f.num, u * 9); }
+    ctx.restore(); }
+}
+
+// (30 Nov) POOL TABLE: numbered pool balls on green felt. Each piece lands with a single ball click; a row rolls into the pockets;
+// and the first time a frame starts, the balls are racked: tap the white ball to break.
+const POOL_NUMS = [1, 10, 3, 12, 5, 14, 7], POOL_COLS = ['#f2c200', '#1e4fd0', '#d42a2a', '#6b2c93', '#f07a10', '#178a3e', '#7c1c1c'];
+function drawPoolBall(x, r, num, roll = 0) {
+  const n = num | 0, base = n > 8 ? n - 8 : n, col = n === 0 ? '#f6f3ea' : n === 8 ? '#141414' : POOL_COLS[(base - 1) % 7], stripe = n > 8;
+  x.fillStyle = 'rgba(0,30,10,0.35)'; x.beginPath(); x.ellipse(r * 0.12, r * 0.85, r * 0.8, r * 0.22, 0, 0, Math.PI * 2); x.fill();
+  x.save(); x.beginPath(); x.arc(0, 0, r, 0, Math.PI * 2); x.clip();
+  x.fillStyle = stripe ? '#f6f3ea' : col; x.fillRect(-r, -r, r * 2, r * 2);
+  if (stripe) { x.fillStyle = col; x.fillRect(-r, -r * 0.5, r * 2, r); }
+  if (n !== 0) { const ox = Math.sin(roll) * r * 0.35; x.fillStyle = '#ffffff'; x.beginPath(); x.ellipse(ox, -r * 0.05, r * 0.38 * Math.max(0.3, Math.cos(roll * 0.5) ** 2 * 0.6 + 0.4), r * 0.38, 0, 0, Math.PI * 2); x.fill();
+    x.fillStyle = '#111'; x.font = `800 ${Math.round(r * 0.52)}px Arial, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(n), ox, -r * 0.02); }
+  const g = x.createRadialGradient(-r * 0.35, -r * 0.4, r * 0.05, 0, 0, r * 1.1); g.addColorStop(0, 'rgba(255,255,255,0.55)'); g.addColorStop(0.3, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(0,0,0,0.45)');
+  x.fillStyle = g; x.fillRect(-r, -r, r * 2, r * 2); x.restore();
+  x.fillStyle = 'rgba(255,255,255,0.85)'; x.beginPath(); x.ellipse(-r * 0.36, -r * 0.48, r * 0.17, r * 0.09, -0.6, 0, Math.PI * 2); x.fill();
+}
+// the break: a rack of 15 and the white ball; tap the board to break, and they scatter, bounce off the cushions and drop into the pockets
+const PoolBreak = (() => {
+  let st = null, doneKey = -1;
+  const key = () => (typeof gFrame === 'function' ? gFrame() : 0);
+  function waiting() { return st && st.phase === 'wait'; }
+  function check() {   // called every frame: rack up at the start of a fresh, empty frame in the pool look
+    if (!skin().pool || settings.reduced) { st = null; return; }
+    if (st || doneKey === key()) return;
+    if (state.grid.some(Boolean) || state.over) { doneKey = key(); return; }
+    const W = N * L.c, cxx = L.ix + W * 0.55, cyy = L.iy + W / 2, rr = L.c * 0.36, balls = [];
+    const order = [1, 9, 2, 10, 8, 3, 11, 4, 12, 5, 13, 6, 14, 7, 15]; let k = 0;
+    for (let row = 0; row < 5; row++) for (let j = 0; j <= row; j++) balls.push({ x: cxx + row * rr * 1.75, y: cyy + (j - row / 2) * rr * 2.02, vx: 0, vy: 0, n: order[k++], on: true, roll: 0 });
+    balls.push({ x: L.ix + W * 0.2, y: cyy, vx: 0, vy: 0, n: 0, on: true, roll: 0, cue: true });
+    st = { phase: 'wait', balls, rr, t0: performance.now() };
+  }
+  function go() { if (!waiting()) return; const cue = st.balls.find(b => b.cue); cue.vx = L.c * 34; cue.vy = (Math.random() - 0.5) * L.c * 1.5; st.phase = 'run'; st.t0 = performance.now(); Sound.breakShot(); }
+  function skip() { if (st) { st = null; doneKey = key(); } }
+  function draw(now, dt) {
+    if (!st) return; const d = Math.min(0.033, dt / 1000), W = N * L.c, x0 = L.ix, y0 = L.iy, rr = st.rr;
+    const P = [[x0, y0], [x0 + W, y0], [x0, y0 + W / 2], [x0 + W, y0 + W / 2], [x0, y0 + W], [x0 + W, y0 + W]];
+    if (st.phase === 'run') {
+      const age = (now - st.t0) / 1000;
+      for (let step = 0; step < 3; step++) { const h = d / 3;
+        st.balls.forEach(b => { if (!b.on) return; b.x += b.vx * h; b.y += b.vy * h; const fr = Math.pow(age > 1.4 ? 0.2 : 0.55, h); b.vx *= fr; b.vy *= fr; b.roll += Math.hypot(b.vx, b.vy) * h / rr;
+          if (age > 1.2) { let q = P[0], bd = 1e9; P.forEach(pp => { const dd = Math.hypot(pp[0] - b.x, pp[1] - b.y); if (dd < bd) { bd = dd; q = pp; } }); b.vx += (q[0] - b.x) * h * 9; b.vy += (q[1] - b.y) * h * 9; }   // later on, everything finds a pocket
+          if (b.x < x0 + rr) { b.x = x0 + rr; b.vx = Math.abs(b.vx) * 0.8; } if (b.x > x0 + W - rr) { b.x = x0 + W - rr; b.vx = -Math.abs(b.vx) * 0.8; }
+          if (b.y < y0 + rr) { b.y = y0 + rr; b.vy = Math.abs(b.vy) * 0.8; } if (b.y > y0 + W - rr) { b.y = y0 + W - rr; b.vy = -Math.abs(b.vy) * 0.8; }
+          if (P.some(pp => Math.hypot(pp[0] - b.x, pp[1] - b.y) < rr * 1.5)) { b.on = false; Sound.pocket(); } });
+        const on = st.balls.filter(b => b.on);
+        for (let i = 0; i < on.length; i++) for (let j = i + 1; j < on.length; j++) { const a = on[i], b = on[j], dx = b.x - a.x, dy = b.y - a.y, dd = Math.hypot(dx, dy);
+          if (dd > 0 && dd < rr * 2) { const nx = dx / dd, ny = dy / dd, rel = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny, ov = (rr * 2 - dd) / 2;
+            a.x -= nx * ov; a.y -= ny * ov; b.x += nx * ov; b.y += ny * ov;
+            if (rel > 0) { a.vx -= rel * nx; a.vy -= rel * ny; b.vx += rel * nx; b.vy += rel * ny; if (rel > L.c * 2) Sound.ballClick(Math.min(1, rel / (L.c * 20))); } } } }
+      if (!st.balls.some(b => b.on) || age > 4.5) { st = null; doneKey = key(); return; }
+    }
+    st.balls.forEach(b => { if (!b.on) return; ctx.save(); ctx.translate(b.x, b.y); drawPoolBall(ctx, rr, b.n, b.roll); ctx.restore(); });
+    if (st.phase === 'wait') { const a = 0.55 + 0.45 * Math.sin(now / 260); ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = '#ffffff'; ctx.font = `800 ${Math.round(L.c * 0.36)}px "Fredoka", Arial, sans-serif`; ctx.textAlign = 'center';
+      ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 6; ctx.fillText('TAP THE WHITE BALL TO BREAK', L.ix + W / 2, L.iy + W * 0.2); ctx.restore(); }
+  }
+  return { check, waiting, go, skip, draw, active: () => !!st };
+})();
 function releaseSlices(skinIdx, colour, x, y, delay) {   // (28 Nov) the slices pull apart slowly, so you can watch the cheese stretch between them
   const now = performance.now(), k = Math.floor(Math.random() * 6), a0 = k / 6 * Math.PI * 2 + 0.26;   // (28 Nov) just one slice pulls out; the rest of the pizza stays, then fades
   SLICES.push({ one: true, skinIdx, colour, x, y, a0, a1: a0 + Math.PI / 3, dir: a0 + Math.PI / 6, t0: now + delay, spin: (Math.random() - 0.5) * 1.2, life: 2300 });
@@ -8295,7 +8420,7 @@ const Quip = (() => {
     fart: ['EXCUSE YOU!', 'EX-SQUEEZE ME!', 'WHO DID THAT?', 'BETTER OUT!', 'BLAME THE DOG!', 'PARDON ME!', 'OOPS!'],
   };
   // (29 Nov) remarks that suit the look you're playing: about 7 times in 10 a look with its own lines uses them instead of the general ones
-  const THEMED = {"Pizza": ["GREAT SLICE!", "MEDIUM SUPREME!", "ONE SLICE OR TWO?", "EXTRA CHILLI!", "GET IT WHILE IT'S HOT!", "EXTRA CHEESE!", "HOT OUT THE OVEN!"], "Golf Balls": ["GREAT SWING!", "GREAT SHOT!", "WHACK!", "SMASHED IT!", "BEAUTIFUL SHOT!", "FORE!", "HOLE IN ONE!", "WATCH OUT, INCOMING!"], "Baseballs": ["GREAT SWING!", "CRACKED IT!", "SMASHED IT!", "OUT OF THE PARK!", "INCOMING!", "HOME RUN!", "BATTER UP!"], "Tennis Balls": ["ACE!", "GREAT RALLY!", "GAME, SET, MATCH!", "WHAT A SERVE!", "LOVE IT!", "SMASH!"], "Cricket Balls": ["HOWZAT!", "IT'S A SIX!", "OUT OF THE GROUND!", "GREAT KNOCK!", "BOUNDARY!", "CRACKING SHOT!"], "Basketballs": ["SWISH!", "SLAM DUNK!", "NOTHING BUT NET!", "BUZZER BEATER!", "FROM DOWNTOWN!"], "Bowling Balls": ["STRIKE!", "SPARE!", "TURKEY!", "RIGHT DOWN THE LANE!", "PINS EVERYWHERE!"], "Ping-Pong Balls": ["PING PONG!", "GREAT RALLY!", "SPIN SHOT!", "TOP SPIN!", "SMASH!"], "Pokies": ["JACKPOT!", "CHA-CHING!", "BIG WINNER!", "CASH IN!", "LUCKY SPIN!", "HIT THE BIG ONE!"], "Chocolate Wheels": ["ROUND AND ROUND!", "WINNER WINNER!", "SPIN TO WIN!", "LUCKY NUMBER!", "PRIZE TIME!"], "Candles": ["MAKE A WISH!", "BLOW THEM OUT!", "LIGHT IT UP!", "HAPPY BIRTHDAY!", "GLOWING!"], "Balloons": ["UP, UP AND AWAY!", "PARTY TIME!", "POP GOES THE BALLOON!", "FLOATING!", "LET THEM GO!"], "Records": ["DROP THE NEEDLE!", "SPIN IT!", "FAVOURITE TRACK!", "TURN IT UP!", "ON REPEAT!", "GREATEST HITS!"], "Singers": ["ENCORE!", "BRAVO!", "HIT THE HIGH NOTE!", "SING IT!", "WHAT A VOICE!", "STANDING OVATION!"], "Fishbowls": ["JUST KEEP SWIMMING!", "SPLASH!", "FISHY BUSINESS!", "MAKING WAVES!", "BIG FISH!"], "Blueberries": ["BERRY GOOD!", "JUICY!", "SQUEEZE IT!", "BLUE-TIFUL!", "BERRY NICE!"], "Popcorn": ["POP POP POP!", "MOVIE NIGHT!", "EXTRA BUTTER!", "POPPING OFF!", "CORNY!"], "Eggs": ["EGG-CELLENT!", "CHEEP CHEEP!", "CRACKING!", "HATCHED IT!", "EGG-STRA!"], "Ladybugs": ["FLY AWAY HOME!", "BUZZING!", "LUCKY SPOTS!", "CUTE AS A BUG!"], "Butterflies": ["FLUTTER BY!", "SPREAD YOUR WINGS!", "BEAUTIFUL!", "TAKE FLIGHT!"], "Flowers": ["IN FULL BLOOM!", "BLOOMING LOVELY!", "FLOWER POWER!", "SMELL THE ROSES!"], "Dandelions": ["MAKE A WISH!", "BLOW!", "WHOOSH!", "GONE WITH THE WIND!"], "Festoon Lights": ["LIGHT IT UP!", "SHINE BRIGHT!", "GLOWING!", "LIGHTS ON!", "PARTY LIGHTS!"], "Pop Drums": ["NICE GROOVE!", "KEEPING THE BEAT!", "OUT OF TIME!", "IT'S GOT A BACKBEAT!", "BA DUM TSS!", "DRUM ROLL!", "ROCK ON!"], "Cuties": ["SO CUTE!", "AWWW!", "TOO CUTE!", "CUTIE PIE!", "ADORABLE!"], "Eyeballs": ["EYE SEE YOU!", "EYE-CONIC!", "KEEP AN EYE OUT!", "WINK WINK!"], "Cupcakes": ["SWEET!", "ICING ON TOP!", "TREAT YOURSELF!", "YUM!"], "Donuts": ["DOUGH-LICIOUS!", "SPRINKLES!", "GLAZED!", "HOLE IN ONE!"], "Macarons": ["OOH LA LA!", "TRES BIEN!", "MAGNIFIQUE!", "SWEET!"], "Lollipops": ["SWEET!", "LICK IT!", "SUGAR RUSH!", "YUM!"], "Gummy Drops": ["GUMMY GOOD!", "CHEWY!", "SUGAR RUSH!", "SWEET!"], "Citrus Slices": ["JUICY!", "NICE SQUEEZE!", "SQUEEZE ME, PLEASE ME!", "OUT OF JUICE!", "YOU'RE JUICED!", "ZESTY!", "FRESH SQUEEZED!"], "Diamonds": ["BLING!", "SHINE BRIGHT!", "FLAWLESS!", "PRICELESS!"], "Gold Rush": ["STRUCK GOLD!", "GOLD RUSH!", "RICHES!", "EUREKA!"], "Planets": ["OUT OF THIS WORLD!", "BLAST OFF!", "TO THE STARS!", "COSMIC!"], "Galaxy": ["COSMIC!", "STARDUST!", "OUT OF THIS WORLD!", "SUPERNOVA!"], "Snow Globes": ["LET IT SNOW!", "WINTER WONDER!", "SHAKE IT!", "SNOWED IN!"], "Kitties": ["PURR-FECT!", "MEOW!", "CAT-TASTIC!", "PAWSOME!"], "Disco Balls": ["GROOVY!", "DANCE FLOOR!", "DISCO FEVER!", "BOOGIE!"], "Beach Balls": ["SURF UP!", "BEACH DAY!", "SUN, SAND, POP!", "SPLASH!"], "Juicy Bubbles": ["SPLASH!", "JUICY!", "MAKING A SPLASH!", "DRENCHED!"], "Soap Bubbles": ["SQUEAKY CLEAN!", "BUBBLY!", "BUBBLE TROUBLE!", "SUDS!"], "Emojis": ["LOL!", "OMG!", "NO WAY!", "LEGEND!", "MIC DROP!"], "Faces": ["BIG SMILES!", "HAPPY FACE!", "GRINNING!", "ALL SMILES!"], "Fizzy Bubbles": ["FIZZ!", "BUBBLY!", "POP THE BUBBLY!", "SPARKLING!", "CHEERS!"], "Glass Bubbles": ["CRYSTAL CLEAR!", "GLASS ACT!", "SO SHINY!", "SPARKLING!"], "Glass Marbles": ["LOST YOUR MARBLES!", "KEEPSIES!", "SHOOTER!", "MARBLE-OUS!"], "Happy Jellies": ["JIGGLY!", "WOBBLE WOBBLE!", "JELLY GOOD!", "SO SQUISHY!"], "Liquid Metal": ["SLICK!", "MOLTEN!", "METAL!", "SHINY!", "HEAVY METAL!"], "Neon Rings": ["NEON NIGHTS!", "GLOW UP!", "ELECTRIC!", "LIT!"], "Opals": ["TRUE BLUE!", "AUSSIE GEM!", "RAINBOW FIRE!", "PRECIOUS!"], "_unused": ["BERRY GOOD!", "SING IT!", "JUICY!", "ENCORE!", "BERRY NICE!", "RAZZLE DAZZLE!", "TOO JUICY!"]};
+  const THEMED = {"Pizza": ["GREAT SLICE!", "MEDIUM SUPREME!", "ONE SLICE OR TWO?", "EXTRA CHILLI!", "GET IT WHILE IT'S HOT!", "EXTRA CHEESE!", "HOT OUT THE OVEN!"], "Golf Balls": ["GREAT SWING!", "GREAT SHOT!", "WHACK!", "SMASHED IT!", "BEAUTIFUL SHOT!", "FORE!", "HOLE IN ONE!", "WATCH OUT, INCOMING!"], "Baseballs": ["GREAT SWING!", "CRACKED IT!", "SMASHED IT!", "OUT OF THE PARK!", "INCOMING!", "HOME RUN!", "BATTER UP!"], "Tennis Balls": ["ACE!", "GREAT RALLY!", "GAME, SET, MATCH!", "WHAT A SERVE!", "LOVE IT!", "SMASH!"], "Cricket Balls": ["HOWZAT!", "IT'S A SIX!", "OUT OF THE GROUND!", "GREAT KNOCK!", "BOUNDARY!", "CRACKING SHOT!"], "Basketballs": ["SWISH!", "SLAM DUNK!", "NOTHING BUT NET!", "BUZZER BEATER!", "FROM DOWNTOWN!"], "Bowling Balls": ["STRIKE!", "SPARE!", "TURKEY!", "RIGHT DOWN THE LANE!", "PINS EVERYWHERE!"], "Ping-Pong Balls": ["PING PONG!", "GREAT RALLY!", "SPIN SHOT!", "TOP SPIN!", "SMASH!"], "Pokies": ["JACKPOT!", "CHA-CHING!", "BIG WINNER!", "CASH IN!", "LUCKY SPIN!", "HIT THE BIG ONE!"], "Chocolate Wheels": ["ROUND AND ROUND!", "WINNER WINNER!", "SPIN TO WIN!", "LUCKY NUMBER!", "PRIZE TIME!"], "Candles": ["MAKE A WISH!", "BLOW THEM OUT!", "LIGHT IT UP!", "HAPPY BIRTHDAY!", "GLOWING!"], "Balloons": ["UP, UP AND AWAY!", "PARTY TIME!", "POP GOES THE BALLOON!", "FLOATING!", "LET THEM GO!"], "Records": ["DROP THE NEEDLE!", "SPIN IT!", "FAVOURITE TRACK!", "TURN IT UP!", "ON REPEAT!", "GREATEST HITS!"], "Singers": ["ENCORE!", "BRAVO!", "HIT THE HIGH NOTE!", "SING IT!", "WHAT A VOICE!", "STANDING OVATION!"], "Fishbowls": ["JUST KEEP SWIMMING!", "SPLASH!", "FISHY BUSINESS!", "MAKING WAVES!", "BIG FISH!"], "Blueberries": ["BERRY GOOD!", "JUICY!", "SQUEEZE IT!", "BLUE-TIFUL!", "BERRY NICE!"], "Popcorn": ["POP POP POP!", "MOVIE NIGHT!", "EXTRA BUTTER!", "POPPING OFF!", "CORNY!"], "Eggs": ["EGG-CELLENT!", "CHEEP CHEEP!", "CRACKING!", "HATCHED IT!", "EGG-STRA!"], "Ladybugs": ["FLY AWAY HOME!", "BUZZING!", "LUCKY SPOTS!", "CUTE AS A BUG!"], "Butterflies": ["FLUTTER BY!", "SPREAD YOUR WINGS!", "BEAUTIFUL!", "TAKE FLIGHT!"], "Flowers": ["IN FULL BLOOM!", "BLOOMING LOVELY!", "FLOWER POWER!", "SMELL THE ROSES!"], "Dandelions": ["MAKE A WISH!", "BLOW!", "WHOOSH!", "GONE WITH THE WIND!"], "Festoon Lights": ["LIGHT IT UP!", "SHINE BRIGHT!", "GLOWING!", "LIGHTS ON!", "PARTY LIGHTS!"], "Pop Drums": ["NICE GROOVE!", "KEEPING THE BEAT!", "OUT OF TIME!", "IT'S GOT A BACKBEAT!", "BA DUM TSS!", "DRUM ROLL!", "ROCK ON!"], "Cuties": ["SO CUTE!", "AWWW!", "TOO CUTE!", "CUTIE PIE!", "ADORABLE!"], "Eyeballs": ["EYE SEE YOU!", "EYE-CONIC!", "KEEP AN EYE OUT!", "WINK WINK!"], "Cupcakes": ["SWEET!", "ICING ON TOP!", "TREAT YOURSELF!", "YUM!"], "Donuts": ["DOUGH-LICIOUS!", "SPRINKLES!", "GLAZED!", "HOLE IN ONE!"], "Macarons": ["OOH LA LA!", "TRES BIEN!", "MAGNIFIQUE!", "SWEET!"], "Lollipops": ["SWEET!", "LICK IT!", "SUGAR RUSH!", "YUM!"], "Gummy Drops": ["GUMMY GOOD!", "CHEWY!", "SUGAR RUSH!", "SWEET!"], "Citrus Slices": ["JUICY!", "NICE SQUEEZE!", "SQUEEZE ME, PLEASE ME!", "OUT OF JUICE!", "YOU'RE JUICED!", "ZESTY!", "FRESH SQUEEZED!"], "Diamonds": ["BLING!", "SHINE BRIGHT!", "FLAWLESS!", "PRICELESS!"], "Gold Rush": ["STRUCK GOLD!", "GOLD RUSH!", "RICHES!", "EUREKA!"], "Planets": ["OUT OF THIS WORLD!", "BLAST OFF!", "TO THE STARS!", "COSMIC!"], "Galaxy": ["COSMIC!", "STARDUST!", "OUT OF THIS WORLD!", "SUPERNOVA!"], "Snow Globes": ["LET IT SNOW!", "WINTER WONDER!", "SHAKE IT!", "SNOWED IN!"], "Kitties": ["PURR-FECT!", "MEOW!", "CAT-TASTIC!", "PAWSOME!"], "Disco Balls": ["GROOVY!", "DANCE FLOOR!", "DISCO FEVER!", "BOOGIE!"], "Beach Balls": ["SURF UP!", "BEACH DAY!", "SUN, SAND, POP!", "SPLASH!"], "Juicy Bubbles": ["SPLASH!", "JUICY!", "MAKING A SPLASH!", "DRENCHED!"], "Soap Bubbles": ["SQUEAKY CLEAN!", "BUBBLY!", "BUBBLE TROUBLE!", "SUDS!"], "Emojis": ["LOL!", "OMG!", "NO WAY!", "LEGEND!", "MIC DROP!"], "Faces": ["BIG SMILES!", "HAPPY FACE!", "GRINNING!", "ALL SMILES!"], "Fizzy Bubbles": ["FIZZ!", "BUBBLY!", "POP THE BUBBLY!", "SPARKLING!", "CHEERS!"], "Glass Bubbles": ["CRYSTAL CLEAR!", "GLASS ACT!", "SO SHINY!", "SPARKLING!"], "Glass Marbles": ["LOST YOUR MARBLES!", "KEEPSIES!", "SHOOTER!", "MARBLE-OUS!"], "Happy Jellies": ["JIGGLY!", "WOBBLE WOBBLE!", "JELLY GOOD!", "SO SQUISHY!"], "Liquid Metal": ["SLICK!", "MOLTEN!", "METAL!", "SHINY!", "HEAVY METAL!"], "Neon Rings": ["NEON NIGHTS!", "GLOW UP!", "ELECTRIC!", "LIT!"], "Opals": ["TRUE BLUE!", "AUSSIE GEM!", "RAINBOW FIRE!", "PRECIOUS!"], "_unused": ["BERRY GOOD!", "SING IT!", "JUICY!", "ENCORE!", "BERRY NICE!", "RAZZLE DAZZLE!", "TOO JUICY!"], "Ice Hockey": ["SLAPSHOT!", "GOAL!", "TOP SHELF!", "HE SHOOTS, HE SCORES!", "ON ICE!", "WHAT A DEKE!", "POWER PLAY!"], "Pool Table": ["NICE BREAK!", "IN THE POCKET!", "RUN THE TABLE!", "CORNER POCKET!", "CLEARANCE!", "CHALK IT UP!", "BEHIND THE EIGHT BALL!"]};
   const STREAK_AT = [4, 7, 10, 14, 18, 23, 28, 34, 40];
   const COOLDOWN_CLEARS = 3, COOLDOWN_MS = 8000;   // at least 3 clears and 8 seconds between remarks
   // ===========================================================================================================================
@@ -8421,7 +8546,9 @@ function playResult(res, pointerGesture) {
   }
   if (skin().wheel) { res.piece.shape.cells.forEach(([x, y]) => { const i = Logic.idx(res.gx + x, res.gy + y); WHEEL_ANG.set(i, Math.random() * Math.PI * 2); POPT.set(i, now); }); Sound.wheelSpin(); }   // (28 Nov) spin!
   if (skin().soap) { res.piece.shape.cells.forEach(([x, y], k) => POPT.set(Logic.idx(res.gx + x, res.gy + y), now + k * 50)); Sound.soapLand(res.piece.shape.cells.length); }   // (28 Nov) soap bubbles settle with a wobble
-  if (skin().balloon) { res.piece.shape.cells.forEach(([x, y], k) => POPT.set(Logic.idx(res.gx + x, res.gy + y), now + k * 40)); Sound.balloonLand(res.piece.shape.cells.length); }   // (28 Nov) balloons bounce in on their strings
+  if (skin().balloon) { res.piece.shape.cells.forEach(([x, y], k) => POPT.set(Logic.idx(res.gx + x, res.gy + y), now + k * 40)); Sound.balloonLand(res.piece.shape.cells.length); }
+  if (skin().hockey) { window._puckDir = Math.random() < 0.5 ? -1 : 1; res.piece.shape.cells.forEach(([x, y], k) => POPT.set(Logic.idx(res.gx + x, res.gy + y), now + k * 25)); Sound.iceSlide(); }   // (30 Nov) pucks glide in across the ice
+  if (skin().pool) { PoolBreak.skip(); Sound.ballClick(0.8); }   // (30 Nov) one clean click per piece   // (28 Nov) balloons bounce in on their strings
   if (skin().vinyl) { res.piece.shape.cells.forEach(([x, y], k) => POPT.set(Logic.idx(res.gx + x, res.gy + y), now + 40 + k * 60)); Sound.crackle(); }   // (27 Nov) the needle drops and the record crackles
   if (skin().singer) res.piece.shape.cells.forEach(([x, y], k) => POPT.set(Logic.idx(res.gx + x, res.gy + y), now + 60 + k * 50));   // (27 Nov) the mouths close as they land
   if (skin().eye) res.piece.shape.cells.forEach(([x, y], k) => POPT.set(Logic.idx(res.gx + x, res.gy + y), now + 120 + k * 90 + Math.random() * 60));   // (27 Nov) each eye wakes up in turn
@@ -8481,7 +8608,7 @@ function playResult(res, pointerGesture) {
     const cells = res.piece.shape.cells;
     const ox = res.gx + cells.reduce((a, c) => a + c[0], 0) / cells.length;
     const oy = res.gy + cells.reduce((a, c) => a + c[1], 0) / cells.length;
-    const stagger = settings.reduced ? 12 : skin().singer ? 150 : skin().pizza ? 230 : T.popStaggerMs;   // (28 Nov) Singers pop one note at a time, like a xylophone run
+    const stagger = settings.reduced ? 12 : skin().singer ? 150 : skin().pizza ? 230 : skin().pool ? 110 : T.popStaggerMs;   // (28 Nov) Singers pop one note at a time, like a xylophone run
     // bigger clears and streaks make bigger splashes; ordinary play stays calm
     const intensity = Math.min(2.4, 1 + (res.lines - 1) * 0.4 + (res.combo - 1) * 0.2 + (res.mysteryPlaced ? 0.5 : 0));
     // Faces: a moment of terror (and a scream) before they burst
@@ -8530,7 +8657,8 @@ function playResult(res, pointerGesture) {
     if (skin().dandelion) { Sound.gust(res.lines); if (!settings.reduced) res.cleared.forEach((c2, k) => setTimeout(() => releaseSeeds(...cellCentre(c2.x, c2.y), 16, 2), 60 + k * 35)); }
     if (skin().ladybug) Sound.bugs(res.cleared.length);
     if (skin().vinyl) Sound.djScratch(0, 0.45);   // (29 Nov) a row of records: one soft scratch, nothing else
-    if (skin().soap || skin().soapy) Sound.soapSquish(0, true);   // (29 Nov) a row sounds like the squish Mark loves, once
+    if (skin().soap || skin().soapy) Sound.soapSquish(0, true);
+    if (skin().hockey) Sound.slapshot(res.lines);   // (30 Nov) one slapshot and a soft goal horn   // (29 Nov) a row sounds like the squish Mark loves, once
     if (skin().rasp) Sound.raspRow();
     if (skin().singer) { const r = Math.random(), perm = [0, 1, 2, 3, 4, 5, 6, 7]; for (let i = 7; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [perm[i], perm[j]] = [perm[j], perm[i]]; }
       window._singRow = r < 0.4 ? i => i : r < 0.7 ? i => 7 - i : i => perm[i % 8]; }   // (28 Nov) each Singers row picks its tune: up the scale, down the scale, or all mixed up
@@ -8637,7 +8765,7 @@ function updateFX(now, dt) {
       else if (sk.drum) drumBurst(x, y, sk.colours[p.colour % sk.colours.length]);   // the tom fill says it all
       else if (sk.lights) { shatterBulb(x, y, sk.colours[p.colour % sk.colours.length]); Sound.bulbPop(((p.gx - 3.5) / 3.5) * 0.6); }
       else if (!sk.dry) spawnSplash(x, y, sk.colours[p.colour % sk.colours.length], p.I || 1, p.dir || 0);   // dry looks (dandelions) make their own effect instead of a splash
-      if (!sk.bounce && sk.hit !== 'pingpong' && sk.hit !== 'tennis' && sk.hit !== 'golf' && !sk.fizz && !sk.pizza && !sk.soapy) Sound.pop(p.rank, p.combo, ((p.gx - 3.5) / 3.5) * 0.65);   // basketballs stay quiet: the boings say it all
+      if (!sk.bounce && sk.hit !== 'pingpong' && sk.hit !== 'tennis' && sk.hit !== 'golf' && !sk.fizz && !sk.pizza && !sk.soapy && !sk.hockey && !sk.pool) Sound.pop(p.rank, p.combo, ((p.gx - 3.5) / 3.5) * 0.65);   // basketballs stay quiet: the boings say it all
       shownTarget += p.share;
     }
   }
@@ -8820,6 +8948,11 @@ function draw(now) {
           drawBubble(state.skin, v - 1, x, y, c * 0.96, 1 + w, 1 - w, 1, gx * 3 + gy * 5, now); continue; }
         POPT.delete(Logic.idx(gx, gy));
       }
+      if (skin().hockey) {
+        if (t < 460) { const u = Math.max(0, t) / 460, e = 1 - Math.pow(1 - u, 3), dx = (1 - e) * (window._puckDir || 1) * c * 1.8, wob = t > 380 ? Math.sin((t - 380) / 80 * Math.PI) * c * 0.02 : 0;
+          ctx.save(); ctx.translate(x + dx + wob, y); drawPuck(ctx, c * 0.96 * 0.47, SKINS[state.skin % SKINS.length].colours[(v - 1) % SKINS[state.skin % SKINS.length].colours.length], (1 - e) * 6); ctx.restore(); continue; }
+        POPT.delete(Logic.idx(gx, gy));
+      }
       if (skin().balloon) {
         if (t < 700) { const u = Math.max(0, t) / 700, dy = t < 0 ? 0 : -Math.sin(u * Math.PI * 2.5) * Math.exp(-u * 3) * c * 0.18;
           drawBubble(state.skin, v - 1, x, y + dy, c * 0.96, 1 + (t > 0 && t < 120 ? 0.06 : 0), 1 - (t > 0 && t < 120 ? 0.06 : 0), 1, gx * 3 + gy * 5, now); continue; }
@@ -8987,6 +9120,11 @@ function draw(now) {
   faceMood = 1;
   for (const p of FX.pops) {
     const [x, y] = cellCentre(p.gx, p.gy);
+    if ((SKINS[p.skin % SKINS.length].hockey || SKINS[p.skin % SKINS.length].pool) && !settings.reduced) {   /* (30 Nov) pucks fly off the rink; pool balls roll to the nearest pocket */
+      const sk2 = SKINS[p.skin % SKINS.length];
+      if (now < p.t0) { ctx.save(); ctx.translate(x, y); if (sk2.hockey) drawPuck(ctx, c * 0.46, sk2.colours[p.colour % sk2.colours.length], 0); else drawPoolBall(ctx, c * 0.46, POOL_NUMS[p.colour % POOL_NUMS.length], 0); ctx.restore(); }
+      else if (!p.cr) { p.cr = 1; if (sk2.hockey) puckFly(x, y, sk2.colours[p.colour % sk2.colours.length], p.gx); else ballRoll(x, y, POOL_NUMS[p.colour % POOL_NUMS.length], p.gx, p.gy); }
+      continue; }
     if (SKINS[p.skin % SKINS.length].pizza && !settings.reduced) {   /* (29 Nov) each pizza gets two bites, munch, munch, then it's gone in a puff of crumbs */
       const left = p.t0 - now;
       if (left > 0) { const bites = left < 100 ? 2 : left < 240 ? 1 : 0;
@@ -9182,7 +9320,7 @@ function draw(now) {
   }
 
   if (SKINS[state.skin % SKINS.length].lights) drawWires(now);
-  { const dtp = Math.min(50, now - petalLast); petalLast = now; if (PETALS.length) drawPetals(now, dtp); if (SPARKS.length) drawSparks(now, dtp); if (DETS.length) drawDets(now); if (FLIERS.length) drawFliers(now, dtp); if (SEEDS.length) drawSeeds(now, dtp); if (SLICES.length) drawSlices(now); if (SHARDS.length) drawShards(now, dtp); if (SMOKE.length) drawSmoke(now); fishJumps(now); drawStain(now); if (WINS.length) drawWins(now); if (SLOTWINS.length) drawSlotWins(now); if (DISCS.length) drawDiscs(now, dtp); if (STREAMS.length) drawStreams(now, dtp); if (SOAPS.length) drawSoaps(now, dtp); if (MONEY.length) drawMoney(now, dtp); if (NOTESP.length) drawNotesP(now, dtp); if (CRUMBS.length) drawCrumbs(now, dtp); }
+  { const dtp = Math.min(50, now - petalLast); petalLast = now; if (PETALS.length) drawPetals(now, dtp); if (SPARKS.length) drawSparks(now, dtp); if (DETS.length) drawDets(now); if (FLIERS.length) drawFliers(now, dtp); if (SEEDS.length) drawSeeds(now, dtp); if (SLICES.length) drawSlices(now); if (SHARDS.length) drawShards(now, dtp); if (SMOKE.length) drawSmoke(now); fishJumps(now); drawStain(now); if (WINS.length) drawWins(now); if (SLOTWINS.length) drawSlotWins(now); if (DISCS.length) drawDiscs(now, dtp); if (STREAMS.length) drawStreams(now, dtp); if (SOAPS.length) drawSoaps(now, dtp); if (MONEY.length) drawMoney(now, dtp); if (NOTESP.length) drawNotesP(now, dtp); if (CRUMBS.length) drawCrumbs(now, dtp); if (FLYERS2.length) drawFlyers2(now); if (skin().pool || PoolBreak.active()) { PoolBreak.check(); PoolBreak.draw(now, dtp); } }
   // dragged piece on top
   const d = Input.dragDraw();
   if (d) {
@@ -9821,6 +9959,7 @@ const Input = (() => {
   }
   function down(e) {
     Sound.unlock();
+    if (PoolBreak.waiting()) { const [px, py] = pos(e); if (px > L.ix && px < L.ix + N * L.c && py > L.iy && py < L.iy + N * L.c) { PoolBreak.go(); return; } }   // (30 Nov) tap the table to break
     if (Celebrate.active()) { Celebrate.skip(); return; }
     if (drag || state.over || UI.modalOpen()) return;
     if (FX.waterfall && performance.now() < FX.waterfall.t0 + FX.waterfall.dur * 0.8) return;
