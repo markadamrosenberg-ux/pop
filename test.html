@@ -642,7 +642,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:11px;opacity:0.45;margin:-4px 0 6px">Test build 29 Nov, 8:15am, less help</div>
+        <div id="buildTag" style="font-size:11px;opacity:0.45;margin:-4px 0 6px">Test build 29 Nov, 9pm, rare stars</div>
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
         <div class="row"><span>Vibration<div class="note" id="vibeNote"></div></span><button class="toggle" id="tVibe" aria-label="Vibration"></button></div>
         <div class="row diffrow" style="display:none"><span>Difficulty<div class="note">Easy scores ½ points · Hard scores 2×</div></span>
@@ -4091,9 +4091,12 @@ function dealGaps() {
 }
 // (29 Nov) all help together (golden bubbles, mystery pieces, Pop Parties, rescues): at most 2 frames in any 10 get any, so games can still be lost
 const HELP_PER = 10, HELP_MAX = 2;
-function helpRoom() { const f = state.boardClears | 0; state.helpFrames = (state.helpFrames || []).filter(x => x > f - HELP_PER && x <= f);
-  return !state.helpFrames.includes(f) && state.helpFrames.length < HELP_MAX; }
-function helpUsed() { const f = state.boardClears | 0; state.helpFrames = state.helpFrames || []; if (!state.helpFrames.includes(f)) state.helpFrames.push(f); }
+// (29 Nov, v2) counted across games, not per game: every frame you play (in any game) moves the count on, so a new game doesn't hand out fresh help
+const gFrame = () => Store.get('gFrame', 0) | 0;
+function helpRoom() { const f = gFrame(), log = (Store.get('helpLog', []) || []).filter(x => x > f - HELP_PER && x <= f); Store.set('helpLog', log);
+  return !log.includes(f) && log.length < HELP_MAX; }
+function helpUsed() { const f = gFrame(), log = Store.get('helpLog', []) || []; if (!log.includes(f)) { log.push(f); Store.set('helpLog', log); } }
+function nextGFrame() { Store.set('gFrame', gFrame() + 1); }
 // Does this frame hide a golden bubble, and on which move?
 function rollGolden() {   // (27 Nov) does this frame get a golden bubble? At random, but never more than twice in any 8 frames in a row
   const G = CONFIG.golden, f = state.boardClears | 0;
@@ -4373,7 +4376,7 @@ function newGame() {
   try { if (typeof Quip !== 'undefined') Quip.reset(); } catch (_) {}   // no repeated lines within a run
   setTimeout(() => flashLook(), 500);
   state.grid = new Array(N * N).fill(0);
-  state.score = 0; state.combo = 0; state.sinceClear = 0; state.over = false; state.boardClears = 0; state.frameLines = 0; state.goldenFrames = []; state.bonusFrame = -1; state.helpFrames = []; rollGolden();
+  state.score = 0; state.combo = 0; state.sinceClear = 0; state.over = false; state.boardClears = 0; state.frameLines = 0; state.goldenFrames = []; state.bonusFrame = -1; state.helpFrames = []; nextGFrame(); rollGolden();
   state.mysteryLines = 0; state.mysteryCount = 0; state.mysteryPending = false; state.mysterySinceFrame = 0; state.rescueGiven = false;
   state.golden = null; state.goldenDone = false; state.goldenDue = false; state.frameMoves = 0; rollGolden();
   state.pid = new Array(N * N).fill(0); state.nextPid = 1; state.repo = 0; state.rescue = false; state.continues = 0; state.tainted = false;
@@ -4535,7 +4538,7 @@ function move(slot, gx, gy, repo = null) {
   const softFrame = false;   // (26 Nov) the look never changes on its own: reaching the line target brings out the golden ball instead
   if (frameDone && !boardEmpty && !frameBubble && !state.golden && state.mysteryPending !== 'frame' && !state.tray.some(p => p && p.mystery && p.frame)) {
     if (CONFIG.golden.enabled && !CONFIG.golden.noSkins.includes(skin().name) && goldenAllowed()) state.goldenDue = true;
-    else { const free = state.tray.findIndex(p => !p); if (free >= 0 && state.tray.some(Boolean)) state.tray[free] = makeMystery(true); else state.mysteryPending = 'frame'; }
+    else if (helpRoom()) { helpUsed(); const free = state.tray.findIndex(p => !p); if (free >= 0 && state.tray.some(Boolean)) state.tray[free] = makeMystery(true); else state.mysteryPending = 'frame'; }   // (29 Nov) no room for help: no free star, the frame goes on
   }
   const waterfall = frameBubble || (W.trigger === 'boardEmpty' && boardEmpty) || (W.trigger === 'lines' && lines >= W.minLines) ||
     (W.trigger === 'either' && (boardEmpty || lines >= W.minLines));
@@ -4584,7 +4587,7 @@ function move(slot, gx, gy, repo = null) {
   const G = CONFIG.golden;
   state.frameMoves = (state.frameMoves | 0) + 1;
   if (softFrame) state.frameMoves = 0;
-  if (waterfall) { state.golden = null; state.frameMoves = 0; state.goldenDone = false; state.goldenDue = false; rollGolden(); }
+  if (waterfall) { state.golden = null; state.frameMoves = 0; state.goldenDone = false; state.goldenDue = false; nextGFrame(); rollGolden(); }
   else if (G.enabled) {
     if (state.golden) {
       if (res.cleared.some(q => Logic.idx(q.x, q.y) === state.golden.i)) {
@@ -4592,7 +4595,7 @@ function move(slot, gx, gy, repo = null) {
         if (free >= 0) state.tray[free] = makeMystery(true); else state.mysteryPending = 'frame';
         golden = { kind: 'won', i: state.golden.i, slot: free }; state.golden = null;
       } else if (!state.grid[state.golden.i] || --state.golden.left <= 0) { golden = { kind: 'lost', i: state.golden.i }; state.golden = null; state.goldenDone = false; if (CONFIG.frames.enabled) state.frameLines = Math.max(0, frameTarget() - 2); }   // it comes back after two more lines
-    } else if (((!state.goldenDone && state.goldenAt && state.frameMoves >= state.goldenAt) || state.goldenDue) && state.bonusFrame !== (state.boardClears | 0) && !G.noSkins.includes(skin().name)) {   // (28 Nov) never in a frame that's already had a bonus
+    } else if (((!state.goldenDone && state.goldenAt && state.frameMoves >= state.goldenAt) || state.goldenDue) && state.bonusFrame !== (state.boardClears | 0) && !G.noSkins.includes(skin().name) && helpRoom()) {   // (28 Nov) never in a frame that's already had a bonus
       const i = pickGolden();
       if (i >= 0) { state.golden = { i, left: G.moves }; state.goldenDone = true; state.goldenDue = false; golden = { kind: 'new', i }; state.goldenHelpOwed = !giveGoldenHelper(); helpUsed(); const fr = state.boardClears | 0; state.goldenFrames = (state.goldenFrames || []).filter(x => x !== fr).concat(fr); }
     }
