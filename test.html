@@ -405,9 +405,11 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 @keyframes hintBob{0%{transform:translateY(0)}100%{transform:translateY(-4px)}}
 /* Squish me: after a quiet spell, one bubble on the board pipes up (Mark, 25 Nov) */
 #squishMe{position:absolute;z-index:6;pointer-events:none;opacity:0;transform:translate(-50%,-100%) scale(.4);transform-origin:50% 100%;
-  background:#fff;color:#c2187a;font-family:'Arial Rounded MT Bold','SF Pro Rounded',ui-rounded,system-ui,sans-serif;font-weight:900;font-size:15px;
-  padding:6px 11px;border-radius:16px;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.35)}
-#squishMe::after{content:'';position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-top-color:#fff;border-bottom:0}
+  background:none;color:#ffe14d;font-family:Fredoka,ui-rounded,'SF Pro Rounded',system-ui,sans-serif;font-weight:700;font-size:22px;letter-spacing:1px;text-transform:uppercase;line-height:1;
+  padding:0 0 14px;white-space:nowrap;rotate:-5deg;
+  text-shadow:2px 0 0 #2a0633,-2px 0 0 #2a0633,0 2px 0 #2a0633,0 -2px 0 #2a0633,2px 2px 0 #2a0633,-2px 2px 0 #2a0633,2px -2px 0 #2a0633,-2px -2px 0 #2a0633,0 4px 0 #2a0633,0 6px 10px rgba(0,0,0,.5),0 0 16px rgba(255,120,200,.7)}
+/* (1 Dec) no white bubble: bubbly capitals like the quips, with a little bouncing arrow down to the ball */
+#squishMe::after{content:'';position:absolute;left:50%;bottom:0;margin-left:-7px;border:7px solid transparent;border-top:9px solid #ff5fb4;border-bottom:0;filter:drop-shadow(0 0 1.5px #2a0633) drop-shadow(0 0 1px #2a0633);animation:hintBob .45s ease-in-out infinite alternate}
 #squishMe.go{animation:squishMe 2.6s cubic-bezier(.2,.9,.3,1.3) forwards}
 @keyframes squishMe{0%{opacity:0;transform:translate(-50%,-100%) scale(.4)}15%{opacity:1;transform:translate(-50%,-112%) scale(1.08)}25%{transform:translate(-50%,-108%) scale(1)}80%{opacity:1;transform:translate(-50%,-110%) scale(1)}100%{opacity:0;transform:translate(-50%,-118%) scale(.85)}}
 /* Quips: a short witty line on big moments, in bubbly letters that pop away (Mark, 25 Nov) */
@@ -642,7 +644,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 1 Dec, 9:25am, spin me bubble</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 1 Dec, 9:30am, fun spin me</div>
         <div id="glitchTag" style="font-size:11px;opacity:0.6;margin:-6px 0 8px;word-break:break-word;display:none"></div>
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
         <div class="row"><span>Vibration<div class="note" id="vibeNote"></div></span><button class="toggle" id="tVibe" aria-label="Vibration"></button></div>
