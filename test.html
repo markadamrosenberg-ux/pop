@@ -642,7 +642,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 30 Nov, 11:10pm, rows clean the honey</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 30 Nov, 11:15pm, bees fly away</div>
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
         <div class="row"><span>Vibration<div class="note" id="vibeNote"></div></span><button class="toggle" id="tVibe" aria-label="Vibration"></button></div>
         <div class="row diffrow" style="display:none"><span>Difficulty<div class="note">Easy scores ½ points · Hard scores 2×</div></span>
@@ -2442,14 +2442,18 @@ const Sound = (() => {
       const b = sample('grow' + n); if (!b) { this.strum(1.25); return; } const src = ac.createBufferSource(), g = ac.createGain(); src.buffer = b; g.gain.value = 0.6;
       src.connect(g); g.connect(out); src.start(t); this._grv = g;
     },
-    buzz(v = 1) {   // (30 Nov) a warm, furry bumblebee buzz: low, soft, a gentle wobble, fading as it lands
-      if (!ok()) return; const t = ac.currentTime; if (t - (this._bz || 0) < 0.15) return; this._bz = t;
-      const o = ac.createOscillator(), lf = ac.createOscillator(), lg = ac.createGain(), f = ac.createBiquadFilter(), g = ac.createGain(), base = R(150, 185);
-      o.type = 'sawtooth'; o.frequency.setValueAtTime(base * 1.08, t); o.frequency.linearRampToValueAtTime(base, t + 0.45);
-      lf.frequency.value = 28; lg.gain.value = base * 0.03; lf.connect(lg); lg.connect(o.frequency);
-      f.type = 'lowpass'; f.frequency.value = 700; f.Q.value = 1.5;
-      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.06 * v, t + 0.06); g.gain.linearRampToValueAtTime(0.045 * v, t + 0.3); g.gain.linearRampToValueAtTime(0, t + 0.55);
-      o.connect(f); f.connect(g); g.connect(out); o.start(t); lf.start(t); o.stop(t + 0.6); lf.stop(t + 0.6);
+    buzz(v = 1, away = false) {   // (30 Nov, v2) a bumblebee: two slightly different wing tones, a fast wingbeat flutter, a soft furry body resonance, drifting in pitch
+      if (!ok()) return; const t = ac.currentTime; if (!away && t - (this._bz || 0) < 0.15) return; if (!away) this._bz = t;
+      const len = away ? R(1.1, 1.5) : R(0.5, 0.7), base = R(128, 150), out2 = ac.createGain(), pn = ac.createStereoPanner ? ac.createStereoPanner() : null;
+      const f1 = ac.createBiquadFilter(), f2 = ac.createBiquadFilter(); f1.type = 'bandpass'; f1.frequency.value = 520; f1.Q.value = 1.4; f2.type = 'bandpass'; f2.frequency.value = 1350; f2.Q.value = 2.2;
+      const mixg = ac.createGain(); mixg.gain.value = 1; f1.connect(mixg); f2.connect(mixg);
+      const trem = ac.createGain(), lfo = ac.createOscillator(), lfg = ac.createGain(); lfo.frequency.value = R(22, 30); lfg.gain.value = 0.35; trem.gain.value = 0.65; lfo.connect(lfg); lfg.connect(trem.gain);
+      mixg.connect(trem); trem.connect(out2); if (pn) { out2.connect(pn); pn.connect(out); pn.pan.setValueAtTime(away ? 0 : R(-0.3, 0.3), t); if (away) pn.pan.linearRampToValueAtTime(R(-0.9, 0.9), t + len); } else out2.connect(out);
+      [1, 1.012].forEach(d => { const o = ac.createOscillator(); o.type = 'sawtooth';
+        o.frequency.setValueAtTime(base * d * (away ? 1.06 : 1.04), t); o.frequency.linearRampToValueAtTime(base * d * (away ? 0.86 : 1), t + len);   // flying away: the pitch drops as it leaves
+        o.connect(f1); o.connect(f2); o.start(t); o.stop(t + len + 0.05); });
+      lfo.start(t); lfo.stop(t + len + 0.05);
+      const pk = (away ? 0.05 : 0.07) * v; out2.gain.setValueAtTime(0, t); out2.gain.linearRampToValueAtTime(pk, t + 0.08); out2.gain.setValueAtTime(pk, t + len * 0.5); out2.gain.linearRampToValueAtTime(0, t + len);
     },
     honeyPlop(v = 1) {   // a soft, sticky honey plip
       if (!ok()) return; const t = ac.currentTime; if (t - (this._hp || 0) < 0.06) return; this._hp = t;
@@ -2457,8 +2461,7 @@ const Sound = (() => {
     },
     beeRow(lines = 1) {   // a row of bees: a little rising buzz chorus as they wake, then the honey plops as they burst
       if (!ok()) return; const t = ac.currentTime;
-      [0, 0.06, 0.12].forEach((at, k) => setTimeout(() => this.buzz(0.8 - k * 0.15), at * 1000));
-      [1568, 2093, 2637].forEach((f, k) => tone(t + 0.5 + k * 0.09, { f, type: 'sine', peak: 0.03, attack: 0.002, decay: 0.6 }));   // a little chime
+      [0.3, 0.45, 0.62].forEach((at, k) => setTimeout(() => this.buzz(0.9 - k * 0.2, true), at * 1000));   // (30 Nov) buzzing off, fading away
     },
     iceSlide(v = 1) {   // (30 Nov) a puck gliding on ice: a soft hiss that slows, and a little settle
       if (!ok()) return; const t = ac.currentTime;
@@ -5873,7 +5876,9 @@ function ballRoll(x, y, num, gx, gy) {   // the nearest pocket: corners and the 
 function drawFlyers2(now) {
   for (let i = FLYERS2.length - 1; i >= 0; i--) { const f = FLYERS2[i], u = (now - f.t0) / f.life; if (u >= 1) { FLYERS2.splice(i, 1); continue; }
     ctx.save();
-    if (f.k === 'puck') { const tt = (now - f.t0) / 1000; ctx.translate(f.x + f.vx * tt, f.y + f.vy * tt + L.c * 3 * tt * tt); ctx.globalAlpha = 1 - u * u; drawPuck(ctx, L.c * 0.46, f.col, tt * 14); }
+    if (f.k === 'bee') { const tt = (now - f.t0) / 1000, bx = f.x0 + f.dir * tt * L.c * 2.2 + Math.sin(tt * 9 + f.ph) * L.c * 0.35, by = f.y0 - tt * tt * L.c * 4.5 - tt * L.c * 1.5;
+      ctx.translate(bx, by); ctx.rotate(Math.sin(tt * 9 + f.ph) * 0.25); ctx.globalAlpha = u > 0.8 ? (1 - u) / 0.2 : 1; drawBee(ctx, L.c * 0.4, f.col, now / 1000, 1, 0); }
+    else if (f.k === 'puck') { const tt = (now - f.t0) / 1000; ctx.translate(f.x + f.vx * tt, f.y + f.vy * tt + L.c * 3 * tt * tt); ctx.globalAlpha = 1 - u * u; drawPuck(ctx, L.c * 0.46, f.col, tt * 14); }
     else { const e = u * u * (3 - 2 * u), x = f.x0 + (f.x1 - f.x0) * e, y = f.y0 + (f.y1 - f.y0) * e, sc = u > 0.8 ? 1 - (u - 0.8) / 0.2 * 0.7 : 1;
       ctx.translate(x, y); ctx.scale(sc, sc); drawPoolBall(ctx, L.c * 0.46, f.num, u * 9); }
     ctx.restore(); }
@@ -9368,10 +9373,10 @@ function draw(now) {
       continue; }
     if (SKINS[p.skin % SKINS.length].bee && !settings.reduced) {   /* (30 Nov) the bee wakes, lifts, swings round and stings; then honey bursts out */
       const sk4 = SKINS[p.skin % SKINS.length], col = sk4.colours[p.colour % sk4.colours.length], left = p.t0 - now;
-      if (left > 0) { const u = Math.max(0, Math.min(1, 1 - left / 520)), rise = Math.sin(Math.min(1, u * 1.6) * Math.PI / 2) * c * 0.25, st = u > 0.55 ? (u - 0.55) / 0.45 : 0;
-        ctx.save(); ctx.translate(x, y - rise + st * c * 0.3); drawBee(ctx, c * 0.44, col, now / 1000, 1, st); ctx.restore(); }
-      else if (!p.cr) { p.cr = 1; honeyBurst(x, y); if (!p.snd) { p.snd = 1; Sound.honeyPlop(); } }
-      continue; }
+      if (left > 0) { const u = Math.max(0, Math.min(1, 1 - left / 520)), rise = Math.sin(Math.min(1, u * 1.6) * Math.PI / 2) * c * 0.2;
+        ctx.save(); ctx.translate(x, y - rise); drawBee(ctx, c * 0.44, col, now / 1000, u, 0); ctx.restore(); }   // waking up, wings starting
+      else if (!p.cr) { p.cr = 1; FLYERS2.push({ k: 'bee', x0: x, y0: y - c * 0.2, col, t0: now, life: 1300 + Math.random() * 400, dir: Math.random() < 0.5 ? -1 : 1, ph: Math.random() * 6 }); }
+      continue; }   /* (30 Nov) a row: the bees wake up and fly away, no honey */
     if ((SKINS[p.skin % SKINS.length].hockey || SKINS[p.skin % SKINS.length].pool) && !settings.reduced) {   /* (30 Nov) pucks fly off the rink; pool balls roll to the nearest pocket */
       const sk2 = SKINS[p.skin % SKINS.length];
       if (now < p.t0) { ctx.save(); ctx.translate(x, y); if (sk2.hockey) drawPuck(ctx, c * 0.46, sk2.colours[p.colour % sk2.colours.length], 0); else drawPoolBall(ctx, c * 0.46, POOL_NUMS[p.colour % POOL_NUMS.length], 0); ctx.restore(); }
