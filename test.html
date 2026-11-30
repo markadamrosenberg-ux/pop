@@ -642,7 +642,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 1 Dec, 7:20am, louder swish</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 1 Dec, 7:30am, two hoops</div>
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
         <div class="row"><span>Vibration<div class="note" id="vibeNote"></div></span><button class="toggle" id="tVibe" aria-label="Vibration"></button></div>
         <div class="row diffrow" style="display:none"><span>Difficulty<div class="note">Easy scores ½ points · Hard scores 2×</div></span>
@@ -2018,8 +2018,8 @@ const Sound = (() => {
       for (let i = 0; i < 14; i++) noise(t + 0.4 + Math.random() * 1.6, { type: 'bandpass', f: R(2500, 4500), q: 3, peak: 0.02 * k, attack: 0.002, decay: 0.02, pan: R(-0.9, 0.9) });   // claps
     },
     // when a line of them pops: a rally of hits (a ping-pong ball bounces away, getting faster)
-    netSwish() {   // (1 Dec) a ball dropping through the net: a soft swish
-      if (!ok()) return; const t = ac.currentTime, pan = R(-0.3, 0.3);
+    netSwish(side = 0) {   // (1 Dec) a ball dropping through the net: a soft swish, from the side its hoop is on
+      if (!ok()) return; const t = ac.currentTime, pan = side + R(-0.15, 0.15);
       noise(t, { type: 'bandpass', f: R(2600, 3400), q: 0.7, peak: 0.14, attack: 0.025, decay: 0.22, pan }); noise(t + 0.04, { type: 'highpass', f: 5200, q: 0.5, peak: 0.065, attack: 0.02, decay: 0.16, pan }); },
     rally(kind, n = 3) {
       if (!ok()) return;
@@ -5878,43 +5878,44 @@ function ballRoll(x, y, num, gx, gy) {   // the nearest pocket: corners and the 
   FLYERS2.push({ k: 'ball', x0: x, y0: y, x1: best[0], y1: best[1], num, t0: performance.now(), life: 380 + bd / L.c * 70, sunk: false });
 }
 // (1 Dec) BASKETBALLS: a row drops a hoop in at the top of the board and every ball is shot through the net, one after another
-const HOOP = { t0: 0, until: 0, swishT: 0, lastSwish: 0,
-  pos() { return [L.ix + N * L.c / 2, L.iy + L.c * 1.35]; },
-  show(now, end) { if (now > this.until + 320) this.t0 = now; this.until = Math.max(this.until, end); },
-  shoot(x, y, skin, colour) { const now = performance.now(), [rx, ry] = this.pos(), d = Math.hypot(rx - x, ry - y) / L.c, life = 620 + d * 55;
-    FLYERS2.push({ k: 'bb', x0: x, y0: y, skin, colour, t0: now, life, spin: (Math.random() - 0.5) * 10, sw: false });
-    this.show(now, now + life + 650); },
-  swish() { const now = performance.now(); this.swishT = now; if (now - this.lastSwish > 110) { this.lastSwish = now; Sound.netSwish && Sound.netSwish(); } },
-  draw(now, part) { if (!this.until || now > this.until + 320) return;
-    const c = L.c, [cx, ry0] = this.pos(), din = Math.min(1, (now - this.t0) / 280), dout = Math.max(0, (now - this.until) / 320), e = 1 - Math.pow(1 - din, 3);
-    const ry = ry0 - (1 - e) * c * 3 - dout * dout * c * 3, al = Math.min(din * 2, 1) * (1 - dout);
+const HOOP = { S: [{ t0: 0, until: 0, swishT: 0 }, { t0: 0, until: 0, swishT: 0 }], lastSwish: 0,   // (1 Dec) a hoop on the left wall and one on the right, up high
+  pos(sd) { const c = L.c, bx = sd ? L.ix + N * c : L.ix; return [bx + (sd ? -1 : 1) * c * 0.78, L.iy + c * 1.15]; },
+  show(sd, now, end) { const h = this.S[sd]; if (now > h.until + 320) h.t0 = now; h.until = Math.max(h.until, end); },
+  shoot(x, y, skin, colour, gx, rank) {
+    const now = performance.now(); let sd = gx < N / 2 ? 0 : 1; if (Math.random() < 0.2) sd = 1 - sd;   // mostly the nearer hoop, now and then the far one
+    const [rx, ry] = this.pos(sd), d = Math.hypot(rx - x, ry - y) / L.c, life = 620 + d * 55;
+    FLYERS2.push({ k: 'bb', sd, x0: x, y0: y, skin, colour, t0: now, life, spin: (Math.random() - 0.5) * 10, sw: false });
+    this.show(sd, now, now + life + 650); },
+  swish(sd) { const now = performance.now(); this.S[sd].swishT = now; if (now - this.lastSwish > 110) { this.lastSwish = now; Sound.netSwish && Sound.netSwish(sd ? 0.5 : -0.5); } },
+  draw(now, part) { for (let sd = 0; sd < 2; sd++) { const h = this.S[sd]; if (!h.until || now > h.until + 320) continue;
+    const c = L.c, dir = sd ? -1 : 1, [cx0, ry] = this.pos(sd), din = Math.min(1, (now - h.t0) / 280), dout = Math.max(0, (now - h.until) / 320), e = 1 - Math.pow(1 - din, 3);
+    const off = (1 - e) * c * 2.2 + dout * dout * c * 2.2, cx = cx0 - dir * off, al = Math.min(din * 2, 1) * (1 - dout);
     ctx.save(); ctx.globalAlpha = al;
-    const rx = c * 0.5, rh = c * 0.13;
+    const rx = c * 0.5, rh = c * 0.13, wx = cx - dir * c * 0.72;   // the backboard flat against the wall
     if (part === 'back') {
-      const bw = c * 2.1, bh = c * 1.3, bt = ry - c * 1.15;
-      ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.beginPath(); ctx.roundRect(cx - bw / 2 + c * 0.05, bt + c * 0.07, bw, bh, c * 0.12); ctx.fill();
-      ctx.fillStyle = 'rgba(250,252,255,0.94)'; ctx.beginPath(); ctx.roundRect(cx - bw / 2, bt, bw, bh, c * 0.12); ctx.fill();
-      ctx.strokeStyle = '#9aa3ad'; ctx.lineWidth = Math.max(1, c * 0.04); ctx.stroke();
-      ctx.strokeStyle = '#e8501a'; ctx.lineWidth = Math.max(1.5, c * 0.06); ctx.strokeRect(cx - c * 0.42, ry - c * 0.58, c * 0.84, c * 0.55);
-      ctx.fillStyle = '#b9c0c8'; ctx.fillRect(cx - c * 0.12, ry - c * 0.06, c * 0.24, c * 0.08);
+      ctx.fillStyle = 'rgba(0,0,0,0.2)'; ctx.beginPath(); ctx.roundRect(wx - c * 0.1 + c * 0.04, ry - c * 1.05 + c * 0.06, c * 0.2, c * 1.45, c * 0.05); ctx.fill();
+      ctx.fillStyle = 'rgba(250,252,255,0.96)'; ctx.beginPath(); ctx.roundRect(wx - c * 0.1, ry - c * 1.05, c * 0.2, c * 1.45, c * 0.05); ctx.fill();
+      ctx.strokeStyle = '#9aa3ad'; ctx.lineWidth = Math.max(1, c * 0.03); ctx.stroke();
+      ctx.fillStyle = '#e8501a'; ctx.fillRect(wx - c * 0.03, ry - c * 0.55, c * 0.06, c * 0.55);
+      ctx.strokeStyle = '#b9c0c8'; ctx.lineWidth = Math.max(1.5, c * 0.07); ctx.beginPath(); ctx.moveTo(wx, ry); ctx.lineTo(cx - dir * rx, ry); ctx.stroke();   // the bracket out to the rim
       ctx.strokeStyle = '#c2400f'; ctx.lineWidth = Math.max(1.5, c * 0.075); ctx.beginPath(); ctx.ellipse(cx, ry, rx, rh, 0, Math.PI, Math.PI * 2); ctx.stroke();
     } else {
-      const sw = Math.max(0, 1 - (now - this.swishT) / 450), wob = Math.sin((now - this.swishT) / 45) * sw * c * 0.08, nh = c * (0.85 + sw * 0.12);
+      const sw = Math.max(0, 1 - (now - h.swishT) / 450), wob = Math.sin((now - h.swishT) / 45) * sw * c * 0.08, nh = c * (0.85 + sw * 0.12);
       ctx.strokeStyle = 'rgba(255,255,255,0.92)'; ctx.lineWidth = Math.max(1, c * 0.028);
       const pts = 8, at = (i, v) => { const a = Math.PI * (i / pts), w = rx * (1 - v * 0.42); return [cx + Math.cos(a) * w + wob * v, ry + Math.sin(a) * rh * (1 - v * 0.5) + v * nh]; };
       ctx.beginPath();
-      for (let i = 0; i <= pts; i++) { for (let v = 0; v <= 4; v++) { const [x1, y1] = at(i, v / 4), [x2, y2] = at(Math.min(pts, i + 1), (v + 1) / 4); if (v < 4 && i < pts) { ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); } const [x3, y3] = at(Math.max(0, i - 1), (v + 1) / 4); if (v < 4 && i > 0) { ctx.moveTo(x1, y1); ctx.lineTo(x3, y3); } } }
+      for (let i = 0; i <= pts; i++) { for (let v = 0; v < 4; v++) { const [x1, y1] = at(i, v / 4); if (i < pts) { const [x2, y2] = at(i + 1, (v + 1) / 4); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); } if (i > 0) { const [x3, y3] = at(i - 1, (v + 1) / 4); ctx.moveTo(x1, y1); ctx.lineTo(x3, y3); } } }
       ctx.stroke();
       ctx.strokeStyle = '#e8501a'; ctx.lineWidth = Math.max(1.5, c * 0.085); ctx.beginPath(); ctx.ellipse(cx, ry, rx, rh, 0, 0, Math.PI); ctx.stroke();
     }
-    ctx.restore(); } };
+    ctx.restore(); } } };
 function drawFlyers2(now) {
   for (let i = FLYERS2.length - 1; i >= 0; i--) { const f = FLYERS2[i], u = (now - f.t0) / f.life; if (u >= 1) { FLYERS2.splice(i, 1); continue; }
     ctx.save();
-    if (f.k === 'bb') { const [rx, ry] = HOOP.pos(), ty = ry - L.c * 0.4, P = 0.72;
+    if (f.k === 'bb') { const [rx, ry] = HOOP.pos(f.sd), ty = ry - L.c * 0.4, P = 0.72;
       let x, y, sc, al = 1;
       if (u < P) { const s = u / P, H = L.c * 1.6 + Math.max(0, f.y0 - ty) * 0.22; x = f.x0 + (rx - f.x0) * s; y = f.y0 + (ty - f.y0) * s - H * 4 * s * (1 - s); sc = 1 - s * 0.22; }
-      else { if (!f.sw) { f.sw = true; HOOP.swish(); } const s = (u - P) / (1 - P); x = rx; y = ty + s * s * L.c * 1.9; sc = 0.78; al = s > 0.6 ? 1 - (s - 0.6) / 0.4 : 1; }
+      else { if (!f.sw) { f.sw = true; HOOP.swish(f.sd); } const s = (u - P) / (1 - P); x = rx; y = ty + s * s * L.c * 1.9; sc = 0.78; al = s > 0.6 ? 1 - (s - 0.6) / 0.4 : 1; }
       ctx.translate(x, y); ctx.rotate(u * f.spin); ctx.translate(-x, -y); drawBall(f.skin, f.colour, x, y, L.c * 0.92 * sc, 1, 1, al); ctx.restore(); continue; }
     if (f.k === 'bee') { const tt = (now - f.t0) / 1000, bx = f.x0 + f.dir * tt * L.c * 2.2 + Math.sin(tt * 9 + f.ph) * L.c * 0.35, by = f.y0 - tt * tt * L.c * 4.5 - tt * L.c * 1.5;
       ctx.translate(bx, by); ctx.rotate(Math.sin(tt * 9 + f.ph) * 0.25); ctx.globalAlpha = u > 0.8 ? (1 - u) / 0.2 : 1; drawBee(ctx, L.c * 0.4, f.col, now / 1000, 1, 0); }
@@ -9029,7 +9030,7 @@ function updateFX(now, dt) {
       if (sk.singer) Sound.singRun((window._singRow || (i => i))(p.rank | 0), ((p.gx - 3.5) / 3.5) * 0.5);   // (28 Nov) a Singers line sings Mark's notes up the scale, low to high, one per face as it pops
       if (sk.face && sk.cute) { fireworkBurst(x, y, p.I || 1, true); Sound.xylo(p.gx + (7 - p.gy), ((p.gx - 3.5) / 3.5) * 0.5); }   // (28 Nov) Cuties: each one rings a xylophone note as it pops, C D E F G A B C along a row, higher up the board
       else if (sk.face) fireworkBurst(x, y, p.I || 1);
-      else if (sk.bounce && !settings.reduced) HOOP.shoot(x, y, p.skin, p.colour);   // (1 Dec) shot through the hoop
+      else if (sk.bounce && !settings.reduced) HOOP.shoot(x, y, p.skin, p.colour, p.gx, p.rank | 0);   // (1 Dec) shot through the hoop
       else if (sk.fizz) fizzBurst(x, y, sk.colours[p.colour % sk.colours.length], p.I || 1, p.dir || 0);
       else if (sk.slot) { const FC = ['#e0102e', '#ffd21f', '#ff8a1a', '#3a4fd0', '#f2384a', '#8a2fb0'], fc = FC[(SLOT_NUM.get(Logic.idx(p.gx, p.gy)) || 0) % 6]; for (let k = 0; k < 12; k++) { const a = Math.random() * 6.28, sp = L.c * (2 + Math.random() * 4); STREAMS.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - L.c * 3, col: k % 3 ? fc : '#ffd24a', t0: now, life: 1100 + Math.random() * 600, ph: Math.random() * 6, rot: Math.random() * 6, conf: true }); } for (let k = 0; k < 8; k++) { const a = Math.random() * 6.28; SHARDS.push({ x, y, vx: Math.cos(a) * L.c * 3, vy: Math.sin(a) * L.c * 3 - L.c * 2, col: k % 2 ? '#ffd24a' : '#f5c542', rot: Math.random() * 6, vr: (Math.random() - 0.5) * 14, t0: now, life: 700, sz: L.c * 0.09, glass: false }); } }   /* gold coins */
       else if (sk.wheel) { for (let k = 0; k < 6; k++) { const a = Math.random() * 6.28; SPARKS.push({ kind: 'spark', x, y, vx: Math.cos(a) * L.c * 3, vy: Math.sin(a) * L.c * 3, col: k % 2 ? '#ffd24a' : '#ffffff', t0: now, life: 400 }); } }
