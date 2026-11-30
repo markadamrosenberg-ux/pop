@@ -642,7 +642,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 30 Nov, 6pm, easier with more gold</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 30 Nov, 9:15pm, endgame and basketball mix</div>
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
         <div class="row"><span>Vibration<div class="note" id="vibeNote"></div></span><button class="toggle" id="tVibe" aria-label="Vibration"></button></div>
         <div class="row diffrow" style="display:none"><span>Difficulty<div class="note">Easy scores ½ points · Hard scores 2×</div></span>
@@ -1086,13 +1086,15 @@ const Logic = (() => {
     }
     const roomFor = new Set(SHAPES.filter(s => s.special && anyFit(grid, s)).map(s => s.id));
     const weightOf = s => (s.special && !roomFor.has(s.id) ? 0 : s.weight) * (!lv ? 1 : s.cells.length <= 3 ? lv.smallBias : s.cells.length >= 6 ? lv.bigBias : 1);
-    const help = lv ? helperShapes(grid, lv.clearChance > 0) : null;
+    const help = lv ? helperShapes(grid, lv.clearChance > 0 || grid.reduce((a, v) => a + (v ? 1 : 0), 0) <= 12) : null;
     const PL = A && A.enabled && A.plan;
     const planOn = PL ? Math.max(0, Math.min(1, 1 - (boardClears - PL.planFull + 1) / Math.max(1, PL.planUntil - PL.planFull))) * PL.chance : 0;
     const filledNow = grid.reduce((a, v) => a + (v ? 1 : 0), 0);
     const make = () => {
       const t = [];
-      if (filledNow && Math.random() < planOn) { const h = planHand(grid, weightOf, PL.pick); if (h) t.push(...h); }
+      // (30 Nov) down to the last few pieces: always deal what finishes the frame, so it never drags on at the end
+      if (help && filledNow > 0 && filledNow <= 12) { if (help.clearers.length) t.push(pickWeighted(help.clearers, weightOf)); else if (help.pairs.length) t.push(...help.pairs[Math.floor(Math.random() * help.pairs.length)]); }
+      if (!t.length && filledNow && Math.random() < planOn) { const h = planHand(grid, weightOf, PL.pick); if (h) t.push(...h); }
       if (t.length === 3) { /* planned */ }
       else if (lv) {
         if (help.clearers.length && Math.random() < lv.clearChance) t.push(pickWeighted(help.clearers, weightOf));
@@ -1952,6 +1954,13 @@ const Sound = (() => {
         noise(t, { type: 'bandpass', f: 5200, q: 2, peak: 0.08 * k, attack: 0.0003, decay: 0.01, pan });
         tone(t, { f: 1500, f2: 1400, type: 'triangle', peak: 0.03 * k, attack: 0.0005, decay: 0.03, pan });
       } else if (kind === 'boing') {   // basketballs: one of Mark's two recorded basketball bounces, a touch higher or lower each time
+        // (30 Nov) mixed up so it doesn't grate: a bounce, a double bounce, a quick dribble, or a swish through the net, never the same kind twice running
+        if (sample('bball0')) { const kinds = ['one', 'one', 'two', 'dribble', 'swish']; let kd; do { kd = kinds[Math.floor(Math.random() * kinds.length)]; } while (kd === this._bbKind && Math.random() < 0.85); this._bbKind = kd;
+          const bi = this._lastBball === 0 ? 1 : 0, v = 0.45 * k; this._lastBball = bi;
+          if (kd === 'one') { playSample('bball' + bi, 0, v, R(0.92, 1.08)); return; }
+          if (kd === 'two') { playSample('bball' + bi, 0, v, R(0.95, 1.05)); playSample('bball' + (1 - bi), 0.3, v * 0.45, R(1.02, 1.1)); return; }
+          if (kd === 'dribble') { [0, 0.17, 0.34].forEach((at, j) => playSample('bball' + ((bi + j) % 2), at, v * (0.55 - j * 0.12), R(1.05, 1.15))); return; }
+          noise(t, { type: 'bandpass', f: 3200, q: 0.6, peak: 0.05 * k, attack: 0.03, decay: 0.22, pan }); noise(t + 0.05, { type: 'highpass', f: 5000, q: 0.5, peak: 0.025 * k, attack: 0.02, decay: 0.18, pan }); return; }   // swish
         const bi = this._lastBball === 0 ? 1 : 0; this._lastBball = bi;
         if (playSample('bball' + bi, 0, 0.6 * k, R(0.94, 1.06))) return;
         if (playSample('boing', 0, 0.6 * k, R(0.92, 1.12))) return;
