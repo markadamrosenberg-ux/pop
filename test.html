@@ -642,7 +642,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 30 Nov, 10:45pm, vibrating strings</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 30 Nov, 10:50pm, still strings in hand</div>
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
         <div class="row"><span>Vibration<div class="note" id="vibeNote"></div></span><button class="toggle" id="tVibe" aria-label="Vibration"></button></div>
         <div class="row diffrow" style="display:none"><span>Difficulty<div class="note">Easy scores ½ points · Hard scores 2×</div></span>
@@ -3713,7 +3713,7 @@ const NEW_SKINS = [
       cellTop: 'rgba(255,200,150,0.08)', cellBot: 'rgba(255,200,150,0.14)', cellStroke: 'rgba(255,210,160,0.22)',
       boardFill: 'rgba(60,28,14,0.9)', border: '#c8924e', ink: 'rgba(255,230,200,0.8)', ballShadow: 0 },
     draw(ctx, s, c, i) { drawGuitarHole(ctx, s * 0.47, c, 0, 0); },
-    anim(ctx, s, c, i, t, seed) { const o = mouthOpen(), p0 = window._animPos, at = p0 ? GVIB.get(dandeCell(p0[0], p0[1])) : 0, e = at ? Math.max(0, 1 - (performance.now() - at) / 1400) : 0, w = Math.max(o, e * e);
+    anim(ctx, s, c, i, t, seed) { if (HAND) return; const o = mouthOpen(), p0 = window._animPos, at = p0 ? GVIB.get(dandeCell(p0[0], p0[1])) : 0, e = at ? Math.max(0, 1 - (performance.now() - at) / 1400) : 0, w = Math.max(o, e * e);
       if (w > 0.02) drawGuitarHole(ctx, s * 0.47, c, w, t); },   // (30 Nov) the strings shimmer for a moment after they're played
   },
   { name: 'Bumblebees', bee: true, quietClear: true, dry: true, squish: 0.4, fixedColours: true, colours: ['#f5c542', '#f0a030', '#f7dd8a', '#e08a3a', '#ffd76a'],   // (30 Nov)
