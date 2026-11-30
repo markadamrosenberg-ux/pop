@@ -404,14 +404,28 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 #pinHintTxt.on{opacity:1}
 @keyframes hintBob{0%{transform:translateY(0)}100%{transform:translateY(-4px)}}
 /* Squish me: after a quiet spell, one bubble on the board pipes up (Mark, 25 Nov) */
-#squishMe{position:absolute;z-index:6;pointer-events:none;opacity:0;transform:translate(-50%,-100%) scale(.4);transform-origin:50% 100%;
-  background:none;color:#ffe14d;font-family:Fredoka,ui-rounded,'SF Pro Rounded',system-ui,sans-serif;font-weight:700;font-size:22px;letter-spacing:1px;text-transform:uppercase;line-height:1;
-  padding:0 0 14px;white-space:nowrap;rotate:-5deg;
-  text-shadow:2px 0 0 #2a0633,-2px 0 0 #2a0633,0 2px 0 #2a0633,0 -2px 0 #2a0633,2px 2px 0 #2a0633,-2px 2px 0 #2a0633,2px -2px 0 #2a0633,-2px -2px 0 #2a0633,0 4px 0 #2a0633,0 6px 10px rgba(0,0,0,.5),0 0 16px rgba(255,120,200,.7)}
-/* (1 Dec) no white bubble: bubbly capitals like the quips, with a little bouncing arrow down to the ball */
-#squishMe::after{content:'';position:absolute;left:50%;bottom:0;margin-left:-7px;border:7px solid transparent;border-top:9px solid #ff5fb4;border-bottom:0;filter:drop-shadow(0 0 1.5px #2a0633) drop-shadow(0 0 1px #2a0633);animation:hintBob .45s ease-in-out infinite alternate}
-#squishMe.go{animation:squishMe 2.6s cubic-bezier(.2,.9,.3,1.3) forwards}
-@keyframes squishMe{0%{opacity:0;transform:translate(-50%,-100%) scale(.4)}15%{opacity:1;transform:translate(-50%,-112%) scale(1.08)}25%{transform:translate(-50%,-108%) scale(1)}80%{opacity:1;transform:translate(-50%,-110%) scale(1)}100%{opacity:0;transform:translate(-50%,-118%) scale(.85)}}
+/* (1 Dec) the ball asks you to play with it: buttery Fredoka words that move the way you'd touch the ball, and a little cartoon glove pointing at it */
+#squishMe{position:absolute;z-index:6;pointer-events:none;width:0;height:0;opacity:0}
+#squishMe.go{opacity:1}
+#squishMe.out{opacity:0;transition:opacity .3s ease}
+#squishMe .tx{position:absolute;bottom:0;left:0;white-space:nowrap;rotate:-6deg;transform-origin:50% 100%;
+  font-family:Fredoka,ui-rounded,'SF Pro Rounded',system-ui,sans-serif;font-weight:700;font-size:19px;line-height:1;color:#ffe08a;letter-spacing:.2px;
+  text-shadow:1.5px 0 0 #3a1440,-1.5px 0 0 #3a1440,0 1.5px 0 #3a1440,0 -1.5px 0 #3a1440,1px 1px 0 #3a1440,-1px 1px 0 #3a1440,1px -1px 0 #3a1440,-1px -1px 0 #3a1440,0 3px 6px rgba(0,0,0,.45)}
+#squishMe .ti{display:inline-block;transform-origin:50% 80%}
+#squishMe .gl{position:absolute;left:-15px;width:32px;height:38px;transform-origin:50% 0;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+#squishMe.go .tx{animation:hintIn .38s cubic-bezier(.3,1.6,.5,1) both}
+#squishMe.go .gl{animation:hintIn .38s cubic-bezier(.3,1.6,.5,1) .05s both}
+#squishMe.go.spin .ti{animation:hintTwist .55s ease-in-out .45s both}
+#squishMe.go.squish .ti{animation:hintSquash .5s cubic-bezier(.3,1.5,.5,1) .45s both}
+#squishMe.go.pop .ti{animation:hintPuff .45s cubic-bezier(.3,1.5,.5,1) .45s both}
+#squishMe.go.spin .gl svg{animation:gloveFlick .5s ease-in-out .5s both}
+#squishMe.go.squish .gl svg,#squishMe.go.pop .gl svg{animation:glovePress .5s ease-in-out .5s both}
+@keyframes hintIn{0%{opacity:0;transform:translateY(8px) scale(.6)}70%{opacity:1;transform:translateY(-2px) scale(1.05)}100%{opacity:1;transform:none}}
+@keyframes hintTwist{0%{transform:none}35%{transform:rotate(9deg)}70%{transform:rotate(-5deg)}100%{transform:none}}
+@keyframes hintSquash{0%{transform:none}35%{transform:scale(1.18,.78)}70%{transform:scale(.95,1.06)}100%{transform:none}}
+@keyframes hintPuff{0%{transform:none}40%{transform:scale(1.16)}100%{transform:none}}
+@keyframes gloveFlick{0%{transform:none}40%{transform:translateX(6px) rotate(-14deg)}100%{transform:none}}
+@keyframes glovePress{0%{transform:none}40%{transform:translateY(4px) scale(1,.94)}100%{transform:none}}
 /* Quips: a short witty line on big moments, in bubbly letters that pop away (Mark, 25 Nov) */
 #quip{position:absolute;left:0;top:0;pointer-events:none;z-index:7;opacity:0;white-space:nowrap;transform:translate(-50%,-50%)}
 #quip .wd{display:inline-block;white-space:nowrap}
@@ -644,7 +658,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 1 Dec, 9:30am, fun spin me</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 1 Dec, 9:50am, glove hint</div>
         <div id="glitchTag" style="font-size:11px;opacity:0.6;margin:-6px 0 8px;word-break:break-word;display:none"></div>
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
         <div class="row"><span>Vibration<div class="note" id="vibeNote"></div></span><button class="toggle" id="tVibe" aria-label="Vibration"></button></div>
@@ -8640,6 +8654,26 @@ setInterval(() => {
   tx.classList.toggle('on', on);
 }, 300);
 /* ---- Squish me: if nobody touches the game for a while, a bubble on the board asks to be squished ---- */
+// (1 Dec) draw the hint: the glove's fingertip on the ball, the words above it, nudged in from the edges so they stay readable
+const GLOVE = '<svg viewBox="0 0 40 48" width="32" height="38"><g fill="#2a0e2e" stroke="#2a0e2e" stroke-width="3.4" stroke-linejoin="round"><rect x="10" y="2" width="17" height="8.5" rx="3"/><ellipse cx="18" cy="19" rx="11.5" ry="9.5"/><ellipse cx="7.8" cy="21" rx="4.2" ry="6.6" transform="rotate(18 7.8 21)"/><circle cx="27.3" cy="17" r="5"/><circle cx="28" cy="23" r="5"/><circle cx="26.3" cy="28.6" r="4.6"/><rect x="14" y="21" width="8.6" height="25.5" rx="4.3"/></g><g fill="#fff3d9"><rect x="10" y="2" width="17" height="8.5" rx="3"/><ellipse cx="18" cy="19" rx="11.5" ry="9.5"/><ellipse cx="7.8" cy="21" rx="4.2" ry="6.6" transform="rotate(18 7.8 21)"/><circle cx="27.3" cy="17" r="5"/><circle cx="28" cy="23" r="5"/><circle cx="26.3" cy="28.6" r="4.6"/><rect x="14" y="21" width="8.6" height="25.5" rx="4.3"/></g><g fill="none" stroke="#2a0e2e" stroke-width="1.3" stroke-linecap="round"><path d="M11.5 10.2 L25.5 10.2"/><path d="M22.6 22.5 C24.5 21.5 25.5 20.5 26 19.5"/><path d="M22.6 27.5 C24 27 25.5 26 26.4 24.8"/><path d="M13.5 4.5 L13.5 7.8 M18.5 4.5 L18.5 7.8 M23.5 4.5 L23.5 7.8" stroke-width="1" opacity=".5"/></g></svg>';
+function hintShow(el, x, y, kind, text) {
+  el.className = ''; el.innerHTML = '<div class="gl">' + GLOVE + '</div><div class="tx"><span class="ti"></span></div>';
+  el.querySelector('.ti').textContent = text;
+  const r = L.c * 0.36, gl = el.querySelector('.gl'), tx = el.querySelector('.tx');
+  el.style.left = x + 'px'; el.style.top = (y - r) + 'px';
+  gl.style.top = '-37px';
+  const pw = (el.offsetParent || el.parentElement).clientWidth, w = tx.offsetWidth, left = Math.max(6, Math.min(pw - w - 6, x - w / 2));
+  tx.style.left = (left - x) + 'px'; tx.style.bottom = '40px';
+  void el.offsetWidth; el.classList.add('go', kind);
+  clearTimeout(hintShow._t); hintShow._t = setTimeout(() => hintHide(el), 2600);
+}
+function hintHide(el) { if (!el || !el.classList.contains('go')) return; el.classList.add('out'); setTimeout(() => el.classList.remove('go', 'out', 'spin', 'squish', 'pop'), 320); }
+const hintKind = () => skin().bounce ? 'spin' : 'squish';
+const hintText = (varied) => {
+  if (skin().singer || skin().drum || skin().rasp || skin().guitar) return 'Play me ♪♫';
+  if (skin().bounce) return varied && Math.random() < 0.5 ? 'Give me a twirl!' : 'Spin me!';
+  return varied && Math.random() < 0.5 ? 'One little squish?' : 'Squish me!';
+};
 const SquishMe = (() => {
   const LINES = ['Squish me!', 'Psst. Squish me.', 'Hello? Anyone?', 'I’m bored. Poke me.', 'Tickle me', 'I won’t bite'];
   const IDLE_MS = 14000;
@@ -8657,8 +8691,7 @@ const SquishMe = (() => {
     const [x, y] = cellCentre(i % N, Math.floor(i / N));
     const el = document.getElementById('squishMe'); if (!el) return;
     let t; do { t = LINES[Math.floor(Math.random() * LINES.length)]; } while (t === lastLine && LINES.length > 1); lastLine = t;
-    el.textContent = (skin().singer || skin().drum || skin().rasp || skin().guitar) ? 'Play me ♪♫' : skin().bounce ? 'Spin me!' : t; { const pw = (el.offsetParent || el.parentElement).clientWidth, hw = el.offsetWidth / 2 + 6; el.style.left = Math.max(hw, Math.min(pw - hw, x)) + 'px'; } el.style.top = (y - L.c * 0.42) + 'px';   /* kept on screen */
-    el.classList.remove('go'); void el.offsetWidth; el.classList.add('go');
+    hintShow(el, x, y, hintKind(), skin().bounce || skin().singer || skin().drum || skin().rasp || skin().guitar ? hintText(true) : t);
     shownThisLull = true;
   }, 1000);
   // (28 Nov, v2) "Squish me!" for a look the player hasn't squished yet: never before the first row in a frame is done,
@@ -8670,11 +8703,12 @@ const SquishMe = (() => {
     const cells = []; state.grid.forEach((v, i) => { if (v) cells.push(i); }); if (!cells.length) return;
     const pool = cells.filter(i => Math.floor(i / N) > 0), i = (pool.length ? pool : cells)[Math.floor(Math.random() * (pool.length || cells.length))];
     const [x, y] = cellCentre(i % N, Math.floor(i / N)), el = document.getElementById('squishMe'); if (!el) return;
-    el.textContent = (skin().singer || skin().drum || skin().rasp || skin().guitar) ? 'Play me ♪♫' : skin().bounce ? 'Spin me!' : 'Squish me!'; {   /* (28 Nov) the Singers ask to be played */ const pw = (el.offsetParent || el.parentElement).clientWidth, hw = el.offsetWidth / 2 + 6; el.style.left = Math.max(hw, Math.min(pw - hw, x)) + 'px'; } el.style.top = (y - L.c * 0.42) + 'px';
-    el.classList.remove('go'); void el.offsetWidth; el.classList.add('go'); shownThisLull = true;
+    hintShow(el, x, y, hintKind(), hintText(done.has(skin().name) || vary));   // (1 Dec) once they've done it before, now and then a friendlier variation
+    shownThisLull = true;
   }
   let lastNudge = -99, nudgeAt = 0, bbAsked = false, bbSpun = false;   // (28 Nov) now and then, on a random frame, a friendly reminder even for looks they've already squished
-  function show2() { const nm = skin().name, had = done.has(nm); if (had) done.delete(nm); show(); if (had) done.add(nm); }
+  let vary = false;
+  function show2() { const nm = skin().name, had = done.has(nm); if (had) done.delete(nm); vary = had || Store.get('squishDone', []).includes(nm); show(); vary = false; if (had) done.add(nm); }
   function placed(res) {
     const f = res.frameNo | 0; if (f !== fr) { fr = f; rows = 0; hints = 0; bbAsked = false; bbSpun = false;
       nudgeAt = (f - lastNudge >= 4 && Math.random() < 0.25) ? 1 + Math.floor(Math.random() * 4) : 0; }   // about one frame in four, never closer than 4 frames apart, after a random 1 to 4 rows
@@ -8685,8 +8719,8 @@ const SquishMe = (() => {
     if (!(res.lines > 0)) return; rows += res.lines;
     if (hints === 0 || (hints === 1 && rows >= lastAt + 3)) { hints++; lastAt = rows; setTimeout(show, 1500); }   // after the row has popped
   }
-  function squished() { bbSpun = true; const nm = skin().name; if (!done.has(nm)) { done.add(nm); Store.set('squishDone', [...done]); } const el = document.getElementById('squishMe'); if (el) el.classList.remove('go'); }
-  window.addEventListener('pointerdown', () => { const el = document.getElementById('squishMe'); if (el && el.classList.contains('go')) el.classList.remove('go'); }, { passive: true });
+  function squished() { bbSpun = true; const nm = skin().name; if (!done.has(nm)) { done.add(nm); Store.set('squishDone', [...done]); } hintHide(document.getElementById('squishMe')); }
+  window.addEventListener('pointerdown', () => hintHide(document.getElementById('squishMe')), { passive: true });
   return { touch, placed, squished };
 })();
 /* ---- Quips: short witty lines on big moments, and a glowing ring while a combo is alive (Mark, 25 Nov) ---- */
