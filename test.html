@@ -642,7 +642,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 1 Dec, 7:30am, two hoops</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 1 Dec, 7:45am, spin the basketballs</div>
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
         <div class="row"><span>Vibration<div class="note" id="vibeNote"></div></span><button class="toggle" id="tVibe" aria-label="Vibration"></button></div>
         <div class="row diffrow" style="display:none"><span>Difficulty<div class="note">Easy scores ½ points · Hard scores 2×</div></span>
@@ -3367,7 +3367,7 @@ const NEW_SKINS = [
       const g = ctx.createRadialGradient(-r * 0.3, -r * 0.35, r * 0.05, 0, 0, r * 1.05);
       g.addColorStop(0, mix(c, '#ffffff', 0.35)); g.addColorStop(0.55, c); g.addColorStop(1, mix(c, '#2a0a00', 0.6));
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
-      ctx.save(); ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.clip();
+      ctx.save(); ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.clip(); ctx.rotate(window._bbAng || 0);   // (1 Dec) spun with a finger
       for (let k = 0; k < 340; k++) { const a = rnd() * Math.PI * 2, d = Math.sqrt(rnd()) * r; ctx.fillStyle = rnd() < 0.5 ? 'rgba(0,0,0,0.12)' : 'rgba(255,255,255,0.1)'; ctx.beginPath(); ctx.arc(Math.cos(a) * d, Math.sin(a) * d, s * 0.008, 0, Math.PI * 2); ctx.fill(); }
       ctx.rotate(0.25); ctx.strokeStyle = '#1a0d06'; ctx.lineWidth = s * 0.03; ctx.lineCap = 'round';
       ctx.beginPath(); ctx.moveTo(-r, 0); ctx.lineTo(r, 0); ctx.stroke();
@@ -5870,6 +5870,16 @@ function drawPuck(x, r, col, spin = 0) {
   x.restore();
   x.fillStyle = 'rgba(255,255,255,0.22)'; x.beginPath(); x.ellipse(-w * 0.35, top - h * 0.35, w * 0.32, h * 0.16, -0.2, 0, Math.PI * 2); x.fill();   // a shine
 }
+// (1 Dec) BASKETBALLS: spin one with your finger. It turns with your finger as fast as you spin it, keeps spinning for 3 seconds, then slows to a stop
+const BSPIN = new Map();   // board square -> { a: angle, w: spin speed (radians a second), rel: when the finger let go, t: last update }
+function bbSpinAngle(i, now) { const sp = BSPIN.get(i); if (!sp) return null;
+  if (sp.rel != null) { const dt = Math.min(0.05, (now - sp.t) / 1000), age = (now - sp.rel) / 1000, f = age < 3 ? 1 : Math.max(0, 1 - (age - 3) / 1.4);
+    sp.a += sp.w * f * f * dt; if (f <= 0) { sp.w = 0; sp.rel = null; } }
+  sp.t = now; return sp.a; }
+function drawSpunBall(skinIdx, v, x, y, size, ang) {
+  const sk = SKINS[skinIdx % SKINS.length], sp = sprite(skinIdx, v), k = size / sp.size;
+  drawBall(skinIdx, v, x, y, size);
+  ctx.save(); ctx.translate(x, y); ctx.scale(k, k); window._bbAng = ang; sk.draw(ctx, sp.size, sk.colours[v % sk.colours.length], v, sk.colours); window._bbAng = 0; ctx.restore(); }
 const FLYERS2 = [];   // pucks flying off the rink, pool balls rolling to the pockets
 function puckFly(x, y, col, gx) { const dir = gx < N / 2 ? -1 : 1; FLYERS2.push({ k: 'puck', x, y, vx: dir * L.c * (9 + Math.random() * 4), vy: -L.c * (1 + Math.random() * 2), col, t0: performance.now(), life: 700, spin: 0 }); }
 function ballRoll(x, y, num, gx, gy) {   // the nearest pocket: corners and the middle of each long side
@@ -8813,6 +8823,7 @@ function playResult(res, pointerGesture) {
   if (skin().wheel) { res.piece.shape.cells.forEach(([x, y]) => { const i = Logic.idx(res.gx + x, res.gy + y); WHEEL_ANG.set(i, Math.random() * Math.PI * 2); POPT.set(i, now); }); Sound.wheelSpin(); }   // (28 Nov) spin!
   if (skin().soap) { res.piece.shape.cells.forEach(([x, y], k) => POPT.set(Logic.idx(res.gx + x, res.gy + y), now + k * 50)); Sound.soapLand(res.piece.shape.cells.length); }   // (28 Nov) soap bubbles settle with a wobble
   if (skin().balloon) { res.piece.shape.cells.forEach(([x, y], k) => POPT.set(Logic.idx(res.gx + x, res.gy + y), now + k * 40)); Sound.balloonLand(res.piece.shape.cells.length); }
+  if (skin().bounce) res.piece.shape.cells.forEach(([x, y]) => BSPIN.delete(Logic.idx(res.gx + x, res.gy + y)));   // (1 Dec) a new ball starts still
   if (skin().guitar) { const nw = performance.now(); res.piece.shape.cells.forEach(([x, y]) => GVIB.set(Logic.idx(res.gx + x, res.gy + y), nw)); }
   if (skin().guitar && !res.lines) Sound.strum();   // (30 Nov) every piece strums a different one of Mark's chords
   if (skin().bee) { res.piece.shape.cells.forEach(([x, y], k) => POPT.set(Logic.idx(res.gx + x, res.gy + y), now + k * 35)); if (!res.lines) Sound.buzz(); }   // (30 Nov) bees drift down and settle
@@ -9136,7 +9147,7 @@ function draw(now) {
   const goT = FX.gameOverAt ? (now - FX.gameOverAt) : -1;
   const wobble = now / 1000;
   const hidden = Input.hiddenId(), lifted = Input.liftedId(), repoOn = Input.repoMode(), pinOn = Input.pinMode();
-  const goo = skin().wheel || skin().slot || skin().singer || skin().rasp ? null : Input.goo(now); let gooDraw = null;   /* singers keep their round faces while they sing */   // (28 Nov) wheels don't squash when touched, they just spin
+  const goo = skin().wheel || skin().slot || skin().singer || skin().rasp || skin().bounce ? null : Input.goo(now); let gooDraw = null;   /* singers keep their round faces while they sing */   // (28 Nov) wheels don't squash when touched, they just spin
   for (let gy = 0; gy < N; gy++) for (let gx = 0; gx < N; gx++) {
     const v = state.grid[Logic.idx(gx, gy)];
     if (v && goo && goo.i === Logic.idx(gx, gy) && !(state.golden && state.golden.i === goo.i) && !(hidden && state.pid[goo.i] === hidden) && goT < 0) {
@@ -9179,6 +9190,7 @@ function draw(now) {
       ctx.fillText(String(state.golden.left), bx, by + br * 0.05);
       continue;
     }
+    if (skin().bounce && BSPIN.has(Logic.idx(gx, gy)) && !POPT.has(Logic.idx(gx, gy))) { const ang = bbSpinAngle(Logic.idx(gx, gy), now); if (ang) { drawSpunBall(state.skin, v - 1, x, y, c * 0.96 * s, ang); continue; } }   // (1 Dec) a basketball spun with a finger
     const pt = POPT.get(Logic.idx(gx, gy));
     if (pt !== undefined) {
       const t = now - pt;
@@ -10326,6 +10338,7 @@ const Input = (() => {
           // the bubble goes flat and wide under your finger and sticks to it: drag and it stretches after you, but stays in its cell
           if (poke) releasePoke(now);
           poke = { i: Logic.idx(gx, gy), pid: e.pointerId, x0: x, y0: y, x, y, t0: now, rel: null }; window._poke = poke; window._sqPid = e.pointerId;
+          if (skin().bounce) { const sp = BSPIN.get(poke.i) || { a: 0 }; Object.assign(sp, { w: 0, rel: null, t: now, lx: x, ly: y, lt: now }); BSPIN.set(poke.i, sp); poke.spin = true; }   // (1 Dec) grab the basketball to spin it
           FX.settle.delete(poke.i);
           try { cv.setPointerCapture(e.pointerId); } catch (err) {}
           for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
@@ -10393,6 +10406,7 @@ const Input = (() => {
     if (!poke || poke.rel) return;
     const sh = pokeShape(poke, now);
     poke.rel = { t0: now, sh };
+    if (poke.spin) { const sp = BSPIN.get(poke.i); if (sp) { if (now - sp.lt > 90) sp.w = 0; sp.rel = now; sp.t = now; } }
     try { cv.releasePointerCapture(poke.pid); } catch (err) {}
     Sound.squishUp();
     if (sh.q > 0.25) Sound.unstick(sh.q);
@@ -10408,6 +10422,9 @@ const Input = (() => {
   }
   function moveEv(e) {
     if (poke && !poke.rel && e.pointerId === poke.pid) { const [x, y] = pos(e); poke.x = x; poke.y = y; e.preventDefault();
+      if (poke.spin) { const sp = BSPIN.get(poke.i); if (sp) { const now2 = performance.now(), [bx, by] = cellCentre(poke.i % N, Math.floor(poke.i / N)), rx = sp.lx - bx, ry = sp.ly - by, dx = x - sp.lx, dy = y - sp.ly;
+        const da = (rx * dy - ry * dx) / Math.max(rx * rx + ry * ry, (L.c * 0.3) ** 2), dt = Math.max(0.008, (now2 - sp.lt) / 1000);
+        sp.a += da; sp.w = sp.w * 0.5 + Math.max(-45, Math.min(45, da / dt)) * 0.5; sp.lx = x; sp.ly = y; sp.lt = now2; sp.t = now2; } }
       if (skin().singer) {   // (28 Nov) slide a finger across the Singers and each one sings as you pass over it, like running a finger along a keyboard
         const gx = Math.floor((x - L.ix) / L.c), gy = Math.floor((y - L.iy) / L.c), i = gx >= 0 && gy >= 0 && gx < N && gy < N ? Logic.idx(gx, gy) : -1;
         if (i !== (poke.sing == null ? poke.i : poke.sing)) { poke.sing = i;
