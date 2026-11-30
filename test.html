@@ -642,7 +642,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 1 Dec, 7:55am, side to side spin</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 1 Dec, 9:10am, empty hand fix</div>
+        <div id="glitchTag" style="font-size:11px;opacity:0.6;margin:-6px 0 8px;word-break:break-word;display:none"></div>
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
         <div class="row"><span>Vibration<div class="note" id="vibeNote"></div></span><button class="toggle" id="tVibe" aria-label="Vibration"></button></div>
         <div class="row diffrow" style="display:none"><span>Difficulty<div class="note">Easy scores ½ points · Hard scores 2×</div></span>
@@ -11252,7 +11253,24 @@ let last = performance.now();
 function frame(now) {
   requestAnimationFrame(frame);   // schedule first, so one bad frame can never freeze the game
   const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now;
-  try { step(now, dt); } catch (e) { console.error(e); }
+  try { step(now, dt); } catch (e) { console.error(e); logGlitch(e); }
+  try { checkHand(now); } catch (e) { logGlitch(e); }
+}
+// (1 Dec) a glitch is noted so it shows in Settings under the version, for a screenshot
+let glitchSeen = '';
+function logGlitch(e) { const msg = String(e && e.message || e).slice(0, 120) + ' @ ' + String(e && e.stack || '').split('\n').slice(1, 3).map(l => l.trim().replace(/https?:[^ )]*\//g, '')).join(' < ').slice(0, 160);
+  if (msg === glitchSeen) return; glitchSeen = msg;
+  try { const list = Store.get('glitches', []); list.unshift({ t: new Date().toLocaleString('en-AU', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }), look: skin().name, msg }); Store.set('glitches', list.slice(0, 3)); } catch (err) {}
+  showGlitch(); }
+function showGlitch() { const el = document.getElementById('glitchTag'); if (!el) return; const g = (Store.get('glitches', []) || [])[0];
+  if (g) { el.style.display = ''; el.textContent = 'Last glitch ' + g.t + ' (' + g.look + '): ' + g.msg; } }
+// (1 Dec) SAFETY NET: never sit with an empty hand. Broken pieces are dropped, and an empty hand with nothing animating is dealt a fresh one
+let handEmptySince = 0;
+function checkHand(now) {
+  if (state.tray.some(p => p && !p.mystery && !(p.shape && p.shape.cells))) { state.tray = state.tray.map(p => p && (p.mystery || (p.shape && p.shape.cells)) ? p : null); logGlitch('broken piece in hand'); }
+  if (state.over || FX.waterfall || Celebrate.active() || !state.tray.every(p => !p)) { handEmptySince = 0; return; }
+  if (!handEmptySince) { handEmptySince = now; return; }
+  if (now - handEmptySince > 1500) { handEmptySince = 0; logGlitch('empty hand, dealt a new one'); refillTray(); state.over = isStuck(); saveGame(); }
 }
 // Safety net: if the board has emptied by any route during a frame (after at least one move) and nothing is
 // animating, clear the frame. An empty board must always finish the frame.
@@ -11534,6 +11552,7 @@ UI.update(true);
 UI.showHint();
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => spriteCache.clear());
 requestAnimationFrame(frame);
+showGlitch();
 </script>
 </body>
 </html>
