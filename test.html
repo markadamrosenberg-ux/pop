@@ -2672,7 +2672,7 @@ const Sound = (() => {
     squish(pan = 0) {
       if (!ok()) return; const t = ac.currentTime;
       if (typeof skin === "function" && skin().rasp) { this.raspSing(pan); return; }   // (29 Nov) Juicy Berries sing when squeezed
-      if (typeof skin === "function" && skin().guitar) { this.strum(0.7); return; }   // (30 Nov) touch a sound hole and it strums
+      if (typeof skin === "function" && skin().guitar) { this.strum(0.7); if (window._sqIdx != null) GVIB.set(window._sqIdx, performance.now()); return; }   // (30 Nov) touch a sound hole and it strums
       if (typeof skin === "function" && skin().bee) { this.honeyPlop(0.7); this.buzz(0.5); return; }   // (30 Nov) a sleepy buzz and a sticky plip
       if (typeof skin === "function" && skin().hockey) { this.iceSlide(0.5); return; }   // (30 Nov) a puck spins with a little skid
       if (typeof skin === "function" && skin().pool) { if (t - (this._pbr || 0) > 0.4) { this._pbr = t; playSample('poolbreak', 0, 0.5, 1); } return; }   // (30 Nov) squeezing a pool ball: Mark's break shot   // (30 Nov) a ball spins on the felt
@@ -3713,7 +3713,8 @@ const NEW_SKINS = [
       cellTop: 'rgba(255,200,150,0.08)', cellBot: 'rgba(255,200,150,0.14)', cellStroke: 'rgba(255,210,160,0.22)',
       boardFill: 'rgba(60,28,14,0.9)', border: '#c8924e', ink: 'rgba(255,230,200,0.8)', ballShadow: 0 },
     draw(ctx, s, c, i) { drawGuitarHole(ctx, s * 0.47, c, 0, 0); },
-    anim(ctx, s, c, i, t, seed) { const o = mouthOpen(); if (o > 0.02) drawGuitarHole(ctx, s * 0.47, c, o, t); },
+    anim(ctx, s, c, i, t, seed) { const o = mouthOpen(), p0 = window._animPos, at = p0 ? GVIB.get(dandeCell(p0[0], p0[1])) : 0, e = at ? Math.max(0, 1 - (performance.now() - at) / 1400) : 0, w = Math.max(o, e * e);
+      if (w > 0.02) drawGuitarHole(ctx, s * 0.47, c, w, t); },   // (30 Nov) the strings shimmer for a moment after they're played
   },
   { name: 'Bumblebees', bee: true, quietClear: true, dry: true, squish: 0.4, fixedColours: true, colours: ['#f5c542', '#f0a030', '#f7dd8a', '#e08a3a', '#ffd76a'],   // (30 Nov)
     theme: { bgEdge: '#140c02', glow: ['#3a2508', '#1e1304', '#0a0602'], glowAlpha: 1, blobs: [], pool: 0,
@@ -5740,6 +5741,7 @@ function honeyBurst(x, y) { if (settings.reduced) return; blueSplat(x, y, 1.3, H
     CRUMBS.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - L.c, t0: now, life: 700 + Math.random() * 500, r: L.c * (0.04 + Math.random() * 0.05), col: HONEY[k % 3] }); } }
 // (30 Nov) GUITARS: each piece is the round sound hole of a classical guitar: a cedar top, a carved rosette ring and the dark hole,
 // with the strings running across. Every piece you put down strums one of Mark's recorded chords, a different one each time.
+const GVIB = new Map();   // board square -> when its strings were last played
 function drawGuitarHole(x, r, col, wob = 0, t = 0) {
   const g = x.createRadialGradient(-r * 0.3, -r * 0.35, r * 0.1, 0, 0, r); g.addColorStop(0, mix(col, '#ffffff', 0.25)); g.addColorStop(0.7, col); g.addColorStop(1, shade(col, -40));
   x.fillStyle = g; x.beginPath(); x.arc(0, 0, r, 0, Math.PI * 2); x.fill();   // the wooden top
@@ -5759,7 +5761,7 @@ function drawGuitarHole(x, r, col, wob = 0, t = 0) {
   const hg = x.createRadialGradient(0, -R2 * 0.2, R2 * 0.1, 0, 0, R2); hg.addColorStop(0, '#2a1a10'); hg.addColorStop(1, '#070403');
   x.fillStyle = hg; x.beginPath(); x.arc(0, 0, R2 * 0.92, 0, Math.PI * 2); x.fill();
   // the strings running across, wobbling when strummed
-  for (let k = 0; k < 4; k++) { const sx = (-0.42 + k * 0.28) * r, amp = wob * r * 0.06 * Math.sin(t * 90 + k * 1.7);
+  for (let k = 0; k < 4; k++) { const sx = (-0.42 + k * 0.28) * r, amp = wob * r * 0.13 * Math.sin(t * 95 + k * 1.7);
     x.strokeStyle = k < 2 ? 'rgba(215,215,220,0.85)' : 'rgba(240,240,240,0.55)'; x.lineWidth = r * (k < 2 ? 0.045 : 0.035);
     x.beginPath(); x.moveTo(sx, -r * 0.98); x.quadraticCurveTo(sx + amp, 0, sx, r * 0.98); x.stroke(); }
   x.fillStyle = 'rgba(255,255,255,0.18)'; x.beginPath(); x.ellipse(-r * 0.4, -r * 0.55, r * 0.22, r * 0.1, -0.6, 0, Math.PI * 2); x.fill();
@@ -8700,6 +8702,7 @@ function playResult(res, pointerGesture) {
   if (skin().wheel) { res.piece.shape.cells.forEach(([x, y]) => { const i = Logic.idx(res.gx + x, res.gy + y); WHEEL_ANG.set(i, Math.random() * Math.PI * 2); POPT.set(i, now); }); Sound.wheelSpin(); }   // (28 Nov) spin!
   if (skin().soap) { res.piece.shape.cells.forEach(([x, y], k) => POPT.set(Logic.idx(res.gx + x, res.gy + y), now + k * 50)); Sound.soapLand(res.piece.shape.cells.length); }   // (28 Nov) soap bubbles settle with a wobble
   if (skin().balloon) { res.piece.shape.cells.forEach(([x, y], k) => POPT.set(Logic.idx(res.gx + x, res.gy + y), now + k * 40)); Sound.balloonLand(res.piece.shape.cells.length); }
+  if (skin().guitar) { const nw = performance.now(); res.piece.shape.cells.forEach(([x, y]) => GVIB.set(Logic.idx(res.gx + x, res.gy + y), nw)); }
   if (skin().guitar && !res.lines) Sound.strum();   // (30 Nov) every piece strums a different one of Mark's chords
   if (skin().bee) { res.piece.shape.cells.forEach(([x, y], k) => POPT.set(Logic.idx(res.gx + x, res.gy + y), now + k * 35)); if (!res.lines) Sound.buzz(); }   // (30 Nov) bees drift down and settle
   if (skin().hockey) { window._puckDir = Math.random() < 0.5 ? -1 : 1; res.piece.shape.cells.forEach(([x, y], k) => POPT.set(Logic.idx(res.gx + x, res.gy + y), now + k * 25)); if (!res.lines) Sound.puckHit(); }   // (30 Nov) the stick hits the puck (a row has its own slapshot)   // (30 Nov) pucks glide in across the ice
