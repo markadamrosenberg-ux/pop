@@ -736,7 +736,7 @@ const CONFIG = {
   // random move between minMoves and maxMoves, in a nearly-full line. Clear a line through it within `moves`
   // moves and you win the Frame Bubble; miss and it gets away. A frame that drags on (mystery.rescue) also
   // gets one. Never on the skins in noSkins (gold doesn't show up well on metal).
-  golden: { enabled: true, chance: 0, minMoves: 12, maxMoves: 35, moves: 3, frameChance: 0.3, maxPer: 2, perFrames: 8,   // (27 Nov) it turns up at random, never more than twice in any 8 frames
+  golden: { enabled: true, chance: 0, minMoves: 12, maxMoves: 35, moves: 3, frameChance: 0.38, maxPer: 3, perFrames: 10,   /* (30 Nov) up to 3 golden balls in any 10 frames */   // (27 Nov) it turns up at random, never more than twice in any 8 frames
       // back on (Mark, 26 Nov): it now appears when you reach the frame's line target; 3 moves to pop it (27 Nov), and the hand always holds a piece that can finish its line
     noSkins: ['Liquid Metal', 'Gold Rush'] },
 
@@ -759,11 +759,11 @@ const CONFIG = {
   // the board (a "frame") easyFrames times, then it eases off to normal.
   assist: {
     enabled: true,
-    easyFrames: 5,                 // full help for the first 5 frames...
-    normalFrom: 10,                // ...easing off a bit each frame until normal at frame 10 (Mark, 25 Nov: easy start, slowly harder)
+    easyFrames: 6,                 // full help for the first 6 frames... (30 Nov: was 5, part of 15% easier)
+    normalFrom: 12,                // ...easing off a bit each frame until normal at frame 10 (Mark, 25 Nov: easy start, slowly harder)
     // Planned hands: early on, the dealer plays three pieces ahead and deals the set that clears the most,
     // so the pieces you need show up. Full strength for planFull frames, fading out by planUntil.
-    plan: { planFull: 4, planUntil: 9, chance: 0.85, pick: 2 },
+    plan: { planFull: 5, planUntil: 11, chance: 0.9, pick: 2 },   // (30 Nov) a little longer and a little more often
     // early-game help for playtesting: Strong / Medium / Light (chosen in settings)
     presets: {
       strong: { clearChance: 0.9, lineChance: 0.95, smallBias: 1.8, bigBias: 0.35 },
@@ -1074,12 +1074,14 @@ const Logic = (() => {
       const e = A.easy, n = A.normal; lv = {};
       const k2 = Math.max(0, Math.min(1, (boardClears - (A.hardFrom || 99)) / Math.max(1, (A.hardFull || 100) - (A.hardFrom || 99))));
       for (const key of Object.keys(n)) lv[key] = (e[key] + (n[key] - e[key]) * k) * (1 - k2) + (A.hard ? A.hard[key] : n[key]) * k2;
+      // (30 Nov) 15% easier all round: more pieces that clear lines, a little less weight on the big awkward ones
+      lv.clearChance = Math.min(1, lv.clearChance * 1.35); lv.lineChance = Math.min(1, lv.lineChance * 1.35); lv.bigBias *= 0.85; lv.smallBias *= 1.15;
       // pressure: the longer you sit in one frame without clearing it, the less help and the bigger the pieces
       const fm = typeof state !== 'undefined' ? state.frameMoves | 0 : 0, P = A.pressure;
       if (P && !(A.plan && boardClears < A.plan.planFull)) {   // no pressure while the early frames are planned
         const q = Math.max(0, Math.min(1, (fm - P.from) / (P.full - P.from)));
-        lv.clearChance *= 1 - q * 0.8; lv.lineChance *= 1 - q * 0.35;   // stalling still eases help off, but the needed piece mostly still comes
-        lv.smallBias = lv.smallBias * (1 - q) + 0.5 * q; lv.bigBias = lv.bigBias * (1 - q) + 2.2 * q;
+        // (30 Nov) a long frame shouldn't get boring: the longer you're in it, the more big pieces that clear lines you're dealt
+        lv.lineChance = Math.min(1, lv.lineChance + q * 0.45); lv.smallBias = lv.smallBias * (1 - q) + 0.6 * q; lv.bigBias = lv.bigBias * (1 - q) + 2.2 * q; lv.bigClear = q;
       }
     }
     const roomFor = new Set(SHAPES.filter(s => s.special && anyFit(grid, s)).map(s => s.id));
@@ -1097,7 +1099,7 @@ const Logic = (() => {
         else if (help.pairs.length && Math.random() < lv.clearChance) t.push(...help.pairs[Math.floor(Math.random() * help.pairs.length)]);
         // favour line-completers that leave the board emptiest: sparse boards lead to full clears
         // favour pieces that complete lines by filling a hole you can see (snug), not ones dropped in the open
-        const lw = it => weightOf(it.s) * it.best * (0.15 + 8 * Math.pow(it.snug, 3)) / (1 + it.left * 0.15);   // strongly favour the piece that exactly fills the gap
+        const lw = it => weightOf(it.s) * it.best * (0.15 + 8 * Math.pow(it.snug, 3)) / (1 + it.left * 0.15) * (1 + (lv.bigClear || 0) * 0.5 * (it.s.cells.length / 3));   // (30 Nov) on a long frame, lean towards bigger pieces that clear   // strongly favour the piece that exactly fills the gap; on a long frame, favour big pieces that clear more
         if (t.length < 3 && help.liners.length && Math.random() < lv.lineChance) {
           const a = pickWeighted(help.liners, lw); t.push(a.s);
           const rest = help.liners.filter(it => it.s !== a.s);
@@ -4147,7 +4149,7 @@ function dealGaps() {
   }
 }
 // (29 Nov) all help together (golden bubbles, mystery pieces, Pop Parties, rescues): at most 2 frames in any 10 get any, so games can still be lost
-const HELP_PER = 10, HELP_MAX = 2;
+const HELP_PER = 10, HELP_MAX = 3;   // (30 Nov) 3 in any 10 frames (was 2)
 // (29 Nov, v2) counted across games, not per game: every frame you play (in any game) moves the count on, so a new game doesn't hand out fresh help
 const gFrame = () => Store.get('gFrame', 0) | 0;
 function helpRoom() { const f = gFrame(), log = (Store.get('helpLog', []) || []).filter(x => x > f - HELP_PER && x <= f); Store.set('helpLog', log);
