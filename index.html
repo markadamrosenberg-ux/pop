@@ -658,7 +658,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Version 1 Dec, 9:30am</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Version 1 Dec, 11:10am</div>
         <div id="glitchTag" style="font-size:11px;opacity:0.6;margin:-6px 0 8px;word-break:break-word;display:none"></div>
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
         <div class="row"><span>Vibration<div class="note" id="vibeNote"></div></span><button class="toggle" id="tVibe" aria-label="Vibration"></button></div>
@@ -9536,6 +9536,7 @@ function draw(now) {
     const p = state.tray[i];
     if (!p || Input.dragSlot() === i) continue;
     const [sx, sy] = slotCentre(i);
+    if (!isFinite(FX.trayIn[i]) || FX.trayIn[i] > now + 1500) FX.trayIn[i] = now;   // (1 Dec) a hand can never be stuck waiting to appear
     const tIn = Math.max(0, Math.min(1, (now - FX.trayIn[i]) / CONFIG.timing.trayInMs));
     const k = settings.reduced ? 1 : easeOutBack(tIn);
     if (tIn <= 0) continue;
@@ -11286,8 +11287,11 @@ window.WBP = { undo: () => undo(), continueGame: () => continueGame(), pinPop: (
    MAIN LOOP
    ===================================================================== */
 let last = performance.now();
-function frame(now) {
+function frame(rafNow) {
   requestAnimationFrame(frame);   // schedule first, so one bad frame can never freeze the game
+  // (1 Dec) use the page clock, not the time iPhone hands the animation frame. After the app has been in the background, iOS can hand
+  // over a time that runs behind the page clock, so a freshly dealt hand looked "not arrived yet" and stayed invisible: no pieces, no game over.
+  const now = performance.now();
   const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now;
   try { step(now, dt); } catch (e) { console.error(e); logGlitch(e); }
   try { checkHand(now); } catch (e) { logGlitch(e); }
