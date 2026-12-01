@@ -658,7 +658,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 1 Dec, 4:35pm, better wonton</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 1 Dec, 4:40pm, still dumplings</div>
         <div id="glitchTag" style="font-size:11px;opacity:0.6;margin:-6px 0 8px;word-break:break-word;display:none"></div>
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
         <div class="row"><span>Vibration<div class="note" id="vibeNote"></div></span><button class="toggle" id="tVibe" aria-label="Vibration"></button></div>
@@ -3770,12 +3770,12 @@ const NEW_SKINS = [
     anim(ctx, s, c, i, t, seed) { if (HAND) return; const o = mouthOpen(), p0 = window._animPos, at = p0 ? GVIB.get(dandeCell(p0[0], p0[1])) : 0, e = at ? Math.max(0, 1 - (performance.now() - at) / 1400) : 0, w = Math.max(o, e * e);
       if (w > 0.02) drawGuitarHole(ctx, s * 0.47, c, w, t); },   // (30 Nov) the strings shimmer for a moment after they're played
   },
-  { name: 'Dumplings', dumpling: true, dry: true, squish: 1.3, fixedColours: true, colours: ['#ecd7ae', '#f0dfbf', '#f2c230', '#8cc152', '#f8b0b4', '#f29a3a'],   // (1 Dec) gyoza, xiao long bao, siu mai, spinach dumpling, pink bao, wonton
+  { name: 'Dumplings', dumpling: true, still: true, dry: true, squish: 1.3, fixedColours: true, colours: ['#ecd7ae', '#f0dfbf', '#f2c230', '#8cc152', '#f8b0b4'],   // (1 Dec) gyoza, xiao long bao, siu mai, spinach dumpling, pink bao (the wonton's gone)
     theme: { bgEdge: '#120a06', glow: ['#3a2414', '#1e130a', '#0a0604'], glowAlpha: 1, blobs: [], pool: 0,
       cellTop: 'rgba(200,150,90,0.22)', cellBot: 'rgba(150,100,55,0.32)', cellStroke: 'rgba(230,190,130,0.45)', boardFill: 'rgba(90,58,30,0.7)', border: '#c9a06a', ink: 'rgba(255,240,215,0.8)', ballShadow: 0 },
     draw(ctx, s, c, i) { drawDumpling(ctx, s * 0.5, c, i); },
   },
-  { name: 'Jam Donuts', jamdonut: true, dry: true, squish: 1.3, fixedColours: true, colours: ['#d4142c', '#a3123f', '#f29a1a', '#6a1b6e', '#f2c81a'],   // (1 Dec) strawberry, raspberry, apricot, blackberry and lemon curd
+  { name: 'Jam Donuts', jamdonut: true, still: true, dry: true, squish: 1.3, fixedColours: true, colours: ['#d4142c', '#a3123f', '#f29a1a', '#6a1b6e', '#f2c81a'],   // (1 Dec) strawberry, raspberry, apricot, blackberry and lemon curd
     theme: { bgEdge: '#16070c', glow: ['#40141f', '#220a12', '#0c0306'], glowAlpha: 1, blobs: [], pool: 0,
       cellTop: 'rgba(255,190,200,0.18)', cellBot: 'rgba(220,120,140,0.26)', cellStroke: 'rgba(255,200,210,0.45)', boardFill: 'rgba(90,30,45,0.7)', border: '#e8a0b0', ink: 'rgba(255,235,240,0.8)', ballShadow: 0 },
     draw(ctx, s, c, i) { drawJamDonut(ctx, s * 0.5, c, i); },
@@ -6779,7 +6779,7 @@ function drawShards(now, dt) {
 }
 // (1 Dec) DUMPLINGS: soft pleated steamed dumplings. Squeeze one and the filling spills out with a dribble of broth; a row bursts them
 // (1 Dec, v3) six real dumplings, styled on Mark's picture: pan-fried gyoza, xiao long bao, siu mai, spinach dumpling, pink bao and a wonton, each with a few chives on top
-const DUMP_KIND = ['gyoza', 'xlb', 'siumai', 'gyozaG', 'xlbP', 'wonton'];
+const DUMP_KIND = ['gyoza', 'xlb', 'siumai', 'gyozaG', 'xlbP'];
 function dumpChive(x, cx, cy, a, r) {
   x.save(); x.translate(cx, cy); x.rotate(a); const L2 = r * 0.32, w = r * 0.12;
   x.fillStyle = 'rgba(0,0,0,0.18)'; x.beginPath(); x.roundRect(-L2 / 2 + r * 0.02, -w / 2 + r * 0.03, L2, w, w / 2); x.fill();
@@ -7278,7 +7278,7 @@ function drawBubble(skinIdx, colour, cx, cy, size, sx = 1, sy = 1, alpha = 1, se
   if (HAND && SKINS[skinIdx % SKINS.length].popcorn) { drawKernel(cx, cy, size, sx, sy, alpha, seed, colour); return; }
   if (SKINS[skinIdx % SKINS.length].popcorn || SKINS[skinIdx % SKINS.length].bloom) { ctx.save(); ctx.translate(cx, cy); ctx.rotate(((seed * 2.39996) % (Math.PI * 2))); drawBall(skinIdx, colour, 0, 0, size, sx, sy, alpha); ctx.restore(); return; }   // every piece of popcorn sits at its own angle
   const sk = SKINS[skinIdx % SKINS.length];
-  if (!settings.reduced) {
+  if (!settings.reduced && !sk.still) {   // (1 Dec) food sits still on the board
     const q = sk.squish || 1, b = Math.sin(now / 1000 * 2.3 * (q > 1 ? 1.6 : 1) + seed * 1.7) * 0.016 * q;
     sx *= 1 + b; sy *= 1 - b;
     if (q > 1) cy -= Math.max(0, Math.sin(now / 1000 * 3.6 + seed * 1.7)) * size * 0.025;   // a little hop
