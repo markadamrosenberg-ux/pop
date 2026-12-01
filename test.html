@@ -658,7 +658,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 1 Dec, 4:10pm, new dumplings</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 1 Dec, 4:25pm, real dumplings</div>
         <div id="glitchTag" style="font-size:11px;opacity:0.6;margin:-6px 0 8px;word-break:break-word;display:none"></div>
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
         <div class="row"><span>Vibration<div class="note" id="vibeNote"></div></span><button class="toggle" id="tVibe" aria-label="Vibration"></button></div>
@@ -3770,7 +3770,7 @@ const NEW_SKINS = [
     anim(ctx, s, c, i, t, seed) { if (HAND) return; const o = mouthOpen(), p0 = window._animPos, at = p0 ? GVIB.get(dandeCell(p0[0], p0[1])) : 0, e = at ? Math.max(0, 1 - (performance.now() - at) / 1400) : 0, w = Math.max(o, e * e);
       if (w > 0.02) drawGuitarHole(ctx, s * 0.47, c, w, t); },   // (30 Nov) the strings shimmer for a moment after they're played
   },
-  { name: 'Dumplings', dumpling: true, dry: true, squish: 1.3, fixedColours: true, colours: ['#f6eee0', '#d4ecbf', '#f8cdd6', '#f9dcb0', '#ddd6f3'],   // (1 Dec) plain, spinach, beetroot, pumpkin and butterfly-pea doughs
+  { name: 'Dumplings', dumpling: true, dry: true, squish: 1.3, fixedColours: true, colours: ['#ecd7ae', '#f0dfbf', '#f2c230', '#8cc152', '#f8b0b4', '#f29a3a'],   // (1 Dec) gyoza, xiao long bao, siu mai, spinach dumpling, pink bao, wonton
     theme: { bgEdge: '#120a06', glow: ['#3a2414', '#1e130a', '#0a0604'], glowAlpha: 1, blobs: [], pool: 0,
       cellTop: 'rgba(200,150,90,0.22)', cellBot: 'rgba(150,100,55,0.32)', cellStroke: 'rgba(230,190,130,0.45)', boardFill: 'rgba(90,58,30,0.7)', border: '#c9a06a', ink: 'rgba(255,240,215,0.8)', ballShadow: 0 },
     draw(ctx, s, c, i) { drawDumpling(ctx, s * 0.5, c, i); },
@@ -6778,32 +6778,77 @@ function drawShards(now, dt) {
   }
 }
 // (1 Dec) DUMPLINGS: soft pleated steamed dumplings. Squeeze one and the filling spills out with a dribble of broth; a row bursts them
-function drawDumpling(x, r, col, seed) {   // (1 Dec, v2) a proper half-moon dumpling: a frilled pleated seam along the top and a golden pan-fried bottom
-  const R0 = r * 0.95, W = R0 * 0.98, ty = R0 * 0.22, P1y = -R0 * 1.0;
-  x.save(); x.translate(0, R0 * 0.08);
-  const B = t => { const u = 1 - t; return [u * u * u * -W + 3 * u * u * t * -W * 0.8 + 3 * u * t * t * W * 0.8 + t * t * t * W, u * u * u * ty + 3 * u * u * t * P1y + 3 * u * t * t * P1y + t * t * t * ty]; };
-  const shape = () => { x.beginPath(); x.moveTo(-W, ty); x.bezierCurveTo(-W * 0.8, P1y, W * 0.8, P1y, W, ty); x.bezierCurveTo(W * 0.72, R0 * 0.62, -W * 0.72, R0 * 0.62, -W, ty); x.closePath(); };
-  x.fillStyle = 'rgba(0,0,0,0.25)'; x.beginPath(); x.ellipse(0, R0 * 0.52, W * 0.78, R0 * 0.14, 0, 0, Math.PI * 2); x.fill();
-  const g = x.createLinearGradient(0, -R0 * 0.6, 0, R0 * 0.55); g.addColorStop(0, mix(col, '#ffffff', 0.55)); g.addColorStop(0.5, col); g.addColorStop(1, shade(col, -22));
-  x.fillStyle = g; shape(); x.fill();
-  x.save(); shape(); x.clip();
-  const fr = x.createLinearGradient(0, R0 * 0.22, 0, R0 * 0.55); fr.addColorStop(0, 'rgba(214,140,60,0)'); fr.addColorStop(0.55, 'rgba(214,140,60,0.75)'); fr.addColorStop(1, 'rgba(150,85,30,0.95)');   // crispy golden base
-  x.fillStyle = fr; x.fillRect(-W, R0 * 0.2, W * 2, R0 * 0.5);
-  const sh = x.createRadialGradient(-W * 0.35, -R0 * 0.1, 0, -W * 0.35, -R0 * 0.1, R0 * 0.6); sh.addColorStop(0, 'rgba(255,255,255,0.35)'); sh.addColorStop(1, 'rgba(255,255,255,0)');
-  x.fillStyle = sh; x.fillRect(-W, -R0, W * 2, R0 * 2);
-  // the pleats: folds fanning down from the seam
-  const n = 7;
-  for (let k = 1; k < n; k++) { const t = 0.12 + (k / n) * 0.76, [px, py] = B(t), ex = px * 0.62, ey = py + R0 * 0.42, cx2 = px * 0.95 + (px < 0 ? -1 : 1) * R0 * 0.05, cy2 = py + R0 * 0.22;
-    x.strokeStyle = rgba(shade(col, -50), 0.45); x.lineWidth = r * 0.05; x.lineCap = 'round'; x.beginPath(); x.moveTo(px, py + r * 0.02); x.quadraticCurveTo(cx2, cy2, ex, ey); x.stroke();
-    x.strokeStyle = 'rgba(255,255,255,0.45)'; x.lineWidth = r * 0.028; x.beginPath(); x.moveTo(px - r * 0.05, py + r * 0.04); x.quadraticCurveTo(cx2 - r * 0.05, cy2, ex - r * 0.04, ey - r * 0.02); x.stroke(); }
-  x.restore();
-  // the frilly crimped seam along the top
-  for (let k = 0; k <= 16; k++) { const t = 0.04 + k / 16 * 0.92, [px, py] = B(t), rr = r * (0.075 + 0.02 * Math.sin(k * 1.7));
-    const sg = x.createRadialGradient(px - rr * 0.3, py - rr * 0.4, 0, px, py, rr); sg.addColorStop(0, mix(col, '#ffffff', 0.7)); sg.addColorStop(1, shade(col, -18));
-    x.fillStyle = sg; x.beginPath(); x.arc(px, py - rr * 0.2, rr, 0, Math.PI * 2); x.fill(); }
-  x.strokeStyle = rgba(shade(col, -45), 0.35); x.lineWidth = r * 0.03; x.beginPath(); x.moveTo(-W, ty); x.bezierCurveTo(-W * 0.8, P1y + r * 0.08, W * 0.8, P1y + r * 0.08, W, ty); x.stroke();
-  x.fillStyle = 'rgba(255,255,255,0.55)'; x.beginPath(); x.ellipse(-W * 0.45, -R0 * 0.18, R0 * 0.16, R0 * 0.06, -0.5, 0, Math.PI * 2); x.fill();
-  x.restore();
+// (1 Dec, v3) six real dumplings, styled on Mark's picture: pan-fried gyoza, xiao long bao, siu mai, spinach dumpling, pink bao and a wonton, each with a few chives on top
+const DUMP_KIND = ['gyoza', 'xlb', 'siumai', 'gyozaG', 'xlbP', 'wonton'];
+function dumpChive(x, cx, cy, a, r) {
+  x.save(); x.translate(cx, cy); x.rotate(a); const L2 = r * 0.32, w = r * 0.12;
+  x.fillStyle = 'rgba(0,0,0,0.18)'; x.beginPath(); x.roundRect(-L2 / 2 + r * 0.02, -w / 2 + r * 0.03, L2, w, w / 2); x.fill();
+  const g = x.createLinearGradient(0, -w / 2, 0, w / 2); g.addColorStop(0, '#8fd655'); g.addColorStop(0.5, '#4fa52a'); g.addColorStop(1, '#2c6e18');
+  x.fillStyle = g; x.beginPath(); x.roundRect(-L2 / 2, -w / 2, L2, w, w / 2); x.fill();
+  x.fillStyle = '#c4ec9a'; x.beginPath(); x.ellipse(L2 / 2 - w * 0.3, 0, w * 0.22, w * 0.42, 0, 0, Math.PI * 2); x.fill();
+  x.restore(); }
+function dumpGloss(x, cx, cy, rx, ry, a) { x.fillStyle = 'rgba(255,255,255,0.5)'; x.beginPath(); x.ellipse(cx, cy, rx, ry, a, 0, Math.PI * 2); x.fill(); x.fillStyle = 'rgba(255,255,255,0.8)'; x.beginPath(); x.arc(cx - rx * 0.3, cy - ry * 0.2, Math.min(rx, ry) * 0.45, 0, Math.PI * 2); x.fill(); }
+function drawDumpling(x, r, col, seed) {
+  const kind = DUMP_KIND[seed % DUMP_KIND.length], R = r * 0.94, rnd = seeded(91 + seed * 5);
+  const hi = mix(col, '#ffffff', 0.5), lo = shade(col, -35), crease = rgba(shade(col, -60), 0.42);
+  x.fillStyle = 'rgba(0,0,0,0.22)'; x.beginPath(); x.ellipse(0, R * 0.6, R * 0.78, R * 0.15, 0, 0, Math.PI * 2); x.fill();
+  if (kind === 'gyoza' || kind === 'gyozaG') {   // a plump half-moon, tipped a little, with big soft pleats
+    x.save(); x.rotate(-0.22); const W = R * 1.0;
+    const top = []; for (let k = 0; k <= 40; k++) { const t = k / 40, a = Math.PI * (1 - t), bx = Math.cos(a) * W, by = -Math.sin(a) * R * 0.78 + R * 0.12, wave = Math.sin(t * Math.PI * 5.5) * r * 0.07 * Math.sin(t * Math.PI); top.push([bx, by - Math.abs(wave)]); }
+    const body = () => { x.beginPath(); top.forEach(([px, py], k) => k ? x.lineTo(px, py) : x.moveTo(px, py)); x.bezierCurveTo(W * 0.75, R * 0.62, -W * 0.75, R * 0.62, top[0][0], top[0][1]); x.closePath(); };
+    const g = x.createLinearGradient(0, -R * 0.7, 0, R * 0.55); g.addColorStop(0, hi); g.addColorStop(0.55, col); g.addColorStop(1, lo);
+    x.fillStyle = g; body(); x.fill(); x.save(); body(); x.clip();
+    if (kind === 'gyoza') {   // the crispy pan-fried side
+      const br = x.createRadialGradient(W * 0.35, R * 0.25, 0, W * 0.35, R * 0.25, R * 0.6); br.addColorStop(0, 'rgba(170,90,25,0.85)'); br.addColorStop(0.6, 'rgba(200,120,45,0.45)'); br.addColorStop(1, 'rgba(200,120,45,0)');
+      x.fillStyle = br; x.fillRect(-W, -R, W * 2, R * 2);
+      for (let k = 0; k < 40; k++) { const a = rnd() * 6.28, d = rnd() * R * 0.45; x.fillStyle = rnd() < 0.5 ? 'rgba(120,60,15,0.5)' : 'rgba(230,160,70,0.5)'; x.beginPath(); x.arc(W * 0.35 + Math.cos(a) * d, R * 0.25 + Math.sin(a) * d * 0.6, r * (0.015 + rnd() * 0.02), 0, 6.28); x.fill(); } }
+    for (let k = 1; k < 6; k++) { const t = k / 6, [px, py] = top[Math.round(t * 40)], ex = px * 0.55, ey = R * 0.42;   // the folds
+      x.strokeStyle = crease; x.lineWidth = r * 0.07; x.lineCap = 'round'; x.beginPath(); x.moveTo(px, py + r * 0.05); x.quadraticCurveTo(px * 0.9 + r * 0.08, (py + ey) / 2, ex, ey); x.stroke();
+      x.strokeStyle = 'rgba(255,255,255,0.4)'; x.lineWidth = r * 0.04; x.beginPath(); x.moveTo(px - r * 0.07, py + r * 0.06); x.quadraticCurveTo(px * 0.9, (py + ey) / 2, ex - r * 0.07, ey - r * 0.02); x.stroke(); }
+    x.restore();
+    dumpGloss(x, -W * 0.45, -R * 0.05, R * 0.16, R * 0.07, -0.6);
+    dumpChive(x, -W * 0.45, -R * 0.38, -0.6, r); dumpChive(x, 0, -R * 0.55, 0.3, r); dumpChive(x, W * 0.35, -R * 0.35, -0.4, r);
+    x.restore(); return; }
+  if (kind === 'xlb' || kind === 'xlbP') {   // a soup dumpling: a soft dome gathered up into a twist
+    const body = () => { x.beginPath(); x.moveTo(-R * 0.95, R * 0.42); x.bezierCurveTo(-R * 1.2, -R * 0.35, -R * 0.45, -R * 0.62, -R * 0.12, -R * 0.74); x.lineTo(R * 0.12, -R * 0.74);
+      x.bezierCurveTo(R * 0.45, -R * 0.62, R * 1.2, -R * 0.35, R * 0.95, R * 0.42); x.bezierCurveTo(R * 0.7, R * 0.66, -R * 0.7, R * 0.66, -R * 0.98, R * 0.42); x.closePath(); };
+    const g = x.createRadialGradient(-R * 0.3, -R * 0.3, R * 0.05, 0, R * 0.1, R * 1.1); g.addColorStop(0, hi); g.addColorStop(0.6, col); g.addColorStop(1, lo);
+    x.fillStyle = g; body(); x.fill(); x.save(); body(); x.clip();
+    for (let k = 0; k < 9; k++) { const t = (k + 0.5) / 9, bx = -R * 0.95 + t * R * 1.9, by = R * 0.5 - Math.sin(t * Math.PI) * R * 0.08, cx2 = bx * 0.55 + R * 0.12, cy2 = -R * 0.15;   // pleats swirling up to the top
+      x.strokeStyle = crease; x.lineWidth = r * 0.06; x.lineCap = 'round'; x.beginPath(); x.moveTo(bx, by); x.quadraticCurveTo(cx2, cy2, 0, -R * 0.74); x.stroke();
+      x.strokeStyle = 'rgba(255,255,255,0.35)'; x.lineWidth = r * 0.035; x.beginPath(); x.moveTo(bx - r * 0.06, by); x.quadraticCurveTo(cx2 - r * 0.06, cy2, -r * 0.02, -R * 0.74); x.stroke(); }
+    x.restore();
+    const kg = x.createRadialGradient(-R * 0.05, -R * 0.85, 0, 0, -R * 0.8, R * 0.16); kg.addColorStop(0, hi); kg.addColorStop(1, shade(col, -15));   // the twist on top
+    x.fillStyle = kg; x.beginPath(); x.ellipse(0, -R * 0.8, R * 0.15, R * 0.11, -0.3, 0, Math.PI * 2); x.fill();
+    x.strokeStyle = crease; x.lineWidth = r * 0.035; x.beginPath(); x.arc(0, -R * 0.82, R * 0.07, 0.5, 3.5); x.stroke();
+    dumpGloss(x, -R * 0.5, -R * 0.05, R * 0.14, R * 0.08, -0.9);
+    dumpChive(x, -R * 0.38, -R * 0.12, -0.4, r); dumpChive(x, R * 0.3, -R * 0.18, 0.5, r); dumpChive(x, R * 0.0, R * 0.12, -0.15, r);
+    return; }
+  if (kind === 'siumai') {   // an open yellow cup with pink prawn filling on top
+    const tw = R * 0.92, bw = R * 0.7, ty = -R * 0.3, by = R * 0.55;
+    const cup = () => { x.beginPath(); x.moveTo(-tw, ty); x.bezierCurveTo(-tw * 1.02, R * 0.15, -bw, by, 0, by); x.bezierCurveTo(bw, by, tw * 1.02, R * 0.15, tw, ty); x.closePath(); };
+    const g = x.createLinearGradient(-tw, 0, tw, 0); g.addColorStop(0, shade(col, -25)); g.addColorStop(0.35, mix(col, '#ffffff', 0.25)); g.addColorStop(1, shade(col, -30));
+    x.fillStyle = g; cup(); x.fill(); x.save(); cup(); x.clip();
+    for (let k = 0; k < 7; k++) { const t = (k + 0.5) / 7, px = -tw + t * tw * 2; x.strokeStyle = crease; x.lineWidth = r * 0.06; x.beginPath(); x.moveTo(px, ty); x.quadraticCurveTo(px * 0.85 + r * 0.05, R * 0.15, px * 0.6, by); x.stroke(); }
+    x.restore();
+    const fg = x.createRadialGradient(-R * 0.2, ty - R * 0.25, 0, 0, ty - R * 0.05, R * 0.85); fg.addColorStop(0, '#ffc3a3'); fg.addColorStop(0.6, '#f08a5d'); fg.addColorStop(1, '#c95a35');   // the filling
+    x.fillStyle = fg; x.beginPath(); x.ellipse(0, ty - R * 0.02, tw * 0.86, R * 0.42, 0, Math.PI, 0); x.ellipse(0, ty - R * 0.02, tw * 0.86, R * 0.16, 0, 0, Math.PI); x.fill();
+    for (let k = 0; k < 40; k++) { const a = Math.PI + rnd() * Math.PI, d = Math.sqrt(rnd()); x.fillStyle = rnd() < 0.5 ? 'rgba(255,230,210,0.7)' : 'rgba(200,60,40,0.55)'; x.beginPath(); x.arc(Math.cos(a) * d * tw * 0.8, ty + Math.sin(a) * d * R * 0.38, r * (0.025 + rnd() * 0.03), 0, 6.28); x.fill(); }
+    for (let k = 0; k <= 10; k++) { const a = Math.PI * (k / 10), px = -Math.cos(a) * tw, py = ty + Math.sin(a) * R * 0.14, rr = r * 0.1;   // the frilly rim
+      const rg = x.createRadialGradient(px - rr * 0.3, py - rr * 0.3, 0, px, py, rr); rg.addColorStop(0, mix(col, '#ffffff', 0.45)); rg.addColorStop(1, shade(col, -15)); x.fillStyle = rg; x.beginPath(); x.arc(px, py, rr, 0, 6.28); x.fill(); }
+    dumpGloss(x, -tw * 0.55, R * 0.1, R * 0.07, R * 0.16, 0.1);
+    dumpChive(x, -R * 0.35, ty - R * 0.18, -0.5, r); dumpChive(x, R * 0.25, ty - R * 0.25, 0.4, r); dumpChive(x, R * 0.0, ty - R * 0.02, 0.1, r);
+    return; }
+  // the wonton: a round parcel in the middle with soft wrapper flaps flaring out
+  const flap = (a, len, wid) => { x.save(); x.rotate(a); const fg = x.createLinearGradient(0, 0, len, 0); fg.addColorStop(0, shade(col, -20)); fg.addColorStop(1, mix(col, '#ffffff', 0.3));
+    x.fillStyle = fg; x.beginPath(); x.moveTo(0, -wid * 0.5); x.quadraticCurveTo(len * 0.6, -wid * 0.9, len, -wid * 0.35); x.quadraticCurveTo(len * 1.08, 0, len, wid * 0.35); x.quadraticCurveTo(len * 0.6, wid * 0.9, 0, wid * 0.5); x.closePath(); x.fill();
+    x.strokeStyle = crease; x.lineWidth = r * 0.04; x.beginPath(); x.moveTo(len * 0.3, -wid * 0.1); x.quadraticCurveTo(len * 0.65, wid * 0.1, len * 0.9, 0); x.stroke(); x.restore(); };
+  flap(-2.5, R * 1.02, R * 0.75); flap(-0.65, R * 1.02, R * 0.75); flap(2.6, R * 0.8, R * 0.6); flap(0.55, R * 0.8, R * 0.6);
+  const mg = x.createRadialGradient(-R * 0.15, -R * 0.15, 0, 0, R * 0.05, R * 0.6); mg.addColorStop(0, hi); mg.addColorStop(0.6, col); mg.addColorStop(1, lo);
+  x.fillStyle = mg; x.beginPath(); x.ellipse(0, R * 0.05, R * 0.58, R * 0.5, 0, 0, Math.PI * 2); x.fill();
+  x.strokeStyle = crease; x.lineWidth = r * 0.05; x.beginPath(); x.arc(0, R * 0.05, R * 0.5, 0.3, 2.8); x.stroke();
+  dumpGloss(x, -R * 0.25, -R * 0.12, R * 0.12, R * 0.06, -0.6);
+  dumpChive(x, -R * 0.15, -R * 0.08, -0.6, r); dumpChive(x, R * 0.2, -R * 0.02, 0.4, r); dumpChive(x, R * 0.0, R * 0.25, -0.1, r);
 }
 // (1 Dec) JAM DONUTS: golden, sugar-rolled, with a peek of jam at the side. Squeeze one and the jam oozes out
 function drawJamDonut(x, r, col, seed) {   // (1 Dec, v2) a plump bakery jam donut: a fluffy golden ball rolled in sugar, jam bulging out of the piping hole
