@@ -658,7 +658,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 1 Dec, 4:40pm, still dumplings</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 1 Dec, 4:50pm, never stuck</div>
         <div id="glitchTag" style="font-size:11px;opacity:0.6;margin:-6px 0 8px;word-break:break-word;display:none"></div>
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
         <div class="row"><span>Vibration<div class="note" id="vibeNote"></div></span><button class="toggle" id="tVibe" aria-label="Vibration"></button></div>
@@ -11504,9 +11504,15 @@ function logGlitch(e) { const msg = String(e && e.message || e).slice(0, 120) + 
 function showGlitch() { const el = document.getElementById('glitchTag'); if (!el) return; const g = (Store.get('glitches', []) || [])[0];
   if (g) { el.style.display = ''; el.textContent = 'Last glitch ' + g.t + ' (' + g.look + '): ' + g.msg; } }
 // (1 Dec) SAFETY NET: never sit with an empty hand. Broken pieces are dropped, and an empty hand with nothing animating is dealt a fresh one
-let handEmptySince = 0;
+let handEmptySince = 0, stuckSince = 0, stuckCheckAt = 0;
 function checkHand(now) {
   if (state.tray.some(p => p && !p.mystery && !(p.shape && p.shape.cells))) { state.tray = state.tray.map(p => p && (p.mystery || (p.shape && p.shape.cells)) ? p : null); logGlitch('broken piece in hand'); }
+  // (1 Dec) a finished game must always show its game-over screen, and a game with no moves left must always finish
+  if (state.over && !FX.pendingGameOver && !FX.gameOverAt && !FX.waterfall && !Celebrate.active()) { FX.pendingGameOver = now + 300; logGlitch('game over screen was missing, showed it'); return; }
+  if (!state.over && now - stuckCheckAt > 500) { stuckCheckAt = now;
+    const calm = !FX.waterfall && !Celebrate.active() && !FX.pendingGameOver && !FX.pendingRescue && !Input.isDragging() && !UI.modalOpen() && !(Input.pinShots && Input.pinShots() > 0) && !(Input.partyMode && Input.partyMode());
+    if (calm && state.tray.some(Boolean) && isStuck()) { if (!stuckSince) stuckSince = now; else if (now - stuckSince > 2500) { stuckSince = 0; state.over = true; saveGame(); FX.pendingGameOver = now + 200; logGlitch('no moves left but the game had not ended, ended it'); } }
+    else stuckSince = 0; }
   if (state.over || FX.waterfall || Celebrate.active() || !state.tray.every(p => !p)) { handEmptySince = 0; return; }
   if (!handEmptySince) { handEmptySince = now; return; }
   if (now - handEmptySince > 1500) { handEmptySince = 0; logGlitch('empty hand, dealt a new one'); refillTray(); state.over = isStuck(); saveGame(); }
