@@ -658,7 +658,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Version 1 Dec, 4pm</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Version 1 Dec, 4:55pm</div>
         <div id="glitchTag" style="font-size:11px;opacity:0.6;margin:-6px 0 8px;word-break:break-word;display:none"></div>
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
         <div class="row"><span>Vibration<div class="note" id="vibeNote"></div></span><button class="toggle" id="tVibe" aria-label="Vibration"></button></div>
@@ -3770,12 +3770,12 @@ const NEW_SKINS = [
     anim(ctx, s, c, i, t, seed) { if (HAND) return; const o = mouthOpen(), p0 = window._animPos, at = p0 ? GVIB.get(dandeCell(p0[0], p0[1])) : 0, e = at ? Math.max(0, 1 - (performance.now() - at) / 1400) : 0, w = Math.max(o, e * e);
       if (w > 0.02) drawGuitarHole(ctx, s * 0.47, c, w, t); },   // (30 Nov) the strings shimmer for a moment after they're played
   },
-  { name: 'Dumplings', dumpling: true, dry: true, squish: 1.3, fixedColours: true, colours: ['#f6eee0', '#d4ecbf', '#f8cdd6', '#f9dcb0', '#ddd6f3'],   // (1 Dec) plain, spinach, beetroot, pumpkin and butterfly-pea doughs
+  { name: 'Dumplings', dumpling: true, still: true, dry: true, squish: 1.3, fixedColours: true, colours: ['#ecd7ae', '#f0dfbf', '#f2c230', '#8cc152', '#f8b0b4'],   // (1 Dec) gyoza, xiao long bao, siu mai, spinach dumpling, pink bao (the wonton's gone)
     theme: { bgEdge: '#120a06', glow: ['#3a2414', '#1e130a', '#0a0604'], glowAlpha: 1, blobs: [], pool: 0,
       cellTop: 'rgba(200,150,90,0.22)', cellBot: 'rgba(150,100,55,0.32)', cellStroke: 'rgba(230,190,130,0.45)', boardFill: 'rgba(90,58,30,0.7)', border: '#c9a06a', ink: 'rgba(255,240,215,0.8)', ballShadow: 0 },
     draw(ctx, s, c, i) { drawDumpling(ctx, s * 0.5, c, i); },
   },
-  { name: 'Jam Donuts', jamdonut: true, dry: true, squish: 1.3, fixedColours: true, colours: ['#d4142c', '#a3123f', '#f29a1a', '#6a1b6e', '#f2c81a'],   // (1 Dec) strawberry, raspberry, apricot, blackberry and lemon curd
+  { name: 'Jam Donuts', jamdonut: true, still: true, dry: true, squish: 1.3, fixedColours: true, colours: ['#d4142c', '#a3123f', '#f29a1a', '#6a1b6e', '#f2c81a'],   // (1 Dec) strawberry, raspberry, apricot, blackberry and lemon curd
     theme: { bgEdge: '#16070c', glow: ['#40141f', '#220a12', '#0c0306'], glowAlpha: 1, blobs: [], pool: 0,
       cellTop: 'rgba(255,190,200,0.18)', cellBot: 'rgba(220,120,140,0.26)', cellStroke: 'rgba(255,200,210,0.45)', boardFill: 'rgba(90,30,45,0.7)', border: '#e8a0b0', ink: 'rgba(255,235,240,0.8)', ballShadow: 0 },
     draw(ctx, s, c, i) { drawJamDonut(ctx, s * 0.5, c, i); },
@@ -6777,20 +6777,95 @@ function drawShards(now, dt) {
   }
 }
 // (1 Dec) DUMPLINGS: soft pleated steamed dumplings. Squeeze one and the filling spills out with a dribble of broth; a row bursts them
+// (1 Dec, v3) six real dumplings, styled on Mark's picture: pan-fried gyoza, xiao long bao, siu mai, spinach dumpling, pink bao and a wonton, each with a few chives on top
+const DUMP_KIND = ['gyoza', 'xlb', 'siumai', 'gyozaG', 'xlbP'];
+function dumpChive(x, cx, cy, a, r) {
+  x.save(); x.translate(cx, cy); x.rotate(a); const L2 = r * 0.32, w = r * 0.12;
+  x.fillStyle = 'rgba(0,0,0,0.18)'; x.beginPath(); x.roundRect(-L2 / 2 + r * 0.02, -w / 2 + r * 0.03, L2, w, w / 2); x.fill();
+  const g = x.createLinearGradient(0, -w / 2, 0, w / 2); g.addColorStop(0, '#8fd655'); g.addColorStop(0.5, '#4fa52a'); g.addColorStop(1, '#2c6e18');
+  x.fillStyle = g; x.beginPath(); x.roundRect(-L2 / 2, -w / 2, L2, w, w / 2); x.fill();
+  x.fillStyle = '#c4ec9a'; x.beginPath(); x.ellipse(L2 / 2 - w * 0.3, 0, w * 0.22, w * 0.42, 0, 0, Math.PI * 2); x.fill();
+  x.restore(); }
+function dumpGloss(x, cx, cy, rx, ry, a) { x.fillStyle = 'rgba(255,255,255,0.5)'; x.beginPath(); x.ellipse(cx, cy, rx, ry, a, 0, Math.PI * 2); x.fill(); x.fillStyle = 'rgba(255,255,255,0.8)'; x.beginPath(); x.arc(cx - rx * 0.3, cy - ry * 0.2, Math.min(rx, ry) * 0.45, 0, Math.PI * 2); x.fill(); }
 function drawDumpling(x, r, col, seed) {
-  const R0 = r * 0.9, rnd = seeded(31 + seed * 7);
-  x.fillStyle = 'rgba(0,0,0,0.18)'; x.beginPath(); x.ellipse(0, R0 * 0.62, R0 * 0.85, R0 * 0.28, 0, 0, Math.PI * 2); x.fill();
-  const g = x.createRadialGradient(-R0 * 0.3, -R0 * 0.35, R0 * 0.05, 0, R0 * 0.1, R0 * 1.05); g.addColorStop(0, mix(col, '#ffffff', 0.6)); g.addColorStop(0.55, col); g.addColorStop(1, shade(col, -38));
-  x.fillStyle = g; x.beginPath(); x.ellipse(0, R0 * 0.06, R0, R0 * 0.9, 0, 0, Math.PI * 2); x.fill();
-  const fl = x.createRadialGradient(0, R0 * 0.4, 0, 0, R0 * 0.4, R0 * 0.7); fl.addColorStop(0, 'rgba(190,110,90,0.16)'); fl.addColorStop(1, 'rgba(190,110,90,0)');   // the filling showing faintly through the thin dough
-  x.fillStyle = fl; x.beginPath(); x.ellipse(0, R0 * 0.06, R0, R0 * 0.9, 0, 0, Math.PI * 2); x.fill();
-  const kx = R0 * 0.02, ky = -R0 * 0.3, n = 13;   // the pleats swirl up to a little twisted knot
-  for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2 + rnd() * 0.1, sx = Math.cos(a) * R0 * 0.86, sy = R0 * 0.06 + Math.sin(a) * R0 * 0.78, ca = a + 0.75, cx2 = kx + Math.cos(ca) * R0 * 0.5, cy2 = ky + Math.sin(ca) * R0 * 0.42;
-    x.strokeStyle = rgba(shade(col, -45), 0.45); x.lineWidth = r * 0.045; x.lineCap = 'round'; x.beginPath(); x.moveTo(sx, sy); x.quadraticCurveTo(cx2, cy2, kx, ky); x.stroke();
-    x.strokeStyle = 'rgba(255,255,255,0.35)'; x.lineWidth = r * 0.025; x.beginPath(); x.moveTo(sx * 0.96 - r * 0.03, sy * 0.96); x.quadraticCurveTo(cx2 - r * 0.03, cy2, kx, ky); x.stroke(); }
-  const kg = x.createRadialGradient(kx - R0 * 0.05, ky - R0 * 0.06, 0, kx, ky, R0 * 0.18); kg.addColorStop(0, mix(col, '#ffffff', 0.65)); kg.addColorStop(1, shade(col, -20));
-  x.fillStyle = kg; x.beginPath(); x.ellipse(kx, ky, R0 * 0.17, R0 * 0.13, -0.3, 0, Math.PI * 2); x.fill();
-  x.fillStyle = 'rgba(255,255,255,0.5)'; x.beginPath(); x.ellipse(-R0 * 0.5, -R0 * 0.05, R0 * 0.12, R0 * 0.24, 0.4, 0, Math.PI * 2); x.fill();
+  const kind = DUMP_KIND[seed % DUMP_KIND.length], R = r * 0.94, rnd = seeded(91 + seed * 5);
+  const hi = mix(col, '#ffffff', 0.5), lo = shade(col, -35), crease = rgba(shade(col, -60), 0.42);
+  x.fillStyle = 'rgba(0,0,0,0.22)'; x.beginPath(); x.ellipse(0, R * 0.6, R * 0.78, R * 0.15, 0, 0, Math.PI * 2); x.fill();
+  if (kind === 'gyoza' || kind === 'gyozaG') {   // a plump half-moon, tipped a little, with big soft pleats
+    x.save(); x.rotate(-0.22); const W = R * 1.0;
+    const top = []; for (let k = 0; k <= 40; k++) { const t = k / 40, a = Math.PI * (1 - t), bx = Math.cos(a) * W, by = -Math.sin(a) * R * 0.78 + R * 0.12, wave = Math.sin(t * Math.PI * 5.5) * r * 0.07 * Math.sin(t * Math.PI); top.push([bx, by - Math.abs(wave)]); }
+    const body = () => { x.beginPath(); top.forEach(([px, py], k) => k ? x.lineTo(px, py) : x.moveTo(px, py)); x.bezierCurveTo(W * 0.75, R * 0.62, -W * 0.75, R * 0.62, top[0][0], top[0][1]); x.closePath(); };
+    const g = x.createLinearGradient(0, -R * 0.7, 0, R * 0.55); g.addColorStop(0, hi); g.addColorStop(0.55, col); g.addColorStop(1, lo);
+    x.fillStyle = g; body(); x.fill(); x.save(); body(); x.clip();
+    if (kind === 'gyoza') {   // the crispy pan-fried side
+      const br = x.createRadialGradient(W * 0.35, R * 0.25, 0, W * 0.35, R * 0.25, R * 0.6); br.addColorStop(0, 'rgba(150,75,18,0.95)'); br.addColorStop(0.55, 'rgba(195,110,40,0.65)'); br.addColorStop(1, 'rgba(200,120,45,0)');
+      x.fillStyle = br; x.fillRect(-W, -R, W * 2, R * 2);
+      for (let k = 0; k < 40; k++) { const a = rnd() * 6.28, d = rnd() * R * 0.45; x.fillStyle = rnd() < 0.5 ? 'rgba(120,60,15,0.5)' : 'rgba(230,160,70,0.5)'; x.beginPath(); x.arc(W * 0.35 + Math.cos(a) * d, R * 0.25 + Math.sin(a) * d * 0.6, r * (0.015 + rnd() * 0.02), 0, 6.28); x.fill(); } }
+    for (let k = 1; k < 6; k++) { const t = k / 6, [px, py] = top[Math.round(t * 40)], ex = px * 0.55, ey = R * 0.42;   // the folds
+      x.strokeStyle = crease; x.lineWidth = r * 0.07; x.lineCap = 'round'; x.beginPath(); x.moveTo(px, py + r * 0.05); x.quadraticCurveTo(px * 0.9 + r * 0.08, (py + ey) / 2, ex, ey); x.stroke();
+      x.strokeStyle = 'rgba(255,255,255,0.4)'; x.lineWidth = r * 0.04; x.beginPath(); x.moveTo(px - r * 0.07, py + r * 0.06); x.quadraticCurveTo(px * 0.9, (py + ey) / 2, ex - r * 0.07, ey - r * 0.02); x.stroke(); }
+    x.restore();
+    dumpGloss(x, -W * 0.45, -R * 0.05, R * 0.16, R * 0.07, -0.6);
+    dumpChive(x, -W * 0.45, -R * 0.38, -0.6, r); dumpChive(x, 0, -R * 0.55, 0.3, r); dumpChive(x, W * 0.35, -R * 0.35, -0.4, r);
+    x.restore(); return; }
+  if (kind === 'xlb' || kind === 'xlbP') {   // a soup dumpling: a soft dome gathered up into a twist
+    const body = () => { x.beginPath(); x.moveTo(-R * 0.95, R * 0.42); x.bezierCurveTo(-R * 1.2, -R * 0.35, -R * 0.45, -R * 0.62, -R * 0.12, -R * 0.74); x.lineTo(R * 0.12, -R * 0.74);
+      x.bezierCurveTo(R * 0.45, -R * 0.62, R * 1.2, -R * 0.35, R * 0.95, R * 0.42); x.bezierCurveTo(R * 0.7, R * 0.66, -R * 0.7, R * 0.66, -R * 0.98, R * 0.42); x.closePath(); };
+    const g = x.createRadialGradient(-R * 0.3, -R * 0.3, R * 0.05, 0, R * 0.1, R * 1.1); g.addColorStop(0, hi); g.addColorStop(0.6, col); g.addColorStop(1, lo);
+    x.fillStyle = g; body(); x.fill(); x.save(); body(); x.clip();
+    for (let k = 0; k < 7; k++) { const t = (k + 0.5) / 7, bx = -R * 0.95 + t * R * 1.9, by = R * 0.5 - Math.sin(t * Math.PI) * R * 0.08, cx2 = bx * 0.55 + R * 0.12, cy2 = -R * 0.15;   // pleats swirling up to the top
+      x.strokeStyle = crease; x.lineWidth = r * 0.09; x.lineCap = 'round'; x.beginPath(); x.moveTo(bx, by); x.quadraticCurveTo(cx2, cy2, 0, -R * 0.74); x.stroke();
+      x.strokeStyle = 'rgba(255,255,255,0.45)'; x.lineWidth = r * 0.05; x.beginPath(); x.moveTo(bx - r * 0.06, by); x.quadraticCurveTo(cx2 - r * 0.06, cy2, -r * 0.02, -R * 0.74); x.stroke(); }
+    x.restore();
+    const kg = x.createRadialGradient(-R * 0.05, -R * 0.85, 0, 0, -R * 0.8, R * 0.16); kg.addColorStop(0, hi); kg.addColorStop(1, shade(col, -15));   // the twist on top
+    x.fillStyle = kg; x.beginPath(); x.ellipse(0, -R * 0.8, R * 0.15, R * 0.11, -0.3, 0, Math.PI * 2); x.fill();
+    x.strokeStyle = crease; x.lineWidth = r * 0.035; x.beginPath(); x.arc(0, -R * 0.82, R * 0.07, 0.5, 3.5); x.stroke();
+    dumpGloss(x, -R * 0.5, -R * 0.05, R * 0.14, R * 0.08, -0.9);
+    dumpChive(x, -R * 0.38, -R * 0.12, -0.4, r); dumpChive(x, R * 0.3, -R * 0.18, 0.5, r); dumpChive(x, R * 0.0, R * 0.12, -0.15, r);
+    return; }
+  if (kind === 'siumai') {   // an open yellow cup with pink prawn filling on top
+    const tw = R * 0.92, bw = R * 0.7, ty = -R * 0.3, by = R * 0.55;
+    const cup = () => { x.beginPath(); x.moveTo(-tw, ty); x.bezierCurveTo(-tw * 1.02, R * 0.15, -bw, by, 0, by); x.bezierCurveTo(bw, by, tw * 1.02, R * 0.15, tw, ty); x.closePath(); };
+    const g = x.createLinearGradient(-tw, 0, tw, 0); g.addColorStop(0, shade(col, -25)); g.addColorStop(0.35, mix(col, '#ffffff', 0.25)); g.addColorStop(1, shade(col, -30));
+    x.fillStyle = g; cup(); x.fill(); x.save(); cup(); x.clip();
+    for (let k = 0; k < 7; k++) { const t = (k + 0.5) / 7, px = -tw + t * tw * 2; x.strokeStyle = crease; x.lineWidth = r * 0.06; x.beginPath(); x.moveTo(px, ty); x.quadraticCurveTo(px * 0.85 + r * 0.05, R * 0.15, px * 0.6, by); x.stroke(); }
+    x.restore();
+    const fg = x.createRadialGradient(-R * 0.2, ty - R * 0.25, 0, 0, ty - R * 0.05, R * 0.85); fg.addColorStop(0, '#ffc3a3'); fg.addColorStop(0.6, '#f08a5d'); fg.addColorStop(1, '#c95a35');   // the filling
+    x.fillStyle = fg; x.beginPath(); x.ellipse(0, ty - R * 0.02, tw * 0.86, R * 0.42, 0, Math.PI, 0); x.ellipse(0, ty - R * 0.02, tw * 0.86, R * 0.16, 0, 0, Math.PI); x.fill();
+    for (let k = 0; k < 40; k++) { const a = Math.PI + rnd() * Math.PI, d = Math.sqrt(rnd()); x.fillStyle = rnd() < 0.5 ? 'rgba(255,230,210,0.7)' : 'rgba(200,60,40,0.55)'; x.beginPath(); x.arc(Math.cos(a) * d * tw * 0.8, ty + Math.sin(a) * d * R * 0.38, r * (0.025 + rnd() * 0.03), 0, 6.28); x.fill(); }
+    for (let k = 0; k <= 10; k++) { const a = Math.PI * (k / 10), px = -Math.cos(a) * tw, py = ty + Math.sin(a) * R * 0.14, rr = r * 0.1;   // the frilly rim
+      const rg = x.createRadialGradient(px - rr * 0.3, py - rr * 0.3, 0, px, py, rr); rg.addColorStop(0, mix(col, '#ffffff', 0.45)); rg.addColorStop(1, shade(col, -15)); x.fillStyle = rg; x.beginPath(); x.arc(px, py, rr, 0, 6.28); x.fill(); }
+    dumpGloss(x, -tw * 0.55, R * 0.1, R * 0.07, R * 0.16, 0.1);
+    dumpChive(x, -R * 0.35, ty - R * 0.18, -0.5, r); dumpChive(x, R * 0.25, ty - R * 0.25, 0.4, r); dumpChive(x, R * 0.0, ty - R * 0.02, 0.1, r);
+    return; }
+  // (1 Dec, v4) the wonton: a plump filled middle, its thin wrapper corners folded up behind like a little bonnet, the wrapper hugging the bottom
+  const lite = mix(col, '#ffffff', 0.38), edge = mix(col, '#ffffff', 0.6);
+  const back = () => { x.beginPath(); x.moveTo(-R * 0.2, -R * 0.12);
+    x.bezierCurveTo(-R * 0.45, -R * 0.32, -R * 0.7, -R * 0.5, -R * 0.88, -R * 0.56);   // left corner flares up and out, softly rounded
+    x.quadraticCurveTo(-R * 1.02, -R * 0.6, -R * 0.98, -R * 0.4);
+    x.bezierCurveTo(-R * 0.98, -R * 0.15, -R * 1.02, R * 0.08, -R * 0.86, R * 0.28);
+    x.lineTo(R * 0.86, R * 0.26);
+    x.bezierCurveTo(R * 1.02, R * 0.05, R * 1.0, -R * 0.25, R * 0.98, -R * 0.5);   // right corner a little taller
+    x.quadraticCurveTo(R * 1.0, -R * 0.72, R * 0.84, -R * 0.66);
+    x.bezierCurveTo(R * 0.65, -R * 0.56, R * 0.42, -R * 0.38, R * 0.18, -R * 0.14);
+    x.quadraticCurveTo(0, -R * 0.02, -R * 0.2, -R * 0.12); x.closePath(); };
+  const bg2 = x.createLinearGradient(0, -R * 0.8, 0, R * 0.3); bg2.addColorStop(0, lite); bg2.addColorStop(1, shade(col, -28));
+  x.fillStyle = bg2; back(); x.fill();
+  x.save(); x.globalAlpha = 0.8; x.strokeStyle = edge; x.lineWidth = r * 0.05; x.lineJoin = 'round'; back(); x.stroke(); x.restore();   // thin, catching the light at the edges
+  x.strokeStyle = crease; x.lineWidth = r * 0.05; x.lineCap = 'round';
+  x.beginPath(); x.moveTo(-R * 0.75, -R * 0.45); x.quadraticCurveTo(-R * 0.55, -R * 0.1, -R * 0.62, R * 0.2); x.stroke();
+  x.beginPath(); x.moveTo(R * 0.75, -R * 0.55); x.quadraticCurveTo(R * 0.55, -R * 0.15, R * 0.62, R * 0.2); x.stroke();
+  const mg = x.createRadialGradient(-R * 0.18, -R * 0.12, 0, 0, R * 0.1, R * 0.62); mg.addColorStop(0, hi); mg.addColorStop(0.55, col); mg.addColorStop(1, lo);   // the filled middle
+  x.fillStyle = mg; x.beginPath(); x.ellipse(0, R * 0.04, R * 0.6, R * 0.5, 0, 0, Math.PI * 2); x.fill();
+  const front = () => { x.beginPath(); x.moveTo(-R * 0.9, R * 0.2);
+    x.quadraticCurveTo(-R * 0.6, R * 0.34, -R * 0.35, R * 0.28); x.quadraticCurveTo(-R * 0.15, R * 0.4, 0, R * 0.32); x.quadraticCurveTo(R * 0.18, R * 0.42, R * 0.38, R * 0.28); x.quadraticCurveTo(R * 0.62, R * 0.34, R * 0.9, R * 0.18);
+    x.bezierCurveTo(R * 0.85, R * 0.55, R * 0.45, R * 0.66, 0, R * 0.66); x.bezierCurveTo(-R * 0.45, R * 0.66, -R * 0.85, R * 0.55, -R * 0.9, R * 0.2); x.closePath(); };
+  const fg2 = x.createLinearGradient(0, R * 0.2, 0, R * 0.66); fg2.addColorStop(0, lite); fg2.addColorStop(1, shade(col, -30));
+  x.fillStyle = fg2; front(); x.fill();
+  x.save(); x.globalAlpha = 0.8; x.strokeStyle = edge; x.lineWidth = r * 0.045; x.beginPath(); x.moveTo(-R * 0.9, R * 0.2); x.quadraticCurveTo(-R * 0.6, R * 0.34, -R * 0.35, R * 0.28); x.quadraticCurveTo(-R * 0.15, R * 0.4, 0, R * 0.32); x.quadraticCurveTo(R * 0.18, R * 0.42, R * 0.38, R * 0.28); x.quadraticCurveTo(R * 0.62, R * 0.34, R * 0.9, R * 0.18); x.stroke(); x.restore();
+  x.strokeStyle = crease; x.lineWidth = r * 0.04; for (const fx of [-0.45, 0, 0.45]) { x.beginPath(); x.moveTo(R * fx, R * 0.38); x.quadraticCurveTo(R * fx * 0.9, R * 0.5, R * fx * 0.7, R * 0.62); x.stroke(); }
+  dumpGloss(x, -R * 0.22, -R * 0.08, R * 0.13, R * 0.06, -0.5);
+  dumpChive(x, -R * 0.2, -R * 0.02, -0.5, r); dumpChive(x, R * 0.2, R * 0.0, 0.45, r); dumpChive(x, R * 0.02, -R * 0.2, 0.05, r);
 }
 // (1 Dec) JAM DONUTS: golden, sugar-rolled, with a peek of jam at the side. Squeeze one and the jam oozes out
 function drawJamDonut(x, r, col, seed) {   // (1 Dec, v2) a plump bakery jam donut: a fluffy golden ball rolled in sugar, jam bulging out of the piping hole
@@ -6848,8 +6923,8 @@ function fling(x, y, kinds, n, pow) { const now = performance.now();
   for (let k = 0; k < n; k++) { const a = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.4, sp = L.c * pow * (0.6 + Math.random() * 0.8), kd = kinds[k % kinds.length];
     FOOD.push({ k: kd, x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 10, sz: L.c * (0.1 + Math.random() * 0.07), t0: now, life: 750 + Math.random() * 450 }); }
   if (FOOD.length > 500) FOOD.splice(0, FOOD.length - 500); }
-function dumplingSquish(x, y) { fling(x, y - L.c * 0.2, ['pork', 'onion', 'carrot', 'ginger', 'pork', 'cabbage'], 12, 4); blueSplat(x, y + L.c * 0.1, 0.6, BROTH); dripsFrom(x, y, BROTH[0], 3); }
-function dumplingBurst(x, y) { fling(x, y, ['pork', 'onion', 'carrot', 'ginger', 'cabbage', 'broth', 'pork', 'broth'], 16, 6); }
+function dumplingSquish(x, y) { fling(x, y - L.c * 0.2, ['pork', 'onion', 'carrot', 'ginger', 'pork', 'cabbage', 'onion', 'carrot'], 14, 4.2); }   // (1 Dec) just the filling, no goo
+function dumplingBurst(x, y) { fling(x, y, ['pork', 'onion', 'carrot', 'ginger', 'cabbage', 'pork'], 16, 6); }
 function jamSquish(x, y, col) { const jx = x + L.c * 0.28; jamBlob(jx, y + L.c * 0.05, col); fling(jx, y, ['sugar', 'sugar', 'sugar'], 6, 2.5); jamDrips(jx, y + L.c * 0.2, col, 2 + (Math.random() < 0.5 ? 1 : 0)); }
 function jamBurst(x, y, col) { fling(x, y, ['jam', 'sugar', 'jam', 'sugar', 'crumb', 'sugar'], 18, 6); FOOD.slice(-18).forEach(f => f.col = col); }
 function drawFood(now, dt) {
@@ -7202,7 +7277,7 @@ function drawBubble(skinIdx, colour, cx, cy, size, sx = 1, sy = 1, alpha = 1, se
   if (HAND && SKINS[skinIdx % SKINS.length].popcorn) { drawKernel(cx, cy, size, sx, sy, alpha, seed, colour); return; }
   if (SKINS[skinIdx % SKINS.length].popcorn || SKINS[skinIdx % SKINS.length].bloom) { ctx.save(); ctx.translate(cx, cy); ctx.rotate(((seed * 2.39996) % (Math.PI * 2))); drawBall(skinIdx, colour, 0, 0, size, sx, sy, alpha); ctx.restore(); return; }   // every piece of popcorn sits at its own angle
   const sk = SKINS[skinIdx % SKINS.length];
-  if (!settings.reduced) {
+  if (!settings.reduced && !sk.still) {   // (1 Dec) food sits still on the board
     const q = sk.squish || 1, b = Math.sin(now / 1000 * 2.3 * (q > 1 ? 1.6 : 1) + seed * 1.7) * 0.016 * q;
     sx *= 1 + b; sy *= 1 - b;
     if (q > 1) cy -= Math.max(0, Math.sin(now / 1000 * 3.6 + seed * 1.7)) * size * 0.025;   // a little hop
@@ -11428,9 +11503,15 @@ function logGlitch(e) { const msg = String(e && e.message || e).slice(0, 120) + 
 function showGlitch() { const el = document.getElementById('glitchTag'); if (!el) return; const g = (Store.get('glitches', []) || [])[0];
   if (g) { el.style.display = ''; el.textContent = 'Last glitch ' + g.t + ' (' + g.look + '): ' + g.msg; } }
 // (1 Dec) SAFETY NET: never sit with an empty hand. Broken pieces are dropped, and an empty hand with nothing animating is dealt a fresh one
-let handEmptySince = 0;
+let handEmptySince = 0, stuckSince = 0, stuckCheckAt = 0;
 function checkHand(now) {
   if (state.tray.some(p => p && !p.mystery && !(p.shape && p.shape.cells))) { state.tray = state.tray.map(p => p && (p.mystery || (p.shape && p.shape.cells)) ? p : null); logGlitch('broken piece in hand'); }
+  // (1 Dec) a finished game must always show its game-over screen, and a game with no moves left must always finish
+  if (state.over && !FX.pendingGameOver && !FX.gameOverAt && !FX.waterfall && !Celebrate.active()) { FX.pendingGameOver = now + 300; logGlitch('game over screen was missing, showed it'); return; }
+  if (!state.over && now - stuckCheckAt > 500) { stuckCheckAt = now;
+    const calm = !FX.waterfall && !Celebrate.active() && !FX.pendingGameOver && !FX.pendingRescue && !Input.isDragging() && !UI.modalOpen() && !(Input.pinShots && Input.pinShots() > 0) && !(Input.partyMode && Input.partyMode());
+    if (calm && state.tray.some(Boolean) && isStuck()) { if (!stuckSince) stuckSince = now; else if (now - stuckSince > 2500) { stuckSince = 0; state.over = true; saveGame(); FX.pendingGameOver = now + 200; logGlitch('no moves left but the game had not ended, ended it'); } }
+    else stuckSince = 0; }
   if (state.over || FX.waterfall || Celebrate.active() || !state.tray.every(p => !p)) { handEmptySince = 0; return; }
   if (!handEmptySince) { handEmptySince = now; return; }
   if (now - handEmptySince > 1500) { handEmptySince = 0; logGlitch('empty hand, dealt a new one'); refillTray(); state.over = isStuck(); saveGame(); }
