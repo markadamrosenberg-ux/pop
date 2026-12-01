@@ -83,7 +83,7 @@ header,.meter{width:100%;max-width:600px;margin-left:auto;margin-right:auto}
 .iconbtn.pinbtn.none{visibility:hidden}   /* no Pin, no button (Mark, 25 Nov) */
 #undoBtn,#swapBtn,#bonusBtn,#friendBtn,#shareBtn,#hint{display:none!important}
 #coach{font-size:18px!important;line-height:1.35}   /* simpler main screen (Mark, 25 Nov) */
-.iconbtn.pinbtn .pcount{position:absolute;bottom:3px;right:4px;min-width:16px;height:16px;border-radius:8px;background:#ff2d8a;color:#fff;font-size:11px;font-weight:700;line-height:16px;padding:0 3px}
+.iconbtn.pinbtn .pcount{position:absolute;top:3px;right:4px;min-width:16px;height:16px;border-radius:8px;background:#ff2d8a;color:#fff;font-size:11px;font-weight:700;line-height:16px;padding:0 3px}
 .iconbtn.pinbtn .pcount:empty{display:none}
 .iconbtn.pinbtn.active{background:#ffd23f;box-shadow:0 0 18px rgba(255,184,28,.8)}
 .iconbtn.pinbtn.active svg{animation:pinWiggle .5s ease-in-out infinite}
@@ -468,17 +468,21 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       </button>
       <button class="iconbtn pinbtn" id="pinBtn" aria-label="Pin: pop up to 3 bubbles">
         <svg viewBox="0 0 32 32" aria-hidden="true"><defs>
-<radialGradient id="pinHead" cx=".36" cy=".32" r=".72"><stop offset="0" stop-color="#ffe3f1"/><stop offset=".28" stop-color="#ff7cc0"/><stop offset=".7" stop-color="#ff2d8a"/><stop offset="1" stop-color="#9c0f57"/></radialGradient>
-<linearGradient id="pinNeedle" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#d4d9e4"/><stop offset="1" stop-color="#7d8597"/></linearGradient>
-<linearGradient id="pinCollar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd0e6"/><stop offset="1" stop-color="#b8166a"/></linearGradient>
-<radialGradient id="pinPop" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#9ff7ee"/><stop offset="1" stop-color="#00c9b8" stop-opacity="0"/></radialGradient></defs>
-<circle cx="6.2" cy="25.8" r="5.4" fill="url(#pinPop)"/>
-<g stroke="#7ff3ea" stroke-width="1.3" stroke-linecap="round"><path d="M2 25.6h-1.2"/><path d="M6.3 30.2v1.1"/><path d="M2.9 29.1l-.9.9"/><path d="M9.6 29.3l.8.8"/><path d="M2.8 22.3l-.8-.8"/></g>
-<path d="M14.2 17.8l1.6 1.6-8.9 6.9-.6-.6z" fill="url(#pinNeedle)"/>
-<path d="M12.6 15.4l5.6 5.6-1.9 1.4-5.1-5.1z" fill="url(#pinCollar)"/>
-<circle cx="19.6" cy="12" r="8.6" fill="url(#pinHead)"/>
-<ellipse cx="16.8" cy="8.6" rx="3.4" ry="2" fill="#fff" opacity=".85" transform="rotate(-35 16.8 8.6)"/>
-<circle cx="23.4" cy="15.6" r="1.1" fill="#fff" opacity=".35"/></svg>
+<linearGradient id="ppHandle" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffb070"/><stop offset=".45" stop-color="#ff7a1c"/><stop offset="1" stop-color="#c24a08"/></linearGradient>
+<radialGradient id="ppBell" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffb57a"/><stop offset=".5" stop-color="#ff7417"/><stop offset="1" stop-color="#b83f05"/></radialGradient>
+<linearGradient id="ppInside" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a33a06"/><stop offset="1" stop-color="#e2610f"/></linearGradient>
+<linearGradient id="ppSpike" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f4f6fa"/><stop offset=".5" stop-color="#b9c0cc"/><stop offset="1" stop-color="#6c7482"/></linearGradient></defs>
+<g transform="rotate(-38 16 16)">
+<rect x="12.6" y="1.2" width="6.8" height="3.6" rx="1.8" fill="url(#ppHandle)"/>
+<rect x="12.9" y="4.2" width="6.2" height="3.2" rx="1.6" fill="url(#ppHandle)"/>
+<rect x="13.2" y="6.8" width="5.6" height="3" rx="1.5" fill="url(#ppHandle)"/>
+<rect x="13.4" y="9.2" width="5.2" height="3" rx="1.5" fill="url(#ppHandle)"/>
+<path d="M13.2 11.6h5.6l1.6 3.2c3.6 1 6.4 3.6 6.4 7.2H5.2c0-3.6 2.8-6.2 6.4-7.2z" fill="url(#ppBell)"/>
+<ellipse cx="16" cy="22" rx="10.8" ry="3.2" fill="#ff8a33"/>
+<ellipse cx="16" cy="22" rx="8.6" ry="2.3" fill="url(#ppInside)"/>
+<path d="M14.9 21.6h2.2L16 31.2z" fill="url(#ppSpike)"/>
+<path d="M14.2 2.2c-.6.9-.6 6.5 0 8.6" stroke="#fff" stroke-width=".9" stroke-linecap="round" fill="none" opacity=".55"/>
+<path d="M8.2 18.6c1.4-1.8 3.4-2.8 5.4-3.2" stroke="#fff" stroke-width="1.1" stroke-linecap="round" fill="none" opacity=".5"/></g></svg>
         <span class="pcount" id="pinN"></span>
       </button>
       <button class="iconbtn repo" id="repoBtn" aria-label="Reposition a placed piece">
@@ -662,7 +666,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 2 Dec, 7:15am, plush bees and pizza chomp</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 2 Dec, 7:20am, new pin</div>
         <div id="glitchTag" style="font-size:11px;opacity:0.6;margin:-6px 0 8px;word-break:break-word;display:none"></div>
         <button id="copyDiag" class="btn ghost" style="font-size:12px;padding:6px 12px;margin:0 0 10px;min-height:0">Copy game data for Claude</button>
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
