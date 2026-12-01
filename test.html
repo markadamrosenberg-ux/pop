@@ -662,7 +662,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 2 Dec, 6:45am, cute bees and honey</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 2 Dec, 7:15am, plush bees and pizza chomp</div>
         <div id="glitchTag" style="font-size:11px;opacity:0.6;margin:-6px 0 8px;word-break:break-word;display:none"></div>
         <button id="copyDiag" class="btn ghost" style="font-size:12px;padding:6px 12px;margin:0 0 10px;min-height:0">Copy game data for Claude</button>
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
@@ -3783,12 +3783,12 @@ const NEW_SKINS = [
       cellTop: 'rgba(255,190,200,0.18)', cellBot: 'rgba(220,120,140,0.26)', cellStroke: 'rgba(255,200,210,0.45)', boardFill: 'rgba(90,30,45,0.7)', border: '#e8a0b0', ink: 'rgba(255,235,240,0.8)', ballShadow: 0 },
     draw(ctx, s, c, i) { drawJamDonut(ctx, s * 0.5, c, i); },
   },
-  { name: 'Bumblebees', bee: true, still: true, quietClear: true, dry: true, squish: 0.4, fixedColours: true, colours: ['#f5c542', '#f0a030', '#f7dd8a', '#e08a3a', '#ffd76a'],   // (30 Nov)
+  { name: 'Bumblebees', bee: true, still: true, quietClear: true, dry: true, squish: 0.4, fixedColours: true, colours: ['#f7c531', '#f4b928', '#f9cc3a', '#f2b020', '#f8c22e'],   // (2 Dec) all bee-yellow; each one has its own face
     theme: { bgEdge: '#140c02', glow: ['#3a2508', '#1e1304', '#0a0602'], glowAlpha: 1, blobs: [], pool: 0,
       cellTop: 'rgba(250,190,60,0.30)', cellBot: 'rgba(210,130,20,0.42)', cellStroke: 'rgba(255,210,110,0.55)',
       boardFill: 'rgba(120,70,10,0.75)', border: '#e0a030', ink: 'rgba(255,235,190,0.8)', ballShadow: 0 },
-    draw(ctx, s, c, i) { drawBee(ctx, s * 0.44, c, 0, 0, 0); },
-    anim(ctx, s, c, i, t, seed) { const o = mouthOpen(); if (o > 0.02) drawBee(ctx, s * 0.44, c, t, 1, 0, true); },   // (2 Dec) no shaking: a squeeze just flutters the wings
+    draw(ctx, s, c, i) { drawBee(ctx, s * 0.44, c, 0, 0, 0, false, i); },
+    anim(ctx, s, c, i, t, seed) { const o = mouthOpen(); if (o > 0.02) drawBee(ctx, s * 0.44, c, t, 1, 0, true, i); },   // (2 Dec) no shaking: a squeeze just flutters the wings
   },
   { name: 'Ice Hockey', hockey: true, quietClear: true, dry: true, squish: 0.4, colours: ['#e03a3a', '#2f6fe0', '#f2c230', '#2fb36a', '#9a5cf0', '#f07a2a'],   // (30 Nov)
     theme: { bgEdge: '#04101e', glow: ['#16304e', '#0a1a2e', '#040a14'], glowAlpha: 1, blobs: [], pool: 0,
@@ -5775,30 +5775,54 @@ const SLICES = [];
 const BITE_CV = document.createElement('canvas');
 // (30 Nov) BUMBLEBEES: fat fuzzy bees curled up asleep on honeycomb. They drift down and settle with a soft buzz;
 // squeeze one and it wiggles awake and a drop of honey oozes out; on a row they wake, turn and sting, and burst into honey.
-function drawBee(x, r, col, t = 0, awake = 0, sting = 0, flapping = false) {   // (2 Dec, v2) a cuter, chubbier bee with big shiny eyes; wings flap when it flies
+// (2 Dec, v3) plush fuzzy bees from Mark's picture: round and soft, thick dark stripes, big shiny eyes, yellow-tipped antennae, little feet.
+// Each colour has its own face: happy, cheeky wink, sleepy, shy smile, cheeky grin
+function drawBee(x, r, col, t = 0, awake = 0, sting = 0, flapping = false, face = -1) {
   x.save();
-  const wingA = flapping ? 0.25 + (Math.sin(t * 38) * 0.5 + 0.5) * 0.9 : 0.45 + awake * 0.15 * Math.sin(t * 20);
-  for (const sg of [-1, 1]) { x.save(); x.translate(sg * r * 0.22, -r * 0.55); x.rotate(sg * wingA); const sq = flapping ? 0.65 + 0.35 * Math.abs(Math.cos(t * 38)) : 1;
-    const wg = x.createLinearGradient(0, -r * 0.6, 0, 0); wg.addColorStop(0, 'rgba(255,255,255,0.85)'); wg.addColorStop(1, 'rgba(200,230,255,0.55)');
-    x.fillStyle = wg; x.strokeStyle = 'rgba(140,180,215,0.85)'; x.lineWidth = r * 0.035; x.beginPath(); x.ellipse(sg * r * 0.08, -r * 0.3, r * 0.22, r * 0.34 * sq, sg * 0.25, 0, Math.PI * 2); x.fill(); x.stroke();
-    x.fillStyle = 'rgba(255,255,255,0.8)'; x.beginPath(); x.ellipse(sg * r * 0.02, -r * 0.42 * sq, r * 0.06, r * 0.1 * sq, sg * 0.25, 0, Math.PI * 2); x.fill(); x.restore(); }
-  if (sting) { x.fillStyle = '#3a2614'; x.beginPath(); x.moveTo(-r * 0.07, r * 0.8); x.lineTo(r * 0.07, r * 0.8); x.lineTo(0, r * (1.05 + 0.2 * sting)); x.closePath(); x.fill(); }
-  // a soft fuzzy glow round a chubby round body
-  x.fillStyle = rgba(mix(col, '#fff3c0', 0.4), 0.45); x.beginPath(); x.ellipse(0, r * 0.06, r * 0.93, r * 0.86, 0, 0, Math.PI * 2); x.fill();
-  const g = x.createRadialGradient(-r * 0.28, -r * 0.3, r * 0.08, 0, r * 0.05, r * 0.92); g.addColorStop(0, mix(col, '#ffffff', 0.55)); g.addColorStop(0.6, col); g.addColorStop(1, shade(col, -30));
-  x.fillStyle = g; x.beginPath(); x.ellipse(0, r * 0.06, r * 0.86, r * 0.8, 0, 0, Math.PI * 2); x.fill();
-  x.save(); x.beginPath(); x.ellipse(0, r * 0.06, r * 0.86, r * 0.8, 0, 0, Math.PI * 2); x.clip(); x.fillStyle = 'rgba(92,58,32,0.88)';   // two soft brown stripes
-  for (const sy of [0.36, 0.66]) { x.beginPath(); x.moveTo(-r, r * sy); x.quadraticCurveTo(0, r * (sy + 0.12), r, r * sy); x.lineTo(r, r * (sy + 0.15)); x.quadraticCurveTo(0, r * (sy + 0.27), -r, r * (sy + 0.15)); x.closePath(); x.fill(); }
+  const F = face >= 0 ? face : 0, dark = '#2e1b12', rnd = seeded(7 + F * 13);
+  const wingA = flapping ? 0.1 + (Math.sin(t * 38) * 0.5 + 0.5) * 0.9 : 0.25;
+  for (const sg of [-1, 1]) { x.save(); x.translate(sg * r * 0.42, -r * 0.5); x.rotate(sg * wingA); const sq = flapping ? 0.6 + 0.4 * Math.abs(Math.cos(t * 38)) : 1;   // soft blue wings
+    const wg = x.createLinearGradient(0, -r * 0.7, 0, 0); wg.addColorStop(0, 'rgba(235,245,255,0.95)'); wg.addColorStop(1, 'rgba(170,205,240,0.8)');
+    x.fillStyle = wg; x.strokeStyle = 'rgba(120,160,205,0.9)'; x.lineWidth = r * 0.03; x.beginPath(); x.ellipse(sg * r * 0.18, -r * 0.2, r * 0.3, r * 0.24 * sq, sg * -0.5, 0, Math.PI * 2); x.fill(); x.stroke();
+    x.strokeStyle = 'rgba(140,175,215,0.6)'; x.lineWidth = r * 0.02; x.beginPath(); x.moveTo(0, 0); x.lineTo(sg * r * 0.32, -r * 0.28 * sq); x.stroke(); x.restore(); }
+  // little feet peeping out underneath
+  x.fillStyle = dark; for (const sg of [-1, 1]) { x.beginPath(); x.ellipse(sg * r * 0.3, r * 0.8, r * 0.17, r * 0.12, 0, 0, Math.PI * 2); x.fill(); }
+  // the round plush body with its stripes
+  const body = () => { x.beginPath(); x.ellipse(0, r * 0.08, r * 0.86, r * 0.8, 0, 0, Math.PI * 2); };
+  const g = x.createRadialGradient(-r * 0.25, -r * 0.3, r * 0.1, 0, r * 0.1, r * 0.95); g.addColorStop(0, mix(col, '#fff6c8', 0.45)); g.addColorStop(0.6, col); g.addColorStop(1, shade(col, -28));
+  x.fillStyle = g; body(); x.fill();
+  x.save(); body(); x.clip();
+  const sg2 = x.createLinearGradient(0, r * 0.2, 0, r * 0.9); sg2.addColorStop(0, '#3a2418'); sg2.addColorStop(1, '#1f120b'); x.fillStyle = sg2;
+  for (const [sy, h] of [[0.3, 0.2], [0.66, 0.2]]) { x.beginPath(); x.moveTo(-r, r * sy); x.quadraticCurveTo(0, r * (sy + 0.16), r, r * sy); x.lineTo(r, r * (sy + h)); x.quadraticCurveTo(0, r * (sy + h + 0.16), -r, r * (sy + h)); x.closePath(); x.fill(); }
+  for (let k = 0; k < 420; k++) { const a = rnd() * 6.28, d = Math.sqrt(rnd()) * r * 0.86, px = Math.cos(a) * d, py = r * 0.08 + Math.sin(a) * d * 0.93;   // plush fuzz texture
+    x.strokeStyle = rnd() < 0.5 ? 'rgba(255,250,220,0.18)' : 'rgba(80,40,10,0.14)'; x.lineWidth = r * 0.018; const fa = a + (rnd() - 0.5) * 1.2; x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(fa) * r * 0.05, py + Math.sin(fa) * r * 0.05); x.stroke(); }
+  const sh = x.createRadialGradient(r * 0.2, r * 0.4, r * 0.2, 0, r * 0.1, r); sh.addColorStop(0, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(60,25,0,0.28)'); x.fillStyle = sh; x.fillRect(-r, -r, r * 2, r * 2);
   x.restore();
-  x.strokeStyle = '#4a2e18'; x.lineWidth = r * 0.05; x.lineCap = 'round';   // little antennae with round tips
-  for (const sg of [-1, 1]) { x.beginPath(); x.moveTo(sg * r * 0.16, -r * 0.68); x.quadraticCurveTo(sg * r * 0.22, -r * 0.98, sg * r * 0.4, -r * 1.0); x.stroke();
-    x.fillStyle = '#4a2e18'; x.beginPath(); x.arc(sg * r * 0.42, -r * 1.0, r * 0.085, 0, Math.PI * 2); x.fill(); x.fillStyle = 'rgba(255,255,255,0.7)'; x.beginPath(); x.arc(sg * r * 0.4, -r * 1.03, r * 0.03, 0, Math.PI * 2); x.fill(); }
-  for (const sg of [-1, 1]) { const ex = sg * r * 0.3, ey = -r * 0.12;   // big shiny eyes
-    if (awake < 0.05 || awake > 0.3 || sting || flapping) { x.fillStyle = '#2a1a10'; x.beginPath(); x.ellipse(ex, ey, r * 0.15, r * 0.19, 0, 0, Math.PI * 2); x.fill();
-      x.fillStyle = '#fff'; x.beginPath(); x.arc(ex - r * 0.05, ey - r * 0.07, r * 0.065, 0, Math.PI * 2); x.fill(); x.beginPath(); x.arc(ex + r * 0.05, ey + r * 0.06, r * 0.03, 0, Math.PI * 2); x.fill(); } }
-  x.fillStyle = 'rgba(255,120,140,0.55)'; for (const sg of [-1, 1]) { x.beginPath(); x.ellipse(sg * r * 0.52, r * 0.1, r * 0.11, r * 0.07, 0, 0, Math.PI * 2); x.fill(); }   // rosy cheeks
-  x.strokeStyle = '#4a2e18'; x.lineWidth = r * 0.05; x.beginPath(); x.arc(0, r * 0.08, r * 0.09, Math.PI * 0.15, Math.PI * 0.85); x.stroke();   // a tiny smile
-  x.fillStyle = 'rgba(255,255,255,0.45)'; x.beginPath(); x.ellipse(-r * 0.4, -r * 0.42, r * 0.17, r * 0.08, -0.6, 0, Math.PI * 2); x.fill();
+  for (let k = 0; k < 150; k++) { const a = k / 150 * Math.PI * 2 + rnd() * 0.04, ex = Math.cos(a) * r * 0.86, ey = r * 0.08 + Math.sin(a) * r * 0.8, inStripe = (ey > r * 0.33 && ey < r * 0.58) || (ey > r * 0.7);   // fuzzy outline
+    x.strokeStyle = inStripe ? '#2a170e' : mix(col, '#fff3c0', 0.2); x.lineWidth = r * 0.024; x.lineCap = 'round'; x.beginPath(); x.moveTo(ex * 0.97, ey - r * 0.08 * 0.03); const fl = r * (0.025 + rnd() * 0.03); x.lineTo(ex + Math.cos(a) * fl, ey + Math.sin(a) * fl); x.stroke(); }
+  // antennae with yellow pom-pom tips
+  x.strokeStyle = dark; x.lineWidth = r * 0.06; x.lineCap = 'round';
+  for (const sg of [-1, 1]) { x.beginPath(); x.moveTo(sg * r * 0.16, -r * 0.66); x.quadraticCurveTo(sg * r * 0.18, -r * 1.0, sg * r * 0.36, -r * 1.02); x.stroke();
+    const ag = x.createRadialGradient(sg * r * 0.36 - r * 0.03, -r * 1.06, 0, sg * r * 0.38, -r * 1.03, r * 0.11); ag.addColorStop(0, '#fff1a0'); ag.addColorStop(1, '#e8a810');
+    x.fillStyle = ag; x.beginPath(); x.arc(sg * r * 0.38, -r * 1.03, r * 0.1, 0, Math.PI * 2); x.fill(); }
+  // the face
+  const eye = (ex, ey, s3 = 1) => { x.fillStyle = '#2a120c'; x.beginPath(); x.ellipse(ex, ey, r * 0.12 * s3, r * 0.15 * s3, 0, 0, Math.PI * 2); x.fill();
+    x.fillStyle = '#fff'; x.beginPath(); x.arc(ex - r * 0.04, ey - r * 0.05, r * 0.05 * s3, 0, Math.PI * 2); x.fill(); x.beginPath(); x.arc(ex + r * 0.04, ey + r * 0.05, r * 0.022 * s3, 0, Math.PI * 2); x.fill(); };
+  const closed = (ex, ey, up) => { x.strokeStyle = '#2a120c'; x.lineWidth = r * 0.05; x.lineCap = 'round'; x.beginPath(); up ? x.arc(ex, ey + r * 0.04, r * 0.09, Math.PI * 1.15, Math.PI * 1.85) : x.arc(ex, ey - r * 0.04, r * 0.09, Math.PI * 0.15, Math.PI * 0.85); x.stroke(); };
+  const ey = -r * 0.12, ex = r * 0.27;
+  const f = flapping ? 0 : F % 5;
+  if (f === 2 && !awake) { closed(-ex, ey, false); closed(ex, ey, false); }   // sleepy
+  else if (f === 1) { eye(-ex, ey); closed(ex, ey, true); }   // wink
+  else if (f === 4) { eye(-ex, ey, 0.9); eye(ex, ey, 0.9); x.strokeStyle = '#2a120c'; x.lineWidth = r * 0.045; x.beginPath(); x.moveTo(-ex - r * 0.12, ey - r * 0.2); x.lineTo(-ex + r * 0.08, ey - r * 0.14); x.moveTo(ex + r * 0.12, ey - r * 0.2); x.lineTo(ex - r * 0.08, ey - r * 0.14); x.stroke(); }   // cheeky brows
+  else { eye(-ex, ey); eye(ex, ey); }
+  x.fillStyle = 'rgba(255,110,120,0.55)'; for (const sg of [-1, 1]) { x.beginPath(); x.ellipse(sg * r * 0.5, r * 0.06, r * 0.11, r * 0.07, 0, 0, Math.PI * 2); x.fill(); }   // rosy cheeks
+  const my = r * 0.08;
+  if (f === 0 || flapping) { x.fillStyle = '#5a1a18'; x.beginPath(); x.moveTo(-r * 0.1, my); x.quadraticCurveTo(0, my + r * 0.2, r * 0.1, my); x.closePath(); x.fill(); x.fillStyle = '#ff7a8a'; x.beginPath(); x.ellipse(0, my + r * 0.1, r * 0.05, r * 0.035, 0, 0, Math.PI * 2); x.fill(); }   // happy open mouth
+  else if (f === 1) { x.strokeStyle = '#2a120c'; x.lineWidth = r * 0.04; x.beginPath(); x.arc(0, my - r * 0.02, r * 0.08, 0.2, Math.PI - 0.2); x.stroke(); x.fillStyle = '#ff6f86'; x.beginPath(); x.ellipse(r * 0.02, my + r * 0.08, r * 0.045, r * 0.055, 0.2, 0, Math.PI * 2); x.fill(); }   // tongue out
+  else if (f === 4) { x.fillStyle = '#fff'; x.strokeStyle = '#2a120c'; x.lineWidth = r * 0.035; x.beginPath(); x.moveTo(-r * 0.12, my); x.quadraticCurveTo(0, my + r * 0.13, r * 0.12, my - r * 0.02); x.closePath(); x.fill(); x.stroke(); }   // grin
+  else { x.strokeStyle = '#2a120c'; x.lineWidth = r * 0.04; x.lineCap = 'round'; x.beginPath(); x.arc(0, my - r * 0.02, r * 0.07, 0.25, Math.PI - 0.25); x.stroke(); }   // little smile
+  if (sting) { x.fillStyle = dark; x.beginPath(); x.moveTo(-r * 0.07, r * 0.85); x.lineTo(r * 0.07, r * 0.85); x.lineTo(0, r * (1.08 + 0.2 * sting)); x.closePath(); x.fill(); }
+  x.fillStyle = 'rgba(255,255,255,0.35)'; x.beginPath(); x.ellipse(-r * 0.42, -r * 0.42, r * 0.16, r * 0.08, -0.6, 0, Math.PI * 2); x.fill();
   x.restore();
 }
 // honey bursting out of a sting: a big splat on the glass and drops flying everywhere
@@ -7355,8 +7379,7 @@ function buildBoardBg() {
   boardBgKey = state.skin + '|' + (CONFIG.themes !== false) + Backdrops.current();
   for (let gy = 0; gy < N; gy++) for (let gx = 0; gx < N; gx++) {
     const px = bp + gx * c + c * 0.055, py = bp + gy * c + c * 0.055, w = c * 0.89;
-    if (SKINS[state.skin % SKINS.length].bee) { const hx = px + w / 2, hy = py + w / 2, R2 = w * 0.56; x.beginPath(); for (let k = 0; k < 6; k++) { const a = Math.PI / 6 + k * Math.PI / 3; x.lineTo(hx + Math.cos(a) * R2, hy + Math.sin(a) * R2); } x.closePath(); }   // (30 Nov) honeycomb cells
-    else rr(x, px, py, w, w, c * 0.24);
+    rr(x, px, py, w, w, c * 0.24);   // (2 Dec) no more honeycomb on the bee board
     const g = x.createLinearGradient(0, py, 0, py + w);
     g.addColorStop(0, th.cellTop); g.addColorStop(1, th.cellBot);
     x.fillStyle = g; x.fill();
@@ -9263,7 +9286,8 @@ function updateFX(now, dt) {
     if (!g.burst && now >= g.t0 + CONFIG.pin.swellMs) {
       g.burst = true;
       const [x, y] = cellCentre(g.gx, g.gy), sk = SKINS[g.skin % SKINS.length], col = sk.colours[g.colour % sk.colours.length];
-      if (SKINS[g.skin % SKINS.length].face) { fireworkBurst(x, y, 2.2); if (SKINS[g.skin % SKINS.length].emoji) laughFaces(60); } else if (SKINS[g.skin % SKINS.length].fizz) { fizzBurst(x, y, col, 2.4, 0); } else {
+      if (SKINS[g.skin % SKINS.length].pizza) { for (let k = 0; k < 3; k++) crumbBurst(x + (Math.random() - 0.5) * L.c, y + (Math.random() - 0.5) * L.c); Sound.munch(0); }   // (2 Dec) pizza: crumbs and a chomp, no watery splash
+      else if (SKINS[g.skin % SKINS.length].face) { fireworkBurst(x, y, 2.2); if (SKINS[g.skin % SKINS.length].emoji) laughFaces(60); } else if (SKINS[g.skin % SKINS.length].fizz) { fizzBurst(x, y, col, 2.4, 0); } else {
       spawnSplash(x, y, col, 2.8, 0); spawnSplash(x, y, '#ffffff', 1.2, 0);
       spawnGoo(x, y, col);
       }
@@ -9324,6 +9348,7 @@ function updateFX(now, dt) {
       if (w.popped || t < w.at) continue;
       w.popped = true;
       const [x, y] = cellCentre(w.gx, w.gy), sk = SKINS[wf.oldSkin % SKINS.length], col = sk.colours[(w.v - 1) % sk.colours.length];
+      if (sk.pizza && !settings.reduced) { FX.pops.push({ gx: w.gx, gy: w.gy, colour: w.v - 1, skin: wf.oldSkin, t0: now + 300, burst: false, rank: w.k, share: 0, combo: 0, I: 0.5, dir: 0 }); continue; }   // (2 Dec) end of a pizza frame: every leftover slice gets bitten, munch munch, no splash
       spawnSplash(x, y, col, 1.6, Math.sign(w.gx - 3.5));
       spawnSparks(x, y, 3, col);
       Sound.chainPop(w.k, wf.washed.length, (w.gx - 3.5) / 3.5 * 0.7);
@@ -9481,7 +9506,7 @@ function draw(now) {
       }
       if (skin().bee) {
         if (t < 520) { const u = Math.max(0, t) / 520, e = 1 - Math.pow(1 - u, 2), dy = -(1 - e) * c * 0.9;
-          ctx.save(); ctx.translate(x, y + dy); const sk3 = SKINS[state.skin % SKINS.length]; drawBee(ctx, c * 0.96 * 0.44, sk3.colours[(v - 1) % sk3.colours.length], now / 1000, 1, 0, u < 0.85); ctx.restore(); continue; }   // (2 Dec) flutters down and lands
+          ctx.save(); ctx.translate(x, y + dy); const sk3 = SKINS[state.skin % SKINS.length]; drawBee(ctx, c * 0.96 * 0.44, sk3.colours[(v - 1) % sk3.colours.length], now / 1000, 1, 0, u < 0.85, (v - 1) % sk3.colours.length); ctx.restore(); continue; }   // (2 Dec) flutters down and lands
         POPT.delete(Logic.idx(gx, gy));
       }
       if (skin().hockey) {
@@ -10254,6 +10279,7 @@ const Celebrate = (() => {
     run.surged = false; run.dripsMade = false; run.lastSlosh = 0;
     if (skin().hit === 'tennis') Sound.applause();   // Tennis Balls frame cleared: applause
     run.burst = CONFIG.celebrate === 'burst';
+    run.dry = !!(SKINS[info.oldSkin % SKINS.length] || {}).pizza;   // (2 Dec) a pizza frame ends with chomping, not a wave of water
     if (run.burst) {
       // water balloons all over the screen, popping faster and faster, then one giant one in the middle
       const n = 26, balls = [];
@@ -10293,7 +10319,7 @@ const Celebrate = (() => {
     if (t < 380 && !run.burst) { x.save(); x.globalCompositeOperation = 'lighter';
       const g = x.createRadialGradient(cx, cy, 0, cx, cy, b.s * 0.8); g.addColorStop(0, `rgba(255,255,255,${0.7 * (1 - t / 380)})`); g.addColorStop(1, 'rgba(255,255,255,0)');
       x.fillStyle = g; x.fillRect(0, 0, W, H); x.restore(); }
-    if (run.burst && !red) {
+    if (run.burst && !red && !run.dry) {
       const sk0 = SKINS[info.oldSkin % SKINS.length];
       if (run.shake > 0) { x.translate(R(-1, 1) * run.shake, R(-1, 1) * run.shake); run.shake = Math.max(0, run.shake - dt * 60); }
       for (const q of run.balls) {
@@ -10340,7 +10366,7 @@ const Celebrate = (() => {
           x.save(); x.globalAlpha = a; x.translate(p.x, p.y); x.rotate(p.rot); x.drawImage(sp.canvas, -w / 2, -w / 2, w, w); x.restore(); }
       }
       parts = parts.filter(p => p.life < p.max && p.y < H + 80);
-    } else if (!red) {
+    } else if (!red && !run.dry) {
       // shockwave ring
       if (t < 850) { const p = t / 850, rad = easeOut(p) * Math.max(W, H) * 0.95;
         x.save(); x.globalCompositeOperation = 'lighter'; x.strokeStyle = `rgba(200,250,255,${0.5 * (1 - p)})`; x.lineWidth = 8 * (1 - p) + 1;
