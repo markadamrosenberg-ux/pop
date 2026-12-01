@@ -658,7 +658,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 1 Dec, 3:35pm, new jam donuts</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 1 Dec, 3:45pm, sticky jam</div>
         <div id="glitchTag" style="font-size:11px;opacity:0.6;margin:-6px 0 8px;word-break:break-word;display:none"></div>
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
         <div class="row"><span>Vibration<div class="note" id="vibeNote"></div></span><button class="toggle" id="tVibe" aria-label="Vibration"></button></div>
@@ -6824,6 +6824,17 @@ let foodLast = performance.now();
 const dtp2 = () => { const n = performance.now(), d = Math.min(50, n - foodLast); foodLast = n; return d; };
 const FOOD = [];   // bits of filling, broth drips and sugar flung out of dumplings and jam donuts
 const BROTH = ['#e8b25a', '#d99a3c', '#f0c873'];
+function jamDrips(x, y, col, n) { const now = performance.now();   // (1 Dec) thick sticky jam that creeps slowly down the screen
+  for (let k = 0; k < n; k++) FOOD.push({ k: 'drip', jam: true, x: x + (Math.random() - 0.5) * L.c * 0.45, y: y + L.c * (0.1 + Math.random() * 0.1), col, w: L.c * (0.13 + Math.random() * 0.07), v: L.c * (0.22 + Math.random() * 0.2), t0: now + k * 350, life: 9000 + Math.random() * 6000 }); }
+function jamBlob(x, y, col) {   // a glossy dollop of jam, no splatter: it's sticky
+  const g = stainCtx(), R = L.c * 0.4; STAIN.any = true; STAIN.wipeAt = 0;
+  g.save(); g.fillStyle = col; g.globalAlpha = 0.95; g.beginPath();
+  for (let k = 0; k <= 20; k++) { const a = k / 20 * Math.PI * 2, rr = R * (0.85 + Math.sin(a * 3 + x) * 0.12 + Math.random() * 0.08) * (Math.sin(a) > 0 ? 1.12 : 1); g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
+  g.closePath(); g.fill();
+  g.globalAlpha = 0.45; g.fillStyle = shade(col, -45); g.beginPath(); g.ellipse(x + R * 0.15, y + R * 0.35, R * 0.6, R * 0.35, 0, 0, Math.PI * 2); g.fill();
+  g.globalAlpha = 0.7; g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(x - R * 0.35, y - R * 0.35, R * 0.22, R * 0.1, -0.6, 0, Math.PI * 2); g.fill();
+  g.globalAlpha = 0.5; g.beginPath(); g.arc(x + R * 0.3, y - R * 0.45, R * 0.06, 0, Math.PI * 2); g.fill();
+  g.restore(); }
 function dripsFrom(x, y, col, n) { const now = performance.now(); for (let k = 0; k < n; k++) FOOD.push({ k: 'drip', x: x + (Math.random() - 0.5) * L.c * 0.5, y: y + L.c * (0.15 + Math.random() * 0.15), ly: null, col, w: L.c * (0.06 + Math.random() * 0.05), v: L.c * (0.5 + Math.random() * 0.6), t0: now + k * 90, life: 1500 + Math.random() * 900 }); }
 function fling(x, y, kinds, n, pow) { const now = performance.now();
   for (let k = 0; k < n; k++) { const a = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.4, sp = L.c * pow * (0.6 + Math.random() * 0.8), kd = kinds[k % kinds.length];
@@ -6831,15 +6842,21 @@ function fling(x, y, kinds, n, pow) { const now = performance.now();
   if (FOOD.length > 500) FOOD.splice(0, FOOD.length - 500); }
 function dumplingSquish(x, y) { fling(x, y - L.c * 0.2, ['pork', 'onion', 'carrot', 'ginger', 'pork', 'cabbage'], 12, 4); blueSplat(x, y + L.c * 0.1, 0.6, BROTH); dripsFrom(x, y, BROTH[0], 3); }
 function dumplingBurst(x, y) { fling(x, y, ['pork', 'onion', 'carrot', 'ginger', 'cabbage', 'broth', 'pork', 'broth'], 16, 6); }
-function jamSquish(x, y, col) { const jx = x + L.c * 0.3; blueSplat(jx, y + L.c * 0.05, 0.5, [col, shade(col, -20), col]); fling(jx, y, ['jam', 'jam', 'sugar', 'sugar'], 8, 3); dripsFrom(jx, y, col, 2); }
-function jamBurst(x, y, col) { fling(x, y, ['jam', 'sugar', 'jam', 'sugar', 'crumb', 'sugar'], 18, 6); FOOD.slice(-18).forEach(f => f.col = col); blueSplat(x, y, 0.45, [col, shade(col, -20), col]); }
+function jamSquish(x, y, col) { const jx = x + L.c * 0.28; jamBlob(jx, y + L.c * 0.05, col); fling(jx, y, ['sugar', 'sugar', 'sugar'], 6, 2.5); jamDrips(jx, y + L.c * 0.2, col, 2 + (Math.random() < 0.5 ? 1 : 0)); }
+function jamBurst(x, y, col) { fling(x, y, ['jam', 'sugar', 'jam', 'sugar', 'crumb', 'sugar'], 18, 6); FOOD.slice(-18).forEach(f => f.col = col); }
 function drawFood(now, dt) {
   const s2 = Math.min(0.05, dt / 1000), sg = stainCtx();
   for (let i = FOOD.length - 1; i >= 0; i--) { const q = FOOD[i], age = now - q.t0; if (age < 0) continue; if (age > q.life) { FOOD.splice(i, 1); continue; }
     if (q.k === 'drip') {   // runs slowly down, leaving a juicy streak in the stain layer
-      const v = q.v * (1 - age / q.life); const ny = q.y + v * s2; if (q.ly == null) q.ly = q.y;
-      sg.save(); sg.globalAlpha = 0.85; sg.strokeStyle = q.col; sg.lineCap = 'round'; sg.lineWidth = q.w; sg.beginPath(); sg.moveTo(q.x, q.y); sg.lineTo(q.x, ny); sg.stroke(); sg.restore(); STAIN.any = true;
-      q.y = ny; ctx.fillStyle = q.col; ctx.beginPath(); ctx.ellipse(q.x, q.y + q.w * 0.3, q.w * 0.75, q.w, 0, 0, Math.PI * 2); ctx.fill(); continue; }
+      if (STAIN.wipeAt) { FOOD.splice(i, 1); continue; }
+      const u0 = age / q.life, v = q.v * (q.jam ? Math.sqrt(1 - u0) * (0.75 + 0.25 * Math.sin(age / 400 + q.x)) : (1 - u0)); const ny = q.y + v * s2;
+      if (ny > L.H + q.w) { FOOD.splice(i, 1); continue; }
+      sg.save(); sg.globalAlpha = q.jam ? 0.95 : 0.85; sg.strokeStyle = q.col; sg.lineCap = 'round'; sg.lineWidth = q.w; sg.beginPath(); sg.moveTo(q.x, q.y); sg.lineTo(q.x, ny); sg.stroke();
+      if (q.jam) { sg.globalAlpha = 0.3; sg.strokeStyle = '#ffffff'; sg.lineWidth = q.w * 0.2; sg.beginPath(); sg.moveTo(q.x - q.w * 0.22, q.y); sg.lineTo(q.x - q.w * 0.22, ny); sg.stroke(); }   // a sticky shine down the streak
+      sg.restore(); STAIN.any = true;
+      q.y = ny; const bw = q.jam ? q.w * 0.85 : q.w * 0.75; ctx.fillStyle = q.jam ? shade(q.col, -15) : q.col; ctx.beginPath(); ctx.ellipse(q.x, q.y + q.w * 0.35, bw, q.w * (q.jam ? 1.15 : 1), 0, 0, Math.PI * 2); ctx.fill();
+      if (q.jam) { ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.beginPath(); ctx.arc(q.x - bw * 0.35, q.y + q.w * 0.1, q.w * 0.18, 0, Math.PI * 2); ctx.fill(); }
+      continue; }
     const u = age / q.life; q.vy += L.c * 16 * s2; q.x += q.vx * s2; q.y += q.vy * s2; q.rot += q.vr * s2;
     ctx.save(); ctx.globalAlpha = u > 0.7 ? (1 - u) / 0.3 : 1; ctx.translate(q.x, q.y); ctx.rotate(q.rot); const z = q.sz;
     if (q.k === 'pork') { ctx.fillStyle = '#b8735a'; ctx.beginPath(); ctx.ellipse(0, 0, z, z * 0.8, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#d99a80'; ctx.beginPath(); ctx.arc(-z * 0.3, -z * 0.25, z * 0.35, 0, Math.PI * 2); ctx.fill(); }
@@ -9077,7 +9094,7 @@ function playResult(res, pointerGesture) {
     if (skin().rasp) Sound.raspRow();
     if (skin().singer) { const r = Math.random(), perm = [0, 1, 2, 3, 4, 5, 6, 7]; for (let i = 7; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [perm[i], perm[j]] = [perm[j], perm[i]]; }
       window._singRow = r < 0.4 ? i => i : r < 0.7 ? i => 7 - i : i => perm[i % 8]; }   // (28 Nov) each Singers row picks its tune: up the scale, down the scale, or all mixed up
-    if (skin().blueberry || skin().dumpling || skin().jamdonut) STAIN.wipeAt = performance.now();
+    if (skin().blueberry || skin().dumpling || skin().jamdonut) { STAIN.wipeAt = performance.now(); for (let k = FOOD.length - 1; k >= 0; k--) if (FOOD[k].k === 'drip') FOOD.splice(k, 1); }   // (1 Dec) a row wipes the jam and broth clean, drips and all
     if (skin().bee) { STAIN.wipeAt = performance.now(); Sound.beeRow(res.lines); }   // (30 Nov) a row cleans up all the honey
     if (skin().bee) { const cl = res.cleared, mx = cl.reduce((a, q) => a + q.x, 0) / cl.length, my = cl.reduce((a, q) => a + q.y, 0) / cl.length, [qx, qy] = cellCentre(mx, my);
       setTimeout(() => { try { Quip.show(Math.random() < 0.5 ? 'BUZZ OFF!' : 'BUZZED OFF!', qx, qy); } catch (_) {} }, 700); }   // (30 Nov) Mark: the word for a bee row   // (30 Nov) the honey from the stings stays a moment, then wipes
