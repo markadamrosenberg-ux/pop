@@ -662,7 +662,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 1 Dec, 8:45pm, weekly ladder and pool break</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 2 Dec, 12:50am, help only when stuck</div>
         <div id="glitchTag" style="font-size:11px;opacity:0.6;margin:-6px 0 8px;word-break:break-word;display:none"></div>
         <button id="copyDiag" class="btn ghost" style="font-size:12px;padding:6px 12px;margin:0 0 10px;min-height:0">Copy game data for Claude</button>
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
@@ -4301,6 +4301,8 @@ function rollGolden() {   // (27 Nov) does this frame get a golden bubble? At ra
   state.goldenAt = state.goldenFrame ? G.minMoves + Math.floor(Math.random() * (G.maxMoves - G.minMoves + 1)) : 0;
 }
 // (28 Nov) is the player getting stuck? a crowded board, or a piece in hand with hardly anywhere to go
+// (2 Dec) Mark: never start a game with a star or golden ball. Help only turns up once you're actually getting stuck
+function needHelp() { return ((state.boardClears | 0) > 0 || (state.frameMoves | 0) >= 8) && playerStuck(); }
 function playerStuck() {
   const filled = state.grid.filter(Boolean).length, N = CONFIG.gridSize; if (filled >= 34) return true;
   for (const p of state.tray) { if (!p || p.mystery) continue; let fits = 0;
@@ -4439,7 +4441,7 @@ function refillTray(animate = true) {
   const eff = Math.max(0, state.boardClears + MODES[gameMode()].level * 2);
   state.tray = Logic.newTray(state.grid, skin().colours.length, eff);
   if (state.easyTest) state.tray[0] = makeMystery(true);   // test mode: a Frame Bubble every hand
-  if (state.mysteryPending) { state.tray[Math.floor(Math.random() * 3)] = makeMystery(state.mysteryPending === 'frame'); state.mysteryPending = false; }
+  if (state.mysteryPending && (state.mysteryPending !== 'frame' || state.tutorial || needHelp())) { state.tray[Math.floor(Math.random() * 3)] = makeMystery(state.mysteryPending === 'frame'); state.mysteryPending = false; }   // (2 Dec) a waiting star waits until you're stuck
   dealGaps();   // pieces owed from this frame's starter board
   const now = performance.now();
   FX.trayIn = state.tray.map((_, i) => now + i * 60);
@@ -4726,11 +4728,11 @@ function move(slot, gx, gy, repo = null) {
   const boardEmpty = lines > 0 && state.grid.every(v => !v);
   const W = CONFIG.waterfall, F = CONFIG.frames;
   state.frameLines += lines;
-  const frameDone = F.enabled && lines > 0 && state.frameLines >= frameTarget();
+  const frameDone = F.enabled && state.frameLines >= frameTarget();   // (2 Dec) checked every move, so help can arrive once they get stuck
   const frameBubble = !!(piece.mystery && piece.frame);
   // reaching the line target keeps your board: the look changes in place. Only emptying the board (or a Frame Bubble) washes it (25 Nov)
   const softFrame = false;   // (26 Nov) the look never changes on its own: reaching the line target brings out the golden ball instead
-  if (frameDone && !boardEmpty && !frameBubble && !state.golden && state.mysteryPending !== 'frame' && !state.tray.some(p => p && p.mystery && p.frame)) {
+  if (frameDone && !boardEmpty && !frameBubble && !state.golden && state.mysteryPending !== 'frame' && !state.tray.some(p => p && p.mystery && p.frame) && needHelp()) {
     if (CONFIG.golden.enabled && !CONFIG.golden.noSkins.includes(skin().name) && goldenAllowed()) state.goldenDue = true;
     else if (helpRoom()) { helpUsed(); const free = state.tray.findIndex(p => !p); if (free >= 0 && state.tray.some(Boolean)) state.tray[free] = makeMystery(true); else state.mysteryPending = 'frame'; }   // (29 Nov) no room for help: no free star, the frame goes on
   }
@@ -4789,7 +4791,7 @@ function move(slot, gx, gy, repo = null) {
         if (free >= 0) state.tray[free] = makeMystery(true); else state.mysteryPending = 'frame';
         golden = { kind: 'won', i: state.golden.i, slot: free }; state.golden = null;
       } else if (!state.grid[state.golden.i] || --state.golden.left <= 0) { golden = { kind: 'lost', i: state.golden.i }; state.golden = null; state.goldenDone = false; if (CONFIG.frames.enabled) state.frameLines = Math.max(0, frameTarget() - 2); }   // it comes back after two more lines
-    } else if (((!state.goldenDone && state.goldenAt && state.frameMoves >= state.goldenAt) || state.goldenDue) && state.bonusFrame !== (state.boardClears | 0) && !G.noSkins.includes(skin().name) && helpRoom()) {   // (28 Nov) never in a frame that's already had a bonus
+    } else if (((!state.goldenDone && state.goldenAt && state.frameMoves >= state.goldenAt) || state.goldenDue) && state.bonusFrame !== (state.boardClears | 0) && !G.noSkins.includes(skin().name) && helpRoom() && needHelp()) {   // (2 Dec) and only when they're getting stuck   // (28 Nov) never in a frame that's already had a bonus
       const i = pickGolden();
       if (i >= 0) { state.golden = { i, left: G.moves }; state.goldenDone = true; state.goldenDue = false; golden = { kind: 'new', i }; state.goldenHelpOwed = !giveGoldenHelper(); helpUsed(); const fr = state.boardClears | 0; state.goldenFrames = (state.goldenFrames || []).filter(x => x !== fr).concat(fr); }
     }
@@ -4821,7 +4823,7 @@ function move(slot, gx, gy, repo = null) {
     const RS = MY.rescue, f = state.boardClears;
     const rescueAt = RS && RS.enabled ? RS.base + RS.perFrame * f + Math.max(0, f - RS.lateFrom) * RS.latePerFrame : Infinity;
     const rescue = !state.rescueGiven && state.frameLines >= rescueAt && !state.tray.some(p => p && p.mystery && p.frame);
-    if (rescue && state.bonusFrame !== f && !earned && helpRoom()) { state.rescueGiven = true; state.bonusFrame = f; helpUsed(); if (goldenAllowed()) state.goldenDue = true; else if (!state.tray.some(p => p && p.mystery && p.frame)) state.mysteryPending = 'frame'; }   // a frame that drags on gets a golden bubble
+    if (rescue && state.bonusFrame !== f && !earned && helpRoom() && needHelp()) { state.rescueGiven = true; state.bonusFrame = f; helpUsed(); if (goldenAllowed()) state.goldenDue = true; else if (!state.tray.some(p => p && p.mystery && p.frame)) state.mysteryPending = 'frame'; }   // a frame that drags on gets a golden bubble
     if (earned) {
       state.mysteryLines = 0;
       state.mysteryCount++; mysteryGranted = true;
