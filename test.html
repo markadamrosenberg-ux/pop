@@ -658,7 +658,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 1 Dec, 4:25pm, real dumplings</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 1 Dec, 4:35pm, better wonton</div>
         <div id="glitchTag" style="font-size:11px;opacity:0.6;margin:-6px 0 8px;word-break:break-word;display:none"></div>
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
         <div class="row"><span>Vibration<div class="note" id="vibeNote"></div></span><button class="toggle" id="tVibe" aria-label="Vibration"></button></div>
@@ -6799,7 +6799,7 @@ function drawDumpling(x, r, col, seed) {
     const g = x.createLinearGradient(0, -R * 0.7, 0, R * 0.55); g.addColorStop(0, hi); g.addColorStop(0.55, col); g.addColorStop(1, lo);
     x.fillStyle = g; body(); x.fill(); x.save(); body(); x.clip();
     if (kind === 'gyoza') {   // the crispy pan-fried side
-      const br = x.createRadialGradient(W * 0.35, R * 0.25, 0, W * 0.35, R * 0.25, R * 0.6); br.addColorStop(0, 'rgba(170,90,25,0.85)'); br.addColorStop(0.6, 'rgba(200,120,45,0.45)'); br.addColorStop(1, 'rgba(200,120,45,0)');
+      const br = x.createRadialGradient(W * 0.35, R * 0.25, 0, W * 0.35, R * 0.25, R * 0.6); br.addColorStop(0, 'rgba(150,75,18,0.95)'); br.addColorStop(0.55, 'rgba(195,110,40,0.65)'); br.addColorStop(1, 'rgba(200,120,45,0)');
       x.fillStyle = br; x.fillRect(-W, -R, W * 2, R * 2);
       for (let k = 0; k < 40; k++) { const a = rnd() * 6.28, d = rnd() * R * 0.45; x.fillStyle = rnd() < 0.5 ? 'rgba(120,60,15,0.5)' : 'rgba(230,160,70,0.5)'; x.beginPath(); x.arc(W * 0.35 + Math.cos(a) * d, R * 0.25 + Math.sin(a) * d * 0.6, r * (0.015 + rnd() * 0.02), 0, 6.28); x.fill(); } }
     for (let k = 1; k < 6; k++) { const t = k / 6, [px, py] = top[Math.round(t * 40)], ex = px * 0.55, ey = R * 0.42;   // the folds
@@ -6814,9 +6814,9 @@ function drawDumpling(x, r, col, seed) {
       x.bezierCurveTo(R * 0.45, -R * 0.62, R * 1.2, -R * 0.35, R * 0.95, R * 0.42); x.bezierCurveTo(R * 0.7, R * 0.66, -R * 0.7, R * 0.66, -R * 0.98, R * 0.42); x.closePath(); };
     const g = x.createRadialGradient(-R * 0.3, -R * 0.3, R * 0.05, 0, R * 0.1, R * 1.1); g.addColorStop(0, hi); g.addColorStop(0.6, col); g.addColorStop(1, lo);
     x.fillStyle = g; body(); x.fill(); x.save(); body(); x.clip();
-    for (let k = 0; k < 9; k++) { const t = (k + 0.5) / 9, bx = -R * 0.95 + t * R * 1.9, by = R * 0.5 - Math.sin(t * Math.PI) * R * 0.08, cx2 = bx * 0.55 + R * 0.12, cy2 = -R * 0.15;   // pleats swirling up to the top
-      x.strokeStyle = crease; x.lineWidth = r * 0.06; x.lineCap = 'round'; x.beginPath(); x.moveTo(bx, by); x.quadraticCurveTo(cx2, cy2, 0, -R * 0.74); x.stroke();
-      x.strokeStyle = 'rgba(255,255,255,0.35)'; x.lineWidth = r * 0.035; x.beginPath(); x.moveTo(bx - r * 0.06, by); x.quadraticCurveTo(cx2 - r * 0.06, cy2, -r * 0.02, -R * 0.74); x.stroke(); }
+    for (let k = 0; k < 7; k++) { const t = (k + 0.5) / 7, bx = -R * 0.95 + t * R * 1.9, by = R * 0.5 - Math.sin(t * Math.PI) * R * 0.08, cx2 = bx * 0.55 + R * 0.12, cy2 = -R * 0.15;   // pleats swirling up to the top
+      x.strokeStyle = crease; x.lineWidth = r * 0.09; x.lineCap = 'round'; x.beginPath(); x.moveTo(bx, by); x.quadraticCurveTo(cx2, cy2, 0, -R * 0.74); x.stroke();
+      x.strokeStyle = 'rgba(255,255,255,0.45)'; x.lineWidth = r * 0.05; x.beginPath(); x.moveTo(bx - r * 0.06, by); x.quadraticCurveTo(cx2 - r * 0.06, cy2, -r * 0.02, -R * 0.74); x.stroke(); }
     x.restore();
     const kg = x.createRadialGradient(-R * 0.05, -R * 0.85, 0, 0, -R * 0.8, R * 0.16); kg.addColorStop(0, hi); kg.addColorStop(1, shade(col, -15));   // the twist on top
     x.fillStyle = kg; x.beginPath(); x.ellipse(0, -R * 0.8, R * 0.15, R * 0.11, -0.3, 0, Math.PI * 2); x.fill();
@@ -6839,16 +6839,34 @@ function drawDumpling(x, r, col, seed) {
     dumpGloss(x, -tw * 0.55, R * 0.1, R * 0.07, R * 0.16, 0.1);
     dumpChive(x, -R * 0.35, ty - R * 0.18, -0.5, r); dumpChive(x, R * 0.25, ty - R * 0.25, 0.4, r); dumpChive(x, R * 0.0, ty - R * 0.02, 0.1, r);
     return; }
-  // the wonton: a round parcel in the middle with soft wrapper flaps flaring out
-  const flap = (a, len, wid) => { x.save(); x.rotate(a); const fg = x.createLinearGradient(0, 0, len, 0); fg.addColorStop(0, shade(col, -20)); fg.addColorStop(1, mix(col, '#ffffff', 0.3));
-    x.fillStyle = fg; x.beginPath(); x.moveTo(0, -wid * 0.5); x.quadraticCurveTo(len * 0.6, -wid * 0.9, len, -wid * 0.35); x.quadraticCurveTo(len * 1.08, 0, len, wid * 0.35); x.quadraticCurveTo(len * 0.6, wid * 0.9, 0, wid * 0.5); x.closePath(); x.fill();
-    x.strokeStyle = crease; x.lineWidth = r * 0.04; x.beginPath(); x.moveTo(len * 0.3, -wid * 0.1); x.quadraticCurveTo(len * 0.65, wid * 0.1, len * 0.9, 0); x.stroke(); x.restore(); };
-  flap(-2.5, R * 1.02, R * 0.75); flap(-0.65, R * 1.02, R * 0.75); flap(2.6, R * 0.8, R * 0.6); flap(0.55, R * 0.8, R * 0.6);
-  const mg = x.createRadialGradient(-R * 0.15, -R * 0.15, 0, 0, R * 0.05, R * 0.6); mg.addColorStop(0, hi); mg.addColorStop(0.6, col); mg.addColorStop(1, lo);
-  x.fillStyle = mg; x.beginPath(); x.ellipse(0, R * 0.05, R * 0.58, R * 0.5, 0, 0, Math.PI * 2); x.fill();
-  x.strokeStyle = crease; x.lineWidth = r * 0.05; x.beginPath(); x.arc(0, R * 0.05, R * 0.5, 0.3, 2.8); x.stroke();
-  dumpGloss(x, -R * 0.25, -R * 0.12, R * 0.12, R * 0.06, -0.6);
-  dumpChive(x, -R * 0.15, -R * 0.08, -0.6, r); dumpChive(x, R * 0.2, -R * 0.02, 0.4, r); dumpChive(x, R * 0.0, R * 0.25, -0.1, r);
+  // (1 Dec, v4) the wonton: a plump filled middle, its thin wrapper corners folded up behind like a little bonnet, the wrapper hugging the bottom
+  const lite = mix(col, '#ffffff', 0.38), edge = mix(col, '#ffffff', 0.6);
+  const back = () => { x.beginPath(); x.moveTo(-R * 0.2, -R * 0.12);
+    x.bezierCurveTo(-R * 0.45, -R * 0.32, -R * 0.7, -R * 0.5, -R * 0.88, -R * 0.56);   // left corner flares up and out, softly rounded
+    x.quadraticCurveTo(-R * 1.02, -R * 0.6, -R * 0.98, -R * 0.4);
+    x.bezierCurveTo(-R * 0.98, -R * 0.15, -R * 1.02, R * 0.08, -R * 0.86, R * 0.28);
+    x.lineTo(R * 0.86, R * 0.26);
+    x.bezierCurveTo(R * 1.02, R * 0.05, R * 1.0, -R * 0.25, R * 0.98, -R * 0.5);   // right corner a little taller
+    x.quadraticCurveTo(R * 1.0, -R * 0.72, R * 0.84, -R * 0.66);
+    x.bezierCurveTo(R * 0.65, -R * 0.56, R * 0.42, -R * 0.38, R * 0.18, -R * 0.14);
+    x.quadraticCurveTo(0, -R * 0.02, -R * 0.2, -R * 0.12); x.closePath(); };
+  const bg2 = x.createLinearGradient(0, -R * 0.8, 0, R * 0.3); bg2.addColorStop(0, lite); bg2.addColorStop(1, shade(col, -28));
+  x.fillStyle = bg2; back(); x.fill();
+  x.save(); x.globalAlpha = 0.8; x.strokeStyle = edge; x.lineWidth = r * 0.05; x.lineJoin = 'round'; back(); x.stroke(); x.restore();   // thin, catching the light at the edges
+  x.strokeStyle = crease; x.lineWidth = r * 0.05; x.lineCap = 'round';
+  x.beginPath(); x.moveTo(-R * 0.75, -R * 0.45); x.quadraticCurveTo(-R * 0.55, -R * 0.1, -R * 0.62, R * 0.2); x.stroke();
+  x.beginPath(); x.moveTo(R * 0.75, -R * 0.55); x.quadraticCurveTo(R * 0.55, -R * 0.15, R * 0.62, R * 0.2); x.stroke();
+  const mg = x.createRadialGradient(-R * 0.18, -R * 0.12, 0, 0, R * 0.1, R * 0.62); mg.addColorStop(0, hi); mg.addColorStop(0.55, col); mg.addColorStop(1, lo);   // the filled middle
+  x.fillStyle = mg; x.beginPath(); x.ellipse(0, R * 0.04, R * 0.6, R * 0.5, 0, 0, Math.PI * 2); x.fill();
+  const front = () => { x.beginPath(); x.moveTo(-R * 0.9, R * 0.2);
+    x.quadraticCurveTo(-R * 0.6, R * 0.34, -R * 0.35, R * 0.28); x.quadraticCurveTo(-R * 0.15, R * 0.4, 0, R * 0.32); x.quadraticCurveTo(R * 0.18, R * 0.42, R * 0.38, R * 0.28); x.quadraticCurveTo(R * 0.62, R * 0.34, R * 0.9, R * 0.18);
+    x.bezierCurveTo(R * 0.85, R * 0.55, R * 0.45, R * 0.66, 0, R * 0.66); x.bezierCurveTo(-R * 0.45, R * 0.66, -R * 0.85, R * 0.55, -R * 0.9, R * 0.2); x.closePath(); };
+  const fg2 = x.createLinearGradient(0, R * 0.2, 0, R * 0.66); fg2.addColorStop(0, lite); fg2.addColorStop(1, shade(col, -30));
+  x.fillStyle = fg2; front(); x.fill();
+  x.save(); x.globalAlpha = 0.8; x.strokeStyle = edge; x.lineWidth = r * 0.045; x.beginPath(); x.moveTo(-R * 0.9, R * 0.2); x.quadraticCurveTo(-R * 0.6, R * 0.34, -R * 0.35, R * 0.28); x.quadraticCurveTo(-R * 0.15, R * 0.4, 0, R * 0.32); x.quadraticCurveTo(R * 0.18, R * 0.42, R * 0.38, R * 0.28); x.quadraticCurveTo(R * 0.62, R * 0.34, R * 0.9, R * 0.18); x.stroke(); x.restore();
+  x.strokeStyle = crease; x.lineWidth = r * 0.04; for (const fx of [-0.45, 0, 0.45]) { x.beginPath(); x.moveTo(R * fx, R * 0.38); x.quadraticCurveTo(R * fx * 0.9, R * 0.5, R * fx * 0.7, R * 0.62); x.stroke(); }
+  dumpGloss(x, -R * 0.22, -R * 0.08, R * 0.13, R * 0.06, -0.5);
+  dumpChive(x, -R * 0.2, -R * 0.02, -0.5, r); dumpChive(x, R * 0.2, R * 0.0, 0.45, r); dumpChive(x, R * 0.02, -R * 0.2, 0.05, r);
 }
 // (1 Dec) JAM DONUTS: golden, sugar-rolled, with a peek of jam at the side. Squeeze one and the jam oozes out
 function drawJamDonut(x, r, col, seed) {   // (1 Dec, v2) a plump bakery jam donut: a fluffy golden ball rolled in sugar, jam bulging out of the piping hole
