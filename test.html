@@ -79,8 +79,21 @@ header,.meter{width:100%;max-width:600px;margin-left:auto;margin-right:auto}
 .iconbtn.undo .cost:empty{display:none}
 .iconbtn:disabled{opacity:.3}
 .iconbtn.pinbtn{position:relative}
+#shelf{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom, 0px) + 12px);display:flex;gap:12px;align-items:center;padding:6px 12px;border-radius:24px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);z-index:6}
+#shelf.empty{display:none}
+#shelf .iconbtn{width:52px;height:52px;position:relative}
+.shelfbtn svg{width:34px;height:34px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
+.shelfbtn.none,.iconbtn.pinbtn.none{display:none}
+.shelfbtn .pcount{position:absolute;top:2px;right:2px;min-width:16px;height:16px;border-radius:8px;background:#8a5cff;color:#fff;font-size:11px;font-weight:700;line-height:16px;padding:0 3px}
+.shelfbtn .pcount:empty{display:none}
+.shelfbtn .slabel,.pinbtn .slabel{position:absolute;left:50%;bottom:-13px;transform:translateX(-50%);font-size:10px;font-weight:700;color:rgba(255,255,255,.6);white-space:nowrap}
+#starBtn svg{animation:starBob 2.4s ease-in-out infinite}
+@keyframes starBob{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+/* (2 Dec) the pin's tip gives a little flash of light now and then, to remind you it's there */
+.pinbtn .ppGlow{opacity:0;animation:pinGlint 5s ease-in-out infinite;transform-origin:16px 30px}
+@keyframes pinGlint{0%,78%,100%{opacity:0;transform:scale(.6)}84%{opacity:1;transform:scale(1.15)}90%{opacity:.2;transform:scale(.9)}94%{opacity:.8;transform:scale(1)}}
 .iconbtn.pinbtn svg{width:30px;height:30px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
-.iconbtn.pinbtn.none{visibility:hidden}   /* no Pin, no button (Mark, 25 Nov) */
+
 #undoBtn,#swapBtn,#bonusBtn,#friendBtn,#shareBtn,#hint{display:none!important}
 #coach{font-size:18px!important;line-height:1.35}   /* simpler main screen (Mark, 25 Nov) */
 .iconbtn.pinbtn .pcount{position:absolute;top:3px;right:4px;min-width:16px;height:16px;border-radius:8px;background:#ff2d8a;color:#fff;font-size:11px;font-weight:700;line-height:16px;padding:0 3px}
@@ -88,7 +101,7 @@ header,.meter{width:100%;max-width:600px;margin-left:auto;margin-right:auto}
 .iconbtn.pinbtn.active{background:#ffd23f;box-shadow:0 0 18px rgba(255,184,28,.8)}
 .iconbtn.pinbtn.active svg{animation:pinWiggle .5s ease-in-out infinite}
 @keyframes pinWiggle{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(12deg)}}
-.iconbtn.pinbtn.flash{animation:repoPulse .5s ease-in-out 3}
+.iconbtn.pinbtn.flash,#starBtn.flash{animation:repoPulse .5s ease-in-out 3}
 .iconbtn.friends svg{width:34px;height:34px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.35))}
 .iconbtn.friends:active svg{transform:scale(.9)}
 .invcard{padding:26px 22px 20px}
@@ -466,25 +479,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
         <span class="cost" id="undoCost"></span><span class="count" id="undoN"></span>
       </button>
-      <button class="iconbtn pinbtn" id="pinBtn" aria-label="Pin: pop up to 3 bubbles">
-        <svg viewBox="0 0 32 32" aria-hidden="true"><defs>
-<linearGradient id="ppHandle" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffb070"/><stop offset=".45" stop-color="#ff7a1c"/><stop offset="1" stop-color="#c24a08"/></linearGradient>
-<radialGradient id="ppBell" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffb57a"/><stop offset=".5" stop-color="#ff7417"/><stop offset="1" stop-color="#b83f05"/></radialGradient>
-<linearGradient id="ppInside" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a33a06"/><stop offset="1" stop-color="#e2610f"/></linearGradient>
-<linearGradient id="ppSpike" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f4f6fa"/><stop offset=".5" stop-color="#b9c0cc"/><stop offset="1" stop-color="#6c7482"/></linearGradient></defs>
-<g transform="rotate(-38 16 16)">
-<rect x="12.6" y="1.2" width="6.8" height="3.6" rx="1.8" fill="url(#ppHandle)"/>
-<rect x="12.9" y="4.2" width="6.2" height="3.2" rx="1.6" fill="url(#ppHandle)"/>
-<rect x="13.2" y="6.8" width="5.6" height="3" rx="1.5" fill="url(#ppHandle)"/>
-<rect x="13.4" y="9.2" width="5.2" height="3" rx="1.5" fill="url(#ppHandle)"/>
-<path d="M13.2 11.6h5.6l1.6 3.2c3.6 1 6.4 3.6 6.4 7.2H5.2c0-3.6 2.8-6.2 6.4-7.2z" fill="url(#ppBell)"/>
-<ellipse cx="16" cy="22" rx="10.8" ry="3.2" fill="#ff8a33"/>
-<ellipse cx="16" cy="22" rx="8.6" ry="2.3" fill="url(#ppInside)"/>
-<path d="M14.9 21.6h2.2L16 31.2z" fill="url(#ppSpike)"/>
-<path d="M14.2 2.2c-.6.9-.6 6.5 0 8.6" stroke="#fff" stroke-width=".9" stroke-linecap="round" fill="none" opacity=".55"/>
-<path d="M8.2 18.6c1.4-1.8 3.4-2.8 5.4-3.2" stroke="#fff" stroke-width="1.1" stroke-linecap="round" fill="none" opacity=".5"/></g></svg>
-        <span class="pcount" id="pinN"></span>
-      </button>
+
       <button class="iconbtn repo" id="repoBtn" aria-label="Reposition a placed piece">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18"/><path d="M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg>
         <span class="charge" id="repoDot"></span>
@@ -517,6 +512,39 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
   <div class="meter" id="meter" aria-label="Frame progress"><div class="fill" id="meterFill"></div><div class="txt"><span id="meterL">Frame 1</span><span id="meterR">0 / 10 lines</span></div></div>
   <div id="stage">
     <canvas id="cv"></canvas>
+    <div id="shelf">
+      <!-- (2 Dec) the bag of tricks: your Pin, a Star you've won (gone at the end of the frame) and your look changes -->
+      <button class="iconbtn pinbtn" id="pinBtn" aria-label="Pin: pop up to 3 bubbles">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><defs>
+<linearGradient id="ppHandle" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffb070"/><stop offset=".45" stop-color="#ff7a1c"/><stop offset="1" stop-color="#c24a08"/></linearGradient>
+<radialGradient id="ppBell" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffb57a"/><stop offset=".5" stop-color="#ff7417"/><stop offset="1" stop-color="#b83f05"/></radialGradient>
+<linearGradient id="ppInside" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a33a06"/><stop offset="1" stop-color="#e2610f"/></linearGradient>
+<linearGradient id="ppSpike" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f4f6fa"/><stop offset=".5" stop-color="#b9c0cc"/><stop offset="1" stop-color="#6c7482"/></linearGradient><radialGradient id="ppGlowG"><stop offset="0" stop-color="#fff7c0"/><stop offset=".4" stop-color="#ffd23f" stop-opacity=".8"/><stop offset="1" stop-color="#ffb81c" stop-opacity="0"/></radialGradient></defs>
+<g transform="rotate(-38 16 16)">
+<circle class="ppGlow" cx="16" cy="30" r="6.5" fill="url(#ppGlowG)"/>
+<rect x="12.6" y="1.2" width="6.8" height="3.6" rx="1.8" fill="url(#ppHandle)"/>
+<rect x="12.9" y="4.2" width="6.2" height="3.2" rx="1.6" fill="url(#ppHandle)"/>
+<rect x="13.2" y="6.8" width="5.6" height="3" rx="1.5" fill="url(#ppHandle)"/>
+<rect x="13.4" y="9.2" width="5.2" height="3" rx="1.5" fill="url(#ppHandle)"/>
+<path d="M13.2 11.6h5.6l1.6 3.2c3.6 1 6.4 3.6 6.4 7.2H5.2c0-3.6 2.8-6.2 6.4-7.2z" fill="url(#ppBell)"/>
+<ellipse cx="16" cy="22" rx="10.8" ry="3.2" fill="#ff8a33"/>
+<ellipse cx="16" cy="22" rx="8.6" ry="2.3" fill="url(#ppInside)"/>
+<path d="M14.9 21.6h2.2L16 31.2z" fill="url(#ppSpike)"/>
+<path d="M14.2 2.2c-.6.9-.6 6.5 0 8.6" stroke="#fff" stroke-width=".9" stroke-linecap="round" fill="none" opacity=".55"/>
+<path d="M8.2 18.6c1.4-1.8 3.4-2.8 5.4-3.2" stroke="#fff" stroke-width="1.1" stroke-linecap="round" fill="none" opacity=".5"/></g></svg>
+        <span class="pcount" id="pinN"></span><span class="slabel">Pin</span>
+      </button>
+      <button class="iconbtn shelfbtn" id="starBtn" aria-label="Use your star: clear this frame">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><defs><radialGradient id="sbBall" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff6c4"/><stop offset=".45" stop-color="#ffd23f"/><stop offset="1" stop-color="#c98a08"/></radialGradient></defs>
+          <circle cx="16" cy="16" r="13" fill="url(#sbBall)"/><path d="M16 7.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z" fill="#fff" stroke="#b8860b" stroke-width="1.2" stroke-linejoin="round"/><ellipse cx="11.5" cy="9.5" rx="3.5" ry="1.8" fill="#fff" opacity=".6" transform="rotate(-35 11.5 9.5)"/></svg>
+        <span class="slabel">Star</span>
+      </button>
+      <button class="iconbtn shelfbtn" id="skipBtn" aria-label="Change the look">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="skG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9ff7ee"/><stop offset="1" stop-color="#b07cff"/></linearGradient></defs>
+          <circle cx="16" cy="16" r="13" fill="url(#skG)" opacity=".9"/><path d="M9 13h11l-3-3M23 19H12l3 3" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="pcount" id="skipN"></span><span class="slabel">New look</span>
+      </button>
+    </div>
     <div id="comboRingGlow"></div><div id="comboRing"></div><div id="quip"><span class="w"></span></div><div id="squishMe"></div><div id="pinHintTxt"></div>
     <div class="hint hide" id="hint">Drag a piece onto the grid.<br>Fill a <b>row</b> or <b>column</b> and the bubbles pop.<br><b>Empty the board</b> to clear the frame.</div>
     <div class="coach" id="coach"><div id="coachText"></div><button id="coachOk">Got it</button></div>
@@ -666,7 +694,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 2 Dec, 7:20am, new pin</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 2 Dec, 8am, bag of tricks shelf</div>
         <div id="glitchTag" style="font-size:11px;opacity:0.6;margin:-6px 0 8px;word-break:break-word;display:none"></div>
         <button id="copyDiag" class="btn ghost" style="font-size:12px;padding:6px 12px;margin:0 0 10px;min-height:0">Copy game data for Claude</button>
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
@@ -4079,16 +4107,16 @@ const Coach = (() => {
   const TIPS = [   // (27 Nov) shown once each, the first time it turns up, only to players who asked for the guide
     { id: 'golden', when: () => state.golden, at: () => cellRect(state.golden.i), point: 'down',
       text: () => `✨ <b>A golden ball!</b> Fill its row or column within <b>${state.golden.left} moves</b> and you win a <b>★ Frame Bubble</b>.` },
-    { id: 'frameBubble', when: () => state.tray.some(p => p && p.mystery && p.frame), at: () => traySlot(p => p.mystery && p.frame), point: 'down',
+    { id: 'frameBubble', when: () => hasStar(), at: () => traySlot(p => p.mystery && p.frame), point: 'down',
       text: () => `🌟 <b>You won a Frame Bubble!</b> Drag it onto the board anywhere. Every ball pops and you get a <b>brand-new look</b>.` },
     { id: 'mystery', when: () => state.tray.some(p => p && p.mystery && !p.frame), at: () => traySlot(p => p.mystery && !p.frame), point: 'down',
       text: () => `❓ <b>A mystery piece.</b> Pick it up and it turns into a special shape. Then place it like any other piece.` },
-    { id: 'pinFinish', always: true, when: () => pinsLeft() > 0 && !Input.pinShots() && fewLeft(), at: () => elRect('pinBtn'), point: 'up', extra: leftCells,
-      text: () => `📍 Only <b>${state.grid.filter(Boolean).length} left!</b> Tap the <b>Pin</b> up here, then tap the last balls to pop them and finish the board.` },
+    { id: 'pinFinish', always: true, when: () => pinsLeft() > 0 && !Input.pinShots() && fewLeft(), at: () => elRect('pinBtn'), point: 'down', extra: leftCells,
+      text: () => `📍 Only <b>${state.grid.filter(Boolean).length} left!</b> Tap the <b>Pin</b> down here, then tap the last balls to pop them and finish the board.` },
     { id: 'pinFinishTap', always: true, when: () => Input.pinShots() > 0 && fewLeft(), at: () => null, card: 'tray', extra: leftCells,
       text: () => `👇 Now <b>tap each ball</b> to pop it.` },
     { id: 'pin', when: () => (Store.get('pins', 0) + Store.get('pinSpare', 0)) > 0 && !Input.pinShots() && (state.frameMoves | 0) >= 3 && state.grid.filter(Boolean).length >= 5, at: () => elRect('pinBtn'),
-      point: 'up', text: () => `📍 <b>This is a Pin.</b> It pops any ball you choose. Use it when a ball is in your way: tap the Pin, then tap the ball.` },
+      point: 'down', text: () => `📍 <b>This is a Pin.</b> It pops any ball you choose. Use it when a ball is in your way: tap the Pin, then tap the ball.` },
     { id: 'pinTap', when: () => Input.pinShots() > 0 && !(Input.partyMode && Input.partyMode()) && state.grid.some(Boolean), at: () => cellRect(pinTarget()),
       point: 'down', text: () => `👇 Now <b>tap a ball</b> to pop it.` },
     { id: 'combo', when: () => (state.combo | 0) >= 2, at: () => elRect('combo'),
@@ -4297,6 +4325,12 @@ function rollGolden() {   // (27 Nov) does this frame get a golden bubble? At ra
 }
 // (28 Nov) is the player getting stuck? a crowded board, or a piece in hand with hardly anywhere to go
 // (2 Dec) Mark: never start a game with a star or golden ball. Help only turns up once you're actually getting stuck
+// (2 Dec) THE SHELF: a Star you've won sits on the shelf (not in your hand) until the frame ends; New Look tokens carry over, up to 3
+function hasStar() { return state.tray.some(p => p && p.mystery && p.frame) || state.shelfStar === (state.boardClears | 0); }
+function giveStar() { state.shelfStar = state.boardClears | 0; if (typeof UI !== 'undefined') setTimeout(() => { UI.update(true); const b = document.getElementById('starBtn'); if (b) { b.classList.remove('flash'); void b.offsetWidth; b.classList.add('flash'); } }, 0); }
+const LOOK_MAX = 3;
+function lookTokens() { return Math.min(LOOK_MAX, Store.get('lookChanges', 0) | 0); }
+function earnLook() { if (lookTokens() < LOOK_MAX) { Store.set('lookChanges', lookTokens() + 1); setTimeout(() => { try { UI.toast('You earned a New Look! Tap it on the shelf any time'); UI.update(true); } catch (_) {} }, 2600); } }
 function needHelp() { return ((state.boardClears | 0) > 0 || (state.frameMoves | 0) >= 8) && playerStuck(); }
 function playerStuck() {
   const filled = state.grid.filter(Boolean).length, N = CONFIG.gridSize; if (filled >= 34) return true;
@@ -4406,7 +4440,7 @@ function rescueMove() {
 function serialise() {
   return { grid: state.grid, tray: state.tray.map(packPiece),
     score: state.score, combo: state.combo, sinceClear: state.sinceClear, skin: state.skin, skinOrder: state.skinOrder, boardClears: state.boardClears, frameLines: state.frameLines,
-    mysteryLines: state.mysteryLines, mysteryCount: state.mysteryCount, mysteryPending: state.mysteryPending, mysterySinceFrame: state.mysterySinceFrame, rescueGiven: !!state.rescueGiven,
+    mysteryLines: state.mysteryLines, mysteryCount: state.mysteryCount, mysteryPending: state.mysteryPending, mysterySinceFrame: state.mysterySinceFrame, rescueGiven: !!state.rescueGiven, shelfStar: state.shelfStar,
     eggKind: state._eggKind || null, eggFrame: state._eggFrame, flowerKind: state._flowerKind || null, pid: state.pid, nextPid: state.nextPid, golden: state.golden || null, goldenDone: !!state.goldenDone, goldenDue: !!state.goldenDue, frameMoves: state.frameMoves | 0, goldenAt: state.goldenAt | 0, goldenFrames: state.goldenFrames || [], goldenFrame: !!state.goldenFrame, bonusFrame: state.bonusFrame == null ? -1 : state.bonusFrame, helpFrames: state.helpFrames || [], gapQueue: state.gapQueue || [], puzzlePure: !!state.puzzlePure, frameStart: state.frameStart | 0, repo: state.repo, continues: state.continues | 0, tainted: !!state.tainted, bgOffset: state.bgOffset | 0, tutorial: !!state.tutorial, easyTest: !!state.easyTest, swaps: state.swaps | 0 };
 }
 function saveGame() { if (state.over) Store.set('game', null); else Store.set('game', serialise()); }
@@ -4416,6 +4450,7 @@ function restoreGame() {
   if (!g || !Array.isArray(g.grid) || g.grid.length !== N * N) return false;
   state.grid = g.grid.slice();
   state.tray = (g.tray || [null, null, null]).map(unpackPiece);
+  state.shelfStar = g.shelfStar == null ? -1 : g.shelfStar | 0;
   state.mysteryLines = g.mysteryLines | 0; state.mysteryCount = g.mysteryCount | 0; state.mysteryPending = g.mysteryPending || false; state.mysterySinceFrame = g.mysterySinceFrame | 0; state.rescueGiven = !!g.rescueGiven;
   state.score = g.score | 0; state.combo = g.combo | 0; state.sinceClear = g.sinceClear | 0;
   state._eggKind = g.eggKind || null; state._eggFrame = g.eggFrame; state._flowerKind = g.flowerKind || null; state._lastPaletteSkin = g.skin | 0;   // a reload keeps the same surprise
@@ -4497,7 +4532,7 @@ function popClearedFrame(gx, gy) {
   const S = CONFIG.scoring, F = CONFIG.frames;
   const multBefore = frameMult();
   const bonus = Math.round((S.boardClearBonus * (state.boardClears + 1) + (F.enabled ? F.perfectBonus : 0)) * diffMult());
-  state.bgFrame = state.boardClears; state.boardClears++; state.frameLines = 0; state.mysterySinceFrame = 0; state.rescueGiven = false;
+  state.bgFrame = state.boardClears; state.boardClears++; if (state.boardClears % 10 === 0) earnLook(); state.frameLines = 0; state.mysterySinceFrame = 0; state.rescueGiven = false;
   state.pid = new Array(N * N).fill(0);
   layStarter();
   const starterCells = state.grid.map((v, i) => v ? i : -1).filter(i => i >= 0);
@@ -4568,7 +4603,7 @@ function newGame() {
   setTimeout(() => flashLook(), 500);
   state.grid = new Array(N * N).fill(0);
   state.score = 0; state.combo = 0; state.sinceClear = 0; state.over = false; state.boardClears = 0; state.frameLines = 0; state.goldenFrames = []; state.bonusFrame = -1; state.helpFrames = []; nextGFrame(); rollGolden();
-  state.mysteryLines = 0; state.mysteryCount = 0; state.mysteryPending = false; state.mysterySinceFrame = 0; state.rescueGiven = false;
+  state.mysteryLines = 0; state.mysteryCount = 0; state.mysteryPending = false; state.mysterySinceFrame = 0; state.rescueGiven = false; state.shelfStar = -1;
   state.golden = null; state.goldenDone = false; state.goldenDue = false; state.frameMoves = 0; rollGolden();
   state.pid = new Array(N * N).fill(0); state.nextPid = 1; state.repo = 0; state.rescue = false; state.continues = 0; state.tainted = false;
   Input.cancelRepo(); Input.cancelPin();
@@ -4727,9 +4762,9 @@ function move(slot, gx, gy, repo = null) {
   const frameBubble = !!(piece.mystery && piece.frame);
   // reaching the line target keeps your board: the look changes in place. Only emptying the board (or a Frame Bubble) washes it (25 Nov)
   const softFrame = false;   // (26 Nov) the look never changes on its own: reaching the line target brings out the golden ball instead
-  if (frameDone && !boardEmpty && !frameBubble && !state.golden && state.mysteryPending !== 'frame' && !state.tray.some(p => p && p.mystery && p.frame) && needHelp()) {
+  if (frameDone && !boardEmpty && !frameBubble && !state.golden && state.mysteryPending !== 'frame' && !hasStar() && needHelp()) {
     if (CONFIG.golden.enabled && !CONFIG.golden.noSkins.includes(skin().name) && goldenAllowed()) state.goldenDue = true;
-    else if (helpRoom()) { helpUsed(); const free = state.tray.findIndex(p => !p); if (free >= 0 && state.tray.some(Boolean)) state.tray[free] = makeMystery(true); else state.mysteryPending = 'frame'; }   // (29 Nov) no room for help: no free star, the frame goes on
+    else if (helpRoom()) { helpUsed(); giveStar(); }   // (29 Nov) no room for help: no free star, the frame goes on
   }
   const waterfall = frameBubble || (W.trigger === 'boardEmpty' && boardEmpty) || (W.trigger === 'lines' && lines >= W.minLines) ||
     (W.trigger === 'either' && (boardEmpty || lines >= W.minLines));
@@ -4741,13 +4776,13 @@ function move(slot, gx, gy, repo = null) {
     // the waterfall washes whatever is left off the board
     for (let gy = 0; gy < N; gy++) for (let gx = 0; gx < N; gx++) { const v = state.grid[Logic.idx(gx, gy)]; if (v) washed.push({ gx, gy, v }); }
     state.grid = new Array(N * N).fill(0); state.pid = new Array(N * N).fill(0);
-    state.bgFrame = state.boardClears; state.boardClears++; state.frameLines = 0; state.mysterySinceFrame = 0; state.rescueGiven = false;
+    state.bgFrame = state.boardClears; state.boardClears++; if (state.boardClears % 10 === 0) earnLook(); state.frameLines = 0; state.mysterySinceFrame = 0; state.rescueGiven = false;
     layStarter(); starterShapes = true;
     starterCells = state.grid.map((v, i) => v ? i : -1).filter(i => i >= 0);
   }
   let softBonus = 0;
   if (softFrame) {
-    state.bgFrame = state.boardClears; state.boardClears++; state.frameLines = 0; state.mysterySinceFrame = 0; state.rescueGiven = false;
+    state.bgFrame = state.boardClears; state.boardClears++; if (state.boardClears % 10 === 0) earnLook(); state.frameLines = 0; state.mysterySinceFrame = 0; state.rescueGiven = false;
     softBonus = Math.round(1000 * state.boardClears * diffMult());
     const ft = Store.get('framesTotal', 0) + 1; Store.set('framesTotal', ft);
     if (ft % CONFIG.pin.everyFrames === 0) grantPin();
@@ -4782,9 +4817,8 @@ function move(slot, gx, gy, repo = null) {
   else if (G.enabled) {
     if (state.golden) {
       if (res.cleared.some(q => Logic.idx(q.x, q.y) === state.golden.i)) {
-        const free = state.tray.findIndex(p => !p);
-        if (free >= 0) state.tray[free] = makeMystery(true); else state.mysteryPending = 'frame';
-        golden = { kind: 'won', i: state.golden.i, slot: free }; state.golden = null;
+        giveStar();
+        golden = { kind: 'won', i: state.golden.i, slot: -1 }; state.golden = null;
       } else if (!state.grid[state.golden.i] || --state.golden.left <= 0) { golden = { kind: 'lost', i: state.golden.i }; state.golden = null; state.goldenDone = false; if (CONFIG.frames.enabled) state.frameLines = Math.max(0, frameTarget() - 2); }   // it comes back after two more lines
     } else if (((!state.goldenDone && state.goldenAt && state.frameMoves >= state.goldenAt) || state.goldenDue) && state.bonusFrame !== (state.boardClears | 0) && !G.noSkins.includes(skin().name) && helpRoom() && needHelp()) {   // (2 Dec) and only when they're getting stuck   // (28 Nov) never in a frame that's already had a bonus
       const i = pickGolden();
@@ -4817,8 +4851,8 @@ function move(slot, gx, gy, repo = null) {
     if (earned) { state.bonusFrame = fNow; helpUsed(); }
     const RS = MY.rescue, f = state.boardClears;
     const rescueAt = RS && RS.enabled ? RS.base + RS.perFrame * f + Math.max(0, f - RS.lateFrom) * RS.latePerFrame : Infinity;
-    const rescue = !state.rescueGiven && state.frameLines >= rescueAt && !state.tray.some(p => p && p.mystery && p.frame);
-    if (rescue && state.bonusFrame !== f && !earned && helpRoom() && needHelp()) { state.rescueGiven = true; state.bonusFrame = f; helpUsed(); if (goldenAllowed()) state.goldenDue = true; else if (!state.tray.some(p => p && p.mystery && p.frame)) state.mysteryPending = 'frame'; }   // a frame that drags on gets a golden bubble
+    const rescue = !state.rescueGiven && state.frameLines >= rescueAt && !hasStar();
+    if (rescue && state.bonusFrame !== f && !earned && helpRoom() && needHelp()) { state.rescueGiven = true; state.bonusFrame = f; helpUsed(); if (goldenAllowed()) state.goldenDue = true; else if (!hasStar()) giveStar(); }   // a frame that drags on gets a golden bubble
     if (earned) {
       state.mysteryLines = 0;
       state.mysteryCount++; mysteryGranted = true;
@@ -4838,8 +4872,9 @@ function move(slot, gx, gy, repo = null) {
         mysteryGranted = 'pin';                          // a Pin, saved for when you need it
       } else {
         const free = slot >= 0 ? slot : state.tray.findIndex(p => !p);
-        if (state.tray.some(Boolean) && free >= 0) { state.tray[free] = makeMystery(isFrame); grantSlot = free; }
-        else state.mysteryPending = isFrame ? 'frame' : true;
+        if (isFrame) giveStar();
+        else if (state.tray.some(Boolean) && free >= 0) { state.tray[free] = makeMystery(false); grantSlot = free; }
+        else state.mysteryPending = true;
       }
     }
   }
@@ -4872,11 +4907,12 @@ function layout() {
   L.W = r.width; L.H = r.height;
   const pad = Math.max(3, Math.min(16, r.width * 0.012)); // grid runs nearly edge to edge
   const gap = Math.max(8, Math.min(14, r.height * 0.015));
+  const H2 = r.height - 74;   // (2 Dec) keep room at the bottom for the shelf
   // board + tray must fit the visible height: tray is about 3.2 cells tall
-  const B = Math.max(160, Math.min(r.width - pad * 2, (r.height - gap - 8) / 1.385));
+  const B = Math.max(160, Math.min(r.width - pad * 2, (H2 - gap - 8) / 1.385));
   L.B = B; L.bp = B * 0.022; L.c = (B - L.bp * 2) / N;
   let T = L.c * 3.2;
-  let spare = Math.max(0, r.height - (B + gap + T) - 8);
+  let spare = Math.max(0, H2 - (B + gap + T) - 8);
   const growT = Math.min(spare * 0.45, L.c * 1.0);  // give some spare room to bigger tray pieces
   T += growT; spare -= growT;
   L.bx = (r.width - B) / 2;
@@ -9246,7 +9282,7 @@ function playResult(res, pointerGesture) {
       Sound.reveal(); Haptics.pulse([15, 30, 15]); spawnSparks(gx2, gy2, 24, '#ffd23f'); FX.settle.set(gd.i, { t0: performance.now(), amp: 0.5 });
     }, wait);
     else if (gd.kind === 'won') setTimeout(() => {
-      UI.banner('#ffd23f', 'YOU GOT IT!', '★ Frame Bubble ★', 'Drop it anywhere to clear the frame', 2400);
+      UI.banner('#ffd23f', 'YOU GOT IT!', '★ Star ★', "It's on your shelf: tap it to clear the frame", 2400);
       Sound.mysteryAppear(0); Sound.balloonBurst(8, 9, 0, true); Haptics.pulse([30, 40, 50]);
       for (let k = 0; k < 3; k++) spawnSplash(gx2, gy2, '#ffd23f', 2.6, 0);
       spawnSparks(gx2, gy2, 40, '#ffd23f'); BG.pulse('#ffb81c', 1);
@@ -10893,7 +10929,7 @@ const UI = (() => {
     if (CONFIG.mystery.enabled && !CONFIG.frames.enabled) {
       // rewards are random now, so the bar just shows the frame and points multiplier,
       // and lights up when a mystery piece or Frame Bubble is waiting in the tray
-      const fb = state.tray.some(p => p && p.mystery && p.frame) || state.mysteryPending === 'frame';
+      const fb = hasStar() || state.mysteryPending === 'frame';
       const ready = fb || state.tray.some(p => p && p.mystery) || state.mysteryPending;
       // the bar fills as the board empties: the frame clears when every bubble is gone
       const left = state.grid.filter(Boolean).length, start = Math.max(state.frameStart | 0, left, 1);
@@ -10906,7 +10942,7 @@ const UI = (() => {
       const wfOn = FX.waterfall && !FX.waterfall.skinChanged;
       const tgt = frameTarget(), got = Math.min(state.frameLines, tgt);
       pct = wfOn ? 100 : (got / tgt) * 100;
-      const fb = state.tray.some(p => p && p.mystery && p.frame) || state.mysteryPending === 'frame';
+      const fb = hasStar() || state.mysteryPending === 'frame';
       const ready = fb || state.tray.some(p => p && p.mystery) || state.mysteryPending;
       lt = fb && !state.easyTest ? '★ Frame Bubble ready!' : ready ? '✦ Mystery piece ready!' : 'Frame ' + (state.boardClears + 1) + ' · ' + skin().name;
       rt = state.combo >= 2 ? 'Combo ' + state.combo + ' · ' + got + ' / ' + tgt : got + ' / ' + tgt + ' lines';
@@ -10943,6 +10979,10 @@ const UI = (() => {
     pb.classList.toggle('active', Input.pinMode());
     const pn = Input.pinMode() ? String(Input.pinShots()) : pops > 0 ? String(pops) : '';
     if ($('pinN').textContent !== pn) $('pinN').textContent = pn;
+    // (2 Dec) the shelf: star (this frame only) and New Look tokens
+    { const sb = $('starBtn'), kb = $('skipBtn'), sh = $('shelf'), st2 = hasStar() && state.shelfStar === (state.boardClears | 0), lk = lookTokens();
+      sb.classList.toggle('none', !st2); kb.classList.toggle('none', lk < 1); const kn = lk > 1 ? String(lk) : ''; if ($('skipN').textContent !== kn) $('skipN').textContent = kn;
+      sh.classList.toggle('empty', !st2 && lk < 1 && pb.classList.contains('none')); }
     // undo button shows what it costs right now
     const ub = $('undoBtn'), uc = undoSnap ? undoCost() : 0, tokens = undoTokens();
     const can = !!undoSnap && tokens > 0 && !state.over && !(FX.waterfall && performance.now() < FX.waterfall.t0 + FX.waterfall.dur);
@@ -11413,10 +11453,28 @@ const UI = (() => {
       setTimeout(pop, 4200);
     }, 300);
   }
-  const pinEarned = () => rewardBubble("You've earned a Pin!", 'Pop any 3 bubbles in your way. Tap the Pin up here to use it.', 'pinBtn');
+  const pinEarned = () => rewardBubble("You've earned a Pin!", 'Pop any 3 bubbles in your way. Tap the Pin on your shelf down here to use it.', 'pinBtn');
   $('pinInfoOk').addEventListener('click', () => {
     pinInfoEl.classList.remove('show');
     if (pinInfoEl._arm) { pinInfoEl._arm = false; Input.togglePin(); update(true); }
+  });
+  // (2 Dec) the shelf
+  function shelfBusy() { return state.over || FX.waterfall || Celebrate.active() || Input.isDragging() || Input.pinMode() || (PoolBreak.waiting && PoolBreak.waiting()); }
+  $('starBtn').addEventListener('click', () => {
+    Sound.unlock(); if (shelfBusy() || state.shelfStar !== (state.boardClears | 0)) return;
+    const N2 = CONFIG.gridSize, empt = []; for (let k = 0; k < N2 * N2; k++) if (!state.grid[k]) empt.push(k);
+    if (!empt.length) { toast('No room to drop the star'); return; }
+    empt.sort((a, b) => Math.hypot(a % N2 - 3.5, Math.floor(a / N2) - 3.5) - Math.hypot(b % N2 - 3.5, Math.floor(b / N2) - 3.5));
+    const star = makeMystery(true); star.shape = SHAPE_BY_ID['1']; state.tray[3] = star; state.shelfStar = -1;
+    const res = move(3, empt[0] % N2, Math.floor(empt[0] / N2)); state.tray.length = 3;
+    if (!res) { state.shelfStar = state.boardClears | 0; update(true); return; }
+    Haptics.pulse(CONFIG.haptics.boardClear); playResult(res, true); update(true);
+  });
+  $('skipBtn').addEventListener('click', () => {
+    Sound.unlock(); if (shelfBusy() || lookTokens() < 1) return;
+    Store.set('lookChanges', lookTokens() - 1);
+    state.lockSkin = null; state.skin = nextSkin(); Library.see(state.skin); applyPalette(); boardBgKey = ''; FX.trayIn = state.tray.map((_, i) => performance.now() + 120 + i * 90);
+    Sound.reveal(); saveGame(); update(true); toast('New look: ' + skin().name);
   });
   $('pinBtn').addEventListener('click', () => {
     Sound.unlock();
