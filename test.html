@@ -115,6 +115,10 @@ header,.meter{width:100%;max-width:600px;margin-left:auto;margin-right:auto}
 .ladtabs{display:flex;gap:6px;margin:0 0 10px}
 .ladtabs button{flex:1;border:0;border-radius:10px;padding:8px 0;font:700 15px inherit;font-family:inherit;background:rgba(255,255,255,.07);color:var(--muted);cursor:pointer}
 .ladtabs button.on{background:var(--accent);color:#03201d}
+.ladper{display:flex;gap:4px;margin:-4px 0 10px;justify-content:center}
+.ladper button{border:0;border-radius:999px;padding:5px 14px;font:700 13px inherit;font-family:inherit;background:transparent;color:var(--muted);cursor:pointer}
+.ladper button.on{background:rgba(255,210,63,.18);color:#ffd23f}
+.ladend{font-size:12px;color:var(--muted);font-weight:500}
 .ladrow .fm{border:0;background:rgba(255,255,255,.08);color:#fff;border-radius:8px;width:30px;height:26px;margin-left:6px;font-size:16px;line-height:1;cursor:pointer}
 .ladrow.f{grid-template-columns:34px 1fr auto auto}
 .fcode{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 2px 4px;font-size:14px;color:var(--muted)}
@@ -658,7 +662,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 1 Dec, 5:50pm, game data button</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 1 Dec, 8:45pm, weekly ladder and pool break</div>
         <div id="glitchTag" style="font-size:11px;opacity:0.6;margin:-6px 0 8px;word-break:break-word;display:none"></div>
         <button id="copyDiag" class="btn ghost" style="font-size:12px;padding:6px 12px;margin:0 0 10px;min-height:0">Copy game data for Claude</button>
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
@@ -2892,6 +2896,13 @@ const state = {
   pid: new Array(N * N).fill(0), nextPid: 1, repo: 0, rescue: false,
 };
 let bestAtStart = Store.get('best', 0);
+// (1 Dec) WEEKLY LADDER: the week starts Monday 12am Sydney time
+function sydWeek(d = new Date()) {
+  try { const f = new Intl.DateTimeFormat('en-AU', { timeZone: 'Australia/Sydney', year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short' }).formatToParts(d), g = t => (f.find(x => x.type === t) || {}).value;
+    const wd = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(g('weekday')), dt = new Date(Date.UTC(+g('year'), +g('month') - 1, +g('day') - Math.max(0, wd)));
+    return dt.toISOString().slice(0, 10); } catch (e) { return ''; } }
+function weekBest() { const w = Store.get('weekBest', null), wk = sydWeek(); return w && w.wk === wk ? w.v | 0 : 0; }
+function noteWeekScore(v) { const wk = sydWeek(); if (v > weekBest()) Store.set('weekBest', { wk, v }); }
 let shownTarget = 0, shownScore = 0;
 
 const skin = () => SKINS[state.skin % SKINS.length];
@@ -5993,7 +6004,7 @@ const PoolBreak = (() => {
   function check() {   // called every frame: rack up at the start of a fresh, empty frame in the pool look
     if (!skin().pool || settings.reduced) { st = null; return; }
     if (st || doneKey === key()) return;
-    if (state.grid.some(Boolean) || state.over || state.score > 0 || state.boardClears > 0) { doneKey = key(); return; }   // (30 Nov) only at the very start of a game
+    if (state.grid.some(Boolean) || state.over || FX.waterfall || Celebrate.active()) { if (!FX.waterfall && !Celebrate.active()) doneKey = key(); return; }   // (1 Dec) a break at the start of every pool frame that starts on an empty table
     const W = N * L.c, cxx = L.ix + W * 0.55, cyy = L.iy + W / 2, rr = L.c * 0.36, balls = [];
     const order = [1, 9, 2, 10, 8, 3, 11, 4, 12, 5, 13, 6, 14, 7, 15]; let k = 0;
     for (let row = 0; row < 5; row++) for (let j = 0; j <= row; j++) balls.push({ x: cxx + row * rr * 1.75, y: cyy + (j - row / 2) * rr * 2.02, vx: 0, vy: 0, n: order[k++], on: true, roll: 0 });
@@ -9343,7 +9354,7 @@ function updateFX(now, dt) {
   if (FX.pendingRescue && now >= FX.pendingRescue) { FX.pendingRescue = 0; if (state.rescue && !state.over) UI.showRescue(); }
   if (FX.pendingGameOver && now >= FX.pendingGameOver) {
     FX.pendingGameOver = 0; FX.gameOverAt = now; Sound.gameOver();
-    if (!state.tainted) Net.report(state.score, true);
+    if (!state.tainted) { noteWeekScore(state.score); Net.report(state.score, true); }
     setTimeout(() => UI.showGameOver(), settings.reduced ? 150 : 700);
   }
 }
@@ -10053,18 +10064,25 @@ const Net = (() => {
   function report(score, finished = false) {
     if (!player()) return;
     if (score > Store.get('ladderPending', 0)) Store.set('ladderPending', score);
-    if (finished) Store.set('ladderGames', Store.get('ladderGames', 0) + 1);
+    if (finished) { Store.set('ladderGames', Store.get('ladderGames', 0) + 1); if (score > Store.get('gamePend', 0)) Store.set('gamePend', score); }   // (1 Dec) this game's score, for the weekly ladder
     return flush();
   }
   async function flush(force = false) {
     const p = player();
     if (!enabled() || !p || busy) return null;
     const pend = Store.get('ladderPending', 0), sent = Store.get('ladderSent', 0), games = Store.get('ladderGames', 0);
-    if (!force && pend <= sent && games === 0) return null;
+    const gp = Store.get('gamePend', 0);
+    if (!force && pend <= sent && games === 0 && !gp) return null;
     if (performance.now() - lastSend < 2500) { setTimeout(() => flush(force), 2600); return null; }
     busy = true; lastSend = performance.now();
     try {
-      const b = await rpc('pop_score', { p_id: p.id, p_token: p.token, p_score: Math.max(pend, sent), p_new_games: games });
+      const body = { p_id: p.id, p_token: p.token, p_score: Math.max(pend, sent), p_new_games: games };
+      let b;
+      if (gp && !Store.get('noWeekly', false)) {
+        try { b = await rpc('pop_score', { ...body, p_game: gp }); }
+        catch (e) { if (!/PGRST202|function|p_game|Could not find/i.test(e.message || '')) throw e; Store.set('noWeekly', true); b = await rpc('pop_score', body); }   // the database hasn't got the weekly ladder yet
+      } else b = await rpc('pop_score', body);
+      if (Store.get('gamePend', 0) === gp) Store.set('gamePend', 0);
       Store.set('ladderSent', Math.max(pend, sent)); Store.set('ladderGames', Math.max(0, Store.get('ladderGames', 0) - games));
       keepBoard(b); return b;
     } catch (e) { forget(e); return null; }
@@ -10840,12 +10858,14 @@ const UI = (() => {
   let lastShown = -1, toastTimer = 0, armTimer = 0;
   document.title = CONFIG.title; $('titleText').textContent = CONFIG.title;
 
+  function bestText(v) { const bw = Net.player() && Net.board() && Net.board().week;
+    return (bw ? Math.max(weekBest(), bw.starts === sydWeek() ? bw.me.best | 0 : 0, v) : Math.max(bestAtStart, Store.get('best', 0), v)).toLocaleString(); }
   function update(force) {
     const v = Math.round(shownScore);
     if (v !== lastShown || force) {
       if (v > lastShown && !force && !settings.reduced && !scoreEl.classList.contains('bump')) { scoreEl.classList.add('bump'); clearTimeout(scoreEl._t); scoreEl._t = setTimeout(() => scoreEl.classList.remove('bump'), 520); }
       scoreEl.textContent = v.toLocaleString(); scoreEl.dataset.v = scoreEl.textContent;
-      bestEl.textContent = Math.max(bestAtStart, Store.get('best', 0), v).toLocaleString();
+      bestEl.textContent = bestText(v);
       lastShown = v;
     }
     // meter: progress to the next mystery piece, and which frame you're on
@@ -10894,7 +10914,8 @@ const UI = (() => {
     rb.classList.toggle('active', Input.repoMode());
     rb.classList.toggle('pulse', state.rescue && state.repo > 0 && !Input.repoMode());
     // your place on the ladder, next to your best
-    const bd = Net.player() ? Net.board() : null, rkt = bd && bd.me && bd.me.rank ? ' · #' + bd.me.rank : '';
+    const bd = Net.player() ? Net.board() : null, wk = bd && bd.week && bd.week.starts === sydWeek() ? bd.week : null, rkt = wk ? (wk.me.rank ? ' · #' + wk.me.rank : '') : bd && bd.me && bd.me.rank ? ' · #' + bd.me.rank : '';
+    const btx = bestText(Math.round(shownScore)); if (bestEl.textContent !== btx) bestEl.textContent = btx;   // (1 Dec) the pill shows this week's best once the weekly ladder is on
     if ($('bestRank').textContent !== rkt) $('bestRank').textContent = rkt;
     // Pin: how many pops you've got saved
     const pc = pinCounts(), pb = $('pinBtn'), pops = pinPops(pc);
@@ -10975,7 +10996,9 @@ const UI = (() => {
       Net.flush().then(b => b || Net.refresh()).then(async b => {
         const f = await Net.friends();
         if (!go.classList.contains('show')) return;
-        const world = b && b.me && b.me.rank ? (b.me.rank === 1 ? `👑 Top of the World ladder (${b.total} ${b.total === 1 ? 'player' : 'players'})` : `#${b.me.rank} of ${b.total} in the world`) : '';
+        const wk = b && b.week && b.week.me && b.week.me.rank ? (b.week.me.rank === 1 ? '👑 Top of the world this week' : `#${b.week.me.rank} this week`) : '';
+        const world0 = b && b.me && b.me.rank ? (b.me.rank === 1 ? `👑 Top of the World ladder (${b.total} ${b.total === 1 ? 'player' : 'players'})` : `#${b.me.rank} of ${b.total} in the world`) : '';
+        const world = [wk, world0].filter(Boolean).join(' · ');
         if (f && f.friends > 0 && f.me) gr.textContent = (f.me.rank === 1 ? `👑 Top of your Friends ladder (${f.count} incl. you)` : `${ord(f.me.rank)} of ${f.count} on your Friends ladder`) + (world ? ' · ' + world : '');
         else gr.textContent = world;
       });
@@ -11110,7 +11133,7 @@ const UI = (() => {
   const esc = t => String(t).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
   // the ladder on Your Pop: top players, you highlighted, your neighbours if you're further down
   const ord = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
-  let ladTab = null;
+  let ladTab = null, ladPer = 'week';
   function renderLadder() {
     const el = $('mpLadder'), note = $('mpNote'), b = Net.board(), me = Net.player(), before = Store.get('bestBefore', 0), fb = Net.friendsBoard();
     if (!Net.enabled()) { el.innerHTML = '<div class="ladhead"><b>Ladder</b><span>coming soon</span></div>'; note.textContent = 'Share Pop now so your friends are ready.'; return; }
@@ -11128,42 +11151,52 @@ const UI = (() => {
         + (before ? `<div class="ladlinks"><span></span><span>Before the ladder: ${before.toLocaleString()}</span></div>` : '');
     const tab = ladTab || (hasFriends ? 'friends' : 'world');
     let html = `<div class="ladtabs"><button data-t="friends" class="${tab === 'friends' ? 'on' : ''}">Friends</button><button data-t="world" class="${tab === 'world' ? 'on' : ''}">World</button></div>`;
+    // (1 Dec) WEEKLY LADDER: This week / All time
+    const wkOn = !!(b && b.week), per = wkOn ? ladPer : 'all', W = wkOn ? b.week : null;
+    const endsIn = () => { if (!W || !W.ends) return ''; const ms = new Date(W.ends) - Date.now(); if (!(ms > 0)) return 'new week starting'; const d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4);
+      return 'resets Monday, ' + (d > 0 ? `${d}d ${h}h` : h > 0 ? `${h}h ${m}m` : `${m}m`); };
+    if (wkOn) html += `<div class="ladper"><button data-p="week" class="${per === 'week' ? 'on' : ''}">This week</button><button data-p="all" class="${per === 'all' ? 'on' : ''}">All time</button></div>`;
     const row = r => `<div class="ladrow${r.me ? ' me' : ''}${r.rank <= 3 ? ' top' + r.rank : ''}"><span class="r">${r.rank}</span><span>${esc(r.name)}${r.me ? ' (you)' : ''}</span><span class="v">${r.best.toLocaleString()}</span></div>`;
     if (tab === 'friends') {
       if (!fb) html += '<div class="ladhead"><span>loading…</span></div>';
       else {
-        html += `<div class="ladhead"><b>Your Friends ladder</b><span>${fb.count} incl. you</span></div>`;
-        html += fb.rows.map(r => `<div class="ladrow f${r.you ? ' me' : ''}${r.rank <= 3 ? ' top' + r.rank : ''}"><span class="r">${r.rank}</span><span>${esc(r.name)}${r.you ? ' (you)' : ''}</span><span class="v">${r.best ? r.best.toLocaleString() : '–'}</span>${r.you ? '<span></span>' : `<button class="fm" data-id="${esc(r.id)}" data-n="${esc(r.name)}" aria-label="Options for ${esc(r.name)}">⋯</button>`}</div>`).join('');
+        html += per === 'week' ? `<div class="ladhead"><b>Friends this week</b><span class="ladend">${endsIn()}</span></div>` : `<div class="ladhead"><b>Your Friends ladder</b><span>${fb.count} incl. you</span></div>`;
+        const frows = per !== 'week' ? fb.rows : (() => { const rs = fb.rows.map(r => ({ ...r, best: r.wbest | 0 })).sort((a, z) => z.best - a.best || a.name.localeCompare(z.name)); let lastV = -1, lastR = 0; rs.forEach((r, k) => { if (r.best !== lastV) { lastR = k + 1; lastV = r.best; } r.rank = r.best ? lastR : '–'; }); return rs; })();
+        if (per === 'week') fb._wkMe = (frows.find(r => r.you) || {}).rank;
+        html += frows.map(r => `<div class="ladrow f${r.you ? ' me' : ''}${r.rank <= 3 ? ' top' + r.rank : ''}"><span class="r">${r.rank}</span><span>${esc(r.name)}${r.you ? ' (you)' : ''}</span><span class="v">${r.best ? r.best.toLocaleString() : '–'}</span>${r.you ? '<span></span>' : `<button class="fm" data-id="${esc(r.id)}" data-n="${esc(r.name)}" aria-label="Options for ${esc(r.name)}">⋯</button>`}</div>`).join('');
         if (!hasFriends) html += '<div class="ladhead"><span>No friends yet. Send your invite or add a friend\'s code.</span></div>';
       }
       html += tail();
       el.innerHTML = html;
       el.querySelectorAll('.fm').forEach(bt => bt.onclick = () => { mp.classList.remove('show'); openFriendCard({ mode: 'remove', id: bt.dataset.id, name: bt.dataset.n }); });
-      note.textContent = hasFriends ? (fb.me.rank === 1 ? 'Top of your friends! Keep it that way.' : `You're ${ord(fb.me.rank)} of ${fb.count} on your Friends ladder.`) : '';
+      note.textContent = !hasFriends ? '' : per === 'week' ? (fb._wkMe === 1 ? 'Top of your friends this week!' : fb._wkMe > 1 ? `You're ${ord(fb._wkMe)} of your friends this week.` : 'Finish a game to get on this week\'s ladder.') : (fb.me.rank === 1 ? 'Top of your friends! Keep it that way.' : `You're ${ord(fb.me.rank)} of ${fb.count} on your Friends ladder.`);
     } else {
       if (!b) html += '<div class="ladhead"><span>loading…</span></div>';
       else {
-        html += `<div class="ladhead"><b>World ladder</b><span>${b.total} ${b.total === 1 ? 'player' : 'players'}</span></div>`;
+        const B = per === 'week' ? { ...W, me: { ...b.me, ...W.me } } : b;
+        html += per === 'week' ? `<div class="ladhead"><b>This week</b><span class="ladend">${W.total} ${W.total === 1 ? 'player' : 'players'} · ${endsIn()}</span></div>` : `<div class="ladhead"><b>World ladder</b><span>${b.total} ${b.total === 1 ? 'player' : 'players'}</span></div>`;
         const fr = new Set(((fb && fb.rows) || []).map(r => r.name));
         const wrow = r => { const can = r.id && !r.me && !fr.has(r.name); return `<div class="ladrow${r.me ? ' me' : ''}${r.rank <= 3 ? ' top' + r.rank : ''}${can ? ' can' : ''}"${can ? ` data-id="${esc(r.id)}" data-n="${esc(r.name)}"` : ''}><span class="r">${r.rank}</span><span>${esc(r.name)}${r.me ? ' (you)' : ''}${can ? '<span class="add">＋</span>' : ''}</span><span class="v">${r.best.toLocaleString()}</span></div>`; };
-        html += '<div class="ladscroll" id="ladScroll">' + b.top.map(wrow).join('');
-        const shownMe = b.top.some(r => r.me);
-        if (!shownMe && b.me.rank) { html += '<div class="ladgap">• • •</div>' + b.near.map(wrow).join(''); }
+        html += '<div class="ladscroll" id="ladScroll">' + B.top.map(wrow).join('');
+        const shownMe = B.top.some(r => r.me);
+        if (!shownMe && B.me.rank) { html += '<div class="ladgap">• • •</div>' + B.near.map(wrow).join(''); }
         html += '</div>';
-        if (b.top.some(r => r.id)) html += '<div class="ladhead"><span>Tap ＋ on a name to add them to your Friends ladder</span></div>';
-        if (!b.me.rank) html += `<div class="ladrow me"><span class="r">–</span><span>${esc(b.me.name)} (you)</span><span class="v">play a game</span></div>`;
+        if (B.top.some(r => r.id)) html += '<div class="ladhead"><span>Tap ＋ on a name to add them to your Friends ladder</span></div>';
+        if (!B.me.rank) html += `<div class="ladrow me"><span class="r">–</span><span>${esc(b.me.name)} (you)</span><span class="v">${per === 'week' ? 'play this week' : 'play a game'}</span></div>`;
       }
       html += tail();
       el.innerHTML = html;
       const ls = $('ladScroll'); if (ls) { const mr = ls.querySelector('.ladrow.me'); if (mr) ls.scrollTop = Math.max(0, mr.offsetTop - ls.clientHeight / 2); }   // you, in the middle of the list
       el.querySelectorAll('.ladrow.can').forEach(rw => rw.onclick = () => { mp.classList.remove('show'); openFriendCard({ mode: 'confirm', id: rw.dataset.id, name: rw.dataset.n, via: 'ladder' }); });
-      note.textContent = !b ? '' : b.me.rank === 1 ? "You're top of the ladder! Keep it that way." : b.me.rank ? `Beat ${b.top.find(r => r.rank === b.me.rank - 1) ? esc(b.top.find(r => r.rank === b.me.rank - 1).name) : 'the player above'} to move up.` : 'Finish a game to get on the ladder.';
+      const B2 = b && per === 'week' ? { top: W.top, me: W.me } : b;
+      note.textContent = !b ? '' : B2.me.rank === 1 ? (per === 'week' ? "You're top of the world this week!" : "You're top of the ladder! Keep it that way.") : B2.me.rank ? `Beat ${B2.top.find(r => r.rank === B2.me.rank - 1) ? esc(B2.top.find(r => r.rank === B2.me.rank - 1).name) : 'the player above'} to move up.` : (per === 'week' ? 'Finish a game to get on this week\'s ladder.' : 'Finish a game to get on the ladder.');
     }
     $('mpRename').onclick = () => { mp.classList.remove('show'); showNameCard(true, true); };
     $('mpMove').onclick = () => copyText(Net.playerKey(), 'Player code copied. On the other phone or icon: tap your best score, then “Already on the ladder? Use your player code”, and paste.');
     $('mpAddFriend').onclick = () => sendFriendLink();
     $('mpEnterCode').onclick = () => { mp.classList.remove('show'); openFriendCard({ mode: 'enter' }); };
     el.querySelectorAll('.ladtabs button').forEach(bt => bt.onclick = () => { ladTab = bt.dataset.t; Sound.pickup(); renderLadder(); });
+    el.querySelectorAll('.ladper button').forEach(bt => bt.onclick = () => { ladPer = bt.dataset.p; Sound.pickup(); renderLadder(); });
   }
   // Add a friend = the phone's share menu with your personal link. One tap for them to accept.
   async function sendFriendLink() {
