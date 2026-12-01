@@ -694,7 +694,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 2 Dec, 9:45am, Mark's bees and thunder</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 2 Dec, 9:55am, bee buzzes fixed</div>
         <div id="glitchTag" style="font-size:11px;opacity:0.6;margin:-6px 0 8px;word-break:break-word;display:none"></div>
         <button id="copyDiag" class="btn ghost" style="font-size:12px;padding:6px 12px;margin:0 0 10px;min-height:0">Copy game data for Claude</button>
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
@@ -2030,6 +2030,7 @@ const Sound = (() => {
     },
     // bowling: the ball rumbles down the lane, smashes into the pins, and the pins clatter and tumble
     preload() { if (ok()) sample('strike'); },
+    warm(names) { if (!ac) return; names.forEach(n => sample(n)); },   // (2 Dec) decode a look's recordings ahead of time
     strike(lines = 1, delay = 0) {
       if (!ok()) return;
       // the real recorded strike, timed so the crash lands as the bubbles burst
@@ -2481,9 +2482,9 @@ const Sound = (() => {
     weather(kind) {   // (30 Nov) a cloud's weather: rain pattering, a crack of lightning, a deep thunder roll, or the sun with bluebirds and a soft heavenly aah
       if (!ok()) return; const t = ac.currentTime; if (t - (this._wx || 0) < 0.25) return; this._wx = t;
       // (2 Dec) Mark's real rain, lightning and thunder recordings, with the old synth sounds as a fallback
-      if (kind === 'rain' && playSample('rain1', t, 0.5, R(0.97, 1.05))) return;
-      if (kind === 'bolt' && playSample(Math.random() < 0.5 ? 'crack1' : 'crack2', t, 0.55, R(0.95, 1.05))) return;
-      if (kind === 'thunder' && playSample('thun1', t, 0.6, R(0.92, 1.02))) return;
+      if (kind === 'rain' && playSample('rain1', 0, 0.5, R(0.97, 1.05))) return;
+      if (kind === 'bolt' && playSample(Math.random() < 0.5 ? 'crack1' : 'crack2', 0, 0.55, R(0.95, 1.05))) return;
+      if (kind === 'thunder' && playSample('thun1', 0, 0.6, R(0.92, 1.02))) return;
       if (kind === 'rain') { noise(t, { type: 'bandpass', f: 4200, q: 0.5, peak: 0.05, attack: 0.15, decay: 1.1 }); for (let k = 0; k < 14; k++) tone(t + Math.random() * 1.0, { f: R(2500, 4200), type: 'sine', peak: 0.02, attack: 0.001, decay: 0.03 }); }
       else if (kind === 'bolt') { noise(t, { type: 'highpass', f: 2500, q: 0.7, peak: 0.16, attack: 0.001, decay: 0.12 }); noise(t + 0.02, { type: 'bandpass', f: 900, q: 0.6, peak: 0.12, attack: 0.002, decay: 0.25 }); noise(t + 0.2, { type: 'lowpass', f: 220, q: 0.6, peak: 0.16, attack: 0.06, decay: 0.9 }); }
       else if (kind === 'thunder') { noise(t, { type: 'lowpass', f: 180, q: 0.7, peak: 0.24, attack: 0.12, decay: 1.6 }); noise(t + 0.5, { type: 'lowpass', f: 130, q: 0.7, peak: 0.18, attack: 0.1, decay: 1.2 }); }
@@ -2491,7 +2492,7 @@ const Sound = (() => {
     },
     rowThunder() {   // (2 Dec) a row of clouds clears with a clap of thunder (one at a time)
       if (!ok()) return; const t = ac.currentTime; if (t - (this._rt || 0) < 0.8) return; this._rt = t;
-      const n = ['rowth1', 'rowth2', 'rowth3'][Math.floor(Math.random() * 3)]; if (!playSample(n, t, 0.6, R(0.95, 1.03))) this.weather('thunder');
+      const n = ['rowth1', 'rowth2', 'rowth3'][Math.floor(Math.random() * 3)]; if (!playSample(n, 0, 0.6, R(0.95, 1.03))) this.weather('thunder');
     },
     choir(v = 1) {   // a soft, sweet "aah": a gentle major chord with slow swell and a little vibrato
       if (!ok()) return; const t = ac.currentTime; if (t - (this._ch || 0) < 0.6) return; this._ch = t;
@@ -2510,8 +2511,8 @@ const Sound = (() => {
     },
     buzz(v = 1, away = false) {   // (2 Dec) Mark's recorded buzz, pitched up
       if (!ok()) return; const n = 1 + Math.floor(Math.random() * 7);
-      if (this._lastBuzz && ac.currentTime - this._lastBuzz < 0.35) return; this._lastBuzz = ac.currentTime;   // never on top of another buzz
-      playSample('bzz' + n, ac.currentTime, (away ? 0.32 : 0.42) * v, away ? R(1.55, 1.7) : R(1.4, 1.55)); },
+      if (this._lastBuzz && ac.currentTime - this._lastBuzz < 0.25) return; this._lastBuzz = ac.currentTime;   // never on top of another buzz
+      playSample('bzz' + n, 0, (away ? 0.32 : 0.42) * v, away ? R(1.55, 1.7) : R(1.4, 1.55)); },
     honeyPlop(v = 1) {   // a soft, sticky honey plip
       if (!ok()) return; const t = ac.currentTime; if (t - (this._hp || 0) < 0.06) return; this._hp = t;
       tone(t, { f: R(380, 460), f2: R(180, 220), type: 'sine', peak: 0.1 * v, attack: 0.004, decay: 0.12 }); noise(t, { type: 'lowpass', f: 900, q: 1, peak: 0.03 * v, attack: 0.003, decay: 0.05 });
@@ -9144,7 +9145,7 @@ function playResult(res, pointerGesture) {
   if (skin().bounce) res.piece.shape.cells.forEach(([x, y]) => BSPIN.delete(Logic.idx(res.gx + x, res.gy + y)));   // (1 Dec) a new ball starts still
   if (skin().guitar) { const nw = performance.now(); res.piece.shape.cells.forEach(([x, y]) => GVIB.set(Logic.idx(res.gx + x, res.gy + y), nw)); }
   if (skin().guitar && !res.lines) Sound.strum();   // (30 Nov) every piece strums a different one of Mark's chords
-  if (skin().bee) { res.piece.shape.cells.forEach(([x, y], k) => POPT.set(Logic.idx(res.gx + x, res.gy + y), now + k * 35)); }   // (2 Dec) no buzz on every placement, just a buzz when you squeeze one   // (30 Nov) bees drift down and settle
+  if (skin().bee) { res.piece.shape.cells.forEach(([x, y], k) => POPT.set(Logic.idx(res.gx + x, res.gy + y), now + k * 35)); if (!res.lines) Sound.buzz(0.8); }   // (2 Dec) a buzz as each bee lands   // (30 Nov) bees drift down and settle
   if (skin().hockey) { window._puckDir = Math.random() < 0.5 ? -1 : 1; res.piece.shape.cells.forEach(([x, y], k) => POPT.set(Logic.idx(res.gx + x, res.gy + y), now + k * 25)); if (!res.lines) Sound.puckHit(); }   // (30 Nov) the stick hits the puck (a row has its own slapshot)   // (30 Nov) pucks glide in across the ice
   if (skin().pool) { PoolBreak.skip(); if (!res.lines) Sound.poolCrack(); }   // (30 Nov) a crisp ball-on-ball crack (a row has the pocket instead)   // (30 Nov) one clean click per piece   // (28 Nov) balloons bounce in on their strings
   if (skin().vinyl) { res.piece.shape.cells.forEach(([x, y], k) => POPT.set(Logic.idx(res.gx + x, res.gy + y), now + 40 + k * 60)); Sound.crackle(); }   // (27 Nov) the needle drops and the record crackles
@@ -11635,6 +11636,8 @@ function frame(rafNow) {
   try { step(now, dt); } catch (e) { console.error(e); logGlitch(e); }
   try { checkHand(now); } catch (e) { logGlitch(e); }
 }
+// (2 Dec) have the current look's recordings ready before they're needed
+setInterval(() => { try { const k = skin(); if (k.bee) Sound.warm(['bzz1', 'bzz2', 'bzz3', 'bzz4', 'bzz5', 'bzz6', 'bzz7']); else if (k.cloud) Sound.warm(['rain1', 'thun1', 'crack1', 'crack2', 'rowth1', 'rowth2', 'rowth3']); } catch (_) {} }, 1500);
 // (1 Dec) a glitch is noted so it shows in Settings under the version, for a screenshot
 let glitchSeen = '';
 function logGlitch(e) { const msg = String(e && e.message || e).slice(0, 120) + ' @ ' + String(e && e.stack || '').split('\n').slice(1, 3).map(l => l.trim().replace(/https?:[^ )]*\//g, '')).join(' < ').slice(0, 160);
