@@ -704,7 +704,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 2 Dec, 11:59pm, invite fix</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 3 Dec, 7:10am, jelly row sound</div>
         <div id="glitchTag" style="font-size:11px;opacity:0.6;margin:-6px 0 8px;word-break:break-word;display:none"></div>
 
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
@@ -2156,7 +2156,7 @@ const Sound = (() => {
         for (let k = 0; k < 4; k++) plip(t + 0.06 + k * R(0.04, 0.07), R(1200, 2200), 0.02, 0.015, R(-0.3, 0.3));
       }
     },
-    crackle() {   // (29 Nov) putting records down: just Mark's own needle static, soft, one at a time (a new drop takes over from the last)
+    needle() {   // (3 Dec: renamed, it shared a name with the Faces firework crackle and replaced it, so face rows played record static) (29 Nov) putting records down: just Mark's own needle static, soft, one at a time (a new drop takes over from the last)
       if (!ok()) return; const t = ac.currentTime + 0.05, vb = sample('vinyl'); if (!vb) return;
       if (this._vin) { try { this._vin.g.gain.cancelScheduledValues(ac.currentTime); this._vin.g.gain.setTargetAtTime(0, ac.currentTime, 0.05); this._vin.src.stop(ac.currentTime + 0.3); } catch (e) {} }
       const src = ac.createBufferSource(), g = ac.createGain(), len = Math.min(2.2, vb.duration); src.buffer = vb;
@@ -9246,7 +9246,7 @@ function playResult(res, pointerGesture) {
   if (skin().bee) { res.piece.shape.cells.forEach(([x, y], k) => POPT.set(Logic.idx(res.gx + x, res.gy + y), now + k * 35)); if (!res.lines) Sound.buzz(0.8); }   // (2 Dec) a buzz as each bee lands   // (30 Nov) bees drift down and settle
   if (skin().hockey) { window._puckDir = Math.random() < 0.5 ? -1 : 1; res.piece.shape.cells.forEach(([x, y], k) => POPT.set(Logic.idx(res.gx + x, res.gy + y), now + k * 25)); if (!res.lines) Sound.puckHit(); }   // (30 Nov) the stick hits the puck (a row has its own slapshot)   // (30 Nov) pucks glide in across the ice
   if (skin().pool) { PoolBreak.skip(); if (!res.lines) Sound.poolCrack(); }   // (30 Nov) a crisp ball-on-ball crack (a row has the pocket instead)   // (30 Nov) one clean click per piece   // (28 Nov) balloons bounce in on their strings
-  if (skin().vinyl) { res.piece.shape.cells.forEach(([x, y], k) => POPT.set(Logic.idx(res.gx + x, res.gy + y), now + 40 + k * 60)); Sound.crackle(); }   // (27 Nov) the needle drops and the record crackles
+  if (skin().vinyl) { res.piece.shape.cells.forEach(([x, y], k) => POPT.set(Logic.idx(res.gx + x, res.gy + y), now + 40 + k * 60)); Sound.needle(); }   // (27 Nov) the needle drops and the record crackles
   if (skin().singer) res.piece.shape.cells.forEach(([x, y], k) => POPT.set(Logic.idx(res.gx + x, res.gy + y), now + 60 + k * 50));   // (27 Nov) the mouths close as they land
   if (skin().eye) res.piece.shape.cells.forEach(([x, y], k) => POPT.set(Logic.idx(res.gx + x, res.gy + y), now + 120 + k * 90 + Math.random() * 60));   // (27 Nov) each eye wakes up in turn
   // (26 Nov) square landing test switched off: pieces land as round balls with the normal jiggle
