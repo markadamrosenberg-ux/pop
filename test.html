@@ -79,7 +79,8 @@ header,.meter{width:100%;max-width:600px;margin-left:auto;margin-right:auto}
 .iconbtn.undo .cost:empty{display:none}
 .iconbtn:disabled{opacity:.3}
 .iconbtn.pinbtn{position:relative}
-#shelf{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom, 0px) + 12px);display:flex;gap:12px;align-items:center;padding:6px 12px;border-radius:24px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);z-index:6}
+#lookName{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom, 0px) + 3px);text-align:center;font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,.38);pointer-events:none;z-index:5}
+#shelf{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom, 0px) + 30px);display:flex;gap:12px;align-items:center;padding:6px 12px;border-radius:24px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);z-index:6}
 #shelf.empty{display:none}
 #shelf .iconbtn{width:52px;height:52px;position:relative}
 .shelfbtn svg{width:34px;height:34px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
@@ -512,6 +513,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
   <div class="meter" id="meter" aria-label="Frame progress"><div class="fill" id="meterFill"></div><div class="txt"><span id="meterL">Frame 1</span><span id="meterR">0 / 10 lines</span></div></div>
   <div id="stage">
     <canvas id="cv"></canvas>
+    <div id="lookName" aria-live="polite"></div>
     <div id="shelf">
       <!-- (2 Dec) the bag of tricks: your Pin, a Star you've won (gone at the end of the frame) and your look changes -->
       <button class="iconbtn pinbtn" id="pinBtn" aria-label="Pin: pop up to 3 bubbles">
@@ -694,7 +696,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 2 Dec, 10:35am, 4th piece fix</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 2 Dec, 7:55pm, look name</div>
         <div id="glitchTag" style="font-size:11px;opacity:0.6;margin:-6px 0 8px;word-break:break-word;display:none"></div>
 
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
@@ -4917,7 +4919,7 @@ function layout() {
   L.W = r.width; L.H = r.height;
   const pad = Math.max(3, Math.min(16, r.width * 0.012)); // grid runs nearly edge to edge
   const gap = Math.max(8, Math.min(14, r.height * 0.015));
-  const H2 = r.height - 74;   // (2 Dec) keep room at the bottom for the shelf
+  const H2 = r.height - 92;   // (2 Dec) keep room at the bottom for the shelf and the look's name
   // board + tray must fit the visible height: tray is about 3.2 cells tall
   const B = Math.max(160, Math.min(r.width - pad * 2, (H2 - gap - 8) / 1.385));
   L.B = B; L.bp = B * 0.022; L.c = (B - L.bp * 2) / N;
@@ -11005,6 +11007,8 @@ const UI = (() => {
     pb.classList.toggle('active', Input.pinMode());
     const pn = Input.pinMode() ? String(Input.pinShots()) : pops > 0 ? String(pops) : '';
     if ($('pinN').textContent !== pn) $('pinN').textContent = pn;
+    // (2 Dec) the current look's name, quietly at the bottom
+    { const ln = $('lookName'), nm = skin().name; if (ln.textContent !== nm) ln.textContent = nm; }
     // (2 Dec) the shelf: star (this frame only) and New Look tokens
     { const sb = $('starBtn'), kb = $('skipBtn'), sh = $('shelf'), st2 = hasStar() && state.shelfStar === (state.boardClears | 0), lk = lookTokens();
       sb.classList.toggle('none', !st2); kb.classList.toggle('none', lk < 1); const kn = lk > 1 ? String(lk) : ''; if ($('skipN').textContent !== kn) $('skipN').textContent = kn;
