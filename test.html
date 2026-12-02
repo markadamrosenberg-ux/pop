@@ -696,7 +696,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 2 Dec, 8:20pm, pin fix</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 2 Dec, 8:30pm, candle flare</div>
         <div id="glitchTag" style="font-size:11px;opacity:0.6;margin:-6px 0 8px;word-break:break-word;display:none"></div>
 
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
@@ -2415,6 +2415,13 @@ const Sound = (() => {
       noise(t + 0.05, { type: 'lowpass', f: 380, q: 0.5, peak: 0.1 * k, attack: 0.2, decay: 0.7 });
       noise(t + 0.55, { type: 'bandpass', f: 1300, f2: 600, q: 1, peak: 0.08, attack: 0.005, decay: 0.16 });   // the flames going out: 'fft'
     },
+    flare(pan = 0) {   // (2 Dec) squeeze a candle: a big loud WHOOMPH as the flame roars up, then a crackling burn as it settles
+      if (!ok()) return; const t = ac.currentTime; if (t - (this._fl || 0) < 0.15) return; this._fl = t;
+      tone(t, { f: 90, f2: 42, type: 'sine', peak: 0.42, attack: 0.01, decay: 0.45, pan });
+      noise(t, { type: 'lowpass', f: 250, f2: 1400, q: 0.7, peak: 0.55, attack: 0.03, decay: 1.0, pan });
+      noise(t + 0.02, { type: 'bandpass', f: 500, f2: 2200, q: 0.6, peak: 0.32, attack: 0.05, decay: 0.8, pan });
+      for (let k = 0; k < 7; k++) noise(t + 0.15 + k * 0.13 + Math.random() * 0.06, { type: 'bandpass', f: 2500 + Math.random() * 2000, q: 2, peak: 0.07, attack: 0.002, decay: 0.03, pan });
+    },
     snuff(pan = 0) {   // a candle going out: a tiny soft 'fft'
       if (!ok()) return; const t = ac.currentTime; if (t - (this._sn || 0) < 0.06) return; this._sn = t;
       noise(t, { type: 'bandpass', f: 1400, f2: 700, q: 1, peak: 0.035, attack: 0.005, decay: 0.09, pan });
@@ -3859,7 +3866,10 @@ const NEW_SKINS = [
   { name: 'Candles', candle: true, quietClear: true, dry: true, squish: 0.5, fixedColours: true, colours: ['#f4ead8', '#e9b8b0', '#b9c9a8', '#a3262e', '#e2b25a'],
     // (27 Nov) round ball candles in ivory, blush, sage, deep red and beeswax; lit when placed, blown out on a row
     draw(ctx, s, c, i) { drawCandle(ctx, s * 0.5, c, i); },
-    anim(ctx, s, c, i, t, seed) { if (HAND) return; candleFlame(ctx, s * 0.5, t, seed, 1, 0); },
+    anim(ctx, s, c, i, t, seed) { if (HAND) return; let g = 1;   // (2 Dec) squeeze a candle and the flame roars up high, then settles back
+      const fk = window._animPos && FLARE.get(dandeCell(window._animPos[0], window._animPos[1]));
+      if (fk) { const u = (performance.now() - fk) / 1600; if (u >= 1) FLARE.delete(dandeCell(window._animPos[0], window._animPos[1])); else g = 1 + 4.5 * (u < 0.12 ? Math.sin(u / 0.12 * Math.PI / 2) : Math.pow(1 - (u - 0.12) / 0.88, 1.6)); }
+      if (g > 1.05) { ctx.save(); ctx.scale(Math.max(0.45, 1.8 / g), 1); candleFlame(ctx, s * 0.5, t, seed, g, 0); ctx.restore(); } else candleFlame(ctx, s * 0.5, t, seed, g, 0); },
   },
   { name: 'Pop Drums', drum: true, quietClear: true, dry: true, squish: 1.1, fixedColours: true, colours: ['#1a1a22', '#c41e3a', '#1e5bd6', '#d4a017', '#f3efe6'],
     // (27 Nov) shiny vintage bass drums on their two little legs, with a retro POP logo on the front head (our own lettering, no band or brand)
@@ -5990,6 +6000,7 @@ function drawPuck(x, r, col, spin = 0) {
   x.fillStyle = 'rgba(255,255,255,0.22)'; x.beginPath(); x.ellipse(-w * 0.35, top - h * 0.35, w * 0.32, h * 0.16, -0.2, 0, Math.PI * 2); x.fill();   // a shine
 }
 // (1 Dec) BASKETBALLS: spin one with your finger. It turns with your finger as fast as you spin it, keeps spinning for 3 seconds, then slows to a stop
+const FLARE = new Map();   // (2 Dec) board square -> when its candle was squeezed
 const BSPIN = new Map();   // board square -> { a: angle, w: spin speed (radians a second), rel: when the finger let go, t: last update }
 function bbSpinAngle(i, now) { const sp = BSPIN.get(i); if (!sp) return null;
   if (sp.rel != null) { const dt = Math.min(0.05, (now - sp.t) / 1000), age = (now - sp.rel) / 1000, f = age < 3 ? 1 : Math.max(0, 1 - (age - 3) / 1.4);
@@ -10699,12 +10710,13 @@ const Input = (() => {
             if (skin().blueberry) { blueSplat(bx, by); STAIN.last = [bx, by]; }
             if (skin().bee) { const hc = ['#f5b21a', '#eea514', '#f7bd2c'][Math.floor(Math.random() * 3)]; jamBlob(bx, by + L.c * 0.12, hc); jamDrips(bx, by + L.c * 0.3, hc, 2 + (Math.random() < 0.5 ? 1 : 0), 0.32); }   // (2 Dec) glossy golden honey that drips slowly down the screen
             if (skin().dumpling) dumplingSquish(bx, by);   // (1 Dec) the filling spills out and broth dribbles down
+            if (skin().candle) FLARE.set(Logic.idx(gx, gy), performance.now());
             if (skin().jamdonut) jamSquish(bx, by, col);   // (1 Dec) the jam oozes out   // (30 Nov) squeeze a bee: a drop of honey
             if (skin().slot) { const si = Logic.idx(gx, gy); SLOT_NUM.set(si, Math.floor(Math.random() * FRUITS)); SLOT_SPIN.set(si, { t0: performance.now(), D: 700 }); Sound.slotCoins(); }   // (28 Nov) touch a reel and it spins
             if (skin().wheel) { const wi = Logic.idx(gx, gy); WHEEL_ANG.set(wi, Math.random() * Math.PI * 2); POPT.set(wi, performance.now()); }   // (28 Nov) touch a wheel and it spins   // (28 Nov) juice squirts out, and the finger smears it from here
             if (sn === 'Tennis Balls') spawnFluff(bx, by, col); else if (sn === 'Donuts') spawnSprinkles(bx, by, 8); else if (skin().hatch && eggKind() === 'chick') spawnFeathers(bx, by - L.c * 0.15, 9, 0.75); else if (skin().hatch && eggKind() === 'easter') spawnSprinkles(bx, by, 8); else if (skin().hatch) yolkSquirt(bx, by); else if (skin().slot) moneySquirt(bx, by); else if (skin().soapy) bubbleSquirt(bx, by); else if (skin().dandelion) dandeSquish(bx, by); else if (skin().rasp) noteBurst(bx, by, col); else if (skin().cloud) { const ci = window._sqIdx != null && state.grid[window._sqIdx] ? (state.grid[window._sqIdx] - 1) % 4 : 0; cloudWeather(bx, by, CLOUD_KIND[ci]); } else squishDrops(bx, by, col); }   // chicks: a puff of feathers; Easter eggs: sprinkles; fried eggs: yolk
           try { SquishMe.squished(); } catch (_) {}
-          Sound.squish(((x - L.ix) / (L.c * N)) * 2 - 1); Haptics.pulse(8);
+          if (skin().candle) Sound.flare(((x - L.ix) / (L.c * N)) * 2 - 1); else Sound.squish(((x - L.ix) / (L.c * N)) * 2 - 1); Haptics.pulse(8);
         }
         return;
       }
