@@ -694,9 +694,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Version 2 Dec, 9:35am</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Version 2 Dec, 10:35am</div>
         <div id="glitchTag" style="font-size:11px;opacity:0.6;margin:-6px 0 8px;word-break:break-word;display:none"></div>
-        <button id="copyDiag" class="btn ghost" style="font-size:12px;padding:6px 12px;margin:0 0 10px;min-height:0">Copy game data for Claude</button>
+
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
         <div class="row"><span>Vibration<div class="note" id="vibeNote"></div></span><button class="toggle" id="tVibe" aria-label="Vibration"></button></div>
         <div class="row diffrow" style="display:none"><span>Difficulty<div class="note">Easy scores ½ points · Hard scores 2×</div></span>
@@ -1164,7 +1164,7 @@ const Logic = (() => {
       }
       while (t.length < 3) t.push(pickWeighted(SHAPES, weightOf));
       for (let i = t.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [t[i], t[j]] = [t[j], t[i]]; }
-      return t.map(shape => ({ shape, color: colour() }));
+      return t.slice(0, 3).map(shape => ({ shape, color: colour() }));   // (2 Dec) THE BUG: a finishing pair plus another pair made a 4-piece hand; the 4th piece was invisible and the game stalled
     };
     const mode = CONFIG.pieces.fairness;
     if (mode === 'none') return make();
@@ -4459,6 +4459,7 @@ function restoreGame() {
   if (!g || !Array.isArray(g.grid) || g.grid.length !== N * N) return false;
   state.grid = g.grid.slice();
   state.tray = (g.tray || [null, null, null]).map(unpackPiece);
+  if (state.tray.length > 3) { const extra = state.tray.slice(3).filter(Boolean); state.tray.length = 3; for (let k = 0; k < 3; k++) if (!state.tray[k] && extra.length) state.tray[k] = extra.shift(); }   // (2 Dec) mend games saved with a 4th, hidden piece
   state.shelfStar = g.shelfStar == null ? -1 : g.shelfStar | 0;
   state.mysteryLines = g.mysteryLines | 0; state.mysteryCount = g.mysteryCount | 0; state.mysteryPending = g.mysteryPending || false; state.mysterySinceFrame = g.mysterySinceFrame | 0; state.rescueGiven = !!g.rescueGiven;
   state.score = g.score | 0; state.combo = g.combo | 0; state.sinceClear = g.sinceClear | 0;
@@ -9429,6 +9430,26 @@ function updateFX(now, dt) {
   }
 }
 
+// (2 Dec) THE HAND, drawn on its own so nothing else on screen can ever stop your pieces showing.
+// Each piece is drawn separately: if one can't be drawn, it's swapped for a fresh piece and the rest still show.
+let trayDrawnAt = performance.now();
+function drawTrayPieces(now) {
+  for (let i = 0; i < 3; i++) {
+    const p = state.tray[i];
+    if (!p || Input.dragSlot() === i) continue;
+    try {
+      const [sx, sy] = slotCentre(i);
+      if (!isFinite(FX.trayIn[i]) || FX.trayIn[i] > now + 1500) FX.trayIn[i] = now;   // (1 Dec) a hand can never be stuck waiting to appear
+      const tIn = Math.max(0, Math.min(1, (now - FX.trayIn[i]) / CONFIG.timing.trayInMs));
+      const k = settings.reduced ? 1 : easeOutBack(tIn);
+      if (tIn <= 0) continue;
+      ctx.save();
+      if (p.mystery) drawMysteryOrb(sx, sy, k, now, p.frame);
+      else drawPiece(p, sx, sy, trayCell(p) * k, Logic.anyFit(state.grid, p.shape) ? 1 : 0.35);
+      ctx.restore(); trayDrawnAt = now;
+    } catch (e) { try { ctx.restore(); } catch (_) {} logGlitch(e); try { const fresh = Logic.newTray(state.grid, CONFIG.gridSize, state.boardClears | 0); if (fresh && fresh[i]) { state.tray[i] = fresh[i]; FX.trayIn[i] = now; saveGame(); } } catch (_) {} }
+  }
+}
 function draw(now) {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, L.W, L.H);
@@ -9811,18 +9832,7 @@ function draw(now) {
   }
 
   // tray
-  for (let i = 0; i < 3; i++) {
-    const p = state.tray[i];
-    if (!p || Input.dragSlot() === i) continue;
-    const [sx, sy] = slotCentre(i);
-    if (!isFinite(FX.trayIn[i]) || FX.trayIn[i] > now + 1500) FX.trayIn[i] = now;   // (1 Dec) a hand can never be stuck waiting to appear
-    const tIn = Math.max(0, Math.min(1, (now - FX.trayIn[i]) / CONFIG.timing.trayInMs));
-    const k = settings.reduced ? 1 : easeOutBack(tIn);
-    if (tIn <= 0) continue;
-    if (p.mystery) { drawMysteryOrb(sx, sy, k, now, p.frame); continue; }
-    const fits = Logic.anyFit(state.grid, p.shape);
-    drawPiece(p, sx, sy, trayCell(p) * k, fits ? 1 : 0.35);
-  }
+  drawTrayPieces(now);
 
   // return animation
   const ret = Input.returning();
@@ -11151,7 +11161,9 @@ const UI = (() => {
   $('setX').addEventListener('click', () => st.classList.remove('show'));
   $('restart2').addEventListener('click', () => { st.classList.remove('show'); newGame(); });
   // (1 Dec) a snapshot of exactly what the game is doing, to paste to Claude when something goes wrong
-  $('copyDiag').addEventListener('click', () => {
+  // hidden: press and hold the version line for 2 seconds
+  { let hold = 0; const bt = $('buildTag'); bt.addEventListener('pointerdown', () => { clearTimeout(hold); hold = setTimeout(copyDiag, 2000); }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => bt.addEventListener(ev, () => clearTimeout(hold))); bt.style.userSelect = 'none'; bt.style.webkitUserSelect = 'none'; }
+  function copyDiag() {
     let d; try { const now = performance.now();
       d = JSON.stringify({ v: ($('buildTag') || {}).textContent, ua: navigator.userAgent.slice(0, 120), scr: [innerWidth, innerHeight, devicePixelRatio], L: { c: L.c, ix: L.ix, iy: L.iy, ty: L.ty, T: L.T, tc: L.tc, W: L.W, H: L.H, bx: L.bx, slotW: L.slotW },
         skin: skin().name, score: state.score, over: state.over, rescue: state.rescue, frame: state.boardClears, pure: state.puzzlePure, gq: state.gapQueue, golden: state.golden,
@@ -11160,9 +11172,9 @@ const UI = (() => {
         busy: Math.round(FX.busyUntil - now), drag: Input.isDragging(), dslot: Input.dragSlot(), pins: Input.pinShots(), party: Input.partyMode && Input.partyMode(), modal: UI.modalOpen(),
         glitches: Store.get('glitches', []), save: Store.get('game', null) });
     } catch (e) { d = 'diag error: ' + e.message; }
-    const done = () => UI.toast('Copied. Paste it into your chat with Claude');
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(d).then(done, () => prompt('Copy this and paste it to Claude', d)); else prompt('Copy this and paste it to Claude', d);
-  });
+    const done = () => UI.toast('Copied');
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(d).then(done, () => prompt('Copy this', d)); else prompt('Copy this', d);
+  }
   $('playAgain').addEventListener('click', () => { Sound.unlock(); newGame(); });
   // The first time, explain what Undo does and what it costs before taking any points
   const askEl = $('undoAsk');
@@ -11632,7 +11644,7 @@ function frame(rafNow) {
   // over a time that runs behind the page clock, so a freshly dealt hand looked "not arrived yet" and stayed invisible: no pieces, no game over.
   const now = performance.now();
   const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now;
-  try { step(now, dt); } catch (e) { console.error(e); logGlitch(e); }
+  try { step(now, dt); } catch (e) { console.error(e); logGlitch(e); try { for (let k = 0; k < 12; k++) ctx.restore(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalAlpha = 1; drawTrayPieces(now); } catch (_) {} }   // (2 Dec) whatever broke, your pieces still show
   try { checkHand(now); } catch (e) { logGlitch(e); }
 }
 // (2 Dec) have the current look's recordings ready before they're needed
@@ -11648,6 +11660,8 @@ function showGlitch() { const el = document.getElementById('glitchTag'); if (!el
 // (1 Dec) SAFETY NET: never sit with an empty hand. Broken pieces are dropped, and an empty hand with nothing animating is dealt a fresh one
 let handEmptySince = 0, stuckSince = 0, stuckCheckAt = 0;
 function checkHand(now) {
+  if (state.tray.length !== 3) { const extra = state.tray.slice(3).filter(Boolean); state.tray.length = 3; for (let k = 0; k < 3; k++) if (!state.tray[k] && extra.length) { state.tray[k] = extra.shift(); FX.trayIn[k] = now; }
+    FX.trayIn.length = 3; logGlitch('hand had more than 3 slots, fixed'); saveGame(); }
   if (state.tray.some(p => p && !p.mystery && !(p.shape && p.shape.cells))) { state.tray = state.tray.map(p => p && (p.mystery || (p.shape && p.shape.cells)) ? p : null); logGlitch('broken piece in hand'); }
   // (1 Dec) a finished game must always show its game-over screen, and a game with no moves left must always finish
   if (state.over && !FX.pendingGameOver && !FX.gameOverAt && !FX.waterfall && !Celebrate.active()) { FX.pendingGameOver = now + 300; logGlitch('game over screen was missing, showed it'); return; }
@@ -11655,6 +11669,8 @@ function checkHand(now) {
     const calm = !FX.waterfall && !Celebrate.active() && !FX.pendingGameOver && !FX.pendingRescue && !Input.isDragging() && !UI.modalOpen() && !(Input.pinShots && Input.pinShots() > 0) && !(Input.partyMode && Input.partyMode());
     if (calm && state.tray.some(Boolean) && isStuck()) { if (!stuckSince) stuckSince = now; else if (now - stuckSince > 2500) { stuckSince = 0; state.over = true; saveGame(); FX.pendingGameOver = now + 200; logGlitch('no moves left but the game had not ended, ended it'); } }
     else stuckSince = 0; }
+  if (!state.over && !FX.waterfall && !Celebrate.active() && !Input.isDragging() && state.tray.some(Boolean) && trayDrawnAt && now - trayDrawnAt > 2500) {
+    trayDrawnAt = now; logGlitch('hand not showing: dealt a fresh one'); FX.trayIn = [now, now, now]; refillTray(); state.over = isStuck(); saveGame(); }
   if (state.over || FX.waterfall || Celebrate.active() || !state.tray.every(p => !p)) { handEmptySince = 0; return; }
   if (!handEmptySince) { handEmptySince = now; return; }
   if (now - handEmptySince > 1500) { handEmptySince = 0; logGlitch('empty hand, dealt a new one'); refillTray(); state.over = isStuck(); saveGame(); }
