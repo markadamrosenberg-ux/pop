@@ -704,7 +704,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 2 Dec, 11:55pm, drag the star</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 2 Dec, 11:59pm, invite fix</div>
         <div id="glitchTag" style="font-size:11px;opacity:0.6;margin:-6px 0 8px;word-break:break-word;display:none"></div>
 
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
@@ -11641,14 +11641,18 @@ const UI = (() => {
     const msg = (best > 0 ? 'I scored ' + best.toLocaleString() + ' on ' + CONFIG.title + '. Can you beat me? ' : 'Come and play ' + CONFIG.title + ' with me! ') + '🫧 ' + link + (code ? ` (my friend code: ${Net.fmtCode(code)})` : '');
     $('inviteText').textContent = msg; $('inviteNote').textContent = '';
     $('inviteLead').textContent = best > 0 ? 'Challenge them to beat your best' : 'Send Pop to anyone. They can play straight away';
+    try { Input.dropStale(); } catch (_) {}   // (2 Dec) never leave a half-finished drag or squeeze holding the screen
     st.classList.remove('show'); go.classList.remove('show'); inv.classList.add('show');
   }
+  const closeInv = () => { inv.classList.remove('show'); if (state.over) go.classList.add('show'); };
+  inv.addEventListener('pointerup', e => { if (e.target === inv) closeInv(); });   // (2 Dec) tap outside the card to close it
   $('shareBtn').addEventListener('click', openInvite);
   $('friendBtn').addEventListener('click', openInvite);
   $('setInvite').addEventListener('click', openInvite);
   $('setGuide').addEventListener('click', () => { st.classList.remove('show'); Store.set('tipsSeen', []); Guide.open(); });   // replay the guide, and the one-off tips come back too
   $('goInvite').addEventListener('click', openInvite);
-  $('closeInvite').addEventListener('click', () => { inv.classList.remove('show'); if (state.over) go.classList.add('show'); });
+  $('closeInvite').addEventListener('click', closeInv);
+  $('closeInvite').addEventListener('pointerup', closeInv);   // (2 Dec) answer the finger lifting too, in case the phone never sends the click
   async function copyInvite() {
     const text = $('inviteText').textContent;
     let done = false;
