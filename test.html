@@ -93,6 +93,8 @@ header,.meter{width:100%;max-width:600px;margin-left:auto;margin-right:auto}
 #starGhost{position:fixed;width:58px;height:58px;margin:-29px 0 0 -29px;pointer-events:none;z-index:60;display:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
 #starGhost.on{display:block}#starGhost svg{width:100%;height:100%}
 #starBtn{touch-action:none}
+#giftMoves .giftbox{font-size:64px;line-height:1;margin:-6px 0 6px;animation:gbox 1.2s ease-in-out infinite}@keyframes gbox{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg) scale(1.08)}}
+#moveBtn.active{background:#2fd88a;box-shadow:0 0 18px rgba(47,216,138,.75)}
 #starTip{position:fixed;z-index:55;pointer-events:none;opacity:0;transform:translate(-50%,-100%);transition:opacity .25s;display:flex;flex-direction:column;align-items:center}
 #starTip.on{opacity:1}
 #starTip .tt{font-family:Fredoka,system-ui,sans-serif;font-weight:700;font-size:15px;color:#2a0e2e;background:#ffd23f;padding:7px 12px;border-radius:14px;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.4);text-transform:uppercase;letter-spacing:.3px}
@@ -557,6 +559,11 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
           <circle cx="16" cy="16" r="13" fill="url(#sbBall)"/><path d="M16 7.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z" fill="#fff" stroke="#b8860b" stroke-width="1.2" stroke-linejoin="round"/><ellipse cx="11.5" cy="9.5" rx="3.5" ry="1.8" fill="#fff" opacity=".6" transform="rotate(-35 11.5 9.5)"/></svg>
         <span class="slabel">Star</span>
       </button>
+      <button class="iconbtn shelfbtn none" id="moveBtn" aria-label="Move a piece on the board">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><defs><radialGradient id="mvG" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#b8ffd9"/><stop offset=".5" stop-color="#2fd88a"/><stop offset="1" stop-color="#108a55"/></radialGradient></defs>
+          <circle cx="16" cy="16" r="13" fill="url(#mvG)"/><path d="M16 6.5v19M6.5 16h19M13 9.5l3-3 3 3M13 22.5l3 3 3-3M9.5 13l-3 3 3 3M22.5 13l3 3-3 3" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="pcount" id="moveN"></span><span class="slabel">Move</span>
+      </button>
       <button class="iconbtn shelfbtn" id="skipBtn" aria-label="Change the look">
         <svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="skG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9ff7ee"/><stop offset="1" stop-color="#b07cff"/></linearGradient></defs>
           <circle cx="16" cy="16" r="13" fill="url(#skG)" opacity=".9"/><path d="M9 13h11l-3-3M23 19H12l3 3" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -658,8 +665,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
     <div class="overlay" id="rescue">
       <div class="card">
         <h2>No room for your pieces</h2>
-        <div class="sub">You've got a Reposition saved. Move one of your placed pieces to make space?</div>
-        <button class="btn" id="useRescue">Use Reposition</button>
+        <div class="sub">You've still got Moves. Move one of your pieces to make space?</div>
+        <button class="btn" id="useRescue">Use a Move</button>
         <button class="btn ghost" id="endRescue">End game</button>
       </div>
     </div>
@@ -712,7 +719,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 3 Dec, 8:15am, opportunity hands, scoring, combo</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 3 Dec, 9:30am, Moves reward</div>
         <div id="glitchTag" style="font-size:11px;opacity:0.6;margin:-6px 0 8px;word-break:break-word;display:none"></div>
 
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
@@ -882,7 +889,7 @@ const CONFIG = {
   // rewardShare = chance an ordinary (non-Frame Bubble) reward is a Reposition charge instead of a
   // mystery piece. The bank holds maxCharges per run (if full, you get a mystery piece instead).
   // Saved across reloads, reset when a new run starts.
-  reposition: { enabled: false, rewardShare: 0.35, maxCharges: 1 },   // switched off for now (Mark, 22 Nov); code kept for later
+  reposition: { enabled: true, rewardShare: 0, maxCharges: 10, everyGames: 5, gift: 10 },   // (3 Dec, Mark) every 5th game: 10 Moves to pick up whole pieces on the board and put them somewhere else. This game only: use them or lose them
 
   // Bonus piece: earned every N frames, saved up, used whenever you like with the button.
   // It's a mystery piece: reveals a shape built to take out 3-5 lines.
@@ -4391,6 +4398,13 @@ function starTipShow() {   // (2 Dec) a glove pointing at the star: 'Use this to
   const r = b.getBoundingClientRect(); t.style.left = (r.left + r.width / 2) + 'px'; t.style.top = r.top + 'px';
   t.classList.remove('on'); void t.offsetWidth; t.classList.add('on'); clearTimeout(starTipHide._t); starTipHide._t = setTimeout(starTipHide, 6000);
 }
+function giftMoves() {   // (3 Dec) the reward pop-up: 10 Moves this game
+  let g = document.getElementById('giftMoves');
+  if (!g) { g = document.createElement('div'); g.id = 'giftMoves'; g.className = 'overlay';
+    g.innerHTML = '<div class="card"><div class="giftbox">🎁</div><h2>Reward!</h2><div class="sub"><b>10 Moves</b> this game. Tap <b>Move</b> on your shelf, then drag any whole piece on the board to a new spot where it fits.<br><br>They\'re for this game only, so use them or lose them.</div><button class="btn" id="giftOk">Let\'s go</button></div>';
+    document.body.appendChild(g); g.querySelector('#giftOk').addEventListener('click', () => { g.classList.remove('show'); UI.update(true); }); }
+  g.classList.add('show'); try { Sound.revealLook(); } catch (_) {}
+}
 function giveStar() { state.shelfStar = state.boardClears | 0; setTimeout(starTipShow, 700); setTimeout(() => { if (state.shelfStar === (state.boardClears | 0) && !state.over) starTipShow(); }, 25000); if (typeof UI !== 'undefined') setTimeout(() => { UI.update(true); const b = document.getElementById('starBtn'); if (b) { b.classList.remove('flash'); void b.offsetWidth; b.classList.add('flash'); } }, 0); }
 const LOOK_MAX = 3;
 function lookTokens() { return Math.min(LOOK_MAX, Store.get('lookChanges', 0) | 0); }
@@ -4680,6 +4694,7 @@ function newGame() {
   undoSnap = null;
   // hand out undos: free in your first few games, then one every few games
   const games = Store.get('games', 0) + 1; Store.set('games', games);
+  { const RP = CONFIG.reposition; if (RP.enabled && RP.everyGames && games >= RP.everyGames && games % RP.everyGames === 0) { state.repo = RP.gift; setTimeout(giftMoves, 900); } }   // (3 Dec) every 5th game: 10 Moves
   if (!Store.get('pinStarter', false)) { Store.set('pinStarter', true); for (let i = 0; i < CONFIG.pin.starter; i++) grantPin(); }
   // the first game is a guided one: every extra turns up early in frame 1 so the tips can show how it works
   state.tutorial = (games <= 1 && !navigator.webdriver) || Store.get('tutNext', false);
@@ -10926,7 +10941,7 @@ const Input = (() => {
       if (pv && pv.valid && (pv.gx !== P.gx || pv.gy !== P.gy)) {
         const res = move(-1, pv.gx, pv.gy, P);
         pv = null;
-        if (res) { repoMode = false; playResult(res, true); UI.update(true); return; }
+        if (res) { repoMode = state.repo > 0 && !state.over; playResult(res, true); UI.update(true); if (state.repo > 0) UI.toast(state.repo + (state.repo === 1 ? ' move left' : ' moves left')); else UI.toast('That was your last move'); return; }
       }
       const c = pieceCentreFor(d, now);
       if (pv && pv.onBoard && !pv.valid) Sound.invalid();
@@ -11024,7 +11039,7 @@ const Input = (() => {
       if (repoMode) { repoMode = false; return true; }
       if (state.repo < 1 || state.over) return false;
       if (!anyPieceCanMove()) { UI.toast('No piece can move right now. Saved for later'); return false; }
-      repoMode = true; UI.toast('Drag one of your placed pieces somewhere new'); return true;
+      repoMode = true; UI.toast('Drag any whole piece on the board somewhere new'); return true;
     },
     cancelRepo() { repoMode = false; },
     pinMode: () => !!pin,
@@ -11121,7 +11136,7 @@ const UI = (() => {
     if ($('swapN').textContent !== String(swn)) $('swapN').textContent = String(swn);
     // Reposition bank: lit when a charge is ready, gold while armed, pulsing when it can rescue the run
     const rb = $('repoBtn');
-    rb.hidden = !CONFIG.reposition.enabled;
+    rb.hidden = true;   // (3 Dec) Moves live on the shelf now
     rb.classList.toggle('ready', state.repo > 0);
     rb.classList.toggle('active', Input.repoMode());
     rb.classList.toggle('pulse', state.rescue && state.repo > 0 && !Input.repoMode());
@@ -11140,7 +11155,8 @@ const UI = (() => {
     // (2 Dec) the shelf: star (this frame only) and New Look tokens
     { const sb = $('starBtn'), kb = $('skipBtn'), sh = $('shelf'), st2 = hasStar() && state.shelfStar === (state.boardClears | 0), lk = lookTokens();
       sb.classList.toggle('none', !st2); kb.classList.toggle('none', lk < 1); const kn = lk > 1 ? String(lk) : ''; if ($('skipN').textContent !== kn) $('skipN').textContent = kn;
-      sh.classList.toggle('empty', !st2 && lk < 1 && pb.classList.contains('none')); }
+      const mv = $('moveBtn'), mn = state.repo | 0; mv.classList.toggle('none', mn < 1 || state.over); mv.classList.toggle('active', Input.repoMode()); if ($('moveN').textContent !== String(mn)) $('moveN').textContent = String(mn);
+      sh.classList.toggle('empty', !st2 && lk < 1 && pb.classList.contains('none') && mn < 1); }
     // undo button shows what it costs right now
     const ub = $('undoBtn'), uc = undoSnap ? undoCost() : 0, tokens = undoTokens();
     const can = !!undoSnap && tokens > 0 && !state.over && !(FX.waterfall && performance.now() < FX.waterfall.t0 + FX.waterfall.dur);
@@ -11199,6 +11215,8 @@ const UI = (() => {
       const reward = toTriple <= toPin ? `${toTriple === 1 ? 'Tomorrow' : 'In ' + toTriple + ' days'}: a Triple Pin` : `${toPin === 1 ? 'Tomorrow' : 'In ' + toPin + ' days'}: a Pin`;
       $('goStreak').innerHTML = `<span class="sb"></span><span><b>${n} ${n === 1 ? 'day' : 'days'} in a row.</b> ${reward}</span>`;
     } else $('goStreak').innerHTML = '';
+    { const RP = CONFIG.reposition, gm = Store.get('games', 0); if (RP.enabled && RP.everyGames) { const k = RP.everyGames - (gm % RP.everyGames);   // (3 Dec)
+      $('goStreak').innerHTML += `<span class="sb"></span><span><b>🎁 ${k === 1 ? 'Next game' : 'In ' + k + ' games'}:</b> 10 Moves</span>`; } }
     // the game's over: no undo. A free Pin if you've got one; one paid "keep going" per game (later: watch an ad)
     const c = pinCounts(), havePin = pinPops(c) > 0;
     $('goPinWrap').style.display = havePin ? '' : 'none';
@@ -11647,6 +11665,7 @@ const UI = (() => {
     sb.addEventListener('pointerup', e => end(e, false)); sb.addEventListener('pointercancel', e => end(e, true));
     sb.addEventListener('click', e => e.preventDefault());
   }
+  $('moveBtn').addEventListener('click', () => { Sound.unlock(); if (shelfBusy && shelfBusy() && !Input.repoMode()) return; Input.toggleRepo(); update(true); });   // (3 Dec) Moves: tap to pick pieces up, tap again to stop
   $('skipBtn').addEventListener('click', () => {
     Sound.unlock(); if (shelfBusy() || lookTokens() < 1) return;
     Store.set('lookChanges', lookTokens() - 1);
@@ -11718,7 +11737,7 @@ const UI = (() => {
     Input.armSwap(!Input.swapArmed()); if (Input.swapArmed()) toast('Tap the piece you want to swap'); UI.update(true);
   });
   $('bonusBtn').addEventListener('click', () => { Sound.unlock(); Input.dropStale(); if (!useBonusPiece()) toast(state.tray.some(p => !p) ? 'Try again in a moment' : 'Place a piece first to make room in your tray'); });
-  return { update, placeHint, showHint, dismissHint, toast, askDifficulty, showGameOver, hideGameOver, modalOpen: () => document.getElementById('tapStart').classList.contains('show') || document.getElementById('guide').classList.contains('show') || go.classList.contains('show') || st.classList.contains('show') || inv.classList.contains('show') || rescueEl.classList.contains('show') || askEl.classList.contains('show') || mp.classList.contains('show') || pinInfoEl.classList.contains('show') || nc.classList.contains('show') || fc.classList.contains('show') || document.getElementById('diffAsk').classList.contains('show') || document.getElementById('libPick').classList.contains('show') || document.getElementById('bgPick').classList.contains('show'),
+  return { update, placeHint, showHint, dismissHint, toast, askDifficulty, showGameOver, hideGameOver, modalOpen: () => !!(document.getElementById('giftMoves') && document.getElementById('giftMoves').classList.contains('show')) || document.getElementById('tapStart').classList.contains('show') || document.getElementById('guide').classList.contains('show') || go.classList.contains('show') || st.classList.contains('show') || inv.classList.contains('show') || rescueEl.classList.contains('show') || askEl.classList.contains('show') || mp.classList.contains('show') || pinInfoEl.classList.contains('show') || nc.classList.contains('show') || fc.classList.contains('show') || document.getElementById('diffAsk').classList.contains('show') || document.getElementById('libPick').classList.contains('show') || document.getElementById('bgPick').classList.contains('show'),
     showRescue() { rescueEl.classList.add('show'); },
     pinInfo: n => pinInfo(n),
     pinEarned: () => pinEarned(),
