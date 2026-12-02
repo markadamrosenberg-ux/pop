@@ -82,6 +82,14 @@ header,.meter{width:100%;max-width:600px;margin-left:auto;margin-right:auto}
 #lookName{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom, 0px) + 3px);text-align:center;font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,.38);pointer-events:none;z-index:5}
 #shelf{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom, 0px) + 30px);display:flex;gap:12px;align-items:center;padding:6px 12px;border-radius:24px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);z-index:6}
 #shelf.empty{display:none}
+#starGhost{position:fixed;width:58px;height:58px;margin:-29px 0 0 -29px;pointer-events:none;z-index:60;display:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
+#starGhost.on{display:block}#starGhost svg{width:100%;height:100%}
+#starBtn{touch-action:none}
+#starTip{position:fixed;z-index:55;pointer-events:none;opacity:0;transform:translate(-50%,-100%);transition:opacity .25s;display:flex;flex-direction:column;align-items:center}
+#starTip.on{opacity:1}
+#starTip .tt{font-family:Fredoka,system-ui,sans-serif;font-weight:700;font-size:15px;color:#2a0e2e;background:#ffd23f;padding:7px 12px;border-radius:14px;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.4);text-transform:uppercase;letter-spacing:.3px}
+#starTip .gv{transform:rotate(180deg);margin:2px 0 -4px;animation:tipPoke .8s ease-in-out infinite}
+@keyframes tipPoke{0%,100%{translate:0 0}50%{translate:0 7px}}
 #shelf .iconbtn{width:52px;height:52px;position:relative}
 .shelfbtn svg{width:34px;height:34px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
 .shelfbtn.none,.iconbtn.pinbtn.none{display:none}
@@ -696,7 +704,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 2 Dec, 10:30pm, honk</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 2 Dec, 11:55pm, drag the star</div>
         <div id="glitchTag" style="font-size:11px;opacity:0.6;margin:-6px 0 8px;word-break:break-word;display:none"></div>
 
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
@@ -4365,7 +4373,14 @@ function rollGolden() {   // (27 Nov) does this frame get a golden bubble? At ra
 // (2 Dec) Mark: never start a game with a star or golden ball. Help only turns up once you're actually getting stuck
 // (2 Dec) THE SHELF: a Star you've won sits on the shelf (not in your hand) until the frame ends; New Look tokens carry over, up to 3
 function hasStar() { return state.tray.some(p => p && p.mystery && p.frame) || state.shelfStar === (state.boardClears | 0); }
-function giveStar() { state.shelfStar = state.boardClears | 0; if (typeof UI !== 'undefined') setTimeout(() => { UI.update(true); const b = document.getElementById('starBtn'); if (b) { b.classList.remove('flash'); void b.offsetWidth; b.classList.add('flash'); } }, 0); }
+function starTipHide() { const t = document.getElementById('starTip'); if (t) t.classList.remove('on'); clearTimeout(starTipHide._t); }
+function starTipShow() {   // (2 Dec) a glove pointing at the star: 'Use this to clear the frame'
+  const b = document.getElementById('starBtn'); if (!b || b.classList.contains('none')) return;
+  let t = document.getElementById('starTip'); if (!t) { t = document.createElement('div'); t.id = 'starTip'; t.innerHTML = '<div class="tt">Use this to clear the frame</div><div class="gv">' + GLOVE + '</div>'; document.body.appendChild(t); }
+  const r = b.getBoundingClientRect(); t.style.left = (r.left + r.width / 2) + 'px'; t.style.top = r.top + 'px';
+  t.classList.remove('on'); void t.offsetWidth; t.classList.add('on'); clearTimeout(starTipHide._t); starTipHide._t = setTimeout(starTipHide, 6000);
+}
+function giveStar() { state.shelfStar = state.boardClears | 0; setTimeout(starTipShow, 700); setTimeout(() => { if (state.shelfStar === (state.boardClears | 0) && !state.over) starTipShow(); }, 25000); if (typeof UI !== 'undefined') setTimeout(() => { UI.update(true); const b = document.getElementById('starBtn'); if (b) { b.classList.remove('flash'); void b.offsetWidth; b.classList.add('flash'); } }, 0); }
 const LOOK_MAX = 3;
 function lookTokens() { return Math.min(LOOK_MAX, Store.get('lookChanges', 0) | 0); }
 function earnLook() { if (lookTokens() < LOOK_MAX) { Store.set('lookChanges', lookTokens() + 1); setTimeout(() => { try { UI.toast('You earned a New Look! Tap it on the shelf any time'); UI.update(true); } catch (_) {} }, 2600); } }
@@ -11576,16 +11591,32 @@ const UI = (() => {
   });
   // (2 Dec) the shelf
   function shelfBusy() { return state.over || FX.waterfall || Celebrate.active() || Input.isDragging() || Input.pinMode() || (PoolBreak.waiting && PoolBreak.waiting()); }
-  $('starBtn').addEventListener('click', () => {
-    Sound.unlock(); if (shelfBusy() || state.shelfStar !== (state.boardClears | 0)) return;
+  // (2 Dec) the star: tap it, or drag it onto the board, any time. It drops into the empty square nearest where you let go and clears the frame
+  function dropStar(at) {
+    Sound.unlock(); starTipHide(); if (shelfBusy() || state.shelfStar !== (state.boardClears | 0)) return;
     const N2 = CONFIG.gridSize, empt = []; for (let k = 0; k < N2 * N2; k++) if (!state.grid[k]) empt.push(k);
     if (!empt.length) { toast('No room to drop the star'); return; }
-    empt.sort((a, b) => Math.hypot(a % N2 - 3.5, Math.floor(a / N2) - 3.5) - Math.hypot(b % N2 - 3.5, Math.floor(b / N2) - 3.5));
+    const tx = at ? at[0] : 3.5, ty = at ? at[1] : 3.5;
+    empt.sort((a, b) => Math.hypot(a % N2 - tx, Math.floor(a / N2) - ty) - Math.hypot(b % N2 - tx, Math.floor(b / N2) - ty));
     const star = makeMystery(true); star.shape = SHAPE_BY_ID['1']; state.tray[3] = star; state.shelfStar = -1;
     const res = move(3, empt[0] % N2, Math.floor(empt[0] / N2)); state.tray.length = 3;
     if (!res) { state.shelfStar = state.boardClears | 0; update(true); return; }
     Haptics.pulse(CONFIG.haptics.boardClear); playResult(res, true); update(true);
-  });
+  }
+  { const sb = $('starBtn'); let drag = null;
+    const ghost = document.createElement('div'); ghost.id = 'starGhost'; ghost.innerHTML = sb.querySelector('svg').outerHTML; document.body.appendChild(ghost);
+    const toCell = (cx, cy) => { const q = document.getElementById('cv').getBoundingClientRect(), x = cx - q.left - L.ix, y = cy - q.top - L.iy, N2 = CONFIG.gridSize;
+      if (x < -L.c * 0.5 || y < -L.c * 0.5 || x > L.c * (N2 + 0.5) || y > L.c * (N2 + 0.5)) return null; return [x / L.c - 0.5, y / L.c - 0.5]; };
+    sb.addEventListener('pointerdown', e => { if (state.shelfStar !== (state.boardClears | 0)) return; drag = { x0: e.clientX, y0: e.clientY, on: false }; try { sb.setPointerCapture(e.pointerId); } catch (_) {} });
+    sb.addEventListener('pointermove', e => { if (!drag) return; const d = Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0);
+      if (!drag.on && d > 10 && !shelfBusy()) { drag.on = true; ghost.classList.add('on'); starTipHide(); Sound.unlock(); }
+      if (drag.on) { ghost.style.left = e.clientX + 'px'; ghost.style.top = (e.clientY - 40) + 'px'; } });   // held a little above your finger so you can see where it goes
+    const end = (e, cancel) => { if (!drag) return; const was = drag.on; drag = null; ghost.classList.remove('on');
+      if (!was) { if (!cancel) dropStar(null); return; }
+      const c = cancel ? null : toCell(e.clientX, e.clientY - 40); if (c) dropStar(c); };
+    sb.addEventListener('pointerup', e => end(e, false)); sb.addEventListener('pointercancel', e => end(e, true));
+    sb.addEventListener('click', e => e.preventDefault());
+  }
   $('skipBtn').addEventListener('click', () => {
     Sound.unlock(); if (shelfBusy() || lookTokens() < 1) return;
     Store.set('lookChanges', lookTokens() - 1);
