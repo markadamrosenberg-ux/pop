@@ -719,7 +719,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 3 Dec, 9:45am, surprise Moves</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 3 Dec, 9:30am, Moves arrive mid-game</div>
         <div id="glitchTag" style="font-size:11px;opacity:0.6;margin:-6px 0 8px;word-break:break-word;display:none"></div>
 
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
@@ -4417,7 +4417,7 @@ function nudgeOffset(id, now) {   // [dx, dy] in cells for a piece mid-nudge
 function giftMoves() {   // (3 Dec) the reward pop-up: 10 Moves this game
   let g = document.getElementById('giftMoves');
   if (!g) { g = document.createElement('div'); g.id = 'giftMoves'; g.className = 'overlay';
-    g.innerHTML = '<div class="card"><div class="giftbox">🎁</div><h2>Reward!</h2><div class="sub"><b>10 Moves</b> this game. Tap <b>Move</b> on your shelf, then drag any whole piece on the board to a new spot where it fits.<br><br>They\'re for this game only, so use them or lose them.</div><button class="btn" id="giftOk">Let\'s go</button></div>';
+    g.innerHTML = '<div class="card"><div class="giftbox">🎁</div><h2>Reward!</h2><div class="sub"><b>10 Moves</b> for the rest of this game. Tap <b>Move</b> on your shelf, then drag any whole piece on the board to a new spot where it fits.<br><br>They\'re for this game only, so use them or lose them.</div><button class="btn" id="giftOk">Let\'s go</button></div>';
     document.body.appendChild(g); g.querySelector('#giftOk').addEventListener('click', () => { g.classList.remove('show'); UI.update(true); setTimeout(movesNudge, 400); }); }
   g.classList.add('show'); try { Sound.revealLook(); } catch (_) {}
 }
@@ -4535,7 +4535,7 @@ function serialise() {
   return { grid: state.grid, tray: state.tray.map(packPiece),
     score: state.score, combo: state.combo, sinceClear: state.sinceClear, skin: state.skin, skinOrder: state.skinOrder, boardClears: state.boardClears, frameLines: state.frameLines,
     mysteryLines: state.mysteryLines, mysteryCount: state.mysteryCount, mysteryPending: state.mysteryPending, mysterySinceFrame: state.mysterySinceFrame, rescueGiven: !!state.rescueGiven, shelfStar: state.shelfStar,
-    eggKind: state._eggKind || null, eggFrame: state._eggFrame, flowerKind: state._flowerKind || null, pid: state.pid, nextPid: state.nextPid, golden: state.golden || null, goldenDone: !!state.goldenDone, goldenDue: !!state.goldenDue, frameMoves: state.frameMoves | 0, goldenAt: state.goldenAt | 0, goldenFrames: state.goldenFrames || [], goldenFrame: !!state.goldenFrame, bonusFrame: state.bonusFrame == null ? -1 : state.bonusFrame, helpFrames: state.helpFrames || [], gapQueue: state.gapQueue || [], puzzlePure: !!state.puzzlePure, frameStart: state.frameStart | 0, repo: state.repo, continues: state.continues | 0, tainted: !!state.tainted, bgOffset: state.bgOffset | 0, tutorial: !!state.tutorial, easyTest: !!state.easyTest, swaps: state.swaps | 0 };
+    giftDue: !!state.giftDue, gameMoves: state.gameMoves | 0, eggKind: state._eggKind || null, eggFrame: state._eggFrame, flowerKind: state._flowerKind || null, pid: state.pid, nextPid: state.nextPid, golden: state.golden || null, goldenDone: !!state.goldenDone, goldenDue: !!state.goldenDue, frameMoves: state.frameMoves | 0, goldenAt: state.goldenAt | 0, goldenFrames: state.goldenFrames || [], goldenFrame: !!state.goldenFrame, bonusFrame: state.bonusFrame == null ? -1 : state.bonusFrame, helpFrames: state.helpFrames || [], gapQueue: state.gapQueue || [], puzzlePure: !!state.puzzlePure, frameStart: state.frameStart | 0, repo: state.repo, continues: state.continues | 0, tainted: !!state.tainted, bgOffset: state.bgOffset | 0, tutorial: !!state.tutorial, easyTest: !!state.easyTest, swaps: state.swaps | 0 };
 }
 function saveGame() { if (state.over) Store.set('game', null); else Store.set('game', serialise()); }
 function restoreGame() {
@@ -4555,6 +4555,7 @@ function restoreGame() {
   state.pid = validPids(g.pid, state.grid) ? g.pid.slice() : fixedPids(state.grid);
   state.nextPid = Math.max(g.nextPid | 0, 1, ...state.pid) + (validPids(g.pid, state.grid) ? 0 : 1);
   state.continues = g.continues | 0; state.tainted = !!g.tainted; state.gapQueue = Array.isArray(g.gapQueue) ? g.gapQueue.slice() : []; state.puzzlePure = !!g.puzzlePure; state.golden = g.golden && state.grid[g.golden.i] ? { ...g.golden } : null; state.goldenDone = !!g.goldenDone; state.goldenDue = !!g.goldenDue; state.frameMoves = g.frameMoves | 0; state.goldenAt = g.goldenAt | 0; state.goldenFrames = Array.isArray(g.goldenFrames) ? g.goldenFrames : []; state.goldenFrame = !!g.goldenFrame; state.bonusFrame = g.bonusFrame == null ? -1 : g.bonusFrame; state.helpFrames = Array.isArray(g.helpFrames) ? g.helpFrames.slice() : []; state.frameStart = g.frameStart | 0;
+  state.giftDue = !!g.giftDue; state.gameMoves = g.gameMoves | 0;
   state.repo = CONFIG.reposition.enabled ? Math.max(0, Math.min(CONFIG.reposition.maxCharges, g.repo | 0)) : 0;
   if (state.tray.every(p => !p)) refillTray(false);
   shownTarget = shownScore = state.score;
@@ -4700,7 +4701,7 @@ function newGame() {
   state.score = 0; state.combo = 0; state.sinceClear = 0; state.over = false; state.boardClears = 0; state.frameLines = 0; state.goldenFrames = []; state.bonusFrame = -1; state.helpFrames = []; nextGFrame(); rollGolden();
   state.mysteryLines = 0; state.mysteryCount = 0; state.mysteryPending = false; state.mysterySinceFrame = 0; state.rescueGiven = false; state.shelfStar = -1;
   state.golden = null; state.goldenDone = false; state.goldenDue = false; state.frameMoves = 0; rollGolden();
-  state.pid = new Array(N * N).fill(0); state.nextPid = 1; state.repo = 0; state.rescue = false; state.continues = 0; state.tainted = false;
+  state.pid = new Array(N * N).fill(0); state.nextPid = 1; state.repo = 0; state.gameMoves = 0; state.rescue = false; state.continues = 0; state.tainted = false;
   Input.cancelRepo(); Input.cancelPin();
   state.skin = 0; state.lockSkin = null; state.easyTest = false; state.bgFrame = 0; state.swaps = 0; state.bgOffset = Math.floor(Math.random() * 1000);
   if (typeof Library !== 'undefined') Library.see(0);
@@ -4712,8 +4713,10 @@ function newGame() {
   const games = Store.get('games', 0) + 1; Store.set('games', games);
   { const RP = CONFIG.reposition, since = Store.get('giftSince', 0) + 1;   // (3 Dec) random, with a guarantee: no gift for 5 games after one, 15% a game from 6, 30% from 10, certain at 15
     let ch = 0; for (const [n, c] of RP.chance) if (since >= n) ch = c;
-    if (RP.enabled && games > 2 && (since >= RP.guaranteeAt || Math.random() < ch)) { state.repo = RP.gift; Store.set('giftSince', 0); setTimeout(giftMoves, 900); }
-    else Store.set('giftSince', since); }
+    state.giftDue = false; if (Store.get('giftPending', false)) state.giftDue = true;   // a gift that never got handed over last game carries on
+    else if (RP.enabled && games > 2 && (since >= RP.guaranteeAt || Math.random() < ch)) { state.giftDue = true; Store.set('giftPending', true); Store.set('giftSince', 0); }   // decided now, handed over once the board has pieces worth moving
+    else Store.set('giftSince', since);
+    if (state.giftDue) Store.set('giftSince', 0); }
   if (!Store.get('pinStarter', false)) { Store.set('pinStarter', true); for (let i = 0; i < CONFIG.pin.starter; i++) grantPin(); }
   // the first game is a guided one: every extra turns up early in frame 1 so the tips can show how it works
   state.tutorial = (games <= 1 && !navigator.webdriver) || Store.get('tutNext', false);
@@ -9280,7 +9283,17 @@ function startWaterfall(res, endAt) {
     (res.starterCells || []).forEach((i, k) => { const at = t0 + T.end * 0.82 + k * 22; FX.appear.set(i, at); FX.settle.set(i, { t0: at, amp: CONFIG.feel.landAmp }); });
   return endAt;
 }
+// (3 Dec, Mark) the Moves gift arrives mid-game, once there are pieces worth moving: a dozen moves in, the board a third full, 3+ whole pieces
+function maybeGiftMoves() {
+  if (!state.giftDue || state.over || state.tutorial) return;
+  const filled = state.grid.filter(Boolean).length, whole = new Set(state.pid.filter(id => id > 0)).size;
+  if ((state.gameMoves | 0) < 12 || filled < 22 || whole < 3) return;
+  state.giftDue = false; Store.set('giftPending', false); state.repo = CONFIG.reposition.gift; saveGame();
+  const go = () => { if (FX.waterfall || Celebrate.active() || UI.modalOpen()) return setTimeout(go, 500); giftMoves(); };
+  setTimeout(go, 900);
+}
 function playResult(res, pointerGesture) {
+  try { state.gameMoves = (state.gameMoves | 0) + 1; maybeGiftMoves(); } catch (e) { logGlitch(e); }
   const now = performance.now();
   const T = CONFIG.timing;
   shownTarget += res.placePts;
