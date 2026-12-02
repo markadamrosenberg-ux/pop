@@ -719,7 +719,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 3 Dec, 10:00am, jelly fountains</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 3 Dec, 10:05am, Moves test link</div>
         <div id="glitchTag" style="font-size:11px;opacity:0.6;margin:-6px 0 8px;word-break:break-word;display:none"></div>
 
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
@@ -11989,6 +11989,20 @@ document.getElementById('coachOk').addEventListener('click', () => Coach.hide(tr
 // test link: ?easy=1 is a practice game where every hand has a Frame Bubble, to flick through all the balls and scenes
 if (new URLSearchParams(location.search).get('easy')) { newGame(); state.easyTest = true; state.tainted = true; state.tray = [null, null, null]; refillTray(false); saveGame();
   history.replaceState(null, '', location.pathname); setTimeout(() => UI.toast('Test mode: drop the Frame Bubble to skip a frame (not on the ladder)'), 1500); }
+// (3 Dec) test link: ?test=moves starts a practice game with pieces already on the board and the Moves gift
+(() => { if (new URLSearchParams(location.search).get('test') !== 'moves') return;
+  newGame(); state.tainted = true; state.tutorial = false;
+  for (let tries = 0; tries < 400 && (state.grid.filter(Boolean).length < 26 || new Set(state.pid.filter(id => id > 0)).size < 6); tries++) {
+    if (state.tray.every(p => !p)) refillTray(false);
+    const slot = state.tray.findIndex(p => p && p.shape && !p.mystery); if (slot < 0) { state.tray = [null, null, null]; continue; }
+    const sh = state.tray[slot].shape, spots = [];
+    for (let gy = 0; gy <= N - sh.h; gy++) for (let gx = 0; gx <= N - sh.w; gx++) if (Logic.canPlace(state.grid, sh, gx, gy)) { const r = Logic.apply(state.grid, sh, gx, gy, 1); if (!r.rows.length && !r.cols.length) spots.push([gx, gy]); }
+    if (!spots.length) { state.tray[slot] = null; continue; }
+    const [gx, gy] = spots[Math.floor(Math.random() * spots.length)]; move(slot, gx, gy);
+  }
+  state.score = 0; state.combo = 0; state.sinceClear = 0; state.gameMoves = 12; state.giftDue = false; state.repo = CONFIG.reposition.gift;
+  if (state.tray.every(p => !p)) refillTray(false); saveGame(); UI.update(true);
+  history.replaceState(null, '', location.pathname); setTimeout(giftMoves, 1200); })();
 // test link: ?look=faces starts a practice game on that look (doesn't count for the ladder)
 (() => { const q = new URLSearchParams(location.search).get('look'); if (!q) return;
   const norm = t => t.toLowerCase().replace(/[^a-z]/g, ''), w = norm(q), names = SKINS.map(k => norm(k.name));
