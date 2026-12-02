@@ -696,7 +696,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 2 Dec, 9:55pm, sneezers</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 2 Dec, 10:05pm, still pool balls</div>
         <div id="glitchTag" style="font-size:11px;opacity:0.6;margin:-6px 0 8px;word-break:break-word;display:none"></div>
 
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
@@ -3858,7 +3858,7 @@ const NEW_SKINS = [
       cellTop: 'rgba(0,0,0,0.07)', cellBot: 'rgba(0,0,0,0.12)', cellStroke: 'rgba(0,40,15,0.35)',
       boardFill: 'rgba(22,118,58,0.97)', border: '#7a4a22', ink: 'rgba(230,255,235,0.75)', ballShadow: 0 },
     draw(ctx, s, c, i) { drawPoolBall(ctx, s * 0.46, POOL_NUMS[i % POOL_NUMS.length], 0); },
-    anim(ctx, s, c, i, t, seed) { const o = mouthOpen(); if (o > 0.02) drawPoolBall(ctx, s * 0.46, POOL_NUMS[i % POOL_NUMS.length], t * 14 * o); },
+    anim(ctx, s, c, i, t, seed) { if (HAND) return; const o = mouthOpen(); if (o > 0.02) drawPoolBall(ctx, s * 0.46, POOL_NUMS[i % POOL_NUMS.length], t * 14 * o); },   // (2 Dec) balls in the hand sit still
   },
   { name: 'Singers', singer: true, quietClear: true, squish: 0.4, fixedColours: true, colours: ['#ff7aa8', '#5fb8ff', '#7fd86a', '#ffcf3f', '#b48cff'],
     // (27 Nov) a smooth round face of just a mouth: open in your hand, it closes when it lands; press one and it opens and sings its note
