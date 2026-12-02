@@ -696,7 +696,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 2 Dec, 8:05pm, chomping donuts</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 2 Dec, 8:20pm, pin fix</div>
         <div id="glitchTag" style="font-size:11px;opacity:0.6;margin:-6px 0 8px;word-break:break-word;display:none"></div>
 
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
@@ -5956,7 +5956,7 @@ function drawWeather(now) {
       ctx.fillStyle = '#ffb040'; ctx.beginPath(); ctx.moveTo(bx + w.dir * c * 0.09, by); ctx.lineTo(bx + w.dir * c * 0.14, by + c * 0.01); ctx.lineTo(bx + w.dir * c * 0.09, by + c * 0.03); ctx.fill(); }
     ctx.restore(); }
 }
-function drawBitten(ctx, x, y, r, colour, seed, bites, skinIdx) {   // (2 Dec) works for any food look, not just pizza
+function drawEaten(ctx, x, y, r, colour, seed, bites, skinIdx) {   // (2 Dec) renamed: it had the same name as the Donuts pin-bite drawer and replaced it, which crashed the board   // (2 Dec) works for any food look, not just pizza
   const S = Math.ceil(r * 2.4), cv = BITE_CV; if (cv.width !== S) { cv.width = S; cv.height = S; }
   const b = cv.getContext('2d'); b.setTransform(1, 0, 0, 1, 0, 0); b.clearRect(0, 0, S, S); b.translate(S / 2, S / 2);
   const skB = skinIdx == null ? null : SKINS[skinIdx % SKINS.length];
@@ -9788,7 +9788,7 @@ function draw(now) {
       if (left > 0) { const bites = left < 100 ? 2 : left < 240 ? 1 : 0;
         if (bites >= 1 && !p.b1) { p.b1 = 1; Sound.munch(((p.gx - 3.5) / 3.5) * 0.6); }
         if (bites >= 2 && !p.b2) { p.b2 = 1; Sound.munch(((p.gx - 3.5) / 3.5) * 0.6); }
-        drawBitten(ctx, x, y, c * 0.48, p.colour, p.gx * 3 + p.gy * 5, bites, p.skin); }
+        drawEaten(ctx, x, y, c * 0.48, p.colour, p.gx * 3 + p.gy * 5, bites, p.skin); }
       else if (!p.cr) { p.cr = 1; crumbBurst(x, y); }
       continue; }
     if (now < p.t0 && SKINS[p.skin % SKINS.length].vinyl) { const sk = SKINS[p.skin % SKINS.length], col = sk.colours[p.colour % sk.colours.length];
@@ -11653,6 +11653,7 @@ function frame(rafNow) {
   const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now;
   try { step(now, dt); } catch (e) { console.error(e); logGlitch(e); try { for (let k = 0; k < 12; k++) ctx.restore(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalAlpha = 1; drawTrayPieces(now); } catch (_) {} }   // (2 Dec) whatever broke, your pieces still show
   try { checkHand(now); } catch (e) { logGlitch(e); }
+  try { checkEmptyBoard(now); } catch (e) { logGlitch(e); }   // (2 Dec) runs even if drawing the board fails, so an empty board always finishes the frame
 }
 // (2 Dec) have the current look's recordings ready before they're needed
 setInterval(() => { try { const k = skin(); if (k.bee) Sound.warm(['bzz1', 'bzz2', 'bzz3', 'bzz4', 'bzz5', 'bzz6', 'bzz7']); else if (k.cloud) Sound.warm(['rain1', 'thun1', 'crack1', 'crack2', 'rowth1', 'rowth2', 'rowth3']); } catch (_) {} }, 1500);
@@ -11712,7 +11713,6 @@ function sloshWater(now, dt) {
 function step(now, dt) {
   Input.tick(now);
   try { sloshWater(now, dt); } catch (_) {}
-  checkEmptyBoard(now);
   try { Coach.tick(now); } catch (_) {}
   updateFX(now, dt);
   const diff = shownTarget - shownScore;
