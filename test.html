@@ -94,6 +94,7 @@ header,.meter{width:100%;max-width:600px;margin-left:auto;margin-right:auto}
 #starGhost.on{display:block}#starGhost svg{width:100%;height:100%}
 #starBtn{touch-action:none}
 #giftMoves .giftbox{font-size:64px;line-height:1;margin:-6px 0 6px;animation:gbox 1.2s ease-in-out infinite}@keyframes gbox{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg) scale(1.08)}}
+#moveBtn.gotit{animation:gotit .7s cubic-bezier(.3,1.8,.5,1)}@keyframes gotit{0%{transform:scale(.3)}100%{transform:scale(1)}}
 #moveBtn.active{background:#2fd88a;box-shadow:0 0 18px rgba(47,216,138,.75)}
 #starTip{position:fixed;z-index:55;pointer-events:none;opacity:0;transform:translate(-50%,-100%);transition:opacity .25s;display:flex;flex-direction:column;align-items:center}
 #starTip.on{opacity:1}
@@ -665,8 +666,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
     <div class="overlay" id="rescue">
       <div class="card">
         <h2>No room for your pieces</h2>
-        <div class="sub">You've still got Moves. Move one of your pieces to make space?</div>
-        <button class="btn" id="useRescue">Use a Move</button>
+        <div class="sub">You've got free moves. Move a bubble to make space?</div>
+        <button class="btn" id="useRescue">Use a free move</button>
         <button class="btn ghost" id="endRescue">End game</button>
       </div>
     </div>
@@ -719,7 +720,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 3 Dec, 10:05am, Moves test link</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 3 Dec, 10:20am, free moves, single bubbles</div>
         <div id="glitchTag" style="font-size:11px;opacity:0.6;margin:-6px 0 8px;word-break:break-word;display:none"></div>
 
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
@@ -889,7 +890,7 @@ const CONFIG = {
   // rewardShare = chance an ordinary (non-Frame Bubble) reward is a Reposition charge instead of a
   // mystery piece. The bank holds maxCharges per run (if full, you get a mystery piece instead).
   // Saved across reloads, reset when a new run starts.
-  reposition: { enabled: true, rewardShare: 0, maxCharges: 10, gift: 10, chance: [[6, 0.15], [10, 0.30]], guaranteeAt: 15 },   // (3 Dec, Mark + ChatGPT) a surprise now and then (about 1 game in 10, never within 5 games of the last, always by 15): 10 Moves to pick up whole pieces on the board and put them somewhere else. This game only: use them or lose them
+  reposition: { enabled: true, rewardShare: 0, maxCharges: 30, gift: 10, chance: [[6, 0.15], [10, 0.30]], guaranteeAt: 15 },   // (3 Dec, Mark + ChatGPT) a surprise now and then (about 1 game in 10, never within 5 games of the last, always by 15): 10 Moves to pick up whole pieces on the board and put them somewhere else. This game only: use them or lose them
 
   // Bonus piece: earned every N frames, saved up, used whenever you like with the button.
   // It's a mystery piece: reveals a shape built to take out 3-5 lines.
@@ -4392,6 +4393,18 @@ function rollGolden() {   // (27 Nov) does this frame get a golden bubble? At ra
 // (2 Dec) THE SHELF: a Star you've won sits on the shelf (not in your hand) until the frame ends; New Look tokens carry over, up to 3
 function hasStar() { return state.tray.some(p => p && p.mystery && p.frame) || state.shelfStar === (state.boardClears | 0); }
 function starTipHide() { const t = document.getElementById('starTip'); if (t) t.classList.remove('on'); clearTimeout(starTipHide._t); }
+function giftMoves() {   // (3 Dec, Mark) short and sweet: the Move button pops up with 'Free moves: 10' over it, and the bubbles do a little shuffle
+  try { Sound.revealLook(); } catch (_) {} UI.update(true);
+  const b = document.getElementById('moveBtn'); if (b) { b.classList.remove('gotit'); void b.offsetWidth; b.classList.add('gotit'); }
+  shelfTip('moveBtn', 'Free moves: ' + (state.repo | 0)); setTimeout(movesNudge, 300);
+}
+function shelfTip(id, text) {   // a yellow label with a glove pointing down at a shelf button
+  const b = document.getElementById(id); if (!b || b.classList.contains('none')) return;
+  let t = document.getElementById('starTip'); if (!t) { t = document.createElement('div'); t.id = 'starTip'; t.innerHTML = '<div class="tt"></div><div class="gv">' + GLOVE + '</div>'; document.body.appendChild(t); }
+  t.querySelector('.tt').textContent = text;
+  const r = b.getBoundingClientRect(); t.style.left = (r.left + r.width / 2) + 'px'; t.style.top = (r.top - 12) + 'px';
+  t.classList.remove('on'); void t.offsetWidth; t.classList.add('on'); clearTimeout(starTipHide._t); starTipHide._t = setTimeout(starTipHide, 5000);
+}
 function starTipShow() {   // (2 Dec) a glove pointing at the star: 'Use this to clear the frame'
   const b = document.getElementById('starBtn'); if (!b || b.classList.contains('none')) return;
   let t = document.getElementById('starTip'); if (!t) { t = document.createElement('div'); t.id = 'starTip'; t.innerHTML = '<div class="tt">Use this to clear the frame</div><div class="gv">' + GLOVE + '</div>'; document.body.appendChild(t); }
@@ -4402,19 +4415,19 @@ function starTipShow() {   // (2 Dec) a glove pointing at the star: 'Use this to
 const MNUDGE = { t0: -1e9, dirs: {} };
 function movesNudge() {
   if (state.over || !(state.repo > 0)) return;
-  const ids = [...new Set(state.pid.filter(id => id > 0))], D = [[0, -1], [0, 1], [-1, 0], [1, 0]];
-  MNUDGE.dirs = {}; ids.forEach((id, k) => { MNUDGE.dirs[id] = { d: D[Math.floor(Math.random() * 4)], lag: k * 90 }; }); MNUDGE.t0 = performance.now();
-  const cells = []; state.pid.forEach((id, i) => { if (id > 0 && Math.floor(i / N) > 0) cells.push(i); }); if (!cells.length) return;
+  const D = [[0, -1], [0, 1], [-1, 0], [1, 0]];
+  MNUDGE.dirs = {}; state.grid.forEach((v, i) => { if (v) MNUDGE.dirs[i] = { d: D[Math.floor(Math.random() * 4)], lag: Math.random() * 400 }; }); MNUDGE.t0 = performance.now();
+  const cells = []; state.grid.forEach((v, i) => { if (v && Math.floor(i / N) > 0) cells.push(i); }); if (!cells.length) return;
   const i = cells[Math.floor(Math.random() * cells.length)], [x, y] = cellCentre(i % N, Math.floor(i / N)), el = document.getElementById('squishMe');
-  const lines = ['Move me anywhere!', "I'll move out of your way!", 'Pick me up!'];
-  if (el) setTimeout(() => hintShow(el, x, y, 'squish', lines[Math.floor(Math.random() * lines.length)]), 500);
+  const lines = ['Move me anywhere!', "I'll move out of your way!", 'Pick me up!'];   // (3 Dec) said by one bubble while the label points at the button
+  if (el) setTimeout(() => hintShow(el, x, y, 'squish', lines[Math.floor(Math.random() * lines.length)]), 1400);
 }
 function nudgeOffset(id, now) {   // [dx, dy] in cells for a piece mid-nudge
   const n = MNUDGE.dirs[id]; if (!n || settings.reduced) return null;
   const q = (now - MNUDGE.t0 - n.lag) / 1100; if (q < 0 || q > 1) return null;
   const k = Math.sin(q * Math.PI * 2) * (1 - q) * 0.2; return [n.d[0] * k, n.d[1] * k];
 }
-function giftMoves() {   // (3 Dec) the reward pop-up: 10 Moves this game
+function giftMovesOld() {   // (3 Dec) replaced: too much to read
   let g = document.getElementById('giftMoves');
   if (!g) { g = document.createElement('div'); g.id = 'giftMoves'; g.className = 'overlay';
     g.innerHTML = '<div class="card"><div class="giftbox">🎁</div><h2>Reward!</h2><div class="sub"><b>10 Moves</b> for the rest of this game. Tap <b>Move</b> on your shelf, then drag any whole piece on the board to a new spot where it fits.<br><br>They\'re for this game only, so use them or lose them.</div><button class="btn" id="giftOk">Let\'s go</button></div>';
@@ -4508,6 +4521,16 @@ function pieceById(id) {
   for (const i of idxs) { base[i] = 0; basePid[i] = 0; }
   return { id, gx, gy, idxs, shape, values, base, basePid, piece: { shape, values, color: state.grid[idxs[0]] - 1, repoId: id } };
 }
+// (3 Dec, Mark) Moves now lift one bubble at a time: any bubble on the board
+function singleP(i) {   // a one-bubble 'piece' at cell i (pure: doesn't change the board)
+  if (!state.grid[i]) return null; const gx = i % N, gy = Math.floor(i / N);
+  const shape = { id: 'repo', cells: [[0, 0]], w: 1, h: 1, weight: 0 }, values = { '0,0': state.grid[i] };
+  const base = state.grid.slice(), basePid = state.pid.slice(); base[i] = 0; basePid[i] = 0;
+  return { id: state.pid[i], gx, gy, idxs: [i], shape, values, base, basePid, piece: { shape, values, color: state.grid[i] - 1, repoId: state.pid[i] } };
+}
+function liftBubble(i) {   // give the bubble its own id so only it lifts, then pick it up
+  if (!state.grid[i]) return null; const id = state.nextPid++; state.pid[i] = id; return pieceById(id);
+}
 const movableIds = () => [...new Set(state.pid.filter(v => v > 0))];
 /* Can this piece go anywhere other than where it is? */
 function pieceCanMove(P) {
@@ -4515,13 +4538,13 @@ function pieceCanMove(P) {
     if ((gx !== P.gx || gy !== P.gy) && Logic.canPlace(P.base, P.shape, gx, gy)) return true;
   return false;
 }
-const anyPieceCanMove = () => movableIds().some(id => { const P = pieceById(id); return P && pieceCanMove(P); });
+const anyPieceCanMove = () => state.grid.some((v, i) => v && state.grid.some(w => !w));   // (3 Dec) single bubbles: any bubble and any gap
 /* Before Game Over: is there a Reposition after which (and after any pops it causes) a waiting piece fits? */
 function rescueMove() {
   if (!CONFIG.reposition.enabled || state.repo < 1) return null;
   const left = state.tray.filter(Boolean);
-  for (const id of movableIds()) {
-    const P = pieceById(id);
+  for (let i = 0; i < N * N; i++) {
+    const P = singleP(i); if (!P) continue; const id = i;
     for (let gy = 0; gy <= N - P.shape.h; gy++) for (let gx = 0; gx <= N - P.shape.w; gx++) {
       if ((gx === P.gx && gy === P.gy) || !Logic.canPlace(P.base, P.shape, gx, gy)) continue;
       const r = Logic.apply(P.base, P.shape, gx, gy, 1);
@@ -4701,7 +4724,7 @@ function newGame() {
   state.score = 0; state.combo = 0; state.sinceClear = 0; state.over = false; state.boardClears = 0; state.frameLines = 0; state.goldenFrames = []; state.bonusFrame = -1; state.helpFrames = []; nextGFrame(); rollGolden();
   state.mysteryLines = 0; state.mysteryCount = 0; state.mysteryPending = false; state.mysterySinceFrame = 0; state.rescueGiven = false; state.shelfStar = -1;
   state.golden = null; state.goldenDone = false; state.goldenDue = false; state.frameMoves = 0; rollGolden();
-  state.pid = new Array(N * N).fill(0); state.nextPid = 1; state.repo = 0; state.gameMoves = 0; state.rescue = false; state.continues = 0; state.tainted = false;
+  state.pid = new Array(N * N).fill(0); state.nextPid = 1; state.repo = CONFIG.reposition.enabled ? Store.get('freeMoves', 0) : 0; state.gameMoves = 0;   // (3 Dec) free moves are saved between games state.rescue = false; state.continues = 0; state.tainted = false;
   Input.cancelRepo(); Input.cancelPin();
   state.skin = 0; state.lockSkin = null; state.easyTest = false; state.bgFrame = 0; state.swaps = 0; state.bgOffset = Math.floor(Math.random() * 1000);
   if (typeof Library !== 'undefined') Library.see(0);
@@ -9317,8 +9340,8 @@ function maybeGiftMoves() {
   if (!state.giftDue || state.over || state.tutorial) return;
   const filled = state.grid.filter(Boolean).length, whole = new Set(state.pid.filter(id => id > 0)).size;
   if ((state.gameMoves | 0) < 12 || filled < 22 || whole < 3) return;
-  state.giftDue = false; Store.set('giftPending', false); state.repo = CONFIG.reposition.gift; saveGame();
-  const go = () => { if (FX.waterfall || Celebrate.active() || UI.modalOpen()) return setTimeout(go, 500); giftMoves(); };
+  state.giftDue = false; Store.set('giftPending', false); state.repo = Math.min(CONFIG.reposition.maxCharges, (state.repo | 0) + CONFIG.reposition.gift); Store.set('freeMoves', state.repo); saveGame();
+  const go = () => { if (FX.waterfall || Celebrate.active() || UI.modalOpen()) return setTimeout(go, 500); UI.update(true); giftMoves(); };
   setTimeout(go, 900);
 }
 function playResult(res, pointerGesture) {
@@ -9699,14 +9722,14 @@ function draw(now) {
   for (let gy = 0; gy < N; gy++) for (let gx = 0; gx < N; gx++) {
     const v = state.grid[Logic.idx(gx, gy)];
     if (v && goo && goo.i === Logic.idx(gx, gy) && !(state.golden && state.golden.i === goo.i) && !(hidden && state.pid[goo.i] === hidden) && goT < 0) {
-      const [x, y] = cellCentre(gx, gy); gooDraw = { v, x, y, seed: gx * 3 + gy * 5, dim: repoOn && state.pid[goo.i] < 0 ? 0.35 : 1 }; continue;
+      const [x, y] = cellCentre(gx, gy); gooDraw = { v, x, y, seed: gx * 3 + gy * 5, dim: 1 }; continue;
     }
     if (!v) continue;
     const ap = FX.appear.get(Logic.idx(gx, gy));
     if (ap !== undefined) { if (now < ap) continue; FX.appear.delete(Logic.idx(gx, gy)); }
     let [x, y] = cellCentre(gx, gy);
     const pidHere = state.pid[Logic.idx(gx, gy)];
-    if (pidHere > 0 && now - MNUDGE.t0 < 3000) { const o = nudgeOffset(pidHere, now); if (o) { x += o[0] * c; y += o[1] * c; } }   // (3 Dec) the Moves nudge
+    if (now - MNUDGE.t0 < 3000) { const o = nudgeOffset(Logic.idx(gx, gy), now); if (o) { x += o[0] * c; y += o[1] * c; } }   // (3 Dec) the Moves nudge
     if (hidden && pidHere === hidden) {
       // still occupied until the move is committed: show a faint ghost while it's lifted
       if (lifted) { drawBubble(state.skin, v - 1, x, y, c * 0.9, 1, 1, 0.22, gx * 3 + gy * 5, now); }
@@ -9870,7 +9893,7 @@ function draw(now) {
     else if (yk && skin().hatch && eggKind() === 'fried') { drawBubble(state.skin, v - 1, x, y, c * 0.96 * s, sx, sy, 1, gx * 3 + gy * 5, now); drawYolkRun(x, y, c * 0.96 * s, yk, now); }
     else {
       const m0 = MORPH.get(Logic.idx(gx, gy)), mq = m0 === undefined ? 1 : (now - m0) / MORPH_MS;
-      if (mq >= 1) { if (m0 !== undefined) MORPH.delete(Logic.idx(gx, gy)); drawBubble(state.skin, v - 1, x, y, c * 0.96 * s, sx, sy, repoOn && pidHere < 0 ? 0.35 : 1, gx * 3 + gy * 5, now); }
+      if (mq >= 1) { if (m0 !== undefined) MORPH.delete(Logic.idx(gx, gy)); drawBubble(state.skin, v - 1, x, y, c * 0.96 * s, sx, sy, 1, gx * 3 + gy * 5, now); }
       else {
         // drop: the squishy square lands in its space, squashes, then springs back into a round ball
         const t = Math.max(0, now - m0), cr = Math.max(0, Math.min(1, spring(t, 55, 24)));   // snaps round in about a tenth of a second
@@ -9900,8 +9923,8 @@ function draw(now) {
     const inset = c * 0.04;
     for (let gy = 0; gy < N; gy++) for (let gx = 0; gx < N; gx++) {
       const id = state.pid[Logic.idx(gx, gy)];
-      if (id <= 0 || id === hidden) continue;
-      const same = (X, Y) => X >= 0 && Y >= 0 && X < N && Y < N && state.pid[Logic.idx(X, Y)] === id;
+      if (!state.grid[Logic.idx(gx, gy)] || (hidden && id === hidden)) continue;
+      const same = () => false;   // (3 Dec) every bubble moves on its own, so each gets its own ring
       const x0 = L.ix + gx * c + inset, y0 = L.iy + gy * c + inset, x1 = L.ix + (gx + 1) * c - inset, y1 = L.iy + (gy + 1) * c - inset;
       ctx.beginPath();
       if (!same(gx, gy - 1)) { ctx.moveTo(x0, y0); ctx.lineTo(x1, y0); }
@@ -10860,9 +10883,9 @@ const Input = (() => {
       // Reposition: pick up an intact placed piece from the board
       const gx = Math.floor((x - L.ix) / L.c), gy = Math.floor((y - L.iy) / L.c);
       if (gx >= 0 && gy >= 0 && gx < N && gy < N) {
-        const id = state.pid[Logic.idx(gx, gy)];
+        const id = state.grid[Logic.idx(gx, gy)] ? 1 : 0;
         if (id > 0) {
-          const P = pieceById(id);
+          const P = liftBubble(Logic.idx(gx, gy));
           const sx = L.ix + (P.gx + P.shape.w / 2) * L.c, sy = L.iy + (P.gy + P.shape.h / 2) * L.c;
           drag = { slot: -1, repo: P, piece: P.piece, pid: e.pointerId, type: e.pointerType || 'mouse', x, y, t0: performance.now(), sx, sy, startSize: L.c, vx: 0, vy: 0, lt: 0 };
           // the mouse keeps hold of the piece where it was grabbed; a finger lifts it above itself as usual
@@ -10872,7 +10895,6 @@ const Input = (() => {
           Sound.pickup(); e.preventDefault();
           return;
         }
-        if (id < 0 && state.grid[Logic.idx(gx, gy)]) { UI.toast('That piece has popped bubbles, so it stays put'); return; }
         return;
       }
       // touching the tray instead: put Reposition away and play normally
@@ -11004,7 +11026,7 @@ const Input = (() => {
       if (pv && pv.valid && (pv.gx !== P.gx || pv.gy !== P.gy)) {
         const res = move(-1, pv.gx, pv.gy, P);
         pv = null;
-        if (res) { repoMode = false; playResult(res, true); UI.update(true); UI.toast(state.repo > 0 ? state.repo + (state.repo === 1 ? ' Move left. Tap Move to use it' : ' Moves left. Tap Move for the next one') : 'That was your last Move'); return; }   // (3 Dec) one Move per tap, so you never move a piece by accident
+        if (res) { repoMode = state.repo > 0 && !state.over; Store.set('freeMoves', state.repo | 0); playResult(res, true); UI.update(true); if (!(state.repo > 0)) UI.toast('That was your last free move'); return; }   // (3 Dec) stays on till you tap Move again or run out; the count is on the button
       }
       const c = pieceCentreFor(d, now);
       if (pv && pv.onBoard && !pv.valid) Sound.invalid();
@@ -11101,8 +11123,8 @@ const Input = (() => {
       if (drag) return false;
       if (repoMode) { repoMode = false; return true; }
       if (state.repo < 1 || state.over) return false;
-      if (!anyPieceCanMove()) { UI.toast('No piece can move right now. Saved for later'); return false; }
-      repoMode = true; UI.toast('Drag any whole piece on the board somewhere new'); return true;
+      if (!anyPieceCanMove()) { UI.toast('Nowhere to move to right now. Saved for later'); return false; }
+      repoMode = true; UI.toast('Drag any bubble to a new spot. Tap Move again to stop'); return true;
     },
     cancelRepo() { repoMode = false; },
     pinMode: () => !!pin,
@@ -11727,7 +11749,7 @@ const UI = (() => {
     sb.addEventListener('pointerup', e => end(e, false)); sb.addEventListener('pointercancel', e => end(e, true));
     sb.addEventListener('click', e => e.preventDefault());
   }
-  $('moveBtn').addEventListener('click', () => { Sound.unlock(); if (shelfBusy && shelfBusy() && !Input.repoMode()) return; Input.toggleRepo(); update(true); });   // (3 Dec) Moves: tap to pick pieces up, tap again to stop
+  $('moveBtn').addEventListener('click', () => { Sound.unlock(); starTipHide(); if (shelfBusy && shelfBusy() && !Input.repoMode()) return; Input.toggleRepo(); update(true); });   // (3 Dec) Moves: tap to pick pieces up, tap again to stop
   $('skipBtn').addEventListener('click', () => {
     Sound.unlock(); if (shelfBusy() || lookTokens() < 1) return;
     Store.set('lookChanges', lookTokens() - 1);
@@ -12000,7 +12022,7 @@ if (new URLSearchParams(location.search).get('easy')) { newGame(); state.easyTes
     if (!spots.length) { state.tray[slot] = null; continue; }
     const [gx, gy] = spots[Math.floor(Math.random() * spots.length)]; move(slot, gx, gy);
   }
-  state.score = 0; state.combo = 0; state.sinceClear = 0; state.gameMoves = 12; state.giftDue = false; state.repo = CONFIG.reposition.gift;
+  state.score = 0; state.combo = 0; state.sinceClear = 0; state.gameMoves = 12; state.giftDue = false; state.repo = Math.min(CONFIG.reposition.maxCharges, (state.repo | 0) + CONFIG.reposition.gift); Store.set('freeMoves', state.repo);
   if (state.tray.every(p => !p)) refillTray(false); saveGame(); UI.update(true);
   history.replaceState(null, '', location.pathname); setTimeout(giftMoves, 1200); })();
 // test link: ?look=faces starts a practice game on that look (doesn't count for the ladder)
