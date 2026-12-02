@@ -719,7 +719,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 3 Dec, 9:45am, Mark's sneezes</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 3 Dec, 10:00am, jelly fountains</div>
         <div id="glitchTag" style="font-size:11px;opacity:0.6;margin:-6px 0 8px;word-break:break-word;display:none"></div>
 
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
@@ -3339,7 +3339,7 @@ function animNeon(ctx, s, c, i, t, seed) {
   ctx.globalCompositeOperation = 'source-over';
 }
 const NEW_SKINS = [
-  { name: 'Faces', colours: NEW_COLS, squish: 1.6, face: true,
+  { name: 'Faces', colours: NEW_COLS, squish: 1.6, face: true, fountain: true,   // (3 Dec) squeeze one and a fountain shoots up: hold longer (or press harder) for higher, up to 4 rows
     // round jelly faces: the eyes follow the piece you're dragging, they panic when their line is about to go, then burst
     draw(ctx, s, c, i) {
       const r = s * 0.45;
@@ -7173,6 +7173,35 @@ function dumplingSquish(x, y) { fling(x, y - L.c * 0.2, ['pork', 'onion', 'carro
 function dumplingBurst(x, y) { fling(x, y, ['pork', 'onion', 'carrot', 'ginger', 'cabbage', 'pork'], 16, 6); }
 function jamSquish(x, y, col) { const jx = x + L.c * 0.28; jamBlob(jx, y + L.c * 0.05, col); fling(jx, y, ['sugar', 'sugar', 'sugar'], 6, 2.5); jamDrips(jx, y + L.c * 0.2, col, 2 + (Math.random() < 0.5 ? 1 : 0)); }
 function jamBurst(x, y, col) { fling(x, y, ['jam', 'sugar', 'jam', 'sugar', 'crumb', 'sugar'], 18, 6); FOOD.slice(-18).forEach(f => f.col = col); }
+// (3 Dec) Faces: a squeeze sends a fountain of jelly-water up out of the bubble. Power 0..1 sets the height, 1 to 4 rows; every one is a bit different
+const FOUNT = [];
+function fountain(i, power) {
+  if (settings.reduced) return;
+  const [x, y] = cellCentre(i % N, Math.floor(i / N)), v = state.grid[i]; if (!v) return;
+  const sk = skin(), col = sk.colours[(v - 1) % sk.colours.length], c = L.c, h = c * (0.9 + 3.1 * power) * (0.88 + Math.random() * 0.24);
+  const g = c * 38, v0 = Math.sqrt(2 * g * h);
+  FOUNT.push({ x, y: y - c * 0.3, col, g, v0, sway: (Math.random() - 0.5) * 0.35, lean: (Math.random() - 0.5) * 0.12, emitFor: 260 + 240 * power + Math.random() * 120, rate: 0.16 + Math.random() * 0.08, t0: performance.now(), last: performance.now(), drops: [], size: 0.85 + Math.random() * 0.35 });
+}
+function drawFountains(now) {
+  const c = L.c;
+  for (let k = FOUNT.length - 1; k >= 0; k--) {
+    const f = FOUNT[k], age = now - f.t0, dt = Math.min(40, now - f.last) / 1000; f.last = now;
+    if (age < f.emitFor) { const n = Math.max(1, Math.round(dt * 1000 * f.rate)); for (let j = 0; j < n; j++) {
+      const a = f.lean + f.sway * Math.sin(age / 90) + (Math.random() - 0.5) * 0.12, sp = f.v0 * (0.9 + Math.random() * 0.12) * (1 - 0.25 * age / f.emitFor);
+      f.drops.push({ x: f.x + (Math.random() - 0.5) * c * 0.12, y: f.y, vx: Math.sin(a) * sp, vy: -Math.cos(a) * sp, r: c * (0.05 + Math.random() * 0.06) * f.size }); } }
+    ctx.save();
+    for (let d = f.drops.length - 1; d >= 0; d--) { const p = f.drops[d];
+      p.vy += f.g * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+      if (p.vy > 0 && p.y > f.y + c * 0.25) { f.drops.splice(d, 1); continue; }
+      const sp = Math.hypot(p.vx, p.vy), st = Math.min(2.2, 1 + sp / (c * 30));   // stretched along its path when fast
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(Math.atan2(p.vy, p.vx) + Math.PI / 2); ctx.scale(1, st);
+      const gr = ctx.createRadialGradient(-p.r * 0.35, -p.r * 0.35, p.r * 0.1, 0, 0, p.r);
+      gr.addColorStop(0, 'rgba(255,255,255,0.95)'); gr.addColorStop(0.35, mix(f.col, '#ffffff', 0.35)); gr.addColorStop(1, f.col);
+      ctx.globalAlpha = 0.88; ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(0, 0, p.r, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
+    ctx.restore();
+    if (age > f.emitFor && !f.drops.length) FOUNT.splice(k, 1);
+  }
+}
 function drawFood(now, dt) {
   const s2 = Math.min(0.05, dt / 1000), sg = stainCtx();
   for (let i = FOOD.length - 1; i >= 0; i--) { const q = FOOD[i], age = now - q.t0; if (age < 0) continue; if (age > q.life) { FOOD.splice(i, 1); continue; }
@@ -10140,7 +10169,7 @@ function draw(now) {
   }
 
   if (SKINS[state.skin % SKINS.length].lights) drawWires(now);
-  { const dtp = Math.min(50, now - petalLast); petalLast = now; if (PETALS.length) drawPetals(now, dtp); if (SPARKS.length) drawSparks(now, dtp); if (DETS.length) drawDets(now); if (FLIERS.length) drawFliers(now, dtp); if (SEEDS.length) drawSeeds(now, dtp); if (SLICES.length) drawSlices(now); if (SHARDS.length) drawShards(now, dtp); if (SMOKE.length) drawSmoke(now); fishJumps(now); drawStain(now); if (WINS.length) drawWins(now); if (SLOTWINS.length) drawSlotWins(now); if (DISCS.length) drawDiscs(now, dtp); if (STREAMS.length) drawStreams(now, dtp); if (SOAPS.length) drawSoaps(now, dtp); if (MONEY.length) drawMoney(now, dtp); if (NOTESP.length) drawNotesP(now, dtp); if (CRUMBS.length) drawCrumbs(now, dtp); HOOP.draw(now, 'back'); if (FLYERS2.length) drawFlyers2(now); HOOP.draw(now, 'front'); if (FOOD.length) drawFood(now, dtp2()); if (WEATHER.length) drawWeather(now); if (skin().pool || PoolBreak.active()) { PoolBreak.check(); PoolBreak.draw(now, dtp); } }
+  { const dtp = Math.min(50, now - petalLast); petalLast = now; if (PETALS.length) drawPetals(now, dtp); if (SPARKS.length) drawSparks(now, dtp); if (DETS.length) drawDets(now); if (FLIERS.length) drawFliers(now, dtp); if (SEEDS.length) drawSeeds(now, dtp); if (SLICES.length) drawSlices(now); if (SHARDS.length) drawShards(now, dtp); if (SMOKE.length) drawSmoke(now); if (FOUNT.length) drawFountains(now); fishJumps(now); drawStain(now); if (WINS.length) drawWins(now); if (SLOTWINS.length) drawSlotWins(now); if (DISCS.length) drawDiscs(now, dtp); if (STREAMS.length) drawStreams(now, dtp); if (SOAPS.length) drawSoaps(now, dtp); if (MONEY.length) drawMoney(now, dtp); if (NOTESP.length) drawNotesP(now, dtp); if (CRUMBS.length) drawCrumbs(now, dtp); HOOP.draw(now, 'back'); if (FLYERS2.length) drawFlyers2(now); HOOP.draw(now, 'front'); if (FOOD.length) drawFood(now, dtp2()); if (WEATHER.length) drawWeather(now); if (skin().pool || PoolBreak.active()) { PoolBreak.check(); PoolBreak.draw(now, dtp); } }
   // dragged piece on top
   const d = Input.dragDraw();
   if (d) {
@@ -10928,6 +10957,7 @@ const Input = (() => {
     if (!poke || poke.rel) return;
     const sh = pokeShape(poke, now);
     poke.rel = { t0: now, sh };
+    if (skin().fountain) { const held = Math.min(1, (now - poke.t0) / 650), pr = poke.pr > 0 && poke.pr !== 0.5 ? poke.pr : 0; fountain(poke.i, Math.max(held, pr)); }   // (3 Dec) the longer (or harder) the squeeze, the higher the fountain
     if (poke.spin) { const sp = BSPIN.get(poke.i); if (sp) { if (now - sp.lt > 90) sp.w = 0; sp.rel = now; sp.t = now; } }
     try { cv.releasePointerCapture(poke.pid); } catch (err) {}
     Sound.squishUp();
@@ -10943,7 +10973,7 @@ const Input = (() => {
     return { i: poke.i, m: [1 + (s0.m[0] - 1) * k, s0.m[1] * k, s0.m[2] * k, 1 + (s0.m[3] - 1) * k], ox: s0.ox * k, oy: s0.oy * k };
   }
   function moveEv(e) {
-    if (poke && !poke.rel && e.pointerId === poke.pid) { const [x, y] = pos(e); poke.x = x; poke.y = y; e.preventDefault();
+    if (poke && !poke.rel && e.pointerId === poke.pid) { const [x, y] = pos(e); poke.x = x; poke.y = y; e.preventDefault(); if (e.pressure > 0 && e.pressure !== 0.5) poke.pr = Math.max(poke.pr || 0, e.pressure);
       if (poke.spin) { const sp = BSPIN.get(poke.i); if (sp) { const now2 = performance.now(), [bx, by] = cellCentre(poke.i % N, Math.floor(poke.i / N)), rx = sp.lx - bx, ry = sp.ly - by, dx = x - sp.lx, dy = y - sp.ly;
         const da = dx / (L.c * 0.43), dt = Math.max(0.008, (now2 - sp.lt) / 1000);   // (1 Dec) swipe left or right and it turns that way, like a ball on a fingertip
         sp.a += da; sp.w = sp.w * 0.5 + Math.max(-45, Math.min(45, da / dt)) * 0.5; sp.lx = x; sp.ly = y; sp.lt = now2; sp.t = now2; } }
