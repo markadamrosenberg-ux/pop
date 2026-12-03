@@ -723,7 +723,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 3 Dec, 9:25pm, ladder closes, flame, no combo</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 3 Dec, 9:40pm, corner pockets</div>
         <div id="glitchTag" style="font-size:11px;opacity:0.6;margin:-6px 0 8px;word-break:break-word;display:none"></div>
 
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
@@ -6136,8 +6136,8 @@ function drawSpunBall(skinIdx, v, x, y, size, ang) {
   ctx.save(); ctx.translate(x, y); ctx.scale(k, k); window._bbAng = ang; sk.draw(ctx, sp.size, sk.colours[v % sk.colours.length], v, sk.colours); window._bbAng = 0; ctx.restore(); }
 const FLYERS2 = [];   // pucks flying off the rink, pool balls rolling to the pockets
 function puckFly(x, y, col, gx) { const dir = gx < N / 2 ? -1 : 1; FLYERS2.push({ k: 'puck', x, y, vx: dir * L.c * (9 + Math.random() * 4), vy: -L.c * (1 + Math.random() * 2), col, t0: performance.now(), life: 700, spin: 0 }); }
-function ballRoll(x, y, num, gx, gy) {   // the nearest pocket: corners and the middle of each long side
-  const bx0 = L.ix, by0 = L.iy, W = N * L.c, P = [[bx0, by0], [bx0 + W, by0], [bx0, by0 + W / 2], [bx0 + W, by0 + W / 2], [bx0, by0 + W], [bx0 + W, by0 + W]];
+function ballRoll(x, y, num, gx, gy) {   // (3 Dec, Mark) the nearest CORNER pocket
+  const bx0 = L.ix, by0 = L.iy, W = N * L.c, P = [[bx0, by0], [bx0 + W, by0], [bx0, by0 + W], [bx0 + W, by0 + W]];
   let best = P[0], bd = 1e9; P.forEach(q => { const d = Math.hypot(q[0] - x, q[1] - y); if (d < bd) { bd = d; best = q; } });
   FLYERS2.push({ k: 'ball', x0: x, y0: y, x1: best[0], y1: best[1], num, t0: performance.now(), life: 380 + bd / L.c * 70, sunk: false });
 }
@@ -6185,6 +6185,10 @@ function drawFlyers2(now) {
       ctx.translate(bx, by); ctx.rotate(Math.sin(tt * 9 + f.ph) * 0.25); ctx.globalAlpha = u > 0.8 ? (1 - u) / 0.2 : 1; drawBee(ctx, L.c * 0.4, f.col, now / 1000, 1, 0, true, f.face == null ? -1 : f.face); }   // (2 Dec) wings flapping as it flies off
     else if (f.k === 'puck') { const tt = (now - f.t0) / 1000; ctx.translate(f.x + f.vx * tt, f.y + f.vy * tt + L.c * 3 * tt * tt); ctx.globalAlpha = 1 - u * u; drawPuck(ctx, L.c * 0.46, f.col, tt * 14); }
     else { const e = u * u * (3 - 2 * u), x = f.x0 + (f.x1 - f.x0) * e, y = f.y0 + (f.y1 - f.y0) * e, sc = u > 0.8 ? 1 - (u - 0.8) / 0.2 * 0.7 : 1;
+      const pa = Math.min(1, u * 4) * (u > 0.9 ? (1 - u) / 0.1 : 1), pr = L.c * 0.52;   // (3 Dec) the corner pocket opens up to take it
+      ctx.save(); ctx.globalAlpha = pa; ctx.fillStyle = '#3b2412'; ctx.beginPath(); ctx.arc(f.x1, f.y1, pr * 1.18, 0, Math.PI * 2); ctx.fill();
+      const pg = ctx.createRadialGradient(f.x1, f.y1, pr * 0.2, f.x1, f.y1, pr); pg.addColorStop(0, '#000'); pg.addColorStop(1, '#1a1a1a'); ctx.fillStyle = pg; ctx.beginPath(); ctx.arc(f.x1, f.y1, pr, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      if (u > 0.8) { ctx.beginPath(); ctx.arc(f.x1, f.y1, pr, 0, Math.PI * 2); ctx.clip(); }   // sinks into the hole
       ctx.translate(x, y); ctx.scale(sc, sc); drawPoolBall(ctx, L.c * 0.46, f.num, u * 9); }
     ctx.restore(); }
 }
