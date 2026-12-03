@@ -723,7 +723,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 3 Dec, 9:40pm, corner pockets</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 3 Dec, 10:05pm, late game ends</div>
         <div id="glitchTag" style="font-size:11px;opacity:0.6;margin:-6px 0 8px;word-break:break-word;display:none"></div>
 
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
@@ -859,7 +859,7 @@ const CONFIG = {
     normal: { clearChance: 0.4, lineChance: 0.8, smallBias: 1.1, bigBias: 0.9 },    // frames 5-8 (lineChance was 0.6: the piece you need turns up most of the time, Mark 25 Nov)
     hardFrom: 10, hardFull: 16,
     pressure: { from: 15, full: 40 },   // moves into a frame: help fades and pieces get bigger, so stalling ends the game     // then the help tapers to `hard` by frame 16, so games do end
-    hard: { clearChance: 0.1, lineChance: 0.5, smallBias: 0.8, bigBias: 1.5 },   // lineChance was 0.25
+    hard: { clearChance: 0, lineChance: 0.12, smallBias: 0.6, bigBias: 1.8 },   // (3 Dec, Mark: late games went round in circles) no free clears late on: random, bigger pieces. Every hand still fits somewhere if you work it out, or you lose
     // clearChance: if one piece can empty the whole board, how often it's dealt
     // lineChance: how often a piece that completes a line is dealt
     // smallBias / bigBias: weight multipliers for 1-3 cell pieces and 6+ cell pieces
@@ -1159,15 +1159,18 @@ const Logic = (() => {
       const k2 = Math.max(0, Math.min(1, (boardClears - (A.hardFrom || 99)) / Math.max(1, (A.hardFull || 100) - (A.hardFrom || 99))));
       for (const key of Object.keys(n)) lv[key] = (e[key] + (n[key] - e[key]) * k) * (1 - k2) + (A.hard ? A.hard[key] : n[key]) * k2;
       // (30 Nov) 15% easier all round: more pieces that clear lines, a little less weight on the big awkward ones
-      lv.clearChance = Math.min(1, lv.clearChance * 1.35); lv.lineChance = Math.min(1, lv.lineChance * 1.35); lv.bigBias *= 0.85; lv.smallBias *= 1.15;
+      const ez = 1 - k2;   // (3 Dec) the 15% easier boost fades out as the hard frames arrive
+      lv.clearChance = Math.min(1, lv.clearChance * (1 + 0.35 * ez)); lv.lineChance = Math.min(1, lv.lineChance * (1 + 0.35 * ez)); lv.bigBias *= 1 - 0.15 * ez; lv.smallBias *= 1 + 0.15 * ez; lv.k2 = k2;
       // pressure: the longer you sit in one frame without clearing it, the less help and the bigger the pieces
       const fm = typeof state !== 'undefined' ? state.frameMoves | 0 : 0, P = A.pressure;
       if (P && !(A.plan && boardClears < A.plan.planFull)) {   // no pressure while the early frames are planned
         const q = Math.max(0, Math.min(1, (fm - P.from) / (P.full - P.from)));
         // (30 Nov) a long frame shouldn't get boring: the longer you're in it, the more big pieces that clear lines you're dealt
-        lv.lineChance = Math.min(1, lv.lineChance + q * 0.45); lv.smallBias = lv.smallBias * (1 - q) + 0.6 * q; lv.bigBias = lv.bigBias * (1 - q) + 2.2 * q; lv.bigClear = q;
+        lv.lineChance = lv.lineChance * (1 - 0.8 * q); lv.clearChance *= 1 - q; lv.smallBias = lv.smallBias * (1 - q) + 0.6 * q; lv.bigBias = lv.bigBias * (1 - q) + 2.2 * q; lv.bigClear = q;   // (3 Dec) stalling in a frame now means LESS help, not more line pieces
       }
     }
+    // (3 Dec, Mark) a long game has to come to an end: past about 150 moves the pieces keep getting bigger and the line help keeps shrinking
+    if (lv && typeof state !== 'undefined') { const g = Math.max(0, Math.min(1, ((state.gameMoves | 0) - 150) / 250)); if (g > 0) { lv.bigBias *= 1 + 1.5 * g; lv.smallBias *= 1 - 0.6 * g; lv.lineChance *= 1 - 0.7 * g; lv.clearChance *= 1 - g; } }
     const roomFor = new Set(SHAPES.filter(s => s.special && anyFit(grid, s)).map(s => s.id));
     const weightOf = s => (s.special && !roomFor.has(s.id) ? 0 : s.weight) * (!lv ? 1 : s.cells.length <= 3 ? lv.smallBias : s.cells.length >= 6 ? lv.bigBias : 1);
     const help = lv ? helperShapes(grid, lv.clearChance > 0 || grid.reduce((a, v) => a + (v ? 1 : 0), 0) <= 12) : null;
@@ -1177,10 +1180,10 @@ const Logic = (() => {
     const make = () => {
       const t = [];
       // (30 Nov) down to the last few pieces: always deal what finishes the frame, so it never drags on at the end
-      if (help && filledNow > 0 && filledNow <= 12) { if (help.clearers.length) t.push(pickWeighted(help.clearers, weightOf)); else if (help.pairs.length) t.push(...help.pairs[Math.floor(Math.random() * help.pairs.length)]); }
+      if (help && filledNow > 0 && filledNow <= 12 && !(lv && lv.k2 >= 1)) { if (help.clearers.length) t.push(pickWeighted(help.clearers, weightOf)); else if (help.pairs.length) t.push(...help.pairs[Math.floor(Math.random() * help.pairs.length)]); }
       if (!t.length && filledNow && Math.random() < planOn) { const h = planHand(grid, weightOf, PL.pick); if (h) t.push(...h); }
       // (3 Dec) opportunity hands: later on, now and then (more often the longer since a big clear), a hand that CAN make a 2-3 line clear if you play it right
-      else if (!t.length && planOn < 0.3 && filledNow >= 14 && typeof state !== 'undefined' && Math.random() < 0.2 + Math.min(0.35, (state.sinceMulti | 0) * 0.02)) { const h = planHand(grid, weightOf, 2, true); if (h) { t.push(...h); newTray.opp = (newTray.opp || 0) + 1; } }
+      else if (!t.length && planOn < 0.3 && filledNow >= 14 && typeof state !== 'undefined' && Math.random() < (0.2 + Math.min(0.35, (state.sinceMulti | 0) * 0.02)) * (lv && lv.k2 ? 1 - 0.6 * lv.k2 : 1)) { const h = planHand(grid, weightOf, 2, true); if (h) { t.push(...h); newTray.opp = (newTray.opp || 0) + 1; } }
       if (t.length === 3) { /* planned */ }
       else if (lv) {
         if (help.clearers.length && Math.random() < lv.clearChance) t.push(pickWeighted(help.clearers, weightOf));
