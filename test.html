@@ -96,7 +96,7 @@ header,.meter{width:100%;max-width:600px;margin-left:auto;margin-right:auto}
 .up{color:#4fe3a0}.down{color:#ff7a8a}.flat{opacity:.6}.stchart{margin:14px 0 6px}.stchart svg{width:100%;height:64px;display:block;margin-top:6px}
 .stline{font-size:14px;margin:8px 0;opacity:.9}.stline.quiet{opacity:.6}.sthead{font:700 16px Fredoka,system-ui,sans-serif;margin:16px 0 6px}
 .sttable{display:flex;flex-direction:column;gap:4px}.strow{display:grid;grid-template-columns:1fr 46px 52px 70px;gap:6px;font-size:14px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.04)}
-.strow span{text-align:right}.strow span:first-child{text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.strow.sth{background:none;font-size:11.5px;opacity:.6;text-transform:uppercase;padding:2px 10px}.strow.me{background:rgba(255,95,162,.16)}
+.strow span{text-align:right}.strow.st3{grid-template-columns:1fr 64px 70px}.strow span:first-child{text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.strow.sth{background:none;font-size:11.5px;opacity:.6;text-transform:uppercase;padding:2px 10px}.strow.me{background:rgba(255,95,162,.16)}
 #starGhost{position:fixed;width:58px;height:58px;margin:-29px 0 0 -29px;pointer-events:none;z-index:60;display:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
 #starGhost.on{display:block}#starGhost svg{width:100%;height:100%}
 #starBtn{touch-action:none}
@@ -730,7 +730,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 4 Dec, 5:00am, stats page</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 4 Dec, 5:00am, stats page with counts</div>
         <div id="glitchTag" style="font-size:11px;opacity:0.6;margin:-6px 0 8px;word-break:break-word;display:none"></div>
 
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
@@ -4434,6 +4434,10 @@ function openStats() {
     let h = `<div class="stsub">This week, Monday to Sunday (Sydney)</div><div class="sttiles">${tile('Players', T.players, P.players, fmtN)}${tile('Games', T.games, P.games, fmtN)}${tile('Time', T.seconds, P.seconds, hrs)}</div>`;
     if (W.length) { const mx = Math.max(1, ...W.map(w => +w.games || 0)), bw = 100 / Math.max(8, W.length);
       h += `<div class="stchart"><div class="stl">Games each week</div><svg viewBox="0 0 100 34" preserveAspectRatio="none">${W.map((w, i) => { const v = +w.games || 0, hgt = v / mx * 28; return `<rect x="${(i * bw + bw * 0.15).toFixed(2)}" y="${(30 - hgt).toFixed(2)}" width="${(bw * 0.7).toFixed(2)}" height="${Math.max(0.6, hgt).toFixed(2)}" rx="0.8" fill="${w.w === wk ? '#ff5fa2' : 'rgba(255,255,255,.28)'}"/>`; }).join('')}</svg></div>`; }
+    const C = S.counts || {}, CL = S.countsLast || {}, NAMES = [['frames', 'Frames cleared'], ['lines', 'Lines cleared'], ['perfects', 'Perfect Pops'], ['golds', 'Golden balls won'], ['stars', 'Stars used'], ['pins', 'Pins used'], ['moves', 'Free moves used'], ['rescues', 'Keep goings']];
+    if (Object.keys(C).length || Object.keys(CL).length) { h += `<div class="sthead">Everyone this week</div><div class="sttable"><div class="strow sth st3"><span></span><span>This wk</span><span>vs last</span></div>`;
+      for (const [k, lab] of NAMES) h += `<div class="strow st3"><span>${lab}</span><span>${fmtN(C[k])}</span><span>${delta(C[k], CL[k])}</span></div>`;
+      h += '</div>'; }
     h += `<div class="stline">New players: <b>${fmtN(S.newThis)}</b> this week, ${fmtN(S.newLast)} last week</div><div class="stline">All time: <b>${fmtN(S.allPlayers)}</b> players, <b>${fmtN(S.allGames)}</b> games</div>`;
     if (S.me) h += `<div class="sthead">You</div><div class="stline">This week <b>${fmtN(S.me.g_this)}</b> games, <b>${hrs(S.me.s_this)}</b> · last week ${fmtN(S.me.g_last)} games, ${hrs(S.me.s_last)}</div>`;
     const R = S.rows || [];
@@ -4678,9 +4682,12 @@ function grantPin(triple = false) {
 }
 
 // Pop one bubble with a Pin. Not undoable. Returns true if it popped.
+// (4 Dec) stats counters, sent with the play time: frames, lines, golden balls, pins, stars, free moves, Keep goings, perfect clears
+function tally(k, n = 1) { if (state.tainted) return; const c = Store.get('playCounts', {}) || {}; c[k] = (c[k] | 0) + n; Store.set('playCounts', c); }
 function pinPop(gx, gy) {
   const i = Logic.idx(gx, gy), v = state.grid[i];
   if (!v) return false;
+  tally('pins');
   const g = state.grid.slice(); g[i] = 0; state.grid = g;
   if (state.golden && state.golden.i === i) { state.golden = null; setTimeout(() => UI.toast('You popped the golden bubble. It only counts if a line clears it!'), 300); }
   // the piece it belonged to is now partly popped, so it's fixed
@@ -4702,7 +4709,7 @@ function popClearedFrame(gx, gy) {
   const S = CONFIG.scoring, F = CONFIG.frames;
   const multBefore = frameMult();
   const bonus = Math.round(((S.boardClearBonus + S.boardClearPerFrame * (state.boardClears + 1)) + (F.enabled ? F.perfectBonus : 0)) * diffMult());
-  state.bgFrame = state.boardClears; state.boardClears++; if (state.boardClears % 10 === 0) earnLook(); state.frameLines = 0; state.mysterySinceFrame = 0; state.rescueGiven = false;
+  state.bgFrame = state.boardClears; state.boardClears++; tally('frames'); if (state.boardClears % 10 === 0) earnLook(); state.frameLines = 0; state.mysterySinceFrame = 0; state.rescueGiven = false;
   state.pid = new Array(N * N).fill(0);
   layStarter();
   const starterCells = state.grid.map((v, i) => v ? i : -1).filter(i => i >= 0);
@@ -4839,7 +4846,7 @@ function continueGame() {
   if (!canContinue()) return false;
   state.score = Math.max(0, state.score - continueCost());
   shownTarget = state.score;
-  state.continues = (state.continues | 0) + 1;
+  state.continues = (state.continues | 0) + 1; tally('rescues');
   state.over = false; state.rescue = false; FX.gameOverAt = 0; FX.pendingGameOver = 0; undoSnap = null;
   let slot = state.tray.findIndex(p => !p);
   if (slot < 0) slot = 0;
@@ -4915,10 +4922,11 @@ function move(slot, gx, gy, repo = null) {
   const placed = piece.shape.cells.map(([x, y]) => Logic.idx(gx + x, gy + y));
   state.pid = updatePids(repo ? repo.basePid : state.pid, placed, repo ? repo.id : state.nextPid++, res.cleared);
   state.grid = res.grid;
-  if (repo) state.repo -= 1; else state.tray[slot] = null;
+  if (repo) { state.repo -= 1; tally('moves'); } else state.tray[slot] = null;
 
   const placePts = repo ? 0 : Math.round(piece.shape.cells.length * S.pointsPerCellPlaced * diffMult());
   const lines = res.rows.length + res.cols.length;
+  if (lines) tally('lines', lines);
   let linePts = 0, comboMult = 1, colourPts = 0;
   const colourMatches = CONFIG.colourPop.enabled ? res.matches : [];
   if (lines > 0) {
@@ -4933,6 +4941,7 @@ function move(slot, gx, gy, repo = null) {
     if (state.sinceClear >= S.comboGraceMoves) state.combo = 0; }
   }
   const boardEmpty = lines > 0 && state.grid.every(v => !v);
+  if (boardEmpty && !(piece.mystery && piece.frame)) tally('perfects');
   if (boardEmpty && !(piece.mystery && piece.frame)) Store.set('perfects', Store.get('perfects', 0) + 1);   // (3 Dec) lifetime Perfect Pops
   state.sinceMulti = lines >= 2 ? 0 : (state.sinceMulti | 0) + 1;   // (3 Dec) moves since a 2+ line clear: the dealer offers a chance at one when it's been a while
   const W = CONFIG.waterfall, F = CONFIG.frames;
@@ -4955,13 +4964,13 @@ function move(slot, gx, gy, repo = null) {
     // the waterfall washes whatever is left off the board
     for (let gy = 0; gy < N; gy++) for (let gx = 0; gx < N; gx++) { const v = state.grid[Logic.idx(gx, gy)]; if (v) washed.push({ gx, gy, v }); }
     state.grid = new Array(N * N).fill(0); state.pid = new Array(N * N).fill(0);
-    state.bgFrame = state.boardClears; state.boardClears++; if (state.boardClears % 10 === 0) earnLook(); state.frameLines = 0; state.mysterySinceFrame = 0; state.rescueGiven = false;
+    state.bgFrame = state.boardClears; state.boardClears++; tally('frames'); if (state.boardClears % 10 === 0) earnLook(); state.frameLines = 0; state.mysterySinceFrame = 0; state.rescueGiven = false;
     layStarter(); starterShapes = true;
     starterCells = state.grid.map((v, i) => v ? i : -1).filter(i => i >= 0);
   }
   let softBonus = 0;
   if (softFrame) {
-    state.bgFrame = state.boardClears; state.boardClears++; if (state.boardClears % 10 === 0) earnLook(); state.frameLines = 0; state.mysterySinceFrame = 0; state.rescueGiven = false;
+    state.bgFrame = state.boardClears; state.boardClears++; tally('frames'); if (state.boardClears % 10 === 0) earnLook(); state.frameLines = 0; state.mysterySinceFrame = 0; state.rescueGiven = false;
     softBonus = Math.round(1000 * state.boardClears * diffMult());
     const ft = Store.get('framesTotal', 0) + 1; Store.set('framesTotal', ft);
     if (ft % CONFIG.pin.everyFrames === 0) grantPin();
@@ -4996,7 +5005,7 @@ function move(slot, gx, gy, repo = null) {
   else if (G.enabled) {
     if (state.golden) {
       if (res.cleared.some(q => Logic.idx(q.x, q.y) === state.golden.i)) {
-        giveStar();
+        giveStar(); tally('golds');
         golden = { kind: 'won', i: state.golden.i, slot: -1 }; state.golden = null;
       } else if (!state.grid[state.golden.i] || --state.golden.left <= 0) { golden = { kind: 'lost', i: state.golden.i }; state.golden = null; state.goldenDone = false; if (CONFIG.frames.enabled) state.frameLines = Math.max(0, frameTarget() - 2); }   // it comes back after two more lines
     } else if (((!state.goldenDone && state.goldenAt && state.frameMoves >= state.goldenAt) || state.goldenDue) && state.bonusFrame !== (state.boardClears | 0) && !G.noSkins.includes(skin().name) && helpRoom() && needHelp()) {   // (2 Dec) and only when they're getting stuck   // (28 Nov) never in a frame that's already had a bonus
@@ -10492,13 +10501,13 @@ const Net = (() => {
   async function sendPlay(keep = false) {
     const p = player(); if (!enabled() || !p || playBusy) return;
     if (Date.now() - (+Store.get('noStats', 0) || 0) < 6 * 3600e3) return;   // database not ready yet: try again in 6 hours
-    const secs = Math.min(3600, Store.get('playSecs', 0) | 0), games = Math.min(20, Store.get('playGames', 0) | 0);
-    if (secs < 1 && games < 1) return;
+    const secs = Math.min(3600, Store.get('playSecs', 0) | 0), games = Math.min(20, Store.get('playGames', 0) | 0), counts = Store.get('playCounts', {}) || {};
+    if (secs < 1 && games < 1 && !Object.keys(counts).length) return;
     playBusy = true;
     try {
       const c = cfg(), headers = { 'Content-Type': 'application/json', apikey: c.key }; if (!/^sb_/.test(c.key)) headers.Authorization = 'Bearer ' + c.key;
-      const r = await fetch(c.url.replace(/\/$/, '') + '/rest/v1/rpc/pop_play', { method: 'POST', headers, keepalive: keep, body: JSON.stringify({ p_id: p.id, p_token: p.token, p_seconds: secs, p_games: games }) });
-      if (r.ok) { Store.set('playSecs', Math.max(0, (Store.get('playSecs', 0) | 0) - secs)); Store.set('playGames', Math.max(0, (Store.get('playGames', 0) | 0) - games)); }
+      const r = await fetch(c.url.replace(/\/$/, '') + '/rest/v1/rpc/pop_play', { method: 'POST', headers, keepalive: keep, body: JSON.stringify({ p_id: p.id, p_token: p.token, p_seconds: secs, p_games: games, p_counts: counts }) });
+      if (r.ok) { const now = Store.get('playCounts', {}) || {}; for (const k in counts) { now[k] = Math.max(0, (now[k] | 0) - (counts[k] | 0)); if (!now[k]) delete now[k]; } Store.set('playCounts', now); Store.set('playSecs', Math.max(0, (Store.get('playSecs', 0) | 0) - secs)); Store.set('playGames', Math.max(0, (Store.get('playGames', 0) | 0) - games)); }
       else { const j = await r.json().catch(() => ({})); if (/PGRST202|Could not find|pop_play/i.test(j.message || '')) Store.set('noStats', Date.now()); else forget(new Error(j.message || '')); }
     } catch (_) {} finally { playBusy = false; }
   }
@@ -11811,7 +11820,7 @@ const UI = (() => {
     const star = makeMystery(true); star.shape = SHAPE_BY_ID['1']; state.tray[3] = star; state.shelfStar = -1;
     const res = move(3, empt[0] % N2, Math.floor(empt[0] / N2)); state.tray.length = 3;
     if (!res) { state.shelfStar = state.boardClears | 0; update(true); return; }
-    Haptics.pulse(CONFIG.haptics.boardClear); playResult(res, true); update(true);
+    tally('stars'); Haptics.pulse(CONFIG.haptics.boardClear); playResult(res, true); update(true);
   }
   { const sb = $('starBtn'); let drag = null;
     const ghost = document.createElement('div'); ghost.id = 'starGhost'; ghost.innerHTML = sb.querySelector('svg').outerHTML; document.body.appendChild(ghost);

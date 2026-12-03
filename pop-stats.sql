@@ -1,4 +1,4 @@
--- Popadop stats (4 Dec 2026).
+-- Popadop stats (4 Dec 2026, with frames, lines, golden balls, pins, stars, free moves, Keep goings and perfect clears).
 -- Paste all of this into Supabase > SQL Editor > New query, then press Run. Safe to run again.
 --
 -- * Each phone reports how long it was actually played (screen on, game going, touched in the last minute)
@@ -19,25 +19,34 @@ alter table public.play_days enable row level security;
 revoke all on table public.play_days from anon, authenticated;
 
 alter table public.players add column if not exists is_admin boolean not null default false;
+-- frames, lines, golden balls, pins, stars, free moves, Keep goings, perfect clears: one number per name
+alter table public.play_days add column if not exists counts jsonb not null default '{}'::jsonb;
 
 create or replace function public.pop_today() returns date language sql stable set search_path = public as $$
   select (now() at time zone 'Australia/Sydney')::date
 $$;
 
--- A phone reports play time and finished games since its last report.
-create or replace function public.pop_play(p_id uuid, p_token text, p_seconds integer, p_games integer)
+-- A phone reports play time, finished games and the counters since its last report.
+drop function if exists public.pop_play(uuid, text, integer, integer);
+create or replace function public.pop_play(p_id uuid, p_token text, p_seconds integer, p_games integer, p_counts jsonb default '{}'::jsonb)
 returns void language plpgsql security definer set search_path = public, extensions as $$
-declare me public.players; s integer; g integer;
+declare me public.players; s integer; g integer; c jsonb;
 begin
   select * into me from public.pop_me(p_id, p_token);
   if me.id is null then raise exception 'unknown_player'; end if;
   s := greatest(0, least(coalesce(p_seconds, 0), 3600));   -- at most an hour per report
   g := greatest(0, least(coalesce(p_games, 0), 20));
-  if s = 0 and g = 0 then return; end if;
-  insert into public.play_days (player_id, day, seconds, games) values (me.id, public.pop_today(), s, g)
+  -- only the known counters, each a whole number between 0 and 500 per report
+  select coalesce(jsonb_object_agg(key, least(500, greatest(0, (value #>> '{}')::numeric::integer))), '{}'::jsonb) into c
+  from jsonb_each(case when jsonb_typeof(p_counts) = 'object' then p_counts else '{}'::jsonb end)
+  where key in ('frames', 'lines', 'golds', 'pins', 'stars', 'moves', 'rescues', 'perfects') and jsonb_typeof(value) = 'number';
+  if s = 0 and g = 0 and c = '{}'::jsonb then return; end if;
+  insert into public.play_days (player_id, day, seconds, games, counts) values (me.id, public.pop_today(), s, g, c)
   on conflict (player_id, day) do update set
     seconds = least(86400, public.play_days.seconds + excluded.seconds),
-    games = public.play_days.games + excluded.games;
+    games = public.play_days.games + excluded.games,
+    counts = (select coalesce(jsonb_object_agg(k, coalesce((public.play_days.counts ->> k)::integer, 0) + coalesce((excluded.counts ->> k)::integer, 0)), '{}'::jsonb)
+              from (select jsonb_object_keys(public.play_days.counts) as k union select jsonb_object_keys(excluded.counts)) ks);
 end $$;
 
 -- The stats page. Without an id and key you still get the totals.
@@ -66,6 +75,8 @@ begin
     'weeks', coalesce((select json_agg(json_build_object('w', w, 'players', players, 'games', games, 'seconds', seconds) order by w) from weeks), '[]'::json),
     'newThis', (select count(*) from public.players where not hidden and created_at >= (wk::timestamp at time zone 'Australia/Sydney')),
     'newLast', (select count(*) from public.players where not hidden and created_at >= (prev::timestamp at time zone 'Australia/Sydney') and created_at < (wk::timestamp at time zone 'Australia/Sydney')),
+    'counts', (select coalesce(jsonb_object_agg(key, total), '{}'::jsonb) from (select e.key, sum((e.value #>> '{}')::integer) as total from d, jsonb_each(d.counts) e where d.day >= wk group by e.key) x),
+    'countsLast', (select coalesce(jsonb_object_agg(key, total), '{}'::jsonb) from (select e.key, sum((e.value #>> '{}')::integer) as total from d, jsonb_each(d.counts) e where d.day >= prev and d.day < wk group by e.key) x),
     'allPlayers', (select count(*) from public.players where not hidden),
     'allGames', (select coalesce(sum(games), 0) from public.players where not hidden),
     'me', case when me.id is null then null else (select json_build_object('g_this', coalesce(g_this, 0), 's_this', coalesce(s_this, 0), 'g_last', coalesce(g_last, 0), 's_last', coalesce(s_last, 0)) from (select 1) x left join per on per.player_id = me.id) end,
@@ -80,7 +91,7 @@ begin
   return res;
 end $$;
 
-grant execute on function public.pop_play(uuid, text, integer, integer) to anon, authenticated;
+grant execute on function public.pop_play(uuid, text, integer, integer, jsonb) to anon, authenticated;
 grant execute on function public.pop_stats(uuid, text) to anon, authenticated;
 
 -- Make Mark an admin (sees every player's week). Change the name if yours is different on the ladder.
