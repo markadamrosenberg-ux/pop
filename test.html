@@ -90,6 +90,13 @@ header,.meter{width:100%;max-width:600px;margin-left:auto;margin-right:auto}
 #lookName{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom, 0px) + 3px);text-align:center;font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,.38);pointer-events:none;z-index:5}
 #shelf{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom, 0px) + 30px);display:flex;gap:12px;align-items:center;padding:6px 12px;border-radius:24px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);z-index:6}
 #shelf.empty{display:none}
+.stcard{max-height:92%;overflow:auto;position:relative;text-align:left;padding:22px 20px 18px}.stcard h2{text-align:center;margin:0 0 2px}
+.stsub{text-align:center;font-size:13px;opacity:.65;margin-bottom:12px}.sttiles{display:flex;gap:8px}.sttile{flex:1;background:rgba(255,255,255,.06);border-radius:14px;padding:10px 8px;text-align:center}
+.stl{font-size:12px;opacity:.7;text-transform:uppercase;letter-spacing:.5px}.stv{font:700 24px Fredoka,system-ui,sans-serif;margin:2px 0}.sts{font-size:12px}.stp{display:block;opacity:.6;margin-top:2px}
+.up{color:#4fe3a0}.down{color:#ff7a8a}.flat{opacity:.6}.stchart{margin:14px 0 6px}.stchart svg{width:100%;height:64px;display:block;margin-top:6px}
+.stline{font-size:14px;margin:8px 0;opacity:.9}.stline.quiet{opacity:.6}.sthead{font:700 16px Fredoka,system-ui,sans-serif;margin:16px 0 6px}
+.sttable{display:flex;flex-direction:column;gap:4px}.strow{display:grid;grid-template-columns:1fr 54px 64px 74px;gap:6px;font-size:14px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.04)}
+.strow span{text-align:right}.strow span:first-child{text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.strow.sth{background:none;font-size:11.5px;opacity:.6;text-transform:uppercase;padding:2px 10px}.strow.me{background:rgba(255,95,162,.16)}
 #starGhost{position:fixed;width:58px;height:58px;margin:-29px 0 0 -29px;pointer-events:none;z-index:60;display:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
 #starGhost.on{display:block}#starGhost svg{width:100%;height:100%}
 #starBtn{touch-action:none}
@@ -723,7 +730,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 3 Dec, 11:25pm, Sneezers removed</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 4 Dec, 5:00am, stats page</div>
         <div id="glitchTag" style="font-size:11px;opacity:0.6;margin:-6px 0 8px;word-break:break-word;display:none"></div>
 
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
@@ -735,7 +742,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
         <button class="btn ghost" id="setGuide" style="margin:0 0 10px">Show me how to play</button>
         <details class="howto"><summary>How to play</summary>Drag pieces onto the grid. Fill a row or column to pop it. Pop enough lines and a golden ball appears: pop a line through it to win the ★ Frame Bubble, then drop that anywhere to clear the frame and unlock a new look. Emptying the whole board yourself clears the frame too, with a bonus. Your score multiplies when you clear lines on back-to-back moves. A glowing ? piece is a mystery piece: pick it up to reveal a special shape. When you earn a Pin it appears at the top left: tap it, then tap up to 3 bubbles to pop them.</details>
         <button class="btn" id="closeSettings">Done</button>
-        <div class="setbtns"><button class="btn ghost" id="restart2">New game</button><button class="btn ghost" id="setInvite">Invite friends</button></div>
+        <div class="setbtns"><button class="btn ghost" id="restart2">New game</button><button class="btn ghost" id="setInvite">Invite friends</button><button class="btn ghost" id="setStats">Stats</button></div>
         <div class="ver" id="buildVer">Version 24 Nov 23:29</div>
       </div>
     </div>
@@ -4399,6 +4406,44 @@ function rollGolden() {   // (27 Nov) does this frame get a golden bubble? At ra
 // (2 Dec) THE SHELF: a Star you've won sits on the shelf (not in your hand) until the frame ends; New Look tokens carry over, up to 3
 function hasStar() { return state.tray.some(p => p && p.mystery && p.frame) || state.shelfStar === (state.boardClears | 0); }
 function starTipHide() { const t = document.getElementById('starTip'); if (t) t.classList.remove('on'); clearTimeout(starTipHide._t); }
+// (4 Dec) STATS: how many people play, how many games, how many hours, this week against last week
+(() => {   // time played: 5 second ticks while the game is on screen, not over, and touched in the last minute
+  let touched = 0; addEventListener('pointerdown', () => { touched = Date.now(); }, true);
+  setInterval(() => {
+    if (document.hidden || state.over || Date.now() - touched > 60000 || document.querySelector('.overlay.show')) return;
+    const n = (Store.get('playSecs', 0) | 0) + 5; Store.set('playSecs', n); if (n >= 300) Net.sendPlay();
+  }, 5000);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) Net.sendPlay(true); });
+})();
+function openStats() {
+  let o = document.getElementById('statsPop');
+  if (!o) { o = document.createElement('div'); o.id = 'statsPop'; o.className = 'overlay';
+    o.innerHTML = '<div class="card stcard"><button class="mpx" id="stX" aria-label="Close">✕</button><h2>Stats</h2><div id="stBody" class="stbody">Loading…</div></div>';
+    document.body.appendChild(o); const close = () => o.classList.remove('show');
+    o.querySelector('#stX').addEventListener('click', close); o.addEventListener('pointerup', e => { if (e.target === o) close(); }); }
+  o.classList.add('show');
+  const B = o.querySelector('#stBody'); B.textContent = 'Loading…';
+  const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const fmtN = n => Number(n || 0).toLocaleString('en-AU');
+  const hrs = sec => { sec = +sec || 0; return sec < 3600 ? Math.round(sec / 60) + 'm' : (sec / 3600).toFixed(sec < 36000 ? 1 : 0) + 'h'; };
+  const delta = (a, b) => { a = +a || 0; b = +b || 0; if (!b) return a ? '<span class="up">new</span>' : '<span class="flat">–</span>'; const d = Math.round((a - b) / b * 100); return d > 0 ? `<span class="up">▲ ${d}%</span>` : d < 0 ? `<span class="down">▼ ${-d}%</span>` : '<span class="flat">same</span>'; };
+  Net.stats().then(S => {
+    const W = S.weeks || [], wk = S.week, last = (() => { const d = new Date(wk + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - 7); return d.toISOString().slice(0, 10); })();
+    const T = W.find(w => w.w === wk) || {}, P = W.find(w => w.w === last) || {};
+    const tile = (lab, a, b, f) => `<div class="sttile"><div class="stl">${lab}</div><div class="stv">${f(a)}</div><div class="sts">${delta(a, b)} <span class="stp">last week ${f(b)}</span></div></div>`;
+    let h = `<div class="stsub">This week, Monday to Sunday (Sydney)</div><div class="sttiles">${tile('Players', T.players, P.players, fmtN)}${tile('Games', T.games, P.games, fmtN)}${tile('Time', T.seconds, P.seconds, hrs)}</div>`;
+    if (W.length) { const mx = Math.max(1, ...W.map(w => +w.games || 0)), bw = 100 / Math.max(8, W.length);
+      h += `<div class="stchart"><div class="stl">Games each week</div><svg viewBox="0 0 100 34" preserveAspectRatio="none">${W.map((w, i) => { const v = +w.games || 0, hgt = v / mx * 28; return `<rect x="${(i * bw + bw * 0.15).toFixed(2)}" y="${(30 - hgt).toFixed(2)}" width="${(bw * 0.7).toFixed(2)}" height="${Math.max(0.6, hgt).toFixed(2)}" rx="0.8" fill="${w.w === wk ? '#ff5fa2' : 'rgba(255,255,255,.28)'}"/>`; }).join('')}</svg></div>`; }
+    h += `<div class="stline">New players: <b>${fmtN(S.newThis)}</b> this week, ${fmtN(S.newLast)} last week</div><div class="stline">All time: <b>${fmtN(S.allPlayers)}</b> players, <b>${fmtN(S.allGames)}</b> games</div>`;
+    if (S.me) h += `<div class="sthead">You</div><div class="stline">This week <b>${fmtN(S.me.g_this)}</b> games, <b>${hrs(S.me.s_this)}</b> · last week ${fmtN(S.me.g_last)} games, ${hrs(S.me.s_last)}</div>`;
+    const R = S.rows || [];
+    if (R.length) { h += `<div class="sthead">${S.admin ? 'Everyone' : 'You and your friends'}</div><div class="sttable"><div class="strow sth"><span>Name</span><span>Games</span><span>Time</span><span>vs last wk</span></div>`;
+      for (const r of R) h += `<div class="strow${r.you ? ' me' : ''}"><span>${esc(r.name)}${r.you ? ' (you)' : ''}</span><span>${fmtN(r.g_this)}</span><span>${hrs(r.s_this)}</span><span>${delta(r.s_this, r.s_last)}</span></div>`;
+      h += '</div>'; }
+    else if (!Net.player()) h += '<div class="stline quiet">Pick a player name to see your own week and your friends.</div>';
+    B.innerHTML = h;
+  }).catch(e => { B.innerHTML = /PGRST202|Could not find|pop_stats/i.test(e.message || '') ? '<div class="stline">Stats switch on once the database has been updated (pop-stats.sql).</div>' : '<div class="stline">Couldn\'t load the stats. Check you\'re online and try again.</div>'; });
+}
 function giftMoves() {   // (3 Dec, Mark) short and sweet: the Move button pops up with 'Free moves: 10' over it, and the bubbles do a little shuffle
   try { Sound.revealLook(); } catch (_) {} UI.update(true);
   const b = document.getElementById('moveBtn'); if (b) { b.classList.remove('gotit'); void b.offsetWidth; b.classList.add('gotit'); }
@@ -10384,7 +10429,7 @@ const Net = (() => {
   function report(score, finished = false) {
     if (!player()) return;
     if (score > Store.get('ladderPending', 0)) Store.set('ladderPending', score);
-    if (finished) { Store.set('ladderGames', Store.get('ladderGames', 0) + 1); if (score > Store.get('gamePend', 0)) Store.set('gamePend', score); }   // (1 Dec) this game's score, for the weekly ladder
+    if (finished) { Store.set('playGames', (Store.get('playGames', 0) | 0) + 1); setTimeout(() => sendPlay(), 3000); Store.set('ladderGames', Store.get('ladderGames', 0) + 1); if (score > Store.get('gamePend', 0)) Store.set('gamePend', score); }   // (1 Dec) this game's score, for the weekly ladder
     return flush();
   }
   async function flush(force = false) {
@@ -10442,7 +10487,27 @@ const Net = (() => {
     if (typeof bestAtStart !== 'undefined') bestAtStart = Store.get('best', 0);
     keepBoard(b); return b.me.name || '';
   }
-  return { enabled, player, register, rename, refresh, report, flush, board: () => Store.get('board', null), playerKey, restoreKey,
+  // (4 Dec) stats: time actually played and games finished, sent in small bundles (server: pop-stats.sql)
+  let playBusy = false;
+  async function sendPlay(keep = false) {
+    const p = player(); if (!enabled() || !p || playBusy) return;
+    if (Date.now() - (+Store.get('noStats', 0) || 0) < 6 * 3600e3) return;   // database not ready yet: try again in 6 hours
+    const secs = Math.min(3600, Store.get('playSecs', 0) | 0), games = Math.min(20, Store.get('playGames', 0) | 0);
+    if (secs < 1 && games < 1) return;
+    playBusy = true;
+    try {
+      const c = cfg(), headers = { 'Content-Type': 'application/json', apikey: c.key }; if (!/^sb_/.test(c.key)) headers.Authorization = 'Bearer ' + c.key;
+      const r = await fetch(c.url.replace(/\/$/, '') + '/rest/v1/rpc/pop_play', { method: 'POST', headers, keepalive: keep, body: JSON.stringify({ p_id: p.id, p_token: p.token, p_seconds: secs, p_games: games }) });
+      if (r.ok) { Store.set('playSecs', Math.max(0, (Store.get('playSecs', 0) | 0) - secs)); Store.set('playGames', Math.max(0, (Store.get('playGames', 0) | 0) - games)); }
+      else { const j = await r.json().catch(() => ({})); if (/PGRST202|Could not find|pop_play/i.test(j.message || '')) Store.set('noStats', Date.now()); else forget(new Error(j.message || '')); }
+    } catch (_) {} finally { playBusy = false; }
+  }
+  async function stats() {   // works on the test page too (read only): no player = just the totals
+    const c = CONFIG.online, p = player(), headers = { 'Content-Type': 'application/json', apikey: c.key }; if (!/^sb_/.test(c.key)) headers.Authorization = 'Bearer ' + c.key;
+    const r = await fetch(c.url.replace(/\/$/, '') + '/rest/v1/rpc/pop_stats', { method: 'POST', headers, body: JSON.stringify(p && enabled() ? { p_id: p.id, p_token: p.token } : {}) });
+    const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.message || ('HTTP ' + r.status)); return j;
+  }
+  return { enabled, player, register, rename, refresh, report, flush, sendPlay, stats, board: () => Store.get('board', null), playerKey, restoreKey,
     fmtCode, cleanCode, myCode, lookup, friends, addFriend, addFriendById, nameTaken, removeFriend, friendsBoard: () => Store.get('friends', null) };
 })();
 
@@ -11795,6 +11860,7 @@ const UI = (() => {
   $('shareBtn').addEventListener('click', openInvite);
   $('friendBtn').addEventListener('click', openInvite);
   $('setInvite').addEventListener('click', openInvite);
+  $('setStats').addEventListener('click', () => { st.classList.remove('show'); openStats(); });
   $('setGuide').addEventListener('click', () => { st.classList.remove('show'); Store.set('tipsSeen', []); Guide.open(); });   // replay the guide, and the one-off tips come back too
   $('goInvite').addEventListener('click', openInvite);
   $('closeInvite').addEventListener('click', closeInv);
