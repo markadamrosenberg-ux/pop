@@ -723,7 +723,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Version 3 Dec, 9:30pm</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Version 3 Dec, 11:25pm</div>
         <div id="glitchTag" style="font-size:11px;opacity:0.6;margin:-6px 0 8px;word-break:break-word;display:none"></div>
 
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
@@ -762,7 +762,7 @@ const CONFIG = {
   themes: true,
   palettes: true,
   newLooks: true,
-  dropLooks: ['Liquid Metal', 'Macarons', 'Kitties'],   // Kitties out (Mark, 25 Nov: boring)   // looks taken out of the game   // add the 11 new candidate looks to the rotation   // a new colour palette every frame (false = each skin keeps its own colours)   // false = every skin uses the default backdrop (for comparing)
+  dropLooks: ['Liquid Metal', 'Macarons', 'Kitties', 'Sneezers'],   // (3 Dec, Mark) Sneezers out   // Kitties out (Mark, 25 Nov: boring)   // looks taken out of the game   // add the 11 new candidate looks to the rotation   // a new colour palette every frame (false = each skin keeps its own colours)   // false = every skin uses the default backdrop (for comparing)
 
   scoring: {
     pointsPerCellPlaced: 10,       // every cell of a placed piece (3 Dec: was 2, so ordinary moves count for something)
@@ -859,7 +859,7 @@ const CONFIG = {
     normal: { clearChance: 0.4, lineChance: 0.8, smallBias: 1.1, bigBias: 0.9 },    // frames 5-8 (lineChance was 0.6: the piece you need turns up most of the time, Mark 25 Nov)
     hardFrom: 10, hardFull: 16,
     pressure: { from: 15, full: 40 },   // moves into a frame: help fades and pieces get bigger, so stalling ends the game     // then the help tapers to `hard` by frame 16, so games do end
-    hard: { clearChance: 0.1, lineChance: 0.5, smallBias: 0.8, bigBias: 1.5 },   // lineChance was 0.25
+    hard: { clearChance: 0, lineChance: 0.12, smallBias: 0.6, bigBias: 1.8 },   // (3 Dec, Mark: late games went round in circles) no free clears late on: random, bigger pieces. Every hand still fits somewhere if you work it out, or you lose
     // clearChance: if one piece can empty the whole board, how often it's dealt
     // lineChance: how often a piece that completes a line is dealt
     // smallBias / bigBias: weight multipliers for 1-3 cell pieces and 6+ cell pieces
@@ -1159,15 +1159,18 @@ const Logic = (() => {
       const k2 = Math.max(0, Math.min(1, (boardClears - (A.hardFrom || 99)) / Math.max(1, (A.hardFull || 100) - (A.hardFrom || 99))));
       for (const key of Object.keys(n)) lv[key] = (e[key] + (n[key] - e[key]) * k) * (1 - k2) + (A.hard ? A.hard[key] : n[key]) * k2;
       // (30 Nov) 15% easier all round: more pieces that clear lines, a little less weight on the big awkward ones
-      lv.clearChance = Math.min(1, lv.clearChance * 1.35); lv.lineChance = Math.min(1, lv.lineChance * 1.35); lv.bigBias *= 0.85; lv.smallBias *= 1.15;
+      const ez = 1 - k2;   // (3 Dec) the 15% easier boost fades out as the hard frames arrive
+      lv.clearChance = Math.min(1, lv.clearChance * (1 + 0.35 * ez)); lv.lineChance = Math.min(1, lv.lineChance * (1 + 0.35 * ez)); lv.bigBias *= 1 - 0.15 * ez; lv.smallBias *= 1 + 0.15 * ez; lv.k2 = k2;
       // pressure: the longer you sit in one frame without clearing it, the less help and the bigger the pieces
       const fm = typeof state !== 'undefined' ? state.frameMoves | 0 : 0, P = A.pressure;
       if (P && !(A.plan && boardClears < A.plan.planFull)) {   // no pressure while the early frames are planned
         const q = Math.max(0, Math.min(1, (fm - P.from) / (P.full - P.from)));
         // (30 Nov) a long frame shouldn't get boring: the longer you're in it, the more big pieces that clear lines you're dealt
-        lv.lineChance = Math.min(1, lv.lineChance + q * 0.45); lv.smallBias = lv.smallBias * (1 - q) + 0.6 * q; lv.bigBias = lv.bigBias * (1 - q) + 2.2 * q; lv.bigClear = q;
+        lv.lineChance = lv.lineChance * (1 - 0.8 * q); lv.clearChance *= 1 - q; lv.smallBias = lv.smallBias * (1 - q) + 0.6 * q; lv.bigBias = lv.bigBias * (1 - q) + 2.2 * q; lv.bigClear = q;   // (3 Dec) stalling in a frame now means LESS help, not more line pieces
       }
     }
+    // (3 Dec, Mark) a long game has to come to an end: past about 150 moves the pieces keep getting bigger and the line help keeps shrinking
+    if (lv && typeof state !== 'undefined') { const g = Math.max(0, Math.min(1, ((state.gameMoves | 0) - 150) / 250)); if (g > 0) { lv.bigBias *= 1 + 1.5 * g; lv.smallBias *= 1 - 0.6 * g; lv.lineChance *= 1 - 0.7 * g; lv.clearChance *= 1 - g; } }
     const roomFor = new Set(SHAPES.filter(s => s.special && anyFit(grid, s)).map(s => s.id));
     const weightOf = s => (s.special && !roomFor.has(s.id) ? 0 : s.weight) * (!lv ? 1 : s.cells.length <= 3 ? lv.smallBias : s.cells.length >= 6 ? lv.bigBias : 1);
     const help = lv ? helperShapes(grid, lv.clearChance > 0 || grid.reduce((a, v) => a + (v ? 1 : 0), 0) <= 12) : null;
@@ -1177,10 +1180,10 @@ const Logic = (() => {
     const make = () => {
       const t = [];
       // (30 Nov) down to the last few pieces: always deal what finishes the frame, so it never drags on at the end
-      if (help && filledNow > 0 && filledNow <= 12) { if (help.clearers.length) t.push(pickWeighted(help.clearers, weightOf)); else if (help.pairs.length) t.push(...help.pairs[Math.floor(Math.random() * help.pairs.length)]); }
+      if (help && filledNow > 0 && filledNow <= 12 && !(lv && lv.k2 >= 1)) { if (help.clearers.length) t.push(pickWeighted(help.clearers, weightOf)); else if (help.pairs.length) t.push(...help.pairs[Math.floor(Math.random() * help.pairs.length)]); }
       if (!t.length && filledNow && Math.random() < planOn) { const h = planHand(grid, weightOf, PL.pick); if (h) t.push(...h); }
       // (3 Dec) opportunity hands: later on, now and then (more often the longer since a big clear), a hand that CAN make a 2-3 line clear if you play it right
-      else if (!t.length && planOn < 0.3 && filledNow >= 14 && typeof state !== 'undefined' && Math.random() < 0.2 + Math.min(0.35, (state.sinceMulti | 0) * 0.02)) { const h = planHand(grid, weightOf, 2, true); if (h) { t.push(...h); newTray.opp = (newTray.opp || 0) + 1; } }
+      else if (!t.length && planOn < 0.3 && filledNow >= 14 && typeof state !== 'undefined' && Math.random() < (0.2 + Math.min(0.35, (state.sinceMulti | 0) * 0.02)) * (lv && lv.k2 ? 1 - 0.6 * lv.k2 : 1)) { const h = planHand(grid, weightOf, 2, true); if (h) { t.push(...h); newTray.opp = (newTray.opp || 0) + 1; } }
       if (t.length === 3) { /* planned */ }
       else if (lv) {
         if (help.clearers.length && Math.random() < lv.clearChance) t.push(pickWeighted(help.clearers, weightOf));
@@ -6135,8 +6138,8 @@ function drawSpunBall(skinIdx, v, x, y, size, ang) {
   ctx.save(); ctx.translate(x, y); ctx.scale(k, k); window._bbAng = ang; sk.draw(ctx, sp.size, sk.colours[v % sk.colours.length], v, sk.colours); window._bbAng = 0; ctx.restore(); }
 const FLYERS2 = [];   // pucks flying off the rink, pool balls rolling to the pockets
 function puckFly(x, y, col, gx) { const dir = gx < N / 2 ? -1 : 1; FLYERS2.push({ k: 'puck', x, y, vx: dir * L.c * (9 + Math.random() * 4), vy: -L.c * (1 + Math.random() * 2), col, t0: performance.now(), life: 700, spin: 0 }); }
-function ballRoll(x, y, num, gx, gy) {   // the nearest pocket: corners and the middle of each long side
-  const bx0 = L.ix, by0 = L.iy, W = N * L.c, P = [[bx0, by0], [bx0 + W, by0], [bx0, by0 + W / 2], [bx0 + W, by0 + W / 2], [bx0, by0 + W], [bx0 + W, by0 + W]];
+function ballRoll(x, y, num, gx, gy) {   // (3 Dec, Mark) the nearest CORNER pocket
+  const bx0 = L.ix, by0 = L.iy, W = N * L.c, P = [[bx0, by0], [bx0 + W, by0], [bx0, by0 + W], [bx0 + W, by0 + W]];
   let best = P[0], bd = 1e9; P.forEach(q => { const d = Math.hypot(q[0] - x, q[1] - y); if (d < bd) { bd = d; best = q; } });
   FLYERS2.push({ k: 'ball', x0: x, y0: y, x1: best[0], y1: best[1], num, t0: performance.now(), life: 380 + bd / L.c * 70, sunk: false });
 }
@@ -6184,6 +6187,10 @@ function drawFlyers2(now) {
       ctx.translate(bx, by); ctx.rotate(Math.sin(tt * 9 + f.ph) * 0.25); ctx.globalAlpha = u > 0.8 ? (1 - u) / 0.2 : 1; drawBee(ctx, L.c * 0.4, f.col, now / 1000, 1, 0, true, f.face == null ? -1 : f.face); }   // (2 Dec) wings flapping as it flies off
     else if (f.k === 'puck') { const tt = (now - f.t0) / 1000; ctx.translate(f.x + f.vx * tt, f.y + f.vy * tt + L.c * 3 * tt * tt); ctx.globalAlpha = 1 - u * u; drawPuck(ctx, L.c * 0.46, f.col, tt * 14); }
     else { const e = u * u * (3 - 2 * u), x = f.x0 + (f.x1 - f.x0) * e, y = f.y0 + (f.y1 - f.y0) * e, sc = u > 0.8 ? 1 - (u - 0.8) / 0.2 * 0.7 : 1;
+      const pa = Math.min(1, u * 4) * (u > 0.9 ? (1 - u) / 0.1 : 1), pr = L.c * 0.52;   // (3 Dec) the corner pocket opens up to take it
+      ctx.save(); ctx.globalAlpha = pa; ctx.fillStyle = '#3b2412'; ctx.beginPath(); ctx.arc(f.x1, f.y1, pr * 1.18, 0, Math.PI * 2); ctx.fill();
+      const pg = ctx.createRadialGradient(f.x1, f.y1, pr * 0.2, f.x1, f.y1, pr); pg.addColorStop(0, '#000'); pg.addColorStop(1, '#1a1a1a'); ctx.fillStyle = pg; ctx.beginPath(); ctx.arc(f.x1, f.y1, pr, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      if (u > 0.8) { ctx.beginPath(); ctx.arc(f.x1, f.y1, pr, 0, Math.PI * 2); ctx.clip(); }   // sinks into the hole
       ctx.translate(x, y); ctx.scale(sc, sc); drawPoolBall(ctx, L.c * 0.46, f.num, u * 9); }
     ctx.restore(); }
 }
@@ -10390,9 +10397,9 @@ const Net = (() => {
     try {
       const body = { p_id: p.id, p_token: p.token, p_score: Math.max(pend, sent), p_new_games: games };
       let b;
-      if (gp && !Store.get('noWeekly', false)) {
+      if (gp && !(Date.now() - (+Store.get('noWeekly', 0) || 0) < 6 * 3600e3)) {
         try { b = await rpc('pop_score', { ...body, p_game: gp }); }
-        catch (e) { if (!/PGRST202|function|p_game|Could not find/i.test(e.message || '')) throw e; Store.set('noWeekly', true); b = await rpc('pop_score', body); }   // the database hasn't got the weekly ladder yet
+        catch (e) { if (!/PGRST202|function|p_game|Could not find/i.test(e.message || '')) throw e; Store.set('noWeekly', Date.now()); b = await rpc('pop_score', body); }   // the database hasn't got the weekly ladder yet
       } else b = await rpc('pop_score', body);
       if (Store.get('gamePend', 0) === gp) Store.set('gamePend', 0);
       Store.set('ladderSent', Math.max(pend, sent)); Store.set('ladderGames', Math.max(0, Store.get('ladderGames', 0) - games));
