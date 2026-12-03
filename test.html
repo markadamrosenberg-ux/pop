@@ -723,7 +723,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 3 Dec, 10:05pm, late game ends</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 3 Dec, 10:10pm, late game ends, weekly retry</div>
         <div id="glitchTag" style="font-size:11px;opacity:0.6;margin:-6px 0 8px;word-break:break-word;display:none"></div>
 
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
@@ -10398,9 +10398,9 @@ const Net = (() => {
     try {
       const body = { p_id: p.id, p_token: p.token, p_score: Math.max(pend, sent), p_new_games: games };
       let b;
-      if (gp && !Store.get('noWeekly', false)) {
+      if (gp && !(Date.now() - (+Store.get('noWeekly', 0) || 0) < 6 * 3600e3)) {
         try { b = await rpc('pop_score', { ...body, p_game: gp }); }
-        catch (e) { if (!/PGRST202|function|p_game|Could not find/i.test(e.message || '')) throw e; Store.set('noWeekly', true); b = await rpc('pop_score', body); }   // the database hasn't got the weekly ladder yet
+        catch (e) { if (!/PGRST202|function|p_game|Could not find/i.test(e.message || '')) throw e; Store.set('noWeekly', Date.now()); b = await rpc('pop_score', body); }   // the database hasn't got the weekly ladder yet
       } else b = await rpc('pop_score', body);
       if (Store.get('gamePend', 0) === gp) Store.set('gamePend', 0);
       Store.set('ladderSent', Math.max(pend, sent)); Store.set('ladderGames', Math.max(0, Store.get('ladderGames', 0) - games));
