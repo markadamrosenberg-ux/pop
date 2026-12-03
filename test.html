@@ -730,7 +730,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 4 Dec, 5:00am, stats page with counts</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 4 Dec, 7:20am, stats for Mark only</div>
         <div id="glitchTag" style="font-size:11px;opacity:0.6;margin:-6px 0 8px;word-break:break-word;display:none"></div>
 
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
@@ -742,7 +742,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
         <button class="btn ghost" id="setGuide" style="margin:0 0 10px">Show me how to play</button>
         <details class="howto"><summary>How to play</summary>Drag pieces onto the grid. Fill a row or column to pop it. Pop enough lines and a golden ball appears: pop a line through it to win the ★ Frame Bubble, then drop that anywhere to clear the frame and unlock a new look. Emptying the whole board yourself clears the frame too, with a bonus. Your score multiplies when you clear lines on back-to-back moves. A glowing ? piece is a mystery piece: pick it up to reveal a special shape. When you earn a Pin it appears at the top left: tap it, then tap up to 3 bubbles to pop them.</details>
         <button class="btn" id="closeSettings">Done</button>
-        <div class="setbtns"><button class="btn ghost" id="restart2">New game</button><button class="btn ghost" id="setInvite">Invite friends</button><button class="btn ghost" id="setStats">Stats</button></div>
+        <div class="setbtns"><button class="btn ghost" id="restart2">New game</button><button class="btn ghost" id="setInvite">Invite friends</button><button class="btn ghost" id="setStats" hidden>Stats</button></div>
         <div class="ver" id="buildVer">Version 24 Nov 23:29</div>
       </div>
     </div>
@@ -4428,6 +4428,7 @@ function openStats() {
   const hrs = sec => { sec = +sec || 0; return sec < 3600 ? Math.round(sec / 60) + 'm' : (sec / 3600).toFixed(sec < 36000 ? 1 : 0) + 'h'; };
   const delta = (a, b) => { a = +a || 0; b = +b || 0; if (!b) return a ? '<span class="up">new</span>' : '<span class="flat">–</span>'; const d = Math.round((a - b) / b * 100); return d > 0 ? `<span class="up">▲ ${d}%</span>` : d < 0 ? `<span class="down">▼ ${-d}%</span>` : '<span class="flat">same</span>'; };
   Net.stats().then(S => {
+    if (!S.admin) { B.textContent = 'Stats are for the game admin only.'; return; }
     const W = S.weeks || [], wk = S.week, last = (() => { const d = new Date(wk + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - 7); return d.toISOString().slice(0, 10); })();
     const T = W.find(w => w.w === wk) || {}, P = W.find(w => w.w === last) || {};
     const tile = (lab, a, b, f) => `<div class="sttile"><div class="stl">${lab}</div><div class="stv">${f(a)}</div><div class="sts">${delta(a, b)} <span class="stp">last week ${f(b)}</span></div></div>`;
@@ -10516,7 +10517,14 @@ const Net = (() => {
     const r = await fetch(c.url.replace(/\/$/, '') + '/rest/v1/rpc/pop_stats', { method: 'POST', headers, body: JSON.stringify(p && enabled() ? { p_id: p.id, p_token: p.token } : {}) });
     const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.message || ('HTTP ' + r.status)); return j;
   }
-  return { enabled, player, register, rename, refresh, report, flush, sendPlay, stats, board: () => Store.get('board', null), playerKey, restoreKey,
+  // (4 Dec) the Stats button is only for the admin: ask once a day (straight away once you're known to be admin)
+  async function checkAdmin() {
+    const p = player(); if (!p || !enabled()) return Store.get('isAdmin', false);
+    if (!Store.get('isAdmin', false) && Date.now() - (Store.get('adminAsked', 0) || 0) < 864e5) return false;
+    try { const j = await stats(); Store.set('isAdmin', j.admin === true); Store.set('adminAsked', Date.now()); } catch (_) {}
+    return Store.get('isAdmin', false);
+  }
+  return { enabled, player, register, rename, refresh, report, flush, sendPlay, stats, checkAdmin, board: () => Store.get('board', null), playerKey, restoreKey,
     fmtCode, cleanCode, myCode, lookup, friends, addFriend, addFriendById, nameTaken, removeFriend, friendsBoard: () => Store.get('friends', null) };
 })();
 
@@ -11870,6 +11878,8 @@ const UI = (() => {
   $('friendBtn').addEventListener('click', openInvite);
   $('setInvite').addEventListener('click', openInvite);
   $('setStats').addEventListener('click', () => { st.classList.remove('show'); openStats(); });
+  if (/[?&]test=stats\b/.test(location.search)) Store.set('isAdmin', true);   // shows the button only: the database still says no to anyone but the admin
+  { const showStats = () => { $('setStats').hidden = !Store.get('isAdmin', false); }; showStats(); setTimeout(() => Net.checkAdmin().then(showStats), 4000); }
   $('setGuide').addEventListener('click', () => { st.classList.remove('show'); Store.set('tipsSeen', []); Guide.open(); });   // replay the guide, and the one-off tips come back too
   $('goInvite').addEventListener('click', openInvite);
   $('closeInvite').addEventListener('click', closeInv);

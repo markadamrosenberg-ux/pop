@@ -55,6 +55,8 @@ returns json language plpgsql stable security definer set search_path = public, 
 declare me public.players; wk date; prev date; res json;
 begin
   if p_id is not null then select * into me from public.pop_me(p_id, p_token); end if;
+  -- stats are for the admin only (Mark): everyone else just hears 'not admin'
+  if not coalesce(me.is_admin, false) then return json_build_object('admin', false); end if;
   wk := (date_trunc('week', now() at time zone 'Australia/Sydney'))::date;
   prev := wk - 7;
   with d as (select pd.* from public.play_days pd join public.players p on p.id = pd.player_id where not p.hidden),
