@@ -730,7 +730,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Version 4 Dec, 7:20am</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Version 4 Dec, 11:40pm</div>
         <div id="glitchTag" style="font-size:11px;opacity:0.6;margin:-6px 0 8px;word-break:break-word;display:none"></div>
 
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
@@ -740,10 +740,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
         <div class="row"><span>Ball library<div class="note" id="libNote"></div></span><button class="bgbtn" id="libBtn">See all ›</button></div>
         <div class="row"><span>Background</span><button class="bgbtn" id="bgBtn"><span id="bgNow">Automatic</span> ›</button></div>
         <button class="btn ghost" id="setGuide" style="margin:0 0 10px">Show me how to play</button>
-        <details class="howto"><summary>How to play</summary>Drag pieces onto the grid. Fill a row or column to pop it. Pop enough lines and a golden ball appears: pop a line through it to win the ★ Frame Bubble, then drop that anywhere to clear the frame and unlock a new look. Emptying the whole board yourself clears the frame too, with a bonus. Your score multiplies when you clear lines on back-to-back moves. A glowing ? piece is a mystery piece: pick it up to reveal a special shape. When you earn a Pin it appears at the top left: tap it, then tap up to 3 bubbles to pop them.</details>
+        <details class="howto"><summary>How to play</summary>Drag pieces onto the grid. Fill a row across or a column down to pop it. Pop enough lines and a golden ball appears: pop a line through it to win the ★ Frame Bubble, then drop that anywhere to clear the frame and unlock a new look. Emptying the whole board yourself clears the frame too, with a bonus. Your score multiplies when you clear lines on back-to-back moves. A glowing ? piece is a mystery piece: pick it up to reveal a special shape. When you earn a Pin it appears at the top left: tap it, then tap up to 3 bubbles to pop them.</details>
         <button class="btn" id="closeSettings">Done</button>
         <div class="setbtns"><button class="btn ghost" id="restart2">New game</button><button class="btn ghost" id="setInvite">Invite friends</button><button class="btn ghost" id="setStats" hidden>Stats</button></div>
-        <div class="ver" id="buildVer">Version 24 Nov 23:29</div>
       </div>
     </div>
   </div>
@@ -1177,7 +1176,7 @@ const Logic = (() => {
       }
     }
     // (3 Dec, Mark) a long game has to come to an end: past about 150 moves the pieces keep getting bigger and the line help keeps shrinking
-    if (lv && typeof state !== 'undefined') { const g = Math.max(0, Math.min(1, ((state.gameMoves | 0) - 150) / 250)); if (g > 0) { lv.bigBias *= 1 + 1.5 * g; lv.smallBias *= 1 - 0.6 * g; lv.lineChance *= 1 - 0.7 * g; lv.clearChance *= 1 - g; } }
+    if (lv && typeof state !== 'undefined') { const g = state.lateStart == null ? 0 : Math.max(0, Math.min(1, ((state.gameMoves | 0) - state.lateStart - 100) / 250));   /* (4 Dec) counted from frame 10, once the easy start is over */ if (g > 0) { lv.bigBias *= 1 + 1.5 * g; lv.smallBias *= 1 - 0.6 * g; lv.lineChance *= 1 - 0.7 * g; lv.clearChance *= 1 - g; } }
     const roomFor = new Set(SHAPES.filter(s => s.special && anyFit(grid, s)).map(s => s.id));
     const weightOf = s => (s.special && !roomFor.has(s.id) ? 0 : s.weight) * (!lv ? 1 : s.cells.length <= 3 ? lv.smallBias : s.cells.length >= 6 ? lv.bigBias : 1);
     const help = lv ? helperShapes(grid, lv.clearChance > 0 || grid.reduce((a, v) => a + (v ? 1 : 0), 0) <= 12) : null;
@@ -1811,6 +1810,8 @@ const Store = (() => {
   const KEY = 'bubblePop.v1';
   let data = {};
   try { data = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { data = {}; }
+  // (4 Dec) test page only: ?fresh=1 starts over as a brand-new player (never touches the real game's save)
+  if (/test/.test(KEY) && /[?&]fresh=1\b/.test(location.search)) { data = {}; try { localStorage.removeItem(KEY); } catch (e) {} try { history.replaceState(null, '', location.pathname); } catch (e) {} }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} };
   return { get: (k, d) => (k in data ? data[k] : d), set: (k, v) => { data[k] = v; save(); } };
 })();
@@ -4095,8 +4096,9 @@ const Guide = (() => {
   const COLS = ['#ff5aa5', '#4fc3ff', '#ffd23f', '#9b5cff', '#3fe08a'];
   const PAGES = [
     { t: 'Drag a piece onto the board', d: 'Pick up one of the pieces at the bottom with your finger and drop it on the board.' },
-    { t: 'Fill a line, and it pops!', d: 'Fill a whole row across, or a column down, and those balls pop and clear away.' },
-    { t: 'Take your time', d: "There's no timer. Keep going as long as you can. The game ends when none of your pieces fit. We'll explain the special balls when you first see them." },
+    { t: 'Fill a row across', d: 'Fill a whole row from side to side and it pops and clears away.' },
+    { t: 'Or a column down', d: 'Fill a whole column from top to bottom and that pops too.' },
+    { t: "That's it!", d: "Pieces can't be turned. There's no timer. The game ends when none of your pieces fit anywhere." },
   ];
   let page = -1, raf = 0, after = null;
   const el = () => document.getElementById('guide'), card = () => document.getElementById('guideCard');
@@ -4109,8 +4111,8 @@ const Guide = (() => {
     const g = cv.getContext('2d'), D = Math.min(3, devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight;
     cv.width = W * D; cv.height = H * D;
     const n = 6, cs = Math.min(W * 0.84 / n, H * 0.62 / n), ox = (W - cs * n) / 2, oy = H * 0.06, r = cs * 0.4;
-    const base = kind === 0 ? [[0, 5], [1, 5], [4, 5], [5, 4], [5, 5]] : [[0, 3], [1, 3], [2, 3], [5, 3], [0, 5], [5, 5]];
-    const piece = kind === 0 ? [[0, 0], [0, 1], [1, 1]] : [[0, 0], [1, 0]], target = kind === 0 ? [2, 3] : [3, 3];
+    const base = kind === 0 ? [[0, 5], [1, 5], [4, 5], [5, 4], [5, 5]] : kind === 1 ? [[0, 3], [1, 3], [2, 3], [5, 3], [0, 5], [5, 5]] : [[3, 0], [3, 1], [3, 2], [3, 5], [0, 5], [5, 5]];
+    const piece = kind === 0 ? [[0, 0], [0, 1], [1, 1]] : kind === 1 ? [[0, 0], [1, 0]] : [[0, 0], [0, 1]], target = kind === 0 ? [2, 3] : kind === 1 ? [3, 3] : [3, 3];
     const tray = [W * 0.5 - cs * 0.5, oy + cs * n + cs * 1.0];
     const t0 = performance.now();
     function frame(now) {
@@ -4119,21 +4121,21 @@ const Guide = (() => {
       g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, W, H);
       for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { g.fillStyle = 'rgba(255,255,255,.07)'; g.beginPath(); g.roundRect(ox + x * cs + 2, oy + y * cs + 2, cs - 4, cs - 4, cs * 0.22); g.fill(); }
       const move = Math.min(1, Math.max(0, (T - 0.6) / 1.0)), ease = move < 0.5 ? 2 * move * move : 1 - Math.pow(-2 * move + 2, 2) / 2;
-      const landed = T > 1.6, popT = kind === 1 ? Math.max(0, T - 1.9) : 0;
+      const landed = T > 1.6, popT = kind >= 1 ? Math.max(0, T - 1.9) : 0;
       const tx = ox + target[0] * cs, ty = oy + target[1] * cs, px = tray[0] + (tx - tray[0]) * ease, py = tray[1] + (ty - tray[1]) * ease;
-      const inRow = (x, y) => kind === 1 && y === 3;
+      const inRow = (x, y) => (kind === 1 && y === 3) || (kind === 2 && x === 3);
       for (const [x, y] of base) {
         if (inRow(x, y) && popT > 0) { const q = Math.min(1, popT / 0.35); if (q < 1) ball(g, ox + x * cs + cs / 2, oy + y * cs + cs / 2, r * (1 + q * 0.5), COLS[(x + y) % 5], 1 - q); continue; }
         ball(g, ox + x * cs + cs / 2, oy + y * cs + cs / 2, r, COLS[(x + y) % 5]);
       }
       for (const [x, y] of piece) {
         const cx = (landed ? tx : px) + x * cs + cs / 2, cy = (landed ? ty : py) + y * cs + cs / 2;
-        if (kind === 1 && landed && popT > 0) { const q = Math.min(1, popT / 0.35); if (q < 1) ball(g, cx, cy, r * (1 + q * 0.5), '#ffd23f', 1 - q); continue; }
+        if (kind >= 1 && landed && popT > 0) { const q = Math.min(1, popT / 0.35); if (q < 1) ball(g, cx, cy, r * (1 + q * 0.5), '#ffd23f', 1 - q); continue; }
         ball(g, cx, cy, r * (landed || move > 0 ? 1 : 0.85), '#ffd23f');
       }
-      if (kind === 1 && popT > 0 && popT < 0.5) { g.strokeStyle = 'rgba(255,255,255,' + (1 - popT * 2) + ')'; g.lineWidth = 3; g.beginPath(); g.roundRect(ox, oy + 3 * cs, cs * n, cs, cs * 0.3); g.stroke(); }
+      if (kind >= 1 && popT > 0 && popT < 0.5) { g.strokeStyle = 'rgba(255,255,255,' + (1 - popT * 2) + ')'; g.lineWidth = 3; g.beginPath(); if (kind === 1) g.roundRect(ox, oy + 3 * cs, cs * n, cs, cs * 0.3); else g.roundRect(ox + 3 * cs, oy, cs, cs * n, cs * 0.3); g.stroke(); }
       if (!landed) { g.font = Math.round(cs * 0.9) + 'px system-ui'; g.fillText('👆', px + cs * 0.25, py + cs * 1.7); }
-      if (kind === 1 && T > 2.4) { g.fillStyle = '#ffd23f'; g.font = '800 ' + Math.round(cs * 0.6) + 'px Fredoka, system-ui'; g.textAlign = 'center'; g.fillText('Pop!', W / 2, oy + 3 * cs + cs * 0.7); g.textAlign = 'left'; }
+      if (kind >= 1 && T > 2.4) { g.fillStyle = '#ffd23f'; g.font = '800 ' + Math.round(cs * 0.6) + 'px Fredoka, system-ui'; g.textAlign = 'center'; g.fillText('Pop!', W / 2, oy + 3 * cs + cs * 0.7); g.textAlign = 'left'; }
     }
     raf = requestAnimationFrame(frame);
   }
@@ -4142,18 +4144,23 @@ const Guide = (() => {
     const c = card();
     if (page < 0) {   // the question
       c.className = 'card gcard gask';
-      c.innerHTML = `<h2>Welcome to Popadop! 🫧</h2><div class="gtxt">New to games like this? Would you like a quick guide? It takes about 30 seconds.</div>
-        <button class="btn ubtn" id="gYes">Yes, show me</button><button class="btn ghost" id="gNo">No thanks, I'll work it out</button>`;
-      document.getElementById('gYes').onclick = () => { Sound.pickup(); Store.set('guideOn', true); page = 0; render(); };
-      document.getElementById('gNo').onclick = () => { Sound.pickup(); close(); };
+      // (4 Dec, Mark) "Do you know how to play?" Yes: straight in. No: offer the quick tutorial
+      c.innerHTML = `<h2>Welcome to Popadop! 🫧</h2><div class="gtxt">Do you know how to play?</div>
+        <button class="btn ubtn" id="gYes">Yes</button><button class="btn ghost" id="gNo">No</button>`;
+      document.getElementById('gYes').onclick = () => { Sound.pickup(); close(); };
+      document.getElementById('gNo').onclick = () => { Sound.pickup();
+        c.innerHTML = `<h2>Would you like a quick tutorial?</h2><div class="gtxt">It takes about 20 seconds.</div>
+          <button class="btn ubtn" id="gYes">Yes, show me</button><button class="btn ghost" id="gNo">No thanks</button>`;
+        document.getElementById('gYes').onclick = () => { Sound.pickup(); Store.set('guideOn', true); page = 0; render(); };
+        document.getElementById('gNo').onclick = () => { Sound.pickup(); close(); }; };
       return;
     }
     const P = PAGES[page], last = page === PAGES.length - 1;
     c.className = 'card gcard';
-    c.innerHTML = `<h2>${P.t}</h2>${page < 2 ? '<canvas id="gDemo"></canvas>' : '<div style="font-size:64px;margin:6px 0 10px">🫧</div>'}<div class="gtxt">${P.d}</div>
+    c.innerHTML = `<h2>${P.t}</h2>${page < 3 ? '<canvas id="gDemo"></canvas>' : '<div style="font-size:64px;margin:6px 0 10px">🫧</div>'}<div class="gtxt">${P.d}</div>
       <div class="gdots">${PAGES.map((_, i) => `<i class="${i === page ? 'on' : ''}"></i>`).join('')}</div>
       <button class="btn ubtn" id="gNext">${last ? "Let's play!" : 'Next'}</button>${last ? '' : '<button class="btn ghost" id="gSkip">Skip</button>'}`;
-    if (page < 2) demo(document.getElementById('gDemo'), page);
+    if (page < 3) demo(document.getElementById('gDemo'), page);
     document.getElementById('gNext').onclick = () => { Sound.pickup(); if (last) close(); else { page++; render(); } };
     const sk = document.getElementById('gSkip'); if (sk) sk.onclick = () => { Sound.pickup(); close(); };
   }
@@ -4182,25 +4189,53 @@ const Coach = (() => {
   const leftIdx = () => { const a = []; for (let i = 0; i < N * N; i++) if (state.grid[i]) a.push(i); return a; };
   const fewLeft = () => { const n = state.grid.filter(Boolean).length; return n >= 1 && n <= 4 && !(Input.partyMode && Input.partyMode()); };
   const leftCells = () => leftIdx().map(cellRect);
+  // (4 Dec, Mark) "Don't tell them, show them": the first time an extra turns up, a little animation shows what it does. No reading.
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const fly = (node, from, to, ms) => { node.style.cssText = 'position:fixed;left:0;top:0;z-index:60;pointer-events:none;width:46px;height:46px;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 4px 10px rgba(0,0,0,.6))';
+    if (!node.parentNode) document.body.appendChild(node);
+    return node.animate([{ transform: `translate(${from.x - 23}px,${from.y - 23}px) scale(1)` }, { transform: `translate(${(from.x + to.x) / 2 - 23}px,${Math.min(from.y, to.y) - 60}px) scale(1.25)` }, { transform: `translate(${to.x - 23}px,${to.y - 23}px) scale(1)` }],
+      { duration: ms, easing: 'ease-in-out', fill: 'forwards' }).finished.catch(() => {}); };
+  const iconOf = id => { const b = document.getElementById(id), n = document.createElement('div'); const sv = b && b.querySelector('svg'); if (sv) { const c = sv.cloneNode(true); c.setAttribute('width', '40'); c.setAttribute('height', '40'); n.appendChild(c); } else n.textContent = '★'; return n; };
+  const popShow = (cells) => { FX.demoHide = new Set(cells); const t0 = performance.now(); for (const i of cells) { const v = state.grid[i]; if (v) FX.goo.push({ gx: i % N, gy: Math.floor(i / N), colour: v - 1, skin: state.skin, t0 }); } try { Sound.stretch(0); } catch (_) {} };
+  const restore = () => { const now = performance.now(); if (FX.demoHide) for (const i of FX.demoHide) FX.appear.set(i, now); FX.demoHide = null; };
+  let demoBusy = false;
+  async function demoPin() {   // the Pin flies to a ball, pops it, flies home, and the ball comes back
+    const from = elRect('pinBtn'), i = pinTarget(); if (!from || i < 0) return; demoBusy = true;
+    const n = iconOf('pinBtn'), at = cellRect(i), to = { x: at.x + 8, y: at.y - 14 };
+    from.el.classList.add('coachring');
+    await fly(n, from, to, 900); popShow([i]); await sleep(900);
+    await fly(n, to, from, 700); n.remove(); await sleep(250); restore(); from.el.classList.remove('coachring'); demoBusy = false;
+  }
+  async function demoGolden() {   // a glow runs along the golden ball's row, then a star flies out of it to your shelf
+    if (!state.golden) return; demoBusy = true; const g = state.golden.i, y = Math.floor(g / N), a = cellRect(y * N), b = cellRect(y * N + N - 1);
+    const bar = document.createElement('div'); bar.style.cssText = `position:fixed;z-index:59;pointer-events:none;left:${a.x - a.w / 2}px;top:${a.y - a.h / 2}px;width:${b.x - a.x + a.w}px;height:${a.h}px;border-radius:${a.h / 2}px;background:linear-gradient(90deg,rgba(255,215,90,.0),rgba(255,215,90,.55),rgba(255,255,255,.75),rgba(255,215,90,.55),rgba(255,215,90,0));transform-origin:left center`;
+    document.body.appendChild(bar);
+    await bar.animate([{ transform: 'scaleX(0)', opacity: 1 }, { transform: 'scaleX(1)', opacity: 1 }, { transform: 'scaleX(1)', opacity: 0 }], { duration: 1300, easing: 'ease-out', fill: 'forwards' }).finished.catch(() => {}); bar.remove();
+    const st = document.createElement('div'); st.innerHTML = '<span style="font-size:38px">⭐</span>'; const gr = cellRect(g), cv = document.getElementById('cv').getBoundingClientRect();
+    await fly(st, gr, { x: cv.left + cv.width / 2, y: cv.bottom - 20 }, 900); await st.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' }).finished.catch(() => {}); st.remove(); demoBusy = false;
+  }
+  async function demoStar() {   // the Star flies onto the board, every ball pops, then it all comes back
+    const from = elRect('starBtn'); if (!from) return; demoBusy = true;
+    const n = iconOf('starBtn'), cv = document.getElementById('cv').getBoundingClientRect(), mid = cellRect(Logic.idx(3, 3)), to = { x: mid.x + mid.w / 2, y: mid.y + mid.h / 2 };
+    from.el.classList.add('coachring');
+    await fly(n, from, to, 900); popShow(leftIdx()); await sleep(1000);
+    await fly(n, to, from, 700); n.remove(); await sleep(250); restore(); from.el.classList.remove('coachring'); demoBusy = false;
+  }
   const TIPS = [   // (27 Nov) shown once each, the first time it turns up, only to players who asked for the guide
-    { id: 'golden', when: () => state.golden, at: () => cellRect(state.golden.i), point: 'down',
+    { id: 'golden', demo: demoGolden, when: () => state.golden, at: () => cellRect(state.golden.i), point: 'down',
       text: () => `✨ <b>A golden ball!</b> Fill its row or column within <b>${state.golden.left} moves</b> and you win a <b>★ Frame Bubble</b>.` },
-    { id: 'frameBubble', when: () => hasStar(), at: () => traySlot(p => p.mystery && p.frame), point: 'down',
+    { id: 'frameBubble', demo: demoStar, when: () => hasStar() && !!elRect('starBtn'), at: () => traySlot(p => p.mystery && p.frame), point: 'down',
       text: () => `🌟 <b>You won a Frame Bubble!</b> Drag it onto the board anywhere. Every ball pops and you get a <b>brand-new look</b>.` },
     { id: 'mystery', when: () => state.tray.some(p => p && p.mystery && !p.frame), at: () => traySlot(p => p.mystery && !p.frame), point: 'down',
       text: () => `❓ <b>A mystery piece.</b> Pick it up and it turns into a special shape. Then place it like any other piece.` },
-    { id: 'pinFinish', always: true, when: () => pinsLeft() > 0 && !Input.pinShots() && fewLeft(), at: () => elRect('pinBtn'), point: 'down', extra: leftCells,
+    { id: 'pinFinish', always: true, when: () => !early() && pinsLeft() > 0 && !Input.pinShots() && fewLeft(), at: () => elRect('pinBtn'), point: 'down', extra: leftCells,
       text: () => `📍 Only <b>${state.grid.filter(Boolean).length} left!</b> Tap the <b>Pin</b> down here, then tap the last balls to pop them and finish the board.` },
     { id: 'pinFinishTap', always: true, when: () => Input.pinShots() > 0 && fewLeft(), at: () => null, card: 'tray', extra: leftCells,
       text: () => `👇 Now <b>tap each ball</b> to pop it.` },
-    { id: 'pin', when: () => (Store.get('pins', 0) + Store.get('pinSpare', 0)) > 0 && !Input.pinShots() && (state.frameMoves | 0) >= 3 && state.grid.filter(Boolean).length >= 5, at: () => elRect('pinBtn'),
+    { id: 'pin', demo: demoPin, when: () => !early() && (Store.get('pins', 0) + Store.get('pinSpare', 0)) > 0 && !Input.pinShots() && (state.frameMoves | 0) >= 3 && state.grid.filter(Boolean).length >= 5, at: () => elRect('pinBtn'),
       point: 'down', text: () => `📍 <b>This is a Pin.</b> It pops any ball you choose. Use it when a ball is in your way: tap the Pin, then tap the ball.` },
     { id: 'pinTap', when: () => Input.pinShots() > 0 && !(Input.partyMode && Input.partyMode()) && state.grid.some(Boolean), at: () => cellRect(pinTarget()),
       point: 'down', text: () => `👇 Now <b>tap a ball</b> to pop it.` },
-    { id: 'combo', when: () => (state.combo | 0) >= 2, at: () => elRect('combo'),
-      text: () => `🔥 <b>Combo!</b> Pop lines on moves in a row and your points multiply.` },
-    { id: 'frame', when: () => (state.boardClears | 0) >= 1 && (state.frameMoves | 0) === 0, at: () => null,
-      text: () => `🏆 <b>New look!</b> Every time you finish a board, the balls change. See them all in Settings, then Ball library.` },
   ];
   function hide(markSeen = true) {
     if (!cur) return; if (markSeen) Store.set('tipsSeen', seen().concat(cur.id));
@@ -4249,7 +4284,7 @@ const Coach = (() => {
     if (cur.ring) cur.ring.classList.add('coachring');
   }
   return {
-    tick(now) { if (!Store.get('guideOn', false)) return;   // (27 Nov) tips only for players who said yes to the guide; everyone else discovers things themselves
+    tick(now) {   // (4 Dec) every player gets the one-line tip the first time each extra turns up   // (27 Nov) tips only for players who said yes to the guide; everyone else discovers things themselves
       // tips are only for a beginner's first (guided) game; never again after that
       // (except the pin-to-finish tip, which shows the first time it's useful in any game)
       const pool = TIPS;
@@ -4261,7 +4296,8 @@ const Coach = (() => {
         return;
       }
       if ((now - lastHide < 1200 && !(Input.pinShots() > 0 && (!seen().includes('pinTap') || !seen().includes('pinFinishTap')))) || blocked || state.over || UI.modalOpen() || FX.waterfall || Celebrate.active() || Input.dragPiece()) return;
-      const s = seen(); const t = pool.find(q => !s.includes(q.id) && q.when()); if (t) show(t);
+      if (demoBusy) return;
+      const s = seen(); const t = pool.find(q => !s.includes(q.id) && q.when()); if (t) { if (t.demo) { Store.set('tipsSeen', s.concat(t.id)); lastHide = now; t.demo().catch(() => { demoBusy = false; restore(); }); } else show(t); }
     },
     hide,
     reset() { Store.set('tipsSeen', []); Store.set('tutNext', true); },
@@ -4446,6 +4482,11 @@ function openStats() {
       for (const r of R) h += `<div class="strow${r.you ? ' me' : ''}"><span>${esc(r.name)}</span><span>${fmtN(r.g_this)}</span><span>${hrs(r.s_this)}</span><span>${delta(r.s_this, r.s_last)}</span></div>`;
       h += '</div>'; }
     else if (!Net.player()) h += '<div class="stline quiet">Pick a player name to see your own week and your friends.</div>';
+    const PL = S.players || [];
+    if (PL.length) { const now = Date.now(), ago = t => { if (!t) return 'never'; const day = x => { const q = new Date(x); return Date.UTC(q.getFullYear(), q.getMonth(), q.getDate()); }, d = Math.round((day(now) - day(Date.parse(t))) / 864e5); return d < 1 ? 'today' : d === 1 ? 'yesterday' : d + 'd ago'; };
+      h += `<div class="sthead">Every player, all time</div><div class="stline quiet">Games a week since they joined, and when they last finished a game</div><div class="sttable"><div class="strow sth"><span>Name</span><span>Games</span><span>A week</span><span>Last game</span></div>`;
+      for (const r of PL) { const wks = Math.max(1, (now - Date.parse(r.joined)) / 6048e5); h += `<div class="strow"><span>${esc(r.name)}</span><span>${fmtN(r.games)}</span><span>${(r.games / wks).toFixed(r.games / wks < 10 ? 1 : 0)}</span><span>${ago(r.last)}</span></div>`; }
+      h += '</div>'; }
     B.innerHTML = h;
   }).catch(e => { B.innerHTML = /PGRST202|Could not find|pop_stats/i.test(e.message || '') ? '<div class="stline">Stats switch on once the database has been updated (pop-stats.sql).</div>' : '<div class="stline">Couldn\'t load the stats. Check you\'re online and try again.</div>'; });
 }
@@ -4493,7 +4534,11 @@ function giftMovesOld() {   // (3 Dec) replaced: too much to read
 function giveStar() { state.shelfStar = state.boardClears | 0; setTimeout(starTipShow, 700); setTimeout(() => { if (state.shelfStar === (state.boardClears | 0) && !state.over) starTipShow(); }, 25000); if (typeof UI !== 'undefined') setTimeout(() => { UI.update(true); const b = document.getElementById('starBtn'); if (b) { b.classList.remove('flash'); void b.offsetWidth; b.classList.add('flash'); } }, 0); }
 const LOOK_MAX = 3;
 function lookTokens() { return Math.min(LOOK_MAX, Store.get('lookChanges', 0) | 0); }
-function earnLook() { if (lookTokens() < LOOK_MAX) { Store.set('lookChanges', lookTokens() + 1); setTimeout(() => { try { UI.toast('You earned a New Look! Tap it on the shelf any time'); UI.update(true); } catch (_) {} }, 2600); } }
+function earnLook() { return;   // (4 Dec, Mark) the look only ever changes when a frame is finished: no more New Look tokens
+  if (lookTokens() < LOOK_MAX) { Store.set('lookChanges', lookTokens() + 1); setTimeout(() => { try { UI.toast('You earned a New Look! Tap it on the shelf any time'); UI.update(true); } catch (_) {} }, 2600); } }
+// (4 Dec, Mark) the first 10 frames are plain Block Blast: frames move on after a few lines, no golden balls, pins, stars, mystery pieces, free moves or Keep going.
+// The extras arrive one at a time after that, as the game gets harder.
+function early() { return (state.boardClears | 0) < 10; }
 function needHelp() { return ((state.boardClears | 0) > 0 || (state.frameMoves | 0) >= 8) && playerStuck(); }
 function playerStuck() {
   const filled = state.grid.filter(Boolean).length, N = CONFIG.gridSize; if (filled >= 34) return true;
@@ -4614,7 +4659,7 @@ function serialise() {
   return { grid: state.grid, tray: state.tray.map(packPiece),
     score: state.score, combo: state.combo, sinceClear: state.sinceClear, skin: state.skin, skinOrder: state.skinOrder, boardClears: state.boardClears, frameLines: state.frameLines,
     mysteryLines: state.mysteryLines, mysteryCount: state.mysteryCount, mysteryPending: state.mysteryPending, mysterySinceFrame: state.mysterySinceFrame, rescueGiven: !!state.rescueGiven, shelfStar: state.shelfStar,
-    giftDue: !!state.giftDue, gameMoves: state.gameMoves | 0, eggKind: state._eggKind || null, eggFrame: state._eggFrame, flowerKind: state._flowerKind || null, pid: state.pid, nextPid: state.nextPid, golden: state.golden || null, goldenDone: !!state.goldenDone, goldenDue: !!state.goldenDue, frameMoves: state.frameMoves | 0, goldenAt: state.goldenAt | 0, goldenFrames: state.goldenFrames || [], goldenFrame: !!state.goldenFrame, bonusFrame: state.bonusFrame == null ? -1 : state.bonusFrame, helpFrames: state.helpFrames || [], gapQueue: state.gapQueue || [], puzzlePure: !!state.puzzlePure, frameStart: state.frameStart | 0, repo: state.repo, continues: state.continues | 0, tainted: !!state.tainted, bgOffset: state.bgOffset | 0, tutorial: !!state.tutorial, easyTest: !!state.easyTest, swaps: state.swaps | 0 };
+    giftDue: !!state.giftDue, gameMoves: state.gameMoves | 0, lateStart: state.lateStart, eggKind: state._eggKind || null, eggFrame: state._eggFrame, flowerKind: state._flowerKind || null, pid: state.pid, nextPid: state.nextPid, golden: state.golden || null, goldenDone: !!state.goldenDone, goldenDue: !!state.goldenDue, frameMoves: state.frameMoves | 0, goldenAt: state.goldenAt | 0, goldenFrames: state.goldenFrames || [], goldenFrame: !!state.goldenFrame, bonusFrame: state.bonusFrame == null ? -1 : state.bonusFrame, helpFrames: state.helpFrames || [], gapQueue: state.gapQueue || [], puzzlePure: !!state.puzzlePure, frameStart: state.frameStart | 0, repo: state.repo, continues: state.continues | 0, tainted: !!state.tainted, bgOffset: state.bgOffset | 0, tutorial: !!state.tutorial, easyTest: !!state.easyTest, swaps: state.swaps | 0 };
 }
 function saveGame() { if (state.over) Store.set('game', null); else Store.set('game', serialise()); }
 function restoreGame() {
@@ -4634,7 +4679,7 @@ function restoreGame() {
   state.pid = validPids(g.pid, state.grid) ? g.pid.slice() : fixedPids(state.grid);
   state.nextPid = Math.max(g.nextPid | 0, 1, ...state.pid) + (validPids(g.pid, state.grid) ? 0 : 1);
   state.continues = g.continues | 0; state.tainted = !!g.tainted; state.gapQueue = Array.isArray(g.gapQueue) ? g.gapQueue.slice() : []; state.puzzlePure = !!g.puzzlePure; state.golden = g.golden && state.grid[g.golden.i] ? { ...g.golden } : null; state.goldenDone = !!g.goldenDone; state.goldenDue = !!g.goldenDue; state.frameMoves = g.frameMoves | 0; state.goldenAt = g.goldenAt | 0; state.goldenFrames = Array.isArray(g.goldenFrames) ? g.goldenFrames : []; state.goldenFrame = !!g.goldenFrame; state.bonusFrame = g.bonusFrame == null ? -1 : g.bonusFrame; state.helpFrames = Array.isArray(g.helpFrames) ? g.helpFrames.slice() : []; state.frameStart = g.frameStart | 0;
-  state.giftDue = !!g.giftDue; state.gameMoves = g.gameMoves | 0;
+  state.giftDue = !!g.giftDue; state.gameMoves = g.gameMoves | 0; state.lateStart = g.lateStart == null ? ((g.boardClears | 0) >= 10 ? Math.max(0, (g.gameMoves | 0) - 100) : null) : g.lateStart;
   state.repo = CONFIG.reposition.enabled ? Math.max(0, Math.min(CONFIG.reposition.maxCharges, g.repo | 0)) : 0;
   if (state.tray.every(p => !p)) refillTray(false);
   shownTarget = shownScore = state.score;
@@ -4783,7 +4828,7 @@ function newGame() {
   state.score = 0; state.combo = 0; state.sinceClear = 0; state.over = false; state.boardClears = 0; state.frameLines = 0; state.goldenFrames = []; state.bonusFrame = -1; state.helpFrames = []; nextGFrame(); rollGolden();
   state.mysteryLines = 0; state.mysteryCount = 0; state.mysteryPending = false; state.mysterySinceFrame = 0; state.rescueGiven = false; state.shelfStar = -1;
   state.golden = null; state.goldenDone = false; state.goldenDue = false; state.frameMoves = 0; rollGolden();
-  state.pid = new Array(N * N).fill(0); state.nextPid = 1; state.repo = CONFIG.reposition.enabled ? Store.get('freeMoves', 0) : 0; state.gameMoves = 0;   // (3 Dec) free moves are saved between games state.rescue = false; state.continues = 0; state.tainted = false;
+  state.pid = new Array(N * N).fill(0); state.nextPid = 1; state.repo = CONFIG.reposition.enabled ? Store.get('freeMoves', 0) : 0; state.gameMoves = 0; state.lateStart = null;   // (3 Dec) free moves are saved between games state.rescue = false; state.continues = 0; state.tainted = false;
   Input.cancelRepo(); Input.cancelPin();
   state.skin = 0; state.lockSkin = null; state.easyTest = false; state.bgFrame = 0; state.swaps = 0; state.bgOffset = Math.floor(Math.random() * 1000);
   if (typeof Library !== 'undefined') Library.see(0);
@@ -4801,13 +4846,13 @@ function newGame() {
     if (state.giftDue) Store.set('giftSince', 0); }
   if (!Store.get('pinStarter', false)) { Store.set('pinStarter', true); for (let i = 0; i < CONFIG.pin.starter; i++) grantPin(); }
   // the first game is a guided one: every extra turns up early in frame 1 so the tips can show how it works
-  state.tutorial = (games <= 1 && !navigator.webdriver) || Store.get('tutNext', false);
+  state.tutorial = false; Store.set('tutNext', false);   // (4 Dec) no more guided game full of extras: the first 10 frames are plain for everyone
   // every game shuffles the order the balls come out in (a beginner's guided game still starts on the classic bubbles)
   state.skinOrder = SKINS.map((_, i) => i);
   for (let i = state.skinOrder.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [state.skinOrder[i], state.skinOrder[j]] = [state.skinOrder[j], state.skinOrder[i]]; }
   // looks you haven't seen yet come first, so every game can show you something new (Mark, 25 Nov)
   if (typeof Library !== 'undefined') state.skinOrder = state.skinOrder.filter(i => !Library.has(i)).concat(state.skinOrder.filter(i => Library.has(i)));
-  if (state.tutorial || navigator.webdriver) { state.skinOrder.splice(state.skinOrder.indexOf(0), 1); state.skinOrder.unshift(0); }
+  if (games <= 1 || navigator.webdriver) { state.skinOrder.splice(state.skinOrder.indexOf(0), 1); state.skinOrder.unshift(0); }
   state.skin = state.skinOrder[0]; if (typeof Library !== 'undefined') Library.see(state.skin); applyPalette();
   if (state.tutorial) {
     Store.set('tutNext', false);
@@ -4841,7 +4886,7 @@ function grantUndo(reason) {
 /* Keep going after Out of room: pay a share of your score, get a Rescue Bubble. Once per game. */
 // (3 Dec) fairer: 5% of your score, but never more than 1,500 per frame you've reached (was 20% of everything)
 const continueCost = () => Math.max(500, Math.round(Math.min(state.score * CONFIG.continueGame.costPercent / 100, 1500 * ((state.boardClears | 0) + 1)) / 100) * 100);
-const canContinue = () => state.over && (state.continues | 0) < CONFIG.continueGame.perGame;
+const canContinue = () => state.over && !early() && (state.continues | 0) < CONFIG.continueGame.perGame;
 function continueGame() {
   if (!canContinue()) return false;
   state.score = Math.max(0, state.score - continueCost());
@@ -4949,12 +4994,13 @@ function move(slot, gx, gy, repo = null) {
   const frameDone = F.enabled && state.frameLines >= frameTarget();   // (2 Dec) checked every move, so help can arrive once they get stuck
   const frameBubble = !!(piece.mystery && piece.frame);
   // reaching the line target keeps your board: the look changes in place. Only emptying the board (or a Frame Bubble) washes it (25 Nov)
-  const softFrame = false;   // (26 Nov) the look never changes on its own: reaching the line target brings out the golden ball instead
-  if (frameDone && !boardEmpty && !frameBubble && !state.golden && state.mysteryPending !== 'frame' && !hasStar() && needHelp()) {
+  const softFrame = false;
+  const easyFrame = frameDone && early() && !boardEmpty && !frameBubble;   // (4 Dec) frames 1 to 10 finish by lines alone, with the full pop-pop-pop frame clear; after that the golden ball takes over
+  if (frameDone && !easyFrame && !early() && !boardEmpty && !frameBubble && !state.golden && state.mysteryPending !== 'frame' && !hasStar() && needHelp()) {
     if (CONFIG.golden.enabled && !CONFIG.golden.noSkins.includes(skin().name) && goldenAllowed()) state.goldenDue = true;
     else if (helpRoom()) { helpUsed(); giveStar(); }   // (29 Nov) no room for help: no free star, the frame goes on
   }
-  const waterfall = frameBubble || (W.trigger === 'boardEmpty' && boardEmpty) || (W.trigger === 'lines' && lines >= W.minLines) ||
+  const waterfall = frameBubble || easyFrame || (W.trigger === 'boardEmpty' && boardEmpty) || (W.trigger === 'lines' && lines >= W.minLines) ||
     (W.trigger === 'either' && (boardEmpty || lines >= W.minLines));
   const filledNow = state.grid.reduce((a, v) => a + (v ? 1 : 0), 0);
   const bonus = waterfall ? Math.round(((S.boardClearBonus + S.boardClearPerFrame * (state.boardClears + 1)) + (boardEmpty && F.enabled ? F.perfectBonus : 0) + (frameBubble ? filledNow * S.poppedBubblePoints : 0)) * diffMult()) : 0;
@@ -4973,7 +5019,7 @@ function move(slot, gx, gy, repo = null) {
     state.bgFrame = state.boardClears; state.boardClears++; tally('frames'); if (state.boardClears % 10 === 0) earnLook(); state.frameLines = 0; state.mysterySinceFrame = 0; state.rescueGiven = false;
     softBonus = Math.round(1000 * state.boardClears * diffMult());
     const ft = Store.get('framesTotal', 0) + 1; Store.set('framesTotal', ft);
-    if (ft % CONFIG.pin.everyFrames === 0) grantPin();
+    if (ft % CONFIG.pin.everyFrames === 0 && state.boardClears > 10) grantPin();
     undoSnap = null;
     // the bubbles on the board turn into the next look just after the line pops, and its name flashes up
     setTimeout(() => {
@@ -4986,14 +5032,14 @@ function move(slot, gx, gy, repo = null) {
   // a frame clear can't be undone (its rewards are already banked)
   if (waterfall) undoSnap = null;
   let undoEarned = false, bonusEarned = false, pinEarned = false;
-  if (waterfall && (Store.get('framesTotal', 0) + 1) % CONFIG.pin.everyFrames === 0) pinEarned = grantPin();
-  if (waterfall && state.boardClears % CONFIG.bonusPiece.everyFrames === 0) {
+  if (waterfall && !early() && (Store.get('framesTotal', 0) + 1) % CONFIG.pin.everyFrames === 0) pinEarned = grantPin();
+  if (waterfall && !early() && state.boardClears % CONFIG.bonusPiece.everyFrames === 0) {
     const n = Store.get('bonusPieces', 0);
     if (n < CONFIG.bonusPiece.maxBanked) { Store.set('bonusPieces', n + 1); bonusEarned = true; }
   }
   if (waterfall) {
     const ft = Store.get('framesTotal', 0) + 1; Store.set('framesTotal', ft);
-    if (ft % CONFIG.undo.everyFrames === 0) undoEarned = grantUndo();
+    if (ft % CONFIG.undo.everyFrames === 0 && !early()) undoEarned = grantUndo();
   }
 
   // golden bubble: claimed if a cleared line ran through it, otherwise one move closer to getting away
@@ -5008,7 +5054,7 @@ function move(slot, gx, gy, repo = null) {
         giveStar(); tally('golds');
         golden = { kind: 'won', i: state.golden.i, slot: -1 }; state.golden = null;
       } else if (!state.grid[state.golden.i] || --state.golden.left <= 0) { golden = { kind: 'lost', i: state.golden.i }; state.golden = null; state.goldenDone = false; if (CONFIG.frames.enabled) state.frameLines = Math.max(0, frameTarget() - 2); }   // it comes back after two more lines
-    } else if (((!state.goldenDone && state.goldenAt && state.frameMoves >= state.goldenAt) || state.goldenDue) && state.bonusFrame !== (state.boardClears | 0) && !G.noSkins.includes(skin().name) && helpRoom() && needHelp()) {   // (2 Dec) and only when they're getting stuck   // (28 Nov) never in a frame that's already had a bonus
+    } else if (!early() && ((!state.goldenDone && state.goldenAt && state.frameMoves >= state.goldenAt) || state.goldenDue) && state.bonusFrame !== (state.boardClears | 0) && !G.noSkins.includes(skin().name) && helpRoom() && needHelp()) {   // (2 Dec) and only when they're getting stuck   // (28 Nov) never in a frame that's already had a bonus
       const i = pickGolden();
       if (i >= 0) { state.golden = { i, left: G.moves }; state.goldenDone = true; state.goldenDue = false; golden = { kind: 'new', i }; state.goldenHelpOwed = !giveGoldenHelper(); helpUsed(); const fr = state.boardClears | 0; state.goldenFrames = (state.goldenFrames || []).filter(x => x !== fr).concat(fr); }
     }
@@ -5025,7 +5071,7 @@ function move(slot, gx, gy, repo = null) {
   // fill the mystery meter (at most one mystery piece per move; extra lines carry over, capped); when it's full, a mystery piece drops into the tray
   let mysteryGranted = false, grantSlot = -1;
   const MY = CONFIG.mystery;
-  if (MY.enabled && lines > 0 && !piece.mystery) {
+  if (MY.enabled && lines > 0 && !piece.mystery && !early()) {
     state.mysteryLines += lines;
     // a random roll for each line cleared, once enough lines have gone by; guaranteed at maxLines
     let earned = false;
@@ -9230,51 +9276,35 @@ const hintText = (varied) => {
   return varied && Math.random() < 0.5 ? 'One little squish?' : 'Squish me!';
 };
 const SquishMe = (() => {
-  const LINES = ['Squish me!', 'Psst. Squish me.', 'Hello? Anyone?', 'I’m bored. Poke me.', 'Tickle me', 'I won’t bite'];
-  const IDLE_MS = 14000;
-  let lastTouch = performance.now(), shownThisLull = false, lastLine = '';
-  const touch = () => { lastTouch = performance.now(); shownThisLull = false; };
-  window.addEventListener('pointerdown', touch, { passive: true });
-  setInterval(() => {
-    if (shownThisLull || document.hidden || typeof state === 'undefined' || state.over) return;
-    if (performance.now() - lastTouch < IDLE_MS || (typeof FX !== 'undefined' && FX.waterfall)) return;
-    const cells = []; state.grid.forEach((v, i) => { if (v) cells.push(i); });
-    const ov = document.querySelector('.overlay.show, .overlay.open');
-    if (!cells.length || ov) return;
-    // prefer a bubble not on the top row, so the speech bubble stays on the board
-    const pool = cells.filter(i => Math.floor(i / N) > 0); const i = (pool.length ? pool : cells)[Math.floor(Math.random() * (pool.length || cells.length))];
-    const [x, y] = cellCentre(i % N, Math.floor(i / N));
-    const el = document.getElementById('squishMe'); if (!el) return;
-    let t; do { t = LINES[Math.floor(Math.random() * LINES.length)]; } while (t === lastLine && LINES.length > 1); lastLine = t;
-    hintShow(el, x, y, hintKind(), skin().bounce || skin().singer || skin().drum || skin().rasp || skin().guitar ? hintText(true) : t);
-    shownThisLull = true;
-  }, 1000);
-  // (28 Nov, v2) "Squish me!" for a look the player hasn't squished yet: never before the first row in a frame is done,
-  // then once more later in that frame (3 rows on) if they still haven't squished. Once they squish a piece in that look, never again.
+  // (4 Dec, Mark) far fewer "Squish me"s. A new player was asking "Squish me? What for?". So:
+  //  - ordinary watery looks: a couple of nudges ever, never in the first frame, and none once you've squished twice
+  //  - a look with its own funny thing (basketballs spin, donuts chomp, jam squirts, faces fountain...): one gentle nudge the first time you meet it in a game, until you've tried it once
+  //  - no more "I'm bored, poke me" when you go quiet
+  const touch = () => {};
+  const special = sk => !!(sk.dry || sk.bounce || sk.chomp || sk.fountain || sk.singer || sk.fish || sk.hatch || sk.morph || sk.eye);
   const done = new Set(Store.get('squishDone', []));
-  let fr = -1, rows = 0, hints = 0, lastAt = 0;
-  function show() {
-    if (document.hidden || state.over || document.querySelector('.overlay.show, .overlay.open') || done.has(skin().name)) return;
+  let fr = -1, asked = new Set(), lastF = -99;
+  function show(text) {
+    if (document.hidden || state.over || document.querySelector('.overlay.show, .overlay.open')) return;
     const cells = []; state.grid.forEach((v, i) => { if (v) cells.push(i); }); if (!cells.length) return;
     const pool = cells.filter(i => Math.floor(i / N) > 0), i = (pool.length ? pool : cells)[Math.floor(Math.random() * (pool.length || cells.length))];
     const [x, y] = cellCentre(i % N, Math.floor(i / N)), el = document.getElementById('squishMe'); if (!el) return;
-    hintShow(el, x, y, hintKind(), hintText(done.has(skin().name) || vary));   // (1 Dec) once they've done it before, now and then a friendlier variation
-    shownThisLull = true;
+    hintShow(el, x, y, hintKind(), text);
   }
-  let lastNudge = -99, nudgeAt = 0, bbAsked = false, bbSpun = false;   // (28 Nov) now and then, on a random frame, a friendly reminder even for looks they've already squished
-  let vary = false;
-  function show2() { const nm = skin().name, had = done.has(nm); if (had) done.delete(nm); vary = had || Store.get('squishDone', []).includes(nm); show(); vary = false; if (had) done.add(nm); }
   function placed(res) {
-    const f = res.frameNo | 0; if (f !== fr) { fr = f; rows = 0; hints = 0; bbAsked = false; bbSpun = false;
-      nudgeAt = (f - lastNudge >= 4 && Math.random() < 0.25) ? 1 + Math.floor(Math.random() * 4) : 0; }   // about one frame in four, never closer than 4 frames apart, after a random 1 to 4 rows
-    if (skin().bounce) { if (!bbAsked && !bbSpun && res.lines > 0) { bbAsked = true; setTimeout(() => { if (!bbSpun) show2(); }, 1500); } return; }   // (1 Dec) basketballs: "Spin me!" after the first row of every frame, unless you've already spun one
-    if (done.has(skin().name)) {
-      if (nudgeAt && res.lines > 0) { rows += res.lines; if (rows >= nudgeAt) { nudgeAt = 0; lastNudge = f; setTimeout(show2, 1500); } }
-      return; }
-    if (!(res.lines > 0)) return; rows += res.lines;
-    if (hints === 0 || (hints === 1 && rows >= lastAt + 3)) { hints++; lastAt = rows; setTimeout(show, 1500); }   // after the row has popped
+    const f = res.frameNo | 0; if (f !== fr) { fr = f; if (f === 0) { asked = new Set(); lastF = -99; } }
+    if (!(res.lines > 0) || asked.has(f) || f < 1 || f - lastF < 3) return;   // never in the first frame, and at least 3 frames apart
+    const sk = skin(), nm = sk.name;
+    if (special(sk)) {
+      if (done.has(nm) || asked.has(nm)) return;
+      asked.add(nm); asked.add(f); lastF = f; setTimeout(() => show(hintText(false)), 1500); return;
+    }
+    // ordinary looks: not in the first frame, at most 2 nudges ever, and never once they've squished a couple of times
+    if ((Store.get('squishCount', 0) | 0) >= 2 || (Store.get('squishHints', 0) | 0) >= 2) return;
+    asked.add(f); lastF = f; Store.set('squishHints', (Store.get('squishHints', 0) | 0) + 1);
+    setTimeout(() => show('Squish me, just for fun!'), 1500);
   }
-  function squished() { bbSpun = true; const nm = skin().name; if (!done.has(nm)) { done.add(nm); Store.set('squishDone', [...done]); } hintHide(document.getElementById('squishMe')); }
+  function squished() { const nm = skin().name; Store.set('squishCount', (Store.get('squishCount', 0) | 0) + 1); if (!done.has(nm)) { done.add(nm); Store.set('squishDone', [...done]); } hintHide(document.getElementById('squishMe')); }
   window.addEventListener('pointerdown', () => hintHide(document.getElementById('squishMe')), { passive: true });
   return { touch, placed, squished };
 })();
@@ -9402,6 +9432,7 @@ function startWaterfall(res, endAt) {
 }
 // (3 Dec, Mark) the Moves gift arrives mid-game, once there are pieces worth moving: a dozen moves in, the board a third full, 3+ whole pieces
 function maybeGiftMoves() {
+  if (early()) return;
   if (!state.giftDue || state.over || state.tutorial) return;
   const filled = state.grid.filter(Boolean).length, whole = new Set(state.pid.filter(id => id > 0)).size;
   if ((state.gameMoves | 0) < 12 || filled < 22 || whole < 3) return;
@@ -9410,7 +9441,7 @@ function maybeGiftMoves() {
   setTimeout(go, 900);
 }
 function playResult(res, pointerGesture) {
-  try { state.gameMoves = (state.gameMoves | 0) + 1; maybeGiftMoves(); } catch (e) { logGlitch(e); }
+  try { state.gameMoves = (state.gameMoves | 0) + 1; if (state.lateStart == null && !early()) state.lateStart = state.gameMoves; maybeGiftMoves(); } catch (e) { logGlitch(e); }
   const now = performance.now();
   const T = CONFIG.timing;
   shownTarget += res.placePts;
@@ -9790,6 +9821,7 @@ function draw(now) {
       const [x, y] = cellCentre(gx, gy); gooDraw = { v, x, y, seed: gx * 3 + gy * 5, dim: 1 }; continue;
     }
     if (!v) continue;
+    if (FX.demoHide && FX.demoHide.has(Logic.idx(gx, gy))) continue;   // (4 Dec) a show-me demo has popped this one for a moment
     const ap = FX.appear.get(Logic.idx(gx, gy));
     if (ap !== undefined) { if (now < ap) continue; FX.appear.delete(Logic.idx(gx, gy)); }
     let [x, y] = cellCentre(gx, gy);
@@ -11331,13 +11363,14 @@ const UI = (() => {
     { const ln = $('lookName'), nm = skin().name; if (ln.textContent !== nm) ln.textContent = nm; }
     // (2 Dec) the shelf: star (this frame only) and New Look tokens
     { const sb = $('starBtn'), kb = $('skipBtn'), sh = $('shelf'), st2 = hasStar() && state.shelfStar === (state.boardClears | 0), lk = lookTokens();
-      sb.classList.toggle('none', !st2); kb.classList.toggle('none', lk < 1); const kn = lk > 1 ? String(lk) : ''; if ($('skipN').textContent !== kn) $('skipN').textContent = kn;
+      sb.classList.toggle('none', !st2); kb.classList.toggle('none', true); const kn = lk > 1 ? String(lk) : ''; if ($('skipN').textContent !== kn) $('skipN').textContent = kn;
       const mv = $('moveBtn'), mn = state.repo | 0; mv.classList.toggle('none', mn < 1 || state.over); mv.classList.toggle('active', Input.repoMode()); if ($('moveN').textContent !== String(mn)) $('moveN').textContent = String(mn);
-      sh.classList.toggle('empty', !st2 && lk < 1 && pb.classList.contains('none') && mn < 1); }
+      sh.classList.toggle('empty', early() || !st2 && pb.classList.contains('none') && mn < 1); }
     // undo button shows what it costs right now
     const ub = $('undoBtn'), uc = undoSnap ? undoCost() : 0, tokens = undoTokens();
     const can = !!undoSnap && tokens > 0 && !state.over && !(FX.waterfall && performance.now() < FX.waterfall.t0 + FX.waterfall.dur);
     if (ub.disabled === can) ub.disabled = !can;
+    if (ub.hidden !== early()) ub.hidden = early();   // (4 Dec) nothing but the board and pieces in the first 10 frames
     const ut = tokens >= 1 && undoSnap && uc ? '-' + uc.toLocaleString() : '', un = String(tokens);
     if ($('undoCost').textContent !== ut) $('undoCost').textContent = ut;
     if ($('undoN').textContent !== un) $('undoN').textContent = un;
@@ -11703,7 +11736,7 @@ const UI = (() => {
   const isIOS = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   function showNameCard(force = false, renaming = false, invite = null) {
     if (!Net.enabled()) return;
-    if (!force && (Net.player() || Store.get('nameLater', '') === dayKey())) return;
+    if (!force && (Net.player() || Store.get('nameLater', '') === dayKey() || Store.get('games', 0) < 3)) return;   // (4 Dec) not on a new player's first couple of games: just the board to start with
     nc._renaming = renaming; nc._invite = invite;
     $('ncTitle').textContent = renaming ? 'Change your name' : invite ? `${invite.name} invited you!` : 'Join the ladder!';
     $('ncLead').textContent = renaming ? 'This is the name everyone sees on the ladder.' : invite ? `Join the ladder and you and ${invite.name} will be on each other's Friends ladder.` : "See who's got the top score. Pick the name everyone will see.";
