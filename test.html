@@ -730,7 +730,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 4 Dec, 3:15pm, simple start 2</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 4 Dec, 3:30pm, show-me demos</div>
         <div id="glitchTag" style="font-size:11px;opacity:0.6;margin:-6px 0 8px;word-break:break-word;display:none"></div>
 
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
@@ -4189,10 +4189,42 @@ const Coach = (() => {
   const leftIdx = () => { const a = []; for (let i = 0; i < N * N; i++) if (state.grid[i]) a.push(i); return a; };
   const fewLeft = () => { const n = state.grid.filter(Boolean).length; return n >= 1 && n <= 4 && !(Input.partyMode && Input.partyMode()); };
   const leftCells = () => leftIdx().map(cellRect);
+  // (4 Dec, Mark) "Don't tell them, show them": the first time an extra turns up, a little animation shows what it does. No reading.
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const fly = (node, from, to, ms) => { node.style.cssText = 'position:fixed;left:0;top:0;z-index:60;pointer-events:none;width:46px;height:46px;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 4px 10px rgba(0,0,0,.6))';
+    if (!node.parentNode) document.body.appendChild(node);
+    return node.animate([{ transform: `translate(${from.x - 23}px,${from.y - 23}px) scale(1)` }, { transform: `translate(${(from.x + to.x) / 2 - 23}px,${Math.min(from.y, to.y) - 60}px) scale(1.25)` }, { transform: `translate(${to.x - 23}px,${to.y - 23}px) scale(1)` }],
+      { duration: ms, easing: 'ease-in-out', fill: 'forwards' }).finished.catch(() => {}); };
+  const iconOf = id => { const b = document.getElementById(id), n = document.createElement('div'); const sv = b && b.querySelector('svg'); if (sv) { const c = sv.cloneNode(true); c.setAttribute('width', '40'); c.setAttribute('height', '40'); n.appendChild(c); } else n.textContent = '★'; return n; };
+  const popShow = (cells) => { FX.demoHide = new Set(cells); const t0 = performance.now(); for (const i of cells) { const v = state.grid[i]; if (v) FX.goo.push({ gx: i % N, gy: Math.floor(i / N), colour: v - 1, skin: state.skin, t0 }); } try { Sound.stretch(0); } catch (_) {} };
+  const restore = () => { const now = performance.now(); if (FX.demoHide) for (const i of FX.demoHide) FX.appear.set(i, now); FX.demoHide = null; };
+  let demoBusy = false;
+  async function demoPin() {   // the Pin flies to a ball, pops it, flies home, and the ball comes back
+    const from = elRect('pinBtn'), i = pinTarget(); if (!from || i < 0) return; demoBusy = true;
+    const n = iconOf('pinBtn'), at = cellRect(i), to = { x: at.x + 8, y: at.y - 14 };
+    from.el.classList.add('coachring');
+    await fly(n, from, to, 900); popShow([i]); await sleep(900);
+    await fly(n, to, from, 700); n.remove(); await sleep(250); restore(); from.el.classList.remove('coachring'); demoBusy = false;
+  }
+  async function demoGolden() {   // a glow runs along the golden ball's row, then a star flies out of it to your shelf
+    if (!state.golden) return; demoBusy = true; const g = state.golden.i, y = Math.floor(g / N), a = cellRect(y * N), b = cellRect(y * N + N - 1);
+    const bar = document.createElement('div'); bar.style.cssText = `position:fixed;z-index:59;pointer-events:none;left:${a.x - a.w / 2}px;top:${a.y - a.h / 2}px;width:${b.x - a.x + a.w}px;height:${a.h}px;border-radius:${a.h / 2}px;background:linear-gradient(90deg,rgba(255,215,90,.0),rgba(255,215,90,.55),rgba(255,255,255,.75),rgba(255,215,90,.55),rgba(255,215,90,0));transform-origin:left center`;
+    document.body.appendChild(bar);
+    await bar.animate([{ transform: 'scaleX(0)', opacity: 1 }, { transform: 'scaleX(1)', opacity: 1 }, { transform: 'scaleX(1)', opacity: 0 }], { duration: 1300, easing: 'ease-out', fill: 'forwards' }).finished.catch(() => {}); bar.remove();
+    const st = document.createElement('div'); st.innerHTML = '<span style="font-size:38px">⭐</span>'; const gr = cellRect(g), cv = document.getElementById('cv').getBoundingClientRect();
+    await fly(st, gr, { x: cv.left + cv.width / 2, y: cv.bottom - 20 }, 900); await st.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' }).finished.catch(() => {}); st.remove(); demoBusy = false;
+  }
+  async function demoStar() {   // the Star flies onto the board, every ball pops, then it all comes back
+    const from = elRect('starBtn'); if (!from) return; demoBusy = true;
+    const n = iconOf('starBtn'), cv = document.getElementById('cv').getBoundingClientRect(), mid = cellRect(Logic.idx(3, 3)), to = { x: mid.x + mid.w / 2, y: mid.y + mid.h / 2 };
+    from.el.classList.add('coachring');
+    await fly(n, from, to, 900); popShow(leftIdx()); await sleep(1000);
+    await fly(n, to, from, 700); n.remove(); await sleep(250); restore(); from.el.classList.remove('coachring'); demoBusy = false;
+  }
   const TIPS = [   // (27 Nov) shown once each, the first time it turns up, only to players who asked for the guide
-    { id: 'golden', when: () => state.golden, at: () => cellRect(state.golden.i), point: 'down',
+    { id: 'golden', demo: demoGolden, when: () => state.golden, at: () => cellRect(state.golden.i), point: 'down',
       text: () => `✨ <b>A golden ball!</b> Fill its row or column within <b>${state.golden.left} moves</b> and you win a <b>★ Frame Bubble</b>.` },
-    { id: 'frameBubble', when: () => hasStar(), at: () => traySlot(p => p.mystery && p.frame), point: 'down',
+    { id: 'frameBubble', demo: demoStar, when: () => hasStar() && !!elRect('starBtn'), at: () => traySlot(p => p.mystery && p.frame), point: 'down',
       text: () => `🌟 <b>You won a Frame Bubble!</b> Drag it onto the board anywhere. Every ball pops and you get a <b>brand-new look</b>.` },
     { id: 'mystery', when: () => state.tray.some(p => p && p.mystery && !p.frame), at: () => traySlot(p => p.mystery && !p.frame), point: 'down',
       text: () => `❓ <b>A mystery piece.</b> Pick it up and it turns into a special shape. Then place it like any other piece.` },
@@ -4200,7 +4232,7 @@ const Coach = (() => {
       text: () => `📍 Only <b>${state.grid.filter(Boolean).length} left!</b> Tap the <b>Pin</b> down here, then tap the last balls to pop them and finish the board.` },
     { id: 'pinFinishTap', always: true, when: () => Input.pinShots() > 0 && fewLeft(), at: () => null, card: 'tray', extra: leftCells,
       text: () => `👇 Now <b>tap each ball</b> to pop it.` },
-    { id: 'pin', when: () => !early() && (Store.get('pins', 0) + Store.get('pinSpare', 0)) > 0 && !Input.pinShots() && (state.frameMoves | 0) >= 3 && state.grid.filter(Boolean).length >= 5, at: () => elRect('pinBtn'),
+    { id: 'pin', demo: demoPin, when: () => !early() && (Store.get('pins', 0) + Store.get('pinSpare', 0)) > 0 && !Input.pinShots() && (state.frameMoves | 0) >= 3 && state.grid.filter(Boolean).length >= 5, at: () => elRect('pinBtn'),
       point: 'down', text: () => `📍 <b>This is a Pin.</b> It pops any ball you choose. Use it when a ball is in your way: tap the Pin, then tap the ball.` },
     { id: 'pinTap', when: () => Input.pinShots() > 0 && !(Input.partyMode && Input.partyMode()) && state.grid.some(Boolean), at: () => cellRect(pinTarget()),
       point: 'down', text: () => `👇 Now <b>tap a ball</b> to pop it.` },
@@ -4264,7 +4296,8 @@ const Coach = (() => {
         return;
       }
       if ((now - lastHide < 1200 && !(Input.pinShots() > 0 && (!seen().includes('pinTap') || !seen().includes('pinFinishTap')))) || blocked || state.over || UI.modalOpen() || FX.waterfall || Celebrate.active() || Input.dragPiece()) return;
-      const s = seen(); const t = pool.find(q => !s.includes(q.id) && q.when()); if (t) show(t);
+      if (demoBusy) return;
+      const s = seen(); const t = pool.find(q => !s.includes(q.id) && q.when()); if (t) { if (t.demo) { Store.set('tipsSeen', s.concat(t.id)); lastHide = now; t.demo().catch(() => { demoBusy = false; restore(); }); } else show(t); }
     },
     hide,
     reset() { Store.set('tipsSeen', []); Store.set('tutNext', true); },
@@ -9786,6 +9819,7 @@ function draw(now) {
       const [x, y] = cellCentre(gx, gy); gooDraw = { v, x, y, seed: gx * 3 + gy * 5, dim: 1 }; continue;
     }
     if (!v) continue;
+    if (FX.demoHide && FX.demoHide.has(Logic.idx(gx, gy))) continue;   // (4 Dec) a show-me demo has popped this one for a moment
     const ap = FX.appear.get(Logic.idx(gx, gy));
     if (ap !== undefined) { if (now < ap) continue; FX.appear.delete(Logic.idx(gx, gy)); }
     let [x, y] = cellCentre(gx, gy);
