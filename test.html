@@ -730,7 +730,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 4 Dec, 3:10pm, simple start</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 4 Dec, 3:15pm, simple start 2</div>
         <div id="glitchTag" style="font-size:11px;opacity:0.6;margin:-6px 0 8px;word-break:break-word;display:none"></div>
 
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
@@ -1810,6 +1810,8 @@ const Store = (() => {
   const KEY = 'bubblePop.test.v1';   // test page keeps its own save, separate from the real game
   let data = {};
   try { data = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { data = {}; }
+  // (4 Dec) test page only: ?fresh=1 starts over as a brand-new player (never touches the real game's save)
+  if (/test/.test(KEY) && /[?&]fresh=1\b/.test(location.search)) { data = {}; try { localStorage.removeItem(KEY); } catch (e) {} try { history.replaceState(null, '', location.pathname); } catch (e) {} }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} };
   return { get: (k, d) => (k in data ? data[k] : d), set: (k, v) => { data[k] = v; save(); } };
 })();
@@ -4194,18 +4196,14 @@ const Coach = (() => {
       text: () => `🌟 <b>You won a Frame Bubble!</b> Drag it onto the board anywhere. Every ball pops and you get a <b>brand-new look</b>.` },
     { id: 'mystery', when: () => state.tray.some(p => p && p.mystery && !p.frame), at: () => traySlot(p => p.mystery && !p.frame), point: 'down',
       text: () => `❓ <b>A mystery piece.</b> Pick it up and it turns into a special shape. Then place it like any other piece.` },
-    { id: 'pinFinish', always: true, when: () => pinsLeft() > 0 && !Input.pinShots() && fewLeft(), at: () => elRect('pinBtn'), point: 'down', extra: leftCells,
+    { id: 'pinFinish', always: true, when: () => !early() && pinsLeft() > 0 && !Input.pinShots() && fewLeft(), at: () => elRect('pinBtn'), point: 'down', extra: leftCells,
       text: () => `📍 Only <b>${state.grid.filter(Boolean).length} left!</b> Tap the <b>Pin</b> down here, then tap the last balls to pop them and finish the board.` },
     { id: 'pinFinishTap', always: true, when: () => Input.pinShots() > 0 && fewLeft(), at: () => null, card: 'tray', extra: leftCells,
       text: () => `👇 Now <b>tap each ball</b> to pop it.` },
-    { id: 'pin', when: () => (Store.get('pins', 0) + Store.get('pinSpare', 0)) > 0 && !Input.pinShots() && (state.frameMoves | 0) >= 3 && state.grid.filter(Boolean).length >= 5, at: () => elRect('pinBtn'),
+    { id: 'pin', when: () => !early() && (Store.get('pins', 0) + Store.get('pinSpare', 0)) > 0 && !Input.pinShots() && (state.frameMoves | 0) >= 3 && state.grid.filter(Boolean).length >= 5, at: () => elRect('pinBtn'),
       point: 'down', text: () => `📍 <b>This is a Pin.</b> It pops any ball you choose. Use it when a ball is in your way: tap the Pin, then tap the ball.` },
     { id: 'pinTap', when: () => Input.pinShots() > 0 && !(Input.partyMode && Input.partyMode()) && state.grid.some(Boolean), at: () => cellRect(pinTarget()),
       point: 'down', text: () => `👇 Now <b>tap a ball</b> to pop it.` },
-    { id: 'combo', when: () => (state.combo | 0) >= 2, at: () => elRect('combo'),
-      text: () => `🔥 <b>Combo!</b> Pop lines on moves in a row and your points multiply.` },
-    { id: 'frame', when: () => (state.boardClears | 0) >= 1 && (state.frameMoves | 0) === 0, at: () => null,
-      text: () => `🏆 <b>New look!</b> Keep popping lines and the balls keep changing.` },
   ];
   function hide(markSeen = true) {
     if (!cur) return; if (markSeen) Store.set('tipsSeen', seen().concat(cur.id));
