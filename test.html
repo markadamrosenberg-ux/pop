@@ -730,7 +730,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 4 Dec, 3:30pm, show-me demos</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 4 Dec, 3:35pm, frame clear pops</div>
         <div id="glitchTag" style="font-size:11px;opacity:0.6;margin:-6px 0 8px;word-break:break-word;display:none"></div>
 
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
@@ -4993,12 +4993,13 @@ function move(slot, gx, gy, repo = null) {
   const frameDone = F.enabled && state.frameLines >= frameTarget();   // (2 Dec) checked every move, so help can arrive once they get stuck
   const frameBubble = !!(piece.mystery && piece.frame);
   // reaching the line target keeps your board: the look changes in place. Only emptying the board (or a Frame Bubble) washes it (25 Nov)
-  const softFrame = frameDone && early() && !boardEmpty && !frameBubble;   // (4 Dec) frames 1 to 10 move on by lines alone, like Block Blast; after that the golden ball takes over
-  if (frameDone && !softFrame && !early() && !boardEmpty && !frameBubble && !state.golden && state.mysteryPending !== 'frame' && !hasStar() && needHelp()) {
+  const softFrame = false;
+  const easyFrame = frameDone && early() && !boardEmpty && !frameBubble;   // (4 Dec) frames 1 to 10 finish by lines alone, with the full pop-pop-pop frame clear; after that the golden ball takes over
+  if (frameDone && !easyFrame && !early() && !boardEmpty && !frameBubble && !state.golden && state.mysteryPending !== 'frame' && !hasStar() && needHelp()) {
     if (CONFIG.golden.enabled && !CONFIG.golden.noSkins.includes(skin().name) && goldenAllowed()) state.goldenDue = true;
     else if (helpRoom()) { helpUsed(); giveStar(); }   // (29 Nov) no room for help: no free star, the frame goes on
   }
-  const waterfall = frameBubble || (W.trigger === 'boardEmpty' && boardEmpty) || (W.trigger === 'lines' && lines >= W.minLines) ||
+  const waterfall = frameBubble || easyFrame || (W.trigger === 'boardEmpty' && boardEmpty) || (W.trigger === 'lines' && lines >= W.minLines) ||
     (W.trigger === 'either' && (boardEmpty || lines >= W.minLines));
   const filledNow = state.grid.reduce((a, v) => a + (v ? 1 : 0), 0);
   const bonus = waterfall ? Math.round(((S.boardClearBonus + S.boardClearPerFrame * (state.boardClears + 1)) + (boardEmpty && F.enabled ? F.perfectBonus : 0) + (frameBubble ? filledNow * S.poppedBubblePoints : 0)) * diffMult()) : 0;
@@ -5030,14 +5031,14 @@ function move(slot, gx, gy, repo = null) {
   // a frame clear can't be undone (its rewards are already banked)
   if (waterfall) undoSnap = null;
   let undoEarned = false, bonusEarned = false, pinEarned = false;
-  if (waterfall && (Store.get('framesTotal', 0) + 1) % CONFIG.pin.everyFrames === 0) pinEarned = grantPin();
-  if (waterfall && state.boardClears % CONFIG.bonusPiece.everyFrames === 0) {
+  if (waterfall && !early() && (Store.get('framesTotal', 0) + 1) % CONFIG.pin.everyFrames === 0) pinEarned = grantPin();
+  if (waterfall && !early() && state.boardClears % CONFIG.bonusPiece.everyFrames === 0) {
     const n = Store.get('bonusPieces', 0);
     if (n < CONFIG.bonusPiece.maxBanked) { Store.set('bonusPieces', n + 1); bonusEarned = true; }
   }
   if (waterfall) {
     const ft = Store.get('framesTotal', 0) + 1; Store.set('framesTotal', ft);
-    if (ft % CONFIG.undo.everyFrames === 0) undoEarned = grantUndo();
+    if (ft % CONFIG.undo.everyFrames === 0 && !early()) undoEarned = grantUndo();
   }
 
   // golden bubble: claimed if a cleared line ran through it, otherwise one move closer to getting away
