@@ -81,6 +81,8 @@ begin
     'countsLast', (select coalesce(jsonb_object_agg(key, total), '{}'::jsonb) from (select e.key, sum((e.value #>> '{}')::integer) as total from d, jsonb_each(d.counts) e where d.day >= prev and d.day < wk group by e.key) x),
     'allPlayers', (select count(*) from public.players where not hidden),
     'allGames', (select coalesce(sum(games), 0) from public.players where not hidden),
+    -- every player, from before daily tracking began: total games, when they joined, when they last finished a game
+    'players', (select coalesce(json_agg(json_build_object('name', name, 'games', games, 'joined', created_at, 'last', last_submit) order by last_submit desc nulls last), '[]'::json) from public.players where not hidden),
     'me', case when me.id is null then null else (select json_build_object('g_this', coalesce(g_this, 0), 's_this', coalesce(s_this, 0), 'g_last', coalesce(g_last, 0), 's_last', coalesce(s_last, 0)) from (select 1) x left join per on per.player_id = me.id) end,
     'admin', coalesce(me.is_admin, false),
     'rows', case when me.id is null then '[]'::json else coalesce((

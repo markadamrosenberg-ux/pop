@@ -730,7 +730,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 4 Dec, 7:20am, stats for Mark only</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 4 Dec, 2:40pm, all-time player list</div>
         <div id="glitchTag" style="font-size:11px;opacity:0.6;margin:-6px 0 8px;word-break:break-word;display:none"></div>
 
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
@@ -743,7 +743,6 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
         <details class="howto"><summary>How to play</summary>Drag pieces onto the grid. Fill a row or column to pop it. Pop enough lines and a golden ball appears: pop a line through it to win the ★ Frame Bubble, then drop that anywhere to clear the frame and unlock a new look. Emptying the whole board yourself clears the frame too, with a bonus. Your score multiplies when you clear lines on back-to-back moves. A glowing ? piece is a mystery piece: pick it up to reveal a special shape. When you earn a Pin it appears at the top left: tap it, then tap up to 3 bubbles to pop them.</details>
         <button class="btn" id="closeSettings">Done</button>
         <div class="setbtns"><button class="btn ghost" id="restart2">New game</button><button class="btn ghost" id="setInvite">Invite friends</button><button class="btn ghost" id="setStats" hidden>Stats</button></div>
-        <div class="ver" id="buildVer">Version 24 Nov 23:29</div>
       </div>
     </div>
   </div>
@@ -4446,6 +4445,11 @@ function openStats() {
       for (const r of R) h += `<div class="strow${r.you ? ' me' : ''}"><span>${esc(r.name)}</span><span>${fmtN(r.g_this)}</span><span>${hrs(r.s_this)}</span><span>${delta(r.s_this, r.s_last)}</span></div>`;
       h += '</div>'; }
     else if (!Net.player()) h += '<div class="stline quiet">Pick a player name to see your own week and your friends.</div>';
+    const PL = S.players || [];
+    if (PL.length) { const now = Date.now(), ago = t => { if (!t) return 'never'; const day = x => { const q = new Date(x); return Date.UTC(q.getFullYear(), q.getMonth(), q.getDate()); }, d = Math.round((day(now) - day(Date.parse(t))) / 864e5); return d < 1 ? 'today' : d === 1 ? 'yesterday' : d + 'd ago'; };
+      h += `<div class="sthead">Every player, all time</div><div class="stline quiet">Games a week since they joined, and when they last finished a game</div><div class="sttable"><div class="strow sth"><span>Name</span><span>Games</span><span>A week</span><span>Last game</span></div>`;
+      for (const r of PL) { const wks = Math.max(1, (now - Date.parse(r.joined)) / 6048e5); h += `<div class="strow"><span>${esc(r.name)}</span><span>${fmtN(r.games)}</span><span>${(r.games / wks).toFixed(r.games / wks < 10 ? 1 : 0)}</span><span>${ago(r.last)}</span></div>`; }
+      h += '</div>'; }
     B.innerHTML = h;
   }).catch(e => { B.innerHTML = /PGRST202|Could not find|pop_stats/i.test(e.message || '') ? '<div class="stline">Stats switch on once the database has been updated (pop-stats.sql).</div>' : '<div class="stline">Couldn\'t load the stats. Check you\'re online and try again.</div>'; });
 }
