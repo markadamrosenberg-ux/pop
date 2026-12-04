@@ -730,7 +730,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 4 Dec, 3:35pm, frame clear pops</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 4 Dec, 3:40pm, look only changes at frame end</div>
         <div id="glitchTag" style="font-size:11px;opacity:0.6;margin:-6px 0 8px;word-break:break-word;display:none"></div>
 
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
@@ -4534,7 +4534,8 @@ function giftMovesOld() {   // (3 Dec) replaced: too much to read
 function giveStar() { state.shelfStar = state.boardClears | 0; setTimeout(starTipShow, 700); setTimeout(() => { if (state.shelfStar === (state.boardClears | 0) && !state.over) starTipShow(); }, 25000); if (typeof UI !== 'undefined') setTimeout(() => { UI.update(true); const b = document.getElementById('starBtn'); if (b) { b.classList.remove('flash'); void b.offsetWidth; b.classList.add('flash'); } }, 0); }
 const LOOK_MAX = 3;
 function lookTokens() { return Math.min(LOOK_MAX, Store.get('lookChanges', 0) | 0); }
-function earnLook() { if (lookTokens() < LOOK_MAX) { Store.set('lookChanges', lookTokens() + 1); setTimeout(() => { try { UI.toast('You earned a New Look! Tap it on the shelf any time'); UI.update(true); } catch (_) {} }, 2600); } }
+function earnLook() { return;   // (4 Dec, Mark) the look only ever changes when a frame is finished: no more New Look tokens
+  if (lookTokens() < LOOK_MAX) { Store.set('lookChanges', lookTokens() + 1); setTimeout(() => { try { UI.toast('You earned a New Look! Tap it on the shelf any time'); UI.update(true); } catch (_) {} }, 2600); } }
 // (4 Dec, Mark) the first 10 frames are plain Block Blast: frames move on after a few lines, no golden balls, pins, stars, mystery pieces, free moves or Keep going.
 // The extras arrive one at a time after that, as the game gets harder.
 function early() { return (state.boardClears | 0) < 10; }
@@ -11362,9 +11363,9 @@ const UI = (() => {
     { const ln = $('lookName'), nm = skin().name; if (ln.textContent !== nm) ln.textContent = nm; }
     // (2 Dec) the shelf: star (this frame only) and New Look tokens
     { const sb = $('starBtn'), kb = $('skipBtn'), sh = $('shelf'), st2 = hasStar() && state.shelfStar === (state.boardClears | 0), lk = lookTokens();
-      sb.classList.toggle('none', !st2); kb.classList.toggle('none', lk < 1); const kn = lk > 1 ? String(lk) : ''; if ($('skipN').textContent !== kn) $('skipN').textContent = kn;
+      sb.classList.toggle('none', !st2); kb.classList.toggle('none', true); const kn = lk > 1 ? String(lk) : ''; if ($('skipN').textContent !== kn) $('skipN').textContent = kn;
       const mv = $('moveBtn'), mn = state.repo | 0; mv.classList.toggle('none', mn < 1 || state.over); mv.classList.toggle('active', Input.repoMode()); if ($('moveN').textContent !== String(mn)) $('moveN').textContent = String(mn);
-      sh.classList.toggle('empty', early() || !st2 && lk < 1 && pb.classList.contains('none') && mn < 1); }
+      sh.classList.toggle('empty', early() || !st2 && pb.classList.contains('none') && mn < 1); }
     // undo button shows what it costs right now
     const ub = $('undoBtn'), uc = undoSnap ? undoCost() : 0, tokens = undoTokens();
     const can = !!undoSnap && tokens > 0 && !state.over && !(FX.waterfall && performance.now() < FX.waterfall.t0 + FX.waterfall.dur);
