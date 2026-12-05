@@ -730,7 +730,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 6 Dec, 7:05am, clearer Star pointer</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 6 Dec, 7:10am, Pin pointer (first time only)</div>
         <div id="glitchTag" style="font-size:11px;opacity:0.6;margin:-6px 0 8px;word-break:break-word;display:none"></div>
 
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
@@ -4204,7 +4204,7 @@ const Coach = (() => {
     const n = iconOf('pinBtn'), at = cellRect(i), to = { x: at.x + 8, y: at.y - 14 };
     from.el.classList.add('coachring');
     await fly(n, from, to, 900); popShow([i]); await sleep(900);
-    await fly(n, to, from, 700); n.remove(); await sleep(250); restore(); from.el.classList.remove('coachring'); demoBusy = false;
+    await fly(n, to, from, 700); n.remove(); await sleep(250); restore(); from.el.classList.remove('coachring'); demoBusy = false; pinTipShow();
   }
   async function demoGolden() {   // a glow runs along the golden ball's row, then a star flies out of it to your shelf
     if (!state.golden) return; demoBusy = true; const g = state.golden.i, y = Math.floor(g / N), a = cellRect(y * N), b = cellRect(y * N + N - 1);
@@ -4499,11 +4499,21 @@ function shelfTip(id, text) {   // a yellow label with a glove pointing down at 
   const b = document.getElementById(id); if (!b || b.classList.contains('none')) return;
   let t = document.getElementById('starTip'); if (!t) { t = document.createElement('div'); t.id = 'starTip'; t.innerHTML = '<div class="tt"></div><div class="gv">' + GLOVE + '</div>'; document.body.appendChild(t); }
   t.querySelector('.tt').textContent = text;
-  const r = b.getBoundingClientRect(); t.style.left = (r.left + r.width / 2) + 'px'; t.style.top = (r.top - 12) + 'px';
-  t.classList.remove('on'); void t.offsetWidth; t.classList.add('on'); clearTimeout(starTipHide._t); starTipHide._t = setTimeout(starTipHide, 5000);
+  const r = b.getBoundingClientRect(), cx = r.left + r.width / 2, lx = Math.max(140, Math.min(innerWidth - 140, cx));
+  t.style.left = lx + 'px'; t.style.top = (r.top - 4) + 'px'; t.querySelector('.gv').style.marginLeft = 2 * (cx - lx) + 'px';   // the finger stays over the button
+  t.classList.remove('on'); void t.offsetWidth; t.classList.add('on'); clearTimeout(starTipHide._t); starTipHide._t = setTimeout(starTipHide, 6000);
+}
+// (6 Dec, Mark) same as the Star: when a Pin arrives, the finger points down at it with plain words
+function pinTipShow(tries = 0) {
+  if (early() || state.over) return;
+  if ((FX.waterfall || Celebrate.active() || UI.modalOpen() || document.querySelector('.overlay.show')) && tries < 20) return setTimeout(() => pinTipShow(tries + 1), 700);
+  const b = document.getElementById('pinBtn'); if (!b || b.classList.contains('none')) return;
+  if (Store.get('pinTold', false)) return;   // (6 Dec, Mark) only the first time
+  Store.set('pinTold', true);
+  shelfTip('pinBtn', "You've got a Pin! Tap it, then tap any ball to pop it");
 }
 function starTipShow() {   // (2 Dec) a glove pointing at the star: 'Use this to clear the frame'
-  const b = document.getElementById('starBtn'); if (!b || b.classList.contains('none')) return;
+  const b = document.getElementById('starBtn'); if (!b || b.classList.contains('none') || Store.get('starTold', false)) return;   // (6 Dec, Mark) only the first time
   let t = document.getElementById('starTip'); if (!t) { t = document.createElement('div'); t.id = 'starTip'; t.innerHTML = '<div class="tt"></div><div class="gv">' + GLOVE + '</div>'; document.body.appendChild(t); }
   // (6 Dec, Mark) plain words, and the finger points DOWN at the Star
   const first = !Store.get('starTold', false); Store.set('starTold', true);
@@ -4728,7 +4738,7 @@ const hasPin = () => pinPops() > 0;
 function grantPin(triple = false) {
   const P = CONFIG.pin;
   if (triple) { const n = Store.get('triplePins', 0); if (n >= P.maxTriples) return false; Store.set('triplePins', n + 1); return true; }
-  const n = Store.get('pins', 0); if (n >= P.maxPins) return false; Store.set('pins', n + 1); return true;
+  const n = Store.get('pins', 0); if (n >= P.maxPins) return false; Store.set('pins', n + 1); setTimeout(() => pinTipShow(), 1200); return true;
 }
 
 // Pop one bubble with a Pin. Not undoable. Returns true if it popped.
