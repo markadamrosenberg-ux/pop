@@ -730,7 +730,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 5 Dec, 9:40am, ladder reminder every 3 games</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 6 Dec, 1:00am, frames end when you clear the board</div>
         <div id="glitchTag" style="font-size:11px;opacity:0.6;margin:-6px 0 8px;word-break:break-word;display:none"></div>
 
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
@@ -4995,7 +4995,7 @@ function move(slot, gx, gy, repo = null) {
   const frameBubble = !!(piece.mystery && piece.frame);
   // reaching the line target keeps your board: the look changes in place. Only emptying the board (or a Frame Bubble) washes it (25 Nov)
   const softFrame = false;
-  const easyFrame = frameDone && lines > 0 && early() && !boardEmpty && !frameBubble;   /* (5 Dec) only on the move where you pop the line that fills the frame, never out of the blue */   // (4 Dec) frames 1 to 10 finish by lines alone, with the full pop-pop-pop frame clear; after that the golden ball takes over
+  const easyFrame = false;   /* (6 Dec, Mark) no more popping the leftovers for you: a frame ends when you clear the board */   /* (5 Dec) only on the move where you pop the line that fills the frame, never out of the blue */   // (4 Dec) frames 1 to 10 finish by lines alone, with the full pop-pop-pop frame clear; after that the golden ball takes over
   if (frameDone && !easyFrame && !early() && !boardEmpty && !frameBubble && !state.golden && state.mysteryPending !== 'frame' && !hasStar() && needHelp()) {
     if (CONFIG.golden.enabled && !CONFIG.golden.noSkins.includes(skin().name) && goldenAllowed()) state.goldenDue = true;
     else if (helpRoom()) { helpUsed(); giveStar(); }   // (29 Nov) no room for help: no free star, the frame goes on
