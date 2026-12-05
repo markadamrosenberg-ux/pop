@@ -105,8 +105,8 @@ header,.meter{width:100%;max-width:600px;margin-left:auto;margin-right:auto}
 #moveBtn.active{background:#2fd88a;box-shadow:0 0 18px rgba(47,216,138,.75)}
 #starTip{position:fixed;z-index:55;pointer-events:none;opacity:0;transform:translate(-50%,-100%);transition:opacity .25s;display:flex;flex-direction:column;align-items:center}
 #starTip.on{opacity:1}
-#starTip .tt{font-family:Fredoka,system-ui,sans-serif;font-weight:700;font-size:15px;color:#2a0e2e;background:#ffd23f;padding:7px 12px;border-radius:14px;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.4);text-transform:uppercase;letter-spacing:.3px}
-#starTip .gv{transform:rotate(180deg);margin:2px 0 -4px;animation:tipPoke .8s ease-in-out infinite}
+#starTip .tt{font-family:Fredoka,system-ui,sans-serif;font-weight:700;font-size:15px;color:#2a0e2e;background:#ffd23f;padding:7px 12px;border-radius:14px;width:max-content;max-width:260px;text-align:center;line-height:1.25;box-shadow:0 4px 12px rgba(0,0,0,.4);text-transform:uppercase;letter-spacing:.3px}
+#starTip .gv{margin:2px 0 -4px;animation:tipPoke .8s ease-in-out infinite}
 @keyframes tipPoke{0%,100%{translate:0 0}50%{translate:0 7px}}
 #shelf .iconbtn{width:52px;height:52px;position:relative}
 .shelfbtn svg{width:34px;height:34px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
@@ -730,7 +730,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 6 Dec, 1:00am, frames end when you clear the board</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 6 Dec, 7:05am, clearer Star pointer</div>
         <div id="glitchTag" style="font-size:11px;opacity:0.6;margin:-6px 0 8px;word-break:break-word;display:none"></div>
 
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
@@ -4504,8 +4504,12 @@ function shelfTip(id, text) {   // a yellow label with a glove pointing down at 
 }
 function starTipShow() {   // (2 Dec) a glove pointing at the star: 'Use this to clear the frame'
   const b = document.getElementById('starBtn'); if (!b || b.classList.contains('none')) return;
-  let t = document.getElementById('starTip'); if (!t) { t = document.createElement('div'); t.id = 'starTip'; t.innerHTML = '<div class="tt">Use this to clear the frame</div><div class="gv">' + GLOVE + '</div>'; document.body.appendChild(t); }
-  const r = b.getBoundingClientRect(); t.style.left = (r.left + r.width / 2) + 'px'; t.style.top = r.top + 'px';
+  let t = document.getElementById('starTip'); if (!t) { t = document.createElement('div'); t.id = 'starTip'; t.innerHTML = '<div class="tt"></div><div class="gv">' + GLOVE + '</div>'; document.body.appendChild(t); }
+  // (6 Dec, Mark) plain words, and the finger points DOWN at the Star
+  const first = !Store.get('starTold', false); Store.set('starTold', true);
+  t.querySelector('.tt').textContent = first ? "You've got a Star! Drag it onto the board to clear the frame" : 'Drag the Star onto the board';
+  const r = b.getBoundingClientRect(); t.style.left = Math.max(140, Math.min(innerWidth - 140, r.left + r.width / 2)) + 'px'; t.style.top = (r.top - 4) + 'px';
+  t.querySelector('.gv').style.marginLeft = 2 * ((r.left + r.width / 2) - Math.max(140, Math.min(innerWidth - 140, r.left + r.width / 2))) + 'px';   // the finger stays over the Star
   t.classList.remove('on'); void t.offsetWidth; t.classList.add('on'); clearTimeout(starTipHide._t); starTipHide._t = setTimeout(starTipHide, 6000);
 }
 // (3 Dec) when the Moves arrive: every piece on the board shuffles a couple of millimetres (up, down or sideways, then back) and one says so
