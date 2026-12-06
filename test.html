@@ -786,7 +786,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 7 Dec, 10:00am, Mark's trees</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 7 Dec, 10:05am, Trees on black</div>
         <div id="glitchTag" style="font-size:11px;opacity:0.6;margin:-6px 0 8px;word-break:break-word;display:none"></div>
 
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
@@ -3939,9 +3939,9 @@ const NEW_SKINS = [
       if (o > 0.02 && (kind === 'thunder' || kind === 'bolt' || kind === 'rain')) drawCloud(ctx, s * 0.5, c, o * (kind === 'rain' ? 0.35 : 0.6), kind === 'thunder' ? o : 0); },   // storm clouds darken while pressed
   },
   { name: 'Trees', tree: true, dry: true, squish: 0.35, fixedColours: true, colours: ['#5cc35a', '#46a84a', '#7cd35f', '#3f9a4f'],   // (7 Dec, Mark) cute trees: some with apples, some with a bird, some with a cat peeping out
-    theme: { bgEdge: '#123d22', glow: ['#8fd47a', '#4f9f45', '#1f5a2a'], glowAlpha: 1, blobs: [], pool: 0,
-      cellTop: 'rgba(255,255,255,0.10)', cellBot: 'rgba(255,255,255,0.16)', cellStroke: 'rgba(255,255,255,0.28)',
-      boardFill: 'rgba(150,205,240,0.92)', border: '#ffffff', ink: 'rgba(255,255,255,0.85)', ballShadow: 0 },
+    theme: { bgEdge: '#000000', glow: ['#2e5a2a', '#173317', '#070d07'], glowAlpha: 0.6, blobs: [], pool: 0,   // (7 Dec, Mark) black background
+      cellTop: 'rgba(255,255,255,0.04)', cellBot: 'rgba(255,255,255,0.07)', cellStroke: 'rgba(255,255,255,0.12)',
+      boardFill: 'rgba(8,10,12,0.96)', border: '#4f9f45', ink: 'rgba(255,255,255,0.85)', ballShadow: 0 },
     draw(ctx, s, c, i) { drawTree(ctx, s * 0.5, c, i); },
   },
   { name: 'Guitars', guitar: true, quietClear: true, dry: true, squish: 0.4, fixedColours: true, colours: ['#c9784a', '#e3b778', '#a85a32', '#d89a5a', '#b86a3e'],   // (30 Nov)
