@@ -736,7 +736,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 6 Dec, 9:35pm, ladder card first</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 6 Dec, 9:40pm, ladder card for anyone not on it</div>
         <div id="glitchTag" style="font-size:11px;opacity:0.6;margin:-6px 0 8px;word-break:break-word;display:none"></div>
 
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
@@ -12382,7 +12382,8 @@ const TapStart = (() => {
 (() => { const m = location.search.match(/[?&]f=([^&]+)/); if (m) { Store.set('pendingInvite', Net.cleanCode(decodeURIComponent(m[1]))); try { history.replaceState(null, '', location.pathname + location.search.replace(/[?&]f=[^&]+/, '').replace(/^&/, '?') + location.hash); } catch (_) {} } })();
 TapStart.show(async () => { if (Celebrate.active() || UI.modalOpen()) return;
   // (6 Dec, Mark) a brand-new player: joining the ladder is the very first thing, then the how-to-play question
-  if (!Net.player() && Net.enabled() && Store.get('games', 0) <= 1 && !Store.get('nameAskedFirst', false)) {
+  // (6 Dec, Mark) ...and anyone already playing who hasn't joined gets it straight away on their next open; after that, every 3 games
+  if (!Net.player() && Net.enabled() && !Store.get('nameAskedFirst', false)) {
     Store.set('nameAskedFirst', true); UI.setNameAfter(() => Guide.maybe(() => {}));
     if (await UI.handleInvite()) return;
     if (UI.showNameCard(true)) return;
