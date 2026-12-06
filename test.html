@@ -736,7 +736,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 6 Dec, 9:40pm, ladder card for anyone not on it</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 6 Dec, 10:05pm, one simple ladder</div>
         <div id="glitchTag" style="font-size:11px;opacity:0.6;margin:-6px 0 8px;word-break:break-word;display:none"></div>
 
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
@@ -11321,8 +11321,8 @@ const UI = (() => {
   let lastShown = -1, toastTimer = 0, armTimer = 0;
   document.title = CONFIG.title; $('titleText').textContent = CONFIG.title;
 
-  function bestText(v) { const bw = Net.player() && Net.board() && Net.board().week;
-    return (bw ? Math.max(weekBest(), bw.starts === sydWeek() ? bw.me.best | 0 : 0, v) : Math.max(bestAtStart, Store.get('best', 0), v)).toLocaleString(); }
+  function bestText(v) { const bd = Net.player() && Net.board();   // (6 Dec, Mark) one ladder: the pill shows your all-time best, same as the ladder
+    return Math.max(bestAtStart, Store.get('best', 0), bd && bd.me ? bd.me.best | 0 : 0, v).toLocaleString(); }
   function update(force) {
     const v = Math.round(shownScore);
     if (v !== lastShown || force) {
@@ -11377,7 +11377,7 @@ const UI = (() => {
     rb.classList.toggle('active', Input.repoMode());
     rb.classList.toggle('pulse', state.rescue && state.repo > 0 && !Input.repoMode());
     // your place on the ladder, next to your best
-    const bd = Net.player() ? Net.board() : null, wk = bd && bd.week && bd.week.starts === sydWeek() ? bd.week : null, rkt = wk ? (wk.me.rank ? ' · #' + wk.me.rank : '') : bd && bd.me && bd.me.rank ? ' · #' + bd.me.rank : '';
+    const bd = Net.player() ? Net.board() : null, rkt = bd && bd.me && bd.me.rank ? ' · #' + bd.me.rank : '';
     const btx = bestText(Math.round(shownScore)); if (bestEl.textContent !== btx) bestEl.textContent = btx;   // (1 Dec) the pill shows this week's best once the weekly ladder is on
     if ($('bestRank').textContent !== rkt) $('bestRank').textContent = rkt;
     // Pin: how many pops you've got saved
@@ -11593,7 +11593,7 @@ const UI = (() => {
   // Your Pop: tap your best score
   const mp = $('mypop');
   function openMyPop() {
-    const best = Store.get('best', 0), b = $('mpBest'); b.textContent = best.toLocaleString(); b.dataset.v = b.textContent;
+    const b = $('mpBest'); b.textContent = bestText(0); b.dataset.v = b.textContent;   // (6 Dec) the same number as the pill and your ladder row
     const si = streakInfo(), S = CONFIG.streak, n = si.count || 0;
     $('mpStreak').textContent = n + (si.best > n ? `  (best ${si.best})` : '');
     const toTriple = S.tripleEvery - (n % S.tripleEvery), toPin = S.pinEvery - (n % S.pinEvery);
@@ -11620,14 +11620,13 @@ const UI = (() => {
     }
     const hasFriends = !!(fb && fb.friends > 0);
     // one button: sends your personal invite link; they tap it and tap "Add Mark R". The code is only a fallback.
-    const tail = () => '<button class="btn invitebtn" id="mpAddFriend">Add a friend</button>'
-        + `<div class="ladlinks"><a id="mpRename">Change name</a><a id="mpEnterCode">Got a friend code?</a></div>`
+    const tail = () => `<div class="ladlinks"><a id="mpRename">Change name</a></div>`
         + `<div class="ladlinks"><a id="mpMove">Playing on another phone? Copy your player code</a></div>`
         + (before ? `<div class="ladlinks"><span></span><span>Before the ladder: ${before.toLocaleString()}</span></div>` : '');
-    const tab = ladTab || (hasFriends ? 'friends' : 'world');
-    let html = `<div class="ladtabs"><button data-t="friends" class="${tab === 'friends' ? 'on' : ''}">Friends</button><button data-t="world" class="${tab === 'world' ? 'on' : ''}">World</button></div>`;
+    const tab = 'world';   // (6 Dec, Mark) one ladder for now: everyone, all time
+    let html = ''; void `<div class="ladtabs"><button data-t="friends" class="${tab === 'friends' ? 'on' : ''}">Friends</button><button data-t="world" class="${tab === 'world' ? 'on' : ''}">World</button></div>`;
     // (1 Dec) WEEKLY LADDER: This week / All time
-    const wkOn = !!(b && b.week), per = wkOn ? ladPer : 'all', W = wkOn ? b.week : null;
+    const wkOn = false, per = 'all', W = null;
     const endsIn = () => { if (!W || !W.ends) return ''; const ms = new Date(W.ends) - Date.now(); if (!(ms > 0)) return 'new week starting'; const d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4);
       return 'resets Monday, ' + (d > 0 ? `${d}d ${h}h` : h > 0 ? `${h}h ${m}m` : `${m}m`); };
     if (wkOn) html += `<div class="ladper"><button data-p="week" class="${per === 'week' ? 'on' : ''}">This week</button><button data-p="all" class="${per === 'all' ? 'on' : ''}">All time</button></div>`;
@@ -11651,12 +11650,11 @@ const UI = (() => {
         const B = per === 'week' ? { ...W, me: { ...b.me, ...W.me } } : b;
         html += per === 'week' ? `<div class="ladhead"><b>This week</b><span class="ladend">${W.total} ${W.total === 1 ? 'player' : 'players'} · ${endsIn()}</span></div>` : `<div class="ladhead"><b>World ladder</b><span>${b.total} ${b.total === 1 ? 'player' : 'players'}</span></div>`;
         const fr = new Set(((fb && fb.rows) || []).map(r => r.name));
-        const wrow = r => { const can = r.id && !r.me && !fr.has(r.name); return `<div class="ladrow${r.me ? ' me' : ''}${r.rank <= 3 ? ' top' + r.rank : ''}${can ? ' can' : ''}"${can ? ` data-id="${esc(r.id)}" data-n="${esc(r.name)}"` : ''}><span class="r">${r.rank}</span><span>${esc(r.name)}${r.me ? ' (you)' : ''}${can ? '<span class="add">＋</span>' : ''}</span><span class="v">${r.best.toLocaleString()}</span></div>`; };
+        const wrow = r => { const can = false; return `<div class="ladrow${r.me ? ' me' : ''}${r.rank <= 3 ? ' top' + r.rank : ''}${can ? ' can' : ''}"${can ? ` data-id="${esc(r.id)}" data-n="${esc(r.name)}"` : ''}><span class="r">${r.rank}</span><span>${esc(r.name)}${r.me ? ' (you)' : ''}${can ? '<span class="add">＋</span>' : ''}</span><span class="v">${r.best.toLocaleString()}</span></div>`; };
         html += '<div class="ladscroll" id="ladScroll">' + B.top.map(wrow).join('');
         const shownMe = B.top.some(r => r.me);
         if (!shownMe && B.me.rank) { html += '<div class="ladgap">• • •</div>' + B.near.map(wrow).join(''); }
         html += '</div>';
-        if (B.top.some(r => r.id)) html += '<div class="ladhead"><span>Tap ＋ on a name to add them to your Friends ladder</span></div>';
         if (!B.me.rank) html += `<div class="ladrow me"><span class="r">–</span><span>${esc(b.me.name)} (you)</span><span class="v">${per === 'week' ? 'play this week' : 'play a game'}</span></div>`;
       }
       html += tail();
@@ -11668,8 +11666,6 @@ const UI = (() => {
     }
     $('mpRename').onclick = () => { mp.classList.remove('show'); showNameCard(true, true); };
     $('mpMove').onclick = () => copyText(Net.playerKey(), 'Player code copied. On the other phone or icon: tap your best score, then “Already on the ladder? Use your player code”, and paste.');
-    $('mpAddFriend').onclick = () => sendFriendLink();
-    $('mpEnterCode').onclick = () => { mp.classList.remove('show'); openFriendCard({ mode: 'enter' }); };
     el.querySelectorAll('.ladtabs button').forEach(bt => bt.onclick = () => { ladTab = bt.dataset.t; Sound.pickup(); renderLadder(); });
     el.querySelectorAll('.ladper button').forEach(bt => bt.onclick = () => { ladPer = bt.dataset.p; Sound.pickup(); renderLadder(); });
   }
