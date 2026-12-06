@@ -121,7 +121,7 @@ header,.meter{width:100%;max-width:600px;margin-left:auto;margin-right:auto}
 .hcphone.s4 .icon{opacity:1;transform:scale(1)}
 .hcphone.s4 .scr span{opacity:0}
 @keyframes hcPulse{50%{transform:scale(1.25)}}
-#homeCard .hcsteps{font:600 15px/1.5 Fredoka,system-ui,sans-serif;color:#dfe3f5;text-align:left;margin:0 auto 12px;max-width:260px}
+#homeCard .hcsteps{font:600 18px/1.5 Fredoka,system-ui,sans-serif;color:#dfe3f5;text-align:left;margin:0 auto 12px;max-width:260px}
 #homeCard .hcsteps b{color:#ffd23f}
 #starTip .tt{position:relative;animation:tipBounce 1.4s ease-in-out infinite}
 #starTip .tx{position:absolute;top:-10px;right:-10px;width:28px;height:28px;border-radius:50%;background:#2a0e2e;color:#ffd23f;font:700 15px/28px system-ui,sans-serif;text-align:center;pointer-events:auto;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.5)}
@@ -767,7 +767,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 6 Dec, 10:20pm, home screen card</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 6 Dec, 10:15pm, home screen button</div>
         <div id="glitchTag" style="font-size:11px;opacity:0.6;margin:-6px 0 8px;word-break:break-word;display:none"></div>
 
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
@@ -776,8 +776,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
           <div class="seg" id="modeSeg"><button data-m="easy">😌 Easy<small>½ pts</small></button><button data-m="medium">👌 Medium<small>1× pts</small></button><button data-m="hard">🔥 Hard<small>2× pts</small></button></div></div>
         <div class="row"><span>Ball library<div class="note" id="libNote"></div></span><button class="bgbtn" id="libBtn">See all ›</button></div>
         <div class="row"><span>Background</span><button class="bgbtn" id="bgBtn"><span id="bgNow">Automatic</span> ›</button></div>
+        <button class="btn ubtn" id="setHome" style="margin:0 0 10px;font-size:19px;background:linear-gradient(#2fd6c0,#1aa898);box-shadow:0 5px 0 #0f7a6e">📲 Add to home screen</button>
         <button class="btn ghost" id="setGuide" style="margin:0 0 10px">Show me how to play</button>
-        <button class="btn ghost" id="setHome" style="margin:0 0 10px">Put Popadop on your home screen</button>
         <details class="howto"><summary>How to play</summary>Drag pieces onto the grid. Fill a row across or a column down to pop it. Pop enough lines and a golden ball appears: pop a line through it to win the ★ Frame Bubble, then drop that anywhere to clear the frame and unlock a new look. Emptying the whole board yourself clears the frame too, with a bonus. Your score multiplies when you clear lines on back-to-back moves. A glowing ? piece is a mystery piece: pick it up to reveal a special shape. When you earn a Pin it appears at the top left: tap it, then tap up to 3 bubbles to pop them.</details>
         <button class="btn" id="closeSettings">Done</button>
         <div class="setbtns"><button class="btn ghost" id="restart2">New game</button><button class="btn ghost" id="setInvite">Invite friends</button><button class="btn ghost" id="setStats" hidden>Stats</button></div>
