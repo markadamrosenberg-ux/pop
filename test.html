@@ -786,7 +786,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 7 Dec, 9:25am, birds + quieter thunder</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 7 Dec, 9:45am, Trees</div>
         <div id="glitchTag" style="font-size:11px;opacity:0.6;margin:-6px 0 8px;word-break:break-word;display:none"></div>
 
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
@@ -2606,6 +2606,12 @@ const Sound = (() => {
       else if (kind === 'thunder') { noise(t, { type: 'lowpass', f: 180, q: 0.7, peak: 0.24, attack: 0.12, decay: 1.6 }); noise(t + 0.5, { type: 'lowpass', f: 130, q: 0.7, peak: 0.18, attack: 0.1, decay: 1.2 }); }
       else { this.choir(0.7); for (let k = 0; k < 3; k++) { const at = t + 0.35 + k * 0.22; tone(at, { f: R(2600, 3000), f2: R(3800, 4400), type: 'sine', peak: 0.035, attack: 0.005, decay: 0.08 }); tone(at + 0.09, { f: R(3600, 4000), f2: R(2800, 3100), type: 'sine', peak: 0.03, attack: 0.005, decay: 0.07 }); } }
     },
+    rustle(pan = 0) {   // (7 Dec, Mark) a tree being shaken: quick bursts of leafy rustle, then an apple or two thudding on the grass
+      if (!ok()) return; const t = ac.currentTime; if (t - (this._ru || 0) < 0.3) return; this._ru = t;
+      for (let k = 0; k < 9; k++) noise(t + k * 0.055 + Math.random() * 0.02, { type: 'bandpass', f: R(2600, 5200), q: 0.9, peak: 0.07 * (1 - k / 12), attack: 0.004, decay: R(0.05, 0.09) });
+      noise(t, { type: 'bandpass', f: 1400, q: 0.5, peak: 0.04, attack: 0.05, decay: 0.45 });
+      tone(t + 0.42, { f: 140, f2: 70, type: 'sine', peak: 0.12, attack: 0.002, decay: 0.12 });
+    },
     rowThunder() {   // (2 Dec) a row of clouds clears with a clap of thunder (one at a time)
       if (!ok()) return; const t = ac.currentTime; if (t - (this._rt || 0) < 0.8) return; this._rt = t;
       const n = ['rowth1', 'rowth2', 'rowth3'][Math.floor(Math.random() * 3)]; if (!playSample(n, 0, 0.48, R(0.95, 1.03))) this.weather('thunder');   // (7 Dec, Mark) thunder and lightning 20% quieter
@@ -2865,6 +2871,7 @@ const Sound = (() => {
       if (!ok()) return; const t = ac.currentTime;
       if (typeof skin === "function" && skin().rasp) { this.raspSing(pan); return; }   // (29 Nov) Juicy Berries sing when squeezed
       if (typeof skin === "function" && skin().cloud) { const ci = window._sqIdx != null && state.grid[window._sqIdx] ? (state.grid[window._sqIdx] - 1) % 4 : 0; this.weather(CLOUD_KIND[ci]); return; }   // (30 Nov) each cloud's own weather
+      if (typeof skin === "function" && skin().tree) { this.rustle(pan); return; }   // (7 Dec) hug a tree: its leaves rustle
       if (typeof skin === "function" && skin().guitar) { this.strum(0.7); if (window._sqIdx != null) GVIB.set(window._sqIdx, performance.now()); return; }   // (30 Nov) touch a sound hole and it strums
       if (typeof skin === "function" && skin().bee) { this.buzz(1); return; }   // (2 Dec) just the buzz, pitched up   // (30 Nov) a sleepy buzz and a sticky plip
       if (typeof skin === "function" && skin().hockey) { this.iceSlide(0.5); return; }   // (30 Nov) a puck spins with a little skid
@@ -3930,6 +3937,12 @@ const NEW_SKINS = [
     draw(ctx, s, c, i) { drawCloud(ctx, s * 0.5, c, 0, 0); },
     anim(ctx, s, c, i, t, seed) { if (HAND) return; const o = mouthOpen(), p0 = window._animPos, cell = p0 ? dandeCell(p0[0], p0[1]) : -1, kind = cell >= 0 && state.grid[cell] ? CLOUD_KIND[(state.grid[cell] - 1) % 4] : '';
       if (o > 0.02 && (kind === 'thunder' || kind === 'bolt' || kind === 'rain')) drawCloud(ctx, s * 0.5, c, o * (kind === 'rain' ? 0.35 : 0.6), kind === 'thunder' ? o : 0); },   // storm clouds darken while pressed
+  },
+  { name: 'Trees', tree: true, dry: true, squish: 0.35, fixedColours: true, colours: ['#5cc35a', '#46a84a', '#7cd35f', '#3f9a4f'],   // (7 Dec, Mark) cute trees: some with apples, some with a bird, some with a cat peeping out
+    theme: { bgEdge: '#123d22', glow: ['#8fd47a', '#4f9f45', '#1f5a2a'], glowAlpha: 1, blobs: [], pool: 0,
+      cellTop: 'rgba(255,255,255,0.10)', cellBot: 'rgba(255,255,255,0.16)', cellStroke: 'rgba(255,255,255,0.28)',
+      boardFill: 'rgba(150,205,240,0.92)', border: '#ffffff', ink: 'rgba(255,255,255,0.85)', ballShadow: 0 },
+    draw(ctx, s, c, i) { drawTree(ctx, s * 0.5, c, i); },
   },
   { name: 'Guitars', guitar: true, quietClear: true, dry: true, squish: 0.4, fixedColours: true, colours: ['#c9784a', '#e3b778', '#a85a32', '#d89a5a', '#b86a3e'],   // (30 Nov)
     theme: { bgEdge: '#120804', glow: ['#3a1e10', '#1e0f08', '#0a0503'], glowAlpha: 1, blobs: [], pool: 0,
@@ -6272,6 +6285,59 @@ function flock(x, y, t0, n, scared) {
     WEATHER.push({ k: 'bird', x: x + (Math.random() - 0.5) * c * 0.4, y: y - c * 0.05 + (Math.random() - 0.5) * c * 0.2, t0: t0 + k * (scared ? 70 : 160), life: scared ? 1300 : 2200,
       dir, rise: (0.8 + Math.random() * 1.2) * (scared ? 1.3 : 1), far: (2 + Math.random() * 1.6) * (scared ? 1.3 : 1), sz: 0.85 + Math.random() * 0.4, ph: Math.random() * 6, scared }); }
 }
+// (7 Dec, Mark) TREES: a brown trunk and a round green top. Colour 1 has apples, colour 2 has a bird, colour 3 has a cat peeping out
+function drawTree(x, r, col, ci) {
+  x.save();
+  x.fillStyle = 'rgba(0,0,0,0.18)'; x.beginPath(); x.ellipse(0, r * 0.86, r * 0.42, r * 0.08, 0, 0, Math.PI * 2); x.fill();   // shadow on the grass
+  const tg = x.createLinearGradient(-r * 0.14, 0, r * 0.14, 0); tg.addColorStop(0, '#6b4220'); tg.addColorStop(0.5, '#9a6534'); tg.addColorStop(1, '#5e3a1c');
+  x.fillStyle = tg; x.beginPath(); x.moveTo(-r * 0.13, r * 0.84); x.lineTo(-r * 0.1, r * 0.1); x.lineTo(r * 0.1, r * 0.1); x.lineTo(r * 0.13, r * 0.84); x.closePath(); x.fill();   // trunk
+  const blobs = [[0, -0.28, 0.5], [-0.34, -0.06, 0.36], [0.34, -0.06, 0.36], [-0.18, 0.12, 0.32], [0.18, 0.12, 0.32]];
+  for (const [bx, by, br] of blobs) { const g = x.createRadialGradient((bx - br * 0.35) * r, (by - br * 0.4) * r, br * r * 0.1, bx * r, by * r, br * r); g.addColorStop(0, '#b6f08a'); g.addColorStop(0.55, col); g.addColorStop(1, '#2f7a34');
+    x.fillStyle = g; x.beginPath(); x.arc(bx * r, by * r, br * r, 0, Math.PI * 2); x.fill(); }
+  x.fillStyle = 'rgba(255,255,255,0.35)'; x.beginPath(); x.ellipse(-r * 0.18, -r * 0.52, r * 0.16, r * 0.07, -0.4, 0, Math.PI * 2); x.fill();
+  const k = ci % 4;
+  if (k === 1) for (const [ax, ay] of [[-0.3, -0.12], [0.22, -0.34], [0.3, 0.06], [-0.05, 0.08], [-0.12, -0.42]]) {   // apples
+    x.fillStyle = '#e8352f'; x.beginPath(); x.arc(ax * r, ay * r, r * 0.09, 0, Math.PI * 2); x.fill();
+    x.fillStyle = 'rgba(255,255,255,0.6)'; x.beginPath(); x.arc((ax - 0.03) * r, (ay - 0.03) * r, r * 0.025, 0, Math.PI * 2); x.fill(); }
+  if (k === 2) { const bx = r * 0.28, by = -r * 0.6;   // a little bluebird sitting on top
+    x.fillStyle = '#3f9be8'; x.beginPath(); x.ellipse(bx, by, r * 0.13, r * 0.09, 0, 0, Math.PI * 2); x.fill(); x.beginPath(); x.arc(bx + r * 0.1, by - r * 0.06, r * 0.07, 0, Math.PI * 2); x.fill();
+    x.fillStyle = '#ffb040'; x.beginPath(); x.moveTo(bx + r * 0.16, by - r * 0.07); x.lineTo(bx + r * 0.23, by - r * 0.05); x.lineTo(bx + r * 0.16, by - r * 0.03); x.fill();
+    x.fillStyle = '#111'; x.beginPath(); x.arc(bx + r * 0.12, by - r * 0.08, r * 0.018, 0, Math.PI * 2); x.fill(); }
+  if (k === 3) { const cx = -r * 0.26, cy = -r * 0.04, h = r * 0.23;   // a cat peeping out of the leaves
+    x.fillStyle = '#f2a54a'; x.beginPath(); x.moveTo(cx - h * 0.9, cy - h * 0.4); x.lineTo(cx - h * 0.7, cy - h * 1.25); x.lineTo(cx - h * 0.15, cy - h * 0.75); x.lineTo(cx + h * 0.15, cy - h * 0.75); x.lineTo(cx + h * 0.7, cy - h * 1.25); x.lineTo(cx + h * 0.9, cy - h * 0.4); x.closePath(); x.fill();
+    x.beginPath(); x.ellipse(cx, cy, h * 0.95, h * 0.72, 0, 0, Math.PI * 2); x.fill();
+    x.fillStyle = '#fff'; x.beginPath(); x.arc(cx - h * 0.35, cy - h * 0.1, h * 0.24, 0, Math.PI * 2); x.arc(cx + h * 0.35, cy - h * 0.1, h * 0.24, 0, Math.PI * 2); x.fill();
+    x.fillStyle = '#1b1b1b'; x.beginPath(); x.arc(cx - h * 0.3, cy - h * 0.08, h * 0.12, 0, Math.PI * 2); x.arc(cx + h * 0.4, cy - h * 0.08, h * 0.12, 0, Math.PI * 2); x.fill();
+    x.fillStyle = '#e8607a'; x.beginPath(); x.arc(cx, cy + h * 0.22, h * 0.09, 0, Math.PI * 2); x.fill(); }
+  x.restore();
+}
+// things that fall out of a tree: apples and leaves mostly, and now and then something silly
+const TREEFALL = [], TREE_ODD = ['🌰', '🪺', '🧦', '🥏', '🍐', '🪁', '🐛', '🧸'];
+function treeDrop(x, y, what, t0 = performance.now()) { const c = L.c; TREEFALL.push({ x: x + (Math.random() - 0.5) * c * 0.6, y: y - c * 0.15, vx: (Math.random() - 0.5) * c * 1.2, vy: -c * (0.3 + Math.random() * 0.8), t0, what, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 6, floor: L.by + L.B - c * 0.15 }); }
+function treeShake(x, y, ci) {   // a hug: the tree shakes, leaves and apples tumble out, maybe something odd, and its bird (or a cat!) jumps out
+  const now = performance.now(), k = ci % 4;
+  for (let n = 0; n < 7; n++) treeDrop(x, y, Math.random() < 0.5 ? '🍃' : '🍂', now + n * 40);
+  for (let n = 0; n < (k === 1 ? 3 : Math.random() < 0.4 ? 1 : 0); n++) treeDrop(x, y, '🍎', now + 120 + n * 90);
+  if (Math.random() < 0.45) treeDrop(x, y, TREE_ODD[Math.floor(Math.random() * TREE_ODD.length)], now + 260);
+  if (k === 2 || Math.random() < 0.25) flock(x, y - L.c * 0.2, now + 150, k === 2 ? 2 : 1, false);
+  if (k === 3) treeDrop(x, y, '🐈', now + 200);
+}
+function drawTreeFall(now) {
+  const c = L.c;
+  for (let i = TREEFALL.length - 1; i >= 0; i--) { const p = TREEFALL[i], u = (now - p.t0) / 1000; if (u > 2.2) { TREEFALL.splice(i, 1); continue; } if (u < 0) continue;
+    const leaf = p.what === '🍃' || p.what === '🍂', g = leaf ? c * 1.2 : c * 6;
+    let yy = p.y + p.vy * u + 0.5 * g * u * u, xx = p.x + p.vx * u + (leaf ? Math.sin(u * 5 + p.rot) * c * 0.25 : 0);
+    if (yy > p.floor) yy = p.floor - Math.abs(Math.sin(u * 9)) * c * 0.1 * Math.max(0, 1 - u);   // lands and settles
+    ctx.save(); ctx.globalAlpha = u > 1.7 ? Math.max(0, (2.2 - u) / 0.5) : 1; ctx.translate(xx, yy); ctx.rotate(p.rot + p.vr * u * (leaf ? 1 : 0.4));
+    ctx.font = `${Math.round(c * (leaf ? 0.32 : 0.42))}px system-ui, "Apple Color Emoji", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(p.what, 0, 0); ctx.restore(); }
+}
+// now and then, all by itself: an apple drops, or a bird flies out of a tree
+setInterval(() => { try {
+  if (document.hidden || !skin().tree || state.over || Math.random() > 0.35) return;
+  const cells = []; state.grid.forEach((v, i) => { if (v) cells.push(i); }); if (!cells.length) return;
+  const i = cells[Math.floor(Math.random() * cells.length)], [x, y] = cellCentre(i % N, Math.floor(i / N)), k = (state.grid[i] - 1) % 4;
+  if (k === 1 || (k !== 2 && Math.random() < 0.5)) treeDrop(x, y, '🍎'); else flock(x, y - L.c * 0.2, performance.now(), 1, false);
+} catch (_) {} }, 3000);
 function drawWeather(now) {
   const c = L.c;
   for (let i = WEATHER.length - 1; i >= 0; i--) { const w = WEATHER[i], u = (now - w.t0) / w.life; if (u >= 1) { WEATHER.splice(i, 1); continue; } if (u < 0) continue;
@@ -9382,6 +9448,7 @@ const hintKind = () => skin().bounce ? 'spin' : 'squish';
 const hintText = (varied) => {
   if (skin().singer || skin().drum || skin().rasp || skin().guitar) return 'Play me ♪♫';
   if (skin().bounce) return varied && Math.random() < 0.5 ? 'Give me a twirl!' : 'Spin me!';
+  if (skin().tree) return 'Hug me!';   // (7 Dec, Mark)
   return varied && Math.random() < 0.5 ? 'One little squish?' : 'Squish me!';
 };
 // (6 Dec, Mark) looks with their own cool sound or trick get a line that says what happens, so a new player knows it's worth a try
@@ -9403,7 +9470,7 @@ const SquishMe = (() => {
   //  - a look with its own funny thing (basketballs spin, donuts chomp, jam squirts, faces fountain...): one gentle nudge the first time you meet it in a game, until you've tried it once
   //  - no more "I'm bored, poke me" when you go quiet
   const touch = () => {};
-  const special = sk => !!(SPECIAL_HINT[sk.name] || sk.dry || sk.bounce || sk.chomp || sk.fountain || sk.singer || sk.fish || sk.hatch || sk.morph || sk.eye || sk.hit);
+  const special = sk => !!(sk.tree || SPECIAL_HINT[sk.name] || sk.dry || sk.bounce || sk.chomp || sk.fountain || sk.singer || sk.fish || sk.hatch || sk.morph || sk.eye || sk.hit);
   const done = new Set(Store.get('squishDone2', []));   // (6 Dec) a fresh start, so everyone sees the new show-me squish
   const testAll = /[?&]test=squish\b/.test(location.search);
   let fr = -1, asked = new Set(), lastF = -99;
@@ -10473,7 +10540,7 @@ function draw(now) {
   }
 
   if (SKINS[state.skin % SKINS.length].lights) drawWires(now);
-  { const dtp = Math.min(50, now - petalLast); petalLast = now; if (PETALS.length) drawPetals(now, dtp); if (SPARKS.length) drawSparks(now, dtp); if (DETS.length) drawDets(now); if (FLIERS.length) drawFliers(now, dtp); if (SEEDS.length) drawSeeds(now, dtp); if (SLICES.length) drawSlices(now); if (SHARDS.length) drawShards(now, dtp); if (SMOKE.length) drawSmoke(now); if (FOUNT.length) drawFountains(now); fishJumps(now); drawStain(now); if (WINS.length) drawWins(now); if (SLOTWINS.length) drawSlotWins(now); if (DISCS.length) drawDiscs(now, dtp); if (STREAMS.length) drawStreams(now, dtp); if (SOAPS.length) drawSoaps(now, dtp); if (MONEY.length) drawMoney(now, dtp); if (NOTESP.length) drawNotesP(now, dtp); if (CRUMBS.length) drawCrumbs(now, dtp); HOOP.draw(now, 'back'); if (FLYERS2.length) drawFlyers2(now); HOOP.draw(now, 'front'); if (FOOD.length) drawFood(now, dtp2()); if (WEATHER.length) drawWeather(now); if (skin().pool || PoolBreak.active()) { PoolBreak.check(); PoolBreak.draw(now, dtp); } }
+  { const dtp = Math.min(50, now - petalLast); petalLast = now; if (PETALS.length) drawPetals(now, dtp); if (TREEFALL.length) drawTreeFall(now); if (SPARKS.length) drawSparks(now, dtp); if (DETS.length) drawDets(now); if (FLIERS.length) drawFliers(now, dtp); if (SEEDS.length) drawSeeds(now, dtp); if (SLICES.length) drawSlices(now); if (SHARDS.length) drawShards(now, dtp); if (SMOKE.length) drawSmoke(now); if (FOUNT.length) drawFountains(now); fishJumps(now); drawStain(now); if (WINS.length) drawWins(now); if (SLOTWINS.length) drawSlotWins(now); if (DISCS.length) drawDiscs(now, dtp); if (STREAMS.length) drawStreams(now, dtp); if (SOAPS.length) drawSoaps(now, dtp); if (MONEY.length) drawMoney(now, dtp); if (NOTESP.length) drawNotesP(now, dtp); if (CRUMBS.length) drawCrumbs(now, dtp); HOOP.draw(now, 'back'); if (FLYERS2.length) drawFlyers2(now); HOOP.draw(now, 'front'); if (FOOD.length) drawFood(now, dtp2()); if (WEATHER.length) drawWeather(now); if (skin().pool || PoolBreak.active()) { PoolBreak.check(); PoolBreak.draw(now, dtp); } }
   // dragged piece on top
   const d = Input.dragDraw();
   if (d) {
@@ -11236,7 +11303,7 @@ const Input = (() => {
             if (skin().jamdonut) jamSquish(bx, by, col);   // (1 Dec) the jam oozes out   // (30 Nov) squeeze a bee: a drop of honey
             if (skin().slot) { const si = Logic.idx(gx, gy); SLOT_NUM.set(si, Math.floor(Math.random() * FRUITS)); SLOT_SPIN.set(si, { t0: performance.now(), D: 700 }); Sound.slotCoins(); }   // (28 Nov) touch a reel and it spins
             if (skin().wheel) { const wi = Logic.idx(gx, gy); WHEEL_ANG.set(wi, Math.random() * Math.PI * 2); POPT.set(wi, performance.now()); }   // (28 Nov) touch a wheel and it spins   // (28 Nov) juice squirts out, and the finger smears it from here
-            if (sn === 'Tennis Balls') spawnFluff(bx, by, col); else if (sn === 'Donuts') spawnSprinkles(bx, by, 8); else if (skin().hatch && eggKind() === 'chick') spawnFeathers(bx, by - L.c * 0.15, 9, 0.75); else if (skin().hatch && eggKind() === 'easter') spawnSprinkles(bx, by, 8); else if (skin().hatch) yolkSquirt(bx, by); else if (skin().slot) moneySquirt(bx, by); else if (skin().soapy) bubbleSquirt(bx, by); else if (skin().dandelion) dandeSquish(bx, by); else if (skin().rasp) noteBurst(bx, by, col); else if (skin().cloud) { const ci = window._sqIdx != null && state.grid[window._sqIdx] ? (state.grid[window._sqIdx] - 1) % 4 : 0; cloudWeather(bx, by, CLOUD_KIND[ci]); } else squishDrops(bx, by, col); }   // chicks: a puff of feathers; Easter eggs: sprinkles; fried eggs: yolk
+            if (sn === 'Tennis Balls') spawnFluff(bx, by, col); else if (sn === 'Donuts') spawnSprinkles(bx, by, 8); else if (skin().hatch && eggKind() === 'chick') spawnFeathers(bx, by - L.c * 0.15, 9, 0.75); else if (skin().hatch && eggKind() === 'easter') spawnSprinkles(bx, by, 8); else if (skin().hatch) yolkSquirt(bx, by); else if (skin().slot) moneySquirt(bx, by); else if (skin().soapy) bubbleSquirt(bx, by); else if (skin().dandelion) dandeSquish(bx, by); else if (skin().rasp) noteBurst(bx, by, col); else if (skin().cloud) { const ci = window._sqIdx != null && state.grid[window._sqIdx] ? (state.grid[window._sqIdx] - 1) % 4 : 0; cloudWeather(bx, by, CLOUD_KIND[ci]); } else if (skin().tree) { const ti = Logic.idx(gx, gy); treeShake(bx, by, state.grid[ti] ? state.grid[ti] - 1 : 0); } else squishDrops(bx, by, col); }   // chicks: a puff of feathers; Easter eggs: sprinkles; fried eggs: yolk
           try { SquishMe.squished(); } catch (_) {}
           if (skin().fizz) Sound.fizz(0.7); else if (skin().jamdonut || skin().blueberry) Sound.gooSquish(((x - L.ix) / (L.c * N)) * 2 - 1); else if (skin().sneeze) Sound.honk(((x - L.ix) / (L.c * N)) * 2 - 1); else if (skin().candle) Sound.flare(((x - L.ix) / (L.c * N)) * 2 - 1); else Sound.squish(((x - L.ix) / (L.c * N)) * 2 - 1); Haptics.pulse(8);
         }
