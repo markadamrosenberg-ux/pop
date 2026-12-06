@@ -767,7 +767,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 6 Dec, 10:45pm, cool squish hints</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 6 Dec, 10:55pm, show-me squishes, fizzy squish</div>
         <div id="glitchTag" style="font-size:11px;opacity:0.6;margin:-6px 0 8px;word-break:break-word;display:none"></div>
 
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
@@ -3167,6 +3167,15 @@ function animFizz(ctx, s, c, i, t, seed) {
     const ph = (t * 0.9 + seed * 0.53 + k * 0.33) % 1; if (ph > 0.6) continue;
     const q = ph / 0.6, x = (k - 1) * r * 0.3 + Math.sin(t * 5 + k) * r * 0.05, y = -r * 0.85 - q * r * 0.6;
     ctx.globalAlpha = 1 - q; ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.beginPath(); ctx.arc(x, y, r * 0.06, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1;
+  }
+}
+// (6 Dec, Mark) squish a Fizzy Bubble: a stream of little bubbles rises out of the top, with a fizz
+function fizzSquish(x, y, colourHex) {
+  const P = FX.particles, c = L.c;
+  if (!settings.reduced && P.length < 700) for (let k = 0; k < 18; k++) {
+    const a = -Math.PI / 2 + (Math.random() - 0.5) * 0.7, v = c * (1.2 + Math.random() * 2.6);
+    P.push({ k: 'fizz', x: x + (Math.random() - 0.5) * c * 0.35, y: y - c * 0.3, vx: Math.cos(a) * v * 0.5, vy: Math.sin(a) * v,
+      r: c * (0.025 + Math.random() * 0.05), life: 0, max: 0.8 + Math.random() * 0.8, ph: Math.random() * 6, tint: Math.random() < 0.3 ? colourHex : null });
   }
 }
 // Fizzy pop: a big fountain of fizz, foam and spray, with a hiss
@@ -9355,6 +9364,26 @@ const SquishMe = (() => {
   const special = sk => !!(SPECIAL_HINT[sk.name] || sk.dry || sk.bounce || sk.chomp || sk.fountain || sk.singer || sk.fish || sk.hatch || sk.morph || sk.eye || sk.hit);
   const done = new Set(Store.get('squishDone', []));
   let fr = -1, asked = new Set(), lastF = -99;
+  // (6 Dec, Mark) don't write what it does, SHOW it: the glove squishes a ball twice, for real, so you see and hear the trick
+  function pick() { const cells = []; state.grid.forEach((v, i) => { if (v && Math.floor(i / N) > 0) cells.push(i); }); return cells.length ? cells[Math.floor(Math.random() * cells.length)] : -1; }
+  async function demo() {
+    if (document.hidden || state.over || document.querySelector('.overlay.show, .overlay.open')) return;
+    const i = pick(); if (i < 0) return; const el = document.getElementById('squishMe'); if (!el) return;
+    const [x, y] = cellCentre(i % N, Math.floor(i / N)), r = cv.getBoundingClientRect();
+    const cx = r.left + x, cy = r.top + y, spin = !!skin().bounce, wait = ms => new Promise(f => setTimeout(f, ms));
+    hintShow(el, x, y, hintKind(), hintText(false), 4200);
+    const ev = (type, px, py) => cv.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 77, pointerType: 'touch', isPrimary: true, clientX: px, clientY: py, pressure: 0.8 }));
+    window._demoSq = true;
+    try {
+      for (let k = 0; k < 2; k++) {
+        await wait(k ? 650 : 700); if (state.over || !state.grid[i]) break;
+        ev('pointerdown', cx, cy);
+        if (spin) { for (let m = 1; m <= 6; m++) { await wait(40); window.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerId: 77, pointerType: 'touch', isPrimary: true, clientX: cx + m * 9, clientY: cy })); } }
+        await wait(spin ? 120 : 650);
+        window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 77, pointerType: 'touch', isPrimary: true, clientX: cx + (spin ? 54 : 0), clientY: cy }));
+      }
+    } finally { window._demoSq = false; }
+  }
   function show(text, ms) {
     if (document.hidden || state.over || document.querySelector('.overlay.show, .overlay.open')) return;
     const cells = []; state.grid.forEach((v, i) => { if (v) cells.push(i); }); if (!cells.length) return;
@@ -9368,7 +9397,7 @@ const SquishMe = (() => {
     const sk = skin(), nm = sk.name;
     if (special(sk)) {
       if (done.has(nm) || asked.has(nm)) return;
-      asked.add(nm); asked.add(f); lastF = f; setTimeout(() => show(SPECIAL_HINT[nm] || hintText(false), 4500), 1500); return;
+      asked.add(nm); asked.add(f); lastF = f; setTimeout(() => demo(), 1500); return;
     }
     // (6 Dec, Mark) ordinary looks: "Squish me" every once in a while: now and then, at least 5 frames apart, never in the first frame
     if (f - lastF < 5 || Math.random() > 0.35) return;
@@ -9376,8 +9405,8 @@ const SquishMe = (() => {
     asked.add(f); lastF = f; Store.set('squishHints', (Store.get('squishHints', 0) | 0) + 1);
     setTimeout(() => show(firstEver ? 'Squish me, just for fun!' : 'Squish me!'), 1500);
   }
-  function squished() { const nm = skin().name; Store.set('squishCount', (Store.get('squishCount', 0) | 0) + 1); if (!done.has(nm)) { done.add(nm); Store.set('squishDone', [...done]); } hintHide(document.getElementById('squishMe')); }
-  window.addEventListener('pointerdown', () => hintHide(document.getElementById('squishMe')), { passive: true });
+  function squished() { if (window._demoSq) return; const nm = skin().name; Store.set('squishCount', (Store.get('squishCount', 0) | 0) + 1); if (!done.has(nm)) { done.add(nm); Store.set('squishDone', [...done]); } hintHide(document.getElementById('squishMe')); }
+  window.addEventListener('pointerdown', () => { if (!window._demoSq) hintHide(document.getElementById('squishMe')); }, { passive: true });
   return { touch, placed, squished };
 })();
 /* ---- Quips: short witty lines on big moments, and a glowing ring while a combo is alive (Mark, 25 Nov) ---- */
@@ -11120,12 +11149,13 @@ const Input = (() => {
             if (skin().bee) { const hc = ['#f5b21a', '#eea514', '#f7bd2c'][Math.floor(Math.random() * 3)]; jamBlob(bx, by + L.c * 0.12, hc); jamDrips(bx, by + L.c * 0.3, hc, 2 + (Math.random() < 0.5 ? 1 : 0), 0.32); }   // (2 Dec) glossy golden honey that drips slowly down the screen
             if (skin().dumpling) dumplingSquish(bx, by);   // (1 Dec) the filling spills out and broth dribbles down
             if (skin().candle || skin().sneeze) FLARE.set(Logic.idx(gx, gy), performance.now());   // (2 Dec) Sneezers: the nose squashes with the honk
+            if (skin().fizz) fizzSquish(bx, by, col);
             if (skin().jamdonut) jamSquish(bx, by, col);   // (1 Dec) the jam oozes out   // (30 Nov) squeeze a bee: a drop of honey
             if (skin().slot) { const si = Logic.idx(gx, gy); SLOT_NUM.set(si, Math.floor(Math.random() * FRUITS)); SLOT_SPIN.set(si, { t0: performance.now(), D: 700 }); Sound.slotCoins(); }   // (28 Nov) touch a reel and it spins
             if (skin().wheel) { const wi = Logic.idx(gx, gy); WHEEL_ANG.set(wi, Math.random() * Math.PI * 2); POPT.set(wi, performance.now()); }   // (28 Nov) touch a wheel and it spins   // (28 Nov) juice squirts out, and the finger smears it from here
             if (sn === 'Tennis Balls') spawnFluff(bx, by, col); else if (sn === 'Donuts') spawnSprinkles(bx, by, 8); else if (skin().hatch && eggKind() === 'chick') spawnFeathers(bx, by - L.c * 0.15, 9, 0.75); else if (skin().hatch && eggKind() === 'easter') spawnSprinkles(bx, by, 8); else if (skin().hatch) yolkSquirt(bx, by); else if (skin().slot) moneySquirt(bx, by); else if (skin().soapy) bubbleSquirt(bx, by); else if (skin().dandelion) dandeSquish(bx, by); else if (skin().rasp) noteBurst(bx, by, col); else if (skin().cloud) { const ci = window._sqIdx != null && state.grid[window._sqIdx] ? (state.grid[window._sqIdx] - 1) % 4 : 0; cloudWeather(bx, by, CLOUD_KIND[ci]); } else squishDrops(bx, by, col); }   // chicks: a puff of feathers; Easter eggs: sprinkles; fried eggs: yolk
           try { SquishMe.squished(); } catch (_) {}
-          if (skin().jamdonut || skin().blueberry) Sound.gooSquish(((x - L.ix) / (L.c * N)) * 2 - 1); else if (skin().sneeze) Sound.honk(((x - L.ix) / (L.c * N)) * 2 - 1); else if (skin().candle) Sound.flare(((x - L.ix) / (L.c * N)) * 2 - 1); else Sound.squish(((x - L.ix) / (L.c * N)) * 2 - 1); Haptics.pulse(8);
+          if (skin().fizz) Sound.sizzle(); else if (skin().jamdonut || skin().blueberry) Sound.gooSquish(((x - L.ix) / (L.c * N)) * 2 - 1); else if (skin().sneeze) Sound.honk(((x - L.ix) / (L.c * N)) * 2 - 1); else if (skin().candle) Sound.flare(((x - L.ix) / (L.c * N)) * 2 - 1); else Sound.squish(((x - L.ix) / (L.c * N)) * 2 - 1); Haptics.pulse(8);
         }
         return;
       }
