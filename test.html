@@ -638,7 +638,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card gcard" id="guideCard"></div>
     </div>
     <div class="overlay" id="nameCard">
-      <div class="card undocard">
+      <div class="card undocard" style="position:relative">
+        <button class="mpx" id="ncX" aria-label="Close">✕</button>
         <div class="ubub ladbub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 17.5L3.5 8.5l5 4 3.5-6 3.5 6 5-4-1 9z"/><path d="M5 20.5h14"/></svg></div>
         <h2 id="ncTitle">Join the ladder!</h2>
         <div class="ulead" id="ncLead">See who's got the top score. Pick the name everyone will see.</div>
@@ -735,7 +736,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 6 Dec, 7:25am, squish me now and then</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 6 Dec, 9:35pm, ladder card first</div>
         <div id="glitchTag" style="font-size:11px;opacity:0.6;margin:-6px 0 8px;word-break:break-word;display:none"></div>
 
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
@@ -11761,7 +11762,7 @@ const UI = (() => {
   const standalone = () => window.navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
   const isIOS = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   function showNameCard(force = false, renaming = false, invite = null) {
-    if (!Net.enabled()) return;
+    if (!Net.enabled()) return false;
     if (!force && (Net.player() || Store.get('games', 0) < 3 || Store.get('games', 0) - (Store.get('nameLaterAt', -99) | 0) < 3)) return;   // (5 Dec, Mark) not on the first couple of games, then a reminder every 3 games until they join   // (4 Dec) not on a new player's first couple of games: just the board to start with
     nc._renaming = renaming; nc._invite = invite;
     $('ncTitle').textContent = renaming ? 'Change your name' : invite ? `${invite.name} invited you!` : 'Join the ladder!';
@@ -11774,7 +11775,7 @@ const UI = (() => {
     const nt = $('ncNote'); nt.className = 'ncnote'; nt.textContent = renaming ? '' : (Store.get('best', 0) > 0 ? `Your ladder score starts from your next game. Your best so far (${Store.get('best', 0).toLocaleString()}) stays on Your Pop.` : 'First name and the first letter of your surname, like Mark R');
     $('ncLater').textContent = renaming ? 'Cancel' : 'Not now';
     $('ncGo').textContent = renaming ? 'Save' : invite ? `Join ladder and add ${invite.name}` : "Let's go"; $('ncGo').disabled = false;
-    nc.classList.add('show');
+    nc.classList.add('show'); return true;
   }
   $('ncInit').addEventListener('input', e => { e.target.value = e.target.value.replace(/[^A-Za-zÀ-ÿ]/g, '').toUpperCase(); });
   // (28 Nov) bring your ladder player to this phone or this copy of the game
@@ -11785,7 +11786,12 @@ const UI = (() => {
     catch (e) { toast("That code didn't work. Copy it again and paste the whole thing."); }
   }
   $('ncRestore').addEventListener('click', () => useCode());
-  $('ncLater').addEventListener('click', () => { nc.classList.remove('show'); if (!nc._renaming && !nc._invite) Store.set('nameLaterAt', Store.get('games', 0) | 0); });   // an invite isn't lost by tapping Not now: it's offered again next time
+  // (6 Dec, Mark) closing the card, however it's done, then runs whatever comes next (for a new player: "Do you know how to play?")
+  function closeNC() { nc.classList.remove('show'); const f = nc._after; nc._after = null; if (f) setTimeout(f, 300); }
+  const later = () => { if (!nc._renaming && !nc._invite) Store.set('nameLaterAt', Store.get('games', 0) | 0); closeNC(); };
+  $('ncLater').addEventListener('click', later);
+  $('ncX').addEventListener('click', later);
+  nc.addEventListener('pointerup', e => { if (e.target === nc) later(); });   // an invite isn't lost by tapping Not now: it's offered again next time
   $('ncGo').addEventListener('click', async () => {
     const first = $('ncFirst').value.trim().replace(/\s+/g, ' '), init = $('ncInit').value.trim(), nt = $('ncNote');
     const bad = m => { nt.className = 'ncnote err'; nt.textContent = m; };
@@ -11808,7 +11814,7 @@ const UI = (() => {
       return;
     }
     // joined: a hiccup in the effects below must never look like a failed join
-    nc.classList.remove('show');
+    closeNC();
     try { Sound.mysteryAppear(0); } catch (_) {}
     const taken = got !== name ? `${name} was taken, so you're ${got}. ` : '';
     const inv0 = nc._invite; nc._invite = null;
@@ -11977,7 +11983,7 @@ const UI = (() => {
     Input.armSwap(!Input.swapArmed()); if (Input.swapArmed()) toast('Tap the piece you want to swap'); UI.update(true);
   });
   $('bonusBtn').addEventListener('click', () => { Sound.unlock(); Input.dropStale(); if (!useBonusPiece()) toast(state.tray.some(p => !p) ? 'Try again in a moment' : 'Place a piece first to make room in your tray'); });
-  return { update, placeHint, showHint, dismissHint, toast, askDifficulty, showGameOver, hideGameOver, modalOpen: () => !!(document.getElementById('giftMoves') && document.getElementById('giftMoves').classList.contains('show')) || document.getElementById('tapStart').classList.contains('show') || document.getElementById('guide').classList.contains('show') || go.classList.contains('show') || st.classList.contains('show') || inv.classList.contains('show') || rescueEl.classList.contains('show') || askEl.classList.contains('show') || mp.classList.contains('show') || pinInfoEl.classList.contains('show') || nc.classList.contains('show') || fc.classList.contains('show') || document.getElementById('diffAsk').classList.contains('show') || document.getElementById('libPick').classList.contains('show') || document.getElementById('bgPick').classList.contains('show'),
+  return { setNameAfter: f => { nc._after = f; }, update, placeHint, showHint, dismissHint, toast, askDifficulty, showGameOver, hideGameOver, modalOpen: () => !!(document.getElementById('giftMoves') && document.getElementById('giftMoves').classList.contains('show')) || document.getElementById('tapStart').classList.contains('show') || document.getElementById('guide').classList.contains('show') || go.classList.contains('show') || st.classList.contains('show') || inv.classList.contains('show') || rescueEl.classList.contains('show') || askEl.classList.contains('show') || mp.classList.contains('show') || pinInfoEl.classList.contains('show') || nc.classList.contains('show') || fc.classList.contains('show') || document.getElementById('diffAsk').classList.contains('show') || document.getElementById('libPick').classList.contains('show') || document.getElementById('bgPick').classList.contains('show'),
     showRescue() { rescueEl.classList.add('show'); },
     pinInfo: n => pinInfo(n),
     pinEarned: () => pinEarned(),
@@ -12374,7 +12380,15 @@ const TapStart = (() => {
   return { show };
 })();
 (() => { const m = location.search.match(/[?&]f=([^&]+)/); if (m) { Store.set('pendingInvite', Net.cleanCode(decodeURIComponent(m[1]))); try { history.replaceState(null, '', location.pathname + location.search.replace(/[?&]f=[^&]+/, '').replace(/^&/, '?') + location.hash); } catch (_) {} } })();
-TapStart.show(async () => { if (Celebrate.active() || UI.modalOpen()) return; if (Guide.maybe(async () => { if (await UI.handleInvite()) return; UI.showNameCard(); })) return; if (await UI.handleInvite()) return; UI.showNameCard(); });
+TapStart.show(async () => { if (Celebrate.active() || UI.modalOpen()) return;
+  // (6 Dec, Mark) a brand-new player: joining the ladder is the very first thing, then the how-to-play question
+  if (!Net.player() && Net.enabled() && Store.get('games', 0) <= 1 && !Store.get('nameAskedFirst', false)) {
+    Store.set('nameAskedFirst', true); UI.setNameAfter(() => Guide.maybe(() => {}));
+    if (await UI.handleInvite()) return;
+    if (UI.showNameCard(true)) return;
+    UI.setNameAfter(null);
+  }
+  if (Guide.maybe(async () => { if (await UI.handleInvite()) return; UI.showNameCard(); })) return; if (await UI.handleInvite()) return; UI.showNameCard(); });
 Net.flush(); Net.refresh();
 document.addEventListener('visibilitychange', () => { if (document.hidden) Net.flush(); else Net.refresh(); });
 setInterval(() => { if (!document.hidden) Net.refresh(); }, 90000);
