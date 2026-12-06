@@ -112,7 +112,7 @@ header,.meter{width:100%;max-width:600px;margin-left:auto;margin-right:auto}
 .hcphone .sh{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;color:#fff}
 .hcphone .sheet{position:absolute;left:8px;right:8px;bottom:-140px;height:132px;border-radius:16px;background:#f2f2f7;transition:bottom .45s ease;padding:8px;display:flex;flex-direction:column;gap:6px}
 .hcphone .row{height:30px;border-radius:9px;background:#fff;color:#222;font:600 12px system-ui,sans-serif;display:flex;align-items:center;justify-content:space-between;padding:0 10px}
-.hcphone .row.add{outline:0 solid #ff5fa2}
+.hcphone .row.add{outline:0 solid #0a84ff}
 .hcphone .icon{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:14px;background:#ff5fa2 url(icon-popadop-180.png) center/cover;opacity:0;transform:scale(.3);transition:.4s}
 .hcphone .fing{position:absolute;font-size:26px;transition:left .5s,top .5s,opacity .3s;opacity:0}
 .hcphone.s1 .sh{background:rgba(255,255,255,.22);animation:hcPulse .7s ease-in-out 2}
@@ -665,7 +665,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
           <div class="fing">👆</div></div>
         <div class="hcsteps" id="hcSteps"></div>
         <button class="btn ghost" id="hcCode" style="display:none">Copy my player code first</button>
-        <button class="btn ubtn" id="hcGo">Got it</button>
+        <button class="btn ubtn" id="hcGo" style="background:linear-gradient(#3b9dff,#0a72e0);box-shadow:0 5px 0 #0753a8">Got it</button>
       </div>
     </div>
     <div class="overlay" id="nameCard">
@@ -767,7 +767,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 6 Dec, 10:20pm, real Share icon</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 6 Dec, 10:20pm, blue</div>
         <div id="glitchTag" style="font-size:11px;opacity:0.6;margin:-6px 0 8px;word-break:break-word;display:none"></div>
 
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
@@ -776,7 +776,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
           <div class="seg" id="modeSeg"><button data-m="easy">😌 Easy<small>½ pts</small></button><button data-m="medium">👌 Medium<small>1× pts</small></button><button data-m="hard">🔥 Hard<small>2× pts</small></button></div></div>
         <div class="row"><span>Ball library<div class="note" id="libNote"></div></span><button class="bgbtn" id="libBtn">See all ›</button></div>
         <div class="row"><span>Background</span><button class="bgbtn" id="bgBtn"><span id="bgNow">Automatic</span> ›</button></div>
-        <button class="btn ubtn" id="setHome" style="margin:0 0 10px;font-size:19px;background:linear-gradient(#2fd6c0,#1aa898);box-shadow:0 5px 0 #0f7a6e">📲 Add to home screen</button>
+        <button class="btn ubtn" id="setHome" style="margin:0 0 10px;font-size:19px;background:linear-gradient(#3b9dff,#0a72e0);box-shadow:0 5px 0 #0753a8">📲 Add to home screen</button>
         <button class="btn ghost" id="setGuide" style="margin:0 0 10px">Show me how to play</button>
         <details class="howto"><summary>How to play</summary>Drag pieces onto the grid. Fill a row across or a column down to pop it. Pop enough lines and a golden ball appears: pop a line through it to win the ★ Frame Bubble, then drop that anywhere to clear the frame and unlock a new look. Emptying the whole board yourself clears the frame too, with a bonus. Your score multiplies when you clear lines on back-to-back moves. A glowing ? piece is a mystery piece: pick it up to reveal a special shape. When you earn a Pin it appears at the top left: tap it, then tap up to 3 bubbles to pop them.</details>
         <button class="btn" id="closeSettings">Done</button>
