@@ -105,6 +105,24 @@ header,.meter{width:100%;max-width:600px;margin-left:auto;margin-right:auto}
 #moveBtn.active{background:#2fd88a;box-shadow:0 0 18px rgba(47,216,138,.75)}
 #starTip{position:fixed;z-index:55;pointer-events:none;opacity:0;transform:translate(-50%,-100%);transition:opacity .25s;display:flex;flex-direction:column;align-items:center}
 #starTip.on{opacity:1}
+/* (6 Dec, Mark) "put Popadop on your home screen": a little phone that shows the three taps */
+.hcphone{position:relative;width:190px;height:250px;margin:6px auto 10px;border-radius:26px;background:#1b1d2a;border:3px solid #3a3d52;overflow:hidden}
+.hcphone .scr{position:absolute;inset:10px 10px 46px;border-radius:14px;background:linear-gradient(#2b1440,#120a24);display:flex;align-items:center;justify-content:center;font:800 22px Fredoka,system-ui,sans-serif;color:#ff5fa2}
+.hcphone .bar{position:absolute;left:6px;right:6px;bottom:5px;height:34px;border-radius:17px;background:#2b2c31;border:1px solid #45464d;display:flex;align-items:center;justify-content:space-around;color:#fff}
+.hcphone .sh{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;color:#fff}
+.hcphone .sheet{position:absolute;left:8px;right:8px;bottom:-140px;height:132px;border-radius:16px;background:#f2f2f7;transition:bottom .45s ease;padding:8px;display:flex;flex-direction:column;gap:6px}
+.hcphone .row{height:30px;border-radius:9px;background:#fff;color:#222;font:600 12px system-ui,sans-serif;display:flex;align-items:center;justify-content:space-between;padding:0 10px}
+.hcphone .row.add{outline:0 solid #0a84ff}
+.hcphone .icon{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:14px;background:#ff5fa2 url(icon-popadop-180.png) center/cover;opacity:0;transform:scale(.3);transition:.4s}
+.hcphone .fing{position:absolute;font-size:26px;transition:left .5s,top .5s,opacity .3s;opacity:0}
+.hcphone.s1 .sh{background:rgba(255,255,255,.22);animation:hcPulse .7s ease-in-out 2}
+.hcphone.s2 .sheet,.hcphone.s3 .sheet{bottom:46px}
+.hcphone.s2 .row.add{outline-width:3px}
+.hcphone.s4 .icon{opacity:1;transform:scale(1)}
+.hcphone.s4 .scr span{opacity:0}
+@keyframes hcPulse{50%{transform:scale(1.25)}}
+#homeCard .hcsteps{font:600 18px/1.5 Fredoka,system-ui,sans-serif;color:#dfe3f5;text-align:left;margin:0 auto 12px;max-width:260px}
+#homeCard .hcsteps b{color:#ffd23f}
 #starTip .tt{position:relative;animation:tipBounce 1.4s ease-in-out infinite}
 #starTip .tx{position:absolute;top:-10px;right:-10px;width:28px;height:28px;border-radius:50%;background:#2a0e2e;color:#ffd23f;font:700 15px/28px system-ui,sans-serif;text-align:center;pointer-events:auto;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.5)}
 #starTip.popoff{animation:tipPop .32s ease-in forwards}
@@ -637,8 +655,22 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
     <div class="overlay" id="guide">
       <div class="card gcard" id="guideCard"></div>
     </div>
+    <div class="overlay" id="homeCard">
+      <div class="card undocard" style="position:relative">
+        <button class="mpx" id="hcX" aria-label="Close">✕</button>
+        <h2>Put Popadop on your home screen</h2>
+        <div class="hcphone" id="hcPhone"><div class="scr"><span>Popadop</span><div class="icon"></div></div>
+          <div class="sheet"><div class="row">Copy <span>⧉</span></div><div class="row add">Add to Home Screen <span>⊞</span></div><div class="row">Add Bookmark <span>📖</span></div></div>
+          <div class="bar"><span style="color:#6b6e7e"><svg width="10" height="15" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2 2 8l6 6"/></svg></span><span style="color:#6b6e7e"><svg width="10" height="15" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 2l6 6-6 6"/></svg></span><span class="sh"><svg width="17" height="20" viewBox="0 0 24 28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17V2.5M7.5 7 12 2.5 16.5 7"/><path d="M8.5 11206a2.5 2.5 0 0 0-2.5 2.5v9A2.5 2.5 0 0 0 6 25h12a2.5 2.5 0 0 0 2.5-2.5v-9A2.5 2.5 0 0 0 18 11h-2.5"/></svg></span><span><svg width="17" height="15" viewBox="0 0 26 22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M13 4.5C10 2 6 1.8 2 2.6v16.5c4-.8 8-.6 11 1.9 3-2.5 7-2.7 11-1.9V2.6C20 1.8 16 2 13 4.5zM13 4.5V21"/></svg></span><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><rect x="7" y="7" width="14" height="14" rx="2.5"/><path d="M17 3H5.5A2.5 2.5 0 0 0 3 5.5V17"/></svg></span></div>
+          <div class="fing">👆</div></div>
+        <div class="hcsteps" id="hcSteps"></div>
+        <button class="btn ghost" id="hcCode" style="display:none">Copy my player code first</button>
+        <button class="btn ubtn" id="hcGo" style="background:linear-gradient(#3b9dff,#0a72e0);box-shadow:0 5px 0 #0753a8">Got it</button>
+      </div>
+    </div>
     <div class="overlay" id="nameCard">
-      <div class="card undocard">
+      <div class="card undocard" style="position:relative">
+        <button class="mpx" id="ncX" aria-label="Close">✕</button>
         <div class="ubub ladbub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 17.5L3.5 8.5l5 4 3.5-6 3.5 6 5-4-1 9z"/><path d="M5 20.5h14"/></svg></div>
         <h2 id="ncTitle">Join the ladder!</h2>
         <div class="ulead" id="ncLead">See who's got the top score. Pick the name everyone will see.</div>
@@ -744,6 +776,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
           <div class="seg" id="modeSeg"><button data-m="easy">😌 Easy<small>½ pts</small></button><button data-m="medium">👌 Medium<small>1× pts</small></button><button data-m="hard">🔥 Hard<small>2× pts</small></button></div></div>
         <div class="row"><span>Ball library<div class="note" id="libNote"></div></span><button class="bgbtn" id="libBtn">See all ›</button></div>
         <div class="row"><span>Background</span><button class="bgbtn" id="bgBtn"><span id="bgNow">Automatic</span> ›</button></div>
+        <button class="btn ubtn" id="setHome" style="margin:0 0 10px;font-size:19px;background:linear-gradient(#3b9dff,#0a72e0);box-shadow:0 5px 0 #0753a8">📲 Add to home screen</button>
         <button class="btn ghost" id="setGuide" style="margin:0 0 10px">Show me how to play</button>
         <details class="howto"><summary>How to play</summary>Drag pieces onto the grid. Fill a row across or a column down to pop it. Pop enough lines and a golden ball appears: pop a line through it to win the ★ Frame Bubble, then drop that anywhere to clear the frame and unlock a new look. Emptying the whole board yourself clears the frame too, with a bonus. Your score multiplies when you clear lines on back-to-back moves. A glowing ? piece is a mystery piece: pick it up to reveal a special shape. When you earn a Pin it appears at the top left: tap it, then tap up to 3 bubbles to pop them.</details>
         <button class="btn" id="closeSettings">Done</button>
@@ -11320,8 +11353,8 @@ const UI = (() => {
   let lastShown = -1, toastTimer = 0, armTimer = 0;
   document.title = CONFIG.title; $('titleText').textContent = CONFIG.title;
 
-  function bestText(v) { const bw = Net.player() && Net.board() && Net.board().week;
-    return (bw ? Math.max(weekBest(), bw.starts === sydWeek() ? bw.me.best | 0 : 0, v) : Math.max(bestAtStart, Store.get('best', 0), v)).toLocaleString(); }
+  function bestText(v) { const bd = Net.player() && Net.board();   // (6 Dec, Mark) one ladder: the pill shows your all-time best, same as the ladder
+    return Math.max(bestAtStart, Store.get('best', 0), bd && bd.me ? bd.me.best | 0 : 0, v).toLocaleString(); }
   function update(force) {
     const v = Math.round(shownScore);
     if (v !== lastShown || force) {
@@ -11376,7 +11409,7 @@ const UI = (() => {
     rb.classList.toggle('active', Input.repoMode());
     rb.classList.toggle('pulse', state.rescue && state.repo > 0 && !Input.repoMode());
     // your place on the ladder, next to your best
-    const bd = Net.player() ? Net.board() : null, wk = bd && bd.week && bd.week.starts === sydWeek() ? bd.week : null, rkt = wk ? (wk.me.rank ? ' · #' + wk.me.rank : '') : bd && bd.me && bd.me.rank ? ' · #' + bd.me.rank : '';
+    const bd = Net.player() ? Net.board() : null, rkt = bd && bd.me && bd.me.rank ? ' · #' + bd.me.rank : '';
     const btx = bestText(Math.round(shownScore)); if (bestEl.textContent !== btx) bestEl.textContent = btx;   // (1 Dec) the pill shows this week's best once the weekly ladder is on
     if ($('bestRank').textContent !== rkt) $('bestRank').textContent = rkt;
     // Pin: how many pops you've got saved
@@ -11562,7 +11595,7 @@ const UI = (() => {
     const done = () => UI.toast('Copied');
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(d).then(done, () => prompt('Copy this', d)); else prompt('Copy this', d);
   }
-  $('playAgain').addEventListener('click', () => { Sound.unlock(); newGame(); setTimeout(() => { if (!UI.modalOpen()) showNameCard(); }, 700); });   // the every-3-games ladder reminder
+  $('playAgain').addEventListener('click', () => { Sound.unlock(); newGame(); setTimeout(() => { if (!UI.modalOpen() && !showNameCard()) showHomeCard(); }, 700); });   // the every-3-games ladder reminder
   // The first time, explain what Undo does and what it costs before taking any points
   const askEl = $('undoAsk');
   function askUndo() {
@@ -11592,7 +11625,7 @@ const UI = (() => {
   // Your Pop: tap your best score
   const mp = $('mypop');
   function openMyPop() {
-    const best = Store.get('best', 0), b = $('mpBest'); b.textContent = best.toLocaleString(); b.dataset.v = b.textContent;
+    const b = $('mpBest'); b.textContent = bestText(0); b.dataset.v = b.textContent;   // (6 Dec) the same number as the pill and your ladder row
     const si = streakInfo(), S = CONFIG.streak, n = si.count || 0;
     $('mpStreak').textContent = n + (si.best > n ? `  (best ${si.best})` : '');
     const toTriple = S.tripleEvery - (n % S.tripleEvery), toPin = S.pinEvery - (n % S.pinEvery);
@@ -11619,14 +11652,13 @@ const UI = (() => {
     }
     const hasFriends = !!(fb && fb.friends > 0);
     // one button: sends your personal invite link; they tap it and tap "Add Mark R". The code is only a fallback.
-    const tail = () => '<button class="btn invitebtn" id="mpAddFriend">Add a friend</button>'
-        + `<div class="ladlinks"><a id="mpRename">Change name</a><a id="mpEnterCode">Got a friend code?</a></div>`
+    const tail = () => `<div class="ladlinks"><a id="mpRename">Change name</a></div>`
         + `<div class="ladlinks"><a id="mpMove">Playing on another phone? Copy your player code</a></div>`
         + (before ? `<div class="ladlinks"><span></span><span>Before the ladder: ${before.toLocaleString()}</span></div>` : '');
-    const tab = ladTab || (hasFriends ? 'friends' : 'world');
-    let html = `<div class="ladtabs"><button data-t="friends" class="${tab === 'friends' ? 'on' : ''}">Friends</button><button data-t="world" class="${tab === 'world' ? 'on' : ''}">World</button></div>`;
+    const tab = 'world';   // (6 Dec, Mark) one ladder for now: everyone, all time
+    let html = ''; void `<div class="ladtabs"><button data-t="friends" class="${tab === 'friends' ? 'on' : ''}">Friends</button><button data-t="world" class="${tab === 'world' ? 'on' : ''}">World</button></div>`;
     // (1 Dec) WEEKLY LADDER: This week / All time
-    const wkOn = !!(b && b.week), per = wkOn ? ladPer : 'all', W = wkOn ? b.week : null;
+    const wkOn = false, per = 'all', W = null;
     const endsIn = () => { if (!W || !W.ends) return ''; const ms = new Date(W.ends) - Date.now(); if (!(ms > 0)) return 'new week starting'; const d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4);
       return 'resets Monday, ' + (d > 0 ? `${d}d ${h}h` : h > 0 ? `${h}h ${m}m` : `${m}m`); };
     if (wkOn) html += `<div class="ladper"><button data-p="week" class="${per === 'week' ? 'on' : ''}">This week</button><button data-p="all" class="${per === 'all' ? 'on' : ''}">All time</button></div>`;
@@ -11650,12 +11682,11 @@ const UI = (() => {
         const B = per === 'week' ? { ...W, me: { ...b.me, ...W.me } } : b;
         html += per === 'week' ? `<div class="ladhead"><b>This week</b><span class="ladend">${W.total} ${W.total === 1 ? 'player' : 'players'} · ${endsIn()}</span></div>` : `<div class="ladhead"><b>World ladder</b><span>${b.total} ${b.total === 1 ? 'player' : 'players'}</span></div>`;
         const fr = new Set(((fb && fb.rows) || []).map(r => r.name));
-        const wrow = r => { const can = r.id && !r.me && !fr.has(r.name); return `<div class="ladrow${r.me ? ' me' : ''}${r.rank <= 3 ? ' top' + r.rank : ''}${can ? ' can' : ''}"${can ? ` data-id="${esc(r.id)}" data-n="${esc(r.name)}"` : ''}><span class="r">${r.rank}</span><span>${esc(r.name)}${r.me ? ' (you)' : ''}${can ? '<span class="add">＋</span>' : ''}</span><span class="v">${r.best.toLocaleString()}</span></div>`; };
+        const wrow = r => { const can = false; return `<div class="ladrow${r.me ? ' me' : ''}${r.rank <= 3 ? ' top' + r.rank : ''}${can ? ' can' : ''}"${can ? ` data-id="${esc(r.id)}" data-n="${esc(r.name)}"` : ''}><span class="r">${r.rank}</span><span>${esc(r.name)}${r.me ? ' (you)' : ''}${can ? '<span class="add">＋</span>' : ''}</span><span class="v">${r.best.toLocaleString()}</span></div>`; };
         html += '<div class="ladscroll" id="ladScroll">' + B.top.map(wrow).join('');
         const shownMe = B.top.some(r => r.me);
         if (!shownMe && B.me.rank) { html += '<div class="ladgap">• • •</div>' + B.near.map(wrow).join(''); }
         html += '</div>';
-        if (B.top.some(r => r.id)) html += '<div class="ladhead"><span>Tap ＋ on a name to add them to your Friends ladder</span></div>';
         if (!B.me.rank) html += `<div class="ladrow me"><span class="r">–</span><span>${esc(b.me.name)} (you)</span><span class="v">${per === 'week' ? 'play this week' : 'play a game'}</span></div>`;
       }
       html += tail();
@@ -11667,8 +11698,6 @@ const UI = (() => {
     }
     $('mpRename').onclick = () => { mp.classList.remove('show'); showNameCard(true, true); };
     $('mpMove').onclick = () => copyText(Net.playerKey(), 'Player code copied. On the other phone or icon: tap your best score, then “Already on the ladder? Use your player code”, and paste.');
-    $('mpAddFriend').onclick = () => sendFriendLink();
-    $('mpEnterCode').onclick = () => { mp.classList.remove('show'); openFriendCard({ mode: 'enter' }); };
     el.querySelectorAll('.ladtabs button').forEach(bt => bt.onclick = () => { ladTab = bt.dataset.t; Sound.pickup(); renderLadder(); });
     el.querySelectorAll('.ladper button').forEach(bt => bt.onclick = () => { ladPer = bt.dataset.p; Sound.pickup(); renderLadder(); });
   }
@@ -11761,7 +11790,7 @@ const UI = (() => {
   const standalone = () => window.navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
   const isIOS = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   function showNameCard(force = false, renaming = false, invite = null) {
-    if (!Net.enabled()) return;
+    if (!Net.enabled()) return false;
     if (!force && (Net.player() || Store.get('games', 0) < 3 || Store.get('games', 0) - (Store.get('nameLaterAt', -99) | 0) < 3)) return;   // (5 Dec, Mark) not on the first couple of games, then a reminder every 3 games until they join   // (4 Dec) not on a new player's first couple of games: just the board to start with
     nc._renaming = renaming; nc._invite = invite;
     $('ncTitle').textContent = renaming ? 'Change your name' : invite ? `${invite.name} invited you!` : 'Join the ladder!';
@@ -11774,10 +11803,40 @@ const UI = (() => {
     const nt = $('ncNote'); nt.className = 'ncnote'; nt.textContent = renaming ? '' : (Store.get('best', 0) > 0 ? `Your ladder score starts from your next game. Your best so far (${Store.get('best', 0).toLocaleString()}) stays on Your Pop.` : 'First name and the first letter of your surname, like Mark R');
     $('ncLater').textContent = renaming ? 'Cancel' : 'Not now';
     $('ncGo').textContent = renaming ? 'Save' : invite ? `Join ladder and add ${invite.name}` : "Let's go"; $('ncGo').disabled = false;
-    nc.classList.add('show');
+    nc.classList.add('show'); return true;
   }
   $('ncInit').addEventListener('input', e => { e.target.value = e.target.value.replace(/[^A-Za-zÀ-ÿ]/g, '').toUpperCase(); });
   // (28 Nov) bring your ladder player to this phone or this copy of the game
+  // (6 Dec, Mark) "Put Popadop on your home screen": shown (show, don't tell) after the 2nd game, then now and then, until they play from the icon
+  const inApp = () => /FBAN|FBAV|FB_IAB|Messenger|Instagram|Line\/|Snapchat|TikTok|Twitter|WhatsApp/i.test(navigator.userAgent);
+  const isPhone = () => isIOS() || /Android/i.test(navigator.userAgent);
+  let bip = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); bip = e; });
+  const hc = $('homeCard'); let hcTimer = 0;
+  function homeDemo() {
+    const ph = $('hcPhone'), f = ph.querySelector('.fing'); let k = 0; clearInterval(hcTimer);
+    const spots = [null, ['50%', '84%'], ['48%', '52%'], ['48%', '52%'], null];
+    const step = () => { ph.className = 'hcphone s' + k; const sp = spots[k]; f.style.opacity = sp ? 1 : 0; if (sp) { f.style.left = sp[0]; f.style.top = sp[1]; } k = (k + 1) % 5; };
+    step(); hcTimer = setInterval(step, 1300);
+  }
+  function showHomeCard(force = false) {
+    if (standalone() || (!force && !isPhone())) return false;
+    if (!force) { const n = Store.get('homeAsks', 0) | 0, g = Store.get('games', 0) | 0; if (n >= 4 || g < 3 || g - (Store.get('homeAskedAt', -99) | 0) < 5) return false; Store.set('homeAsks', n + 1); Store.set('homeAskedAt', g); }
+    const st = $('hcSteps');
+    if (inApp()) st.innerHTML = `1. Tap <b>•••</b> at the top<br>2. Tap <b>Open in ${isIOS() ? 'Safari' : 'browser'}</b><br>3. Then tap <span style="display:inline-flex;vertical-align:-4px;background:#2b2c31;border-radius:8px;padding:3px 6px;color:#fff"><svg width="15" height="18" viewBox="0 0 24 28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17V2.5M7.5 7 12 2.5 16.5 7"/><path d="M8.5 11186a2.5 2.5 0 0 0-2.5 2.5v9A2.5 2.5 0 0 0 6 25h12a2.5 2.5 0 0 0 2.5-2.5v-9A2.5 2.5 0 0 0 18 11h-2.5"/></svg></span> <b>Share</b> and <b>Add to Home Screen</b>`;
+    else if (isIOS()) st.innerHTML = '1. Tap <span style="display:inline-flex;vertical-align:-4px;background:#2b2c31;border-radius:8px;padding:3px 6px;color:#fff"><svg width="15" height="18" viewBox="0 0 24 28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17V2.5M7.5 7 12 2.5 16.5 7"/><path d="M8.5 11186a2.5 2.5 0 0 0-2.5 2.5v9A2.5 2.5 0 0 0 6 25h12a2.5 2.5 0 0 0 2.5-2.5v-9A2.5 2.5 0 0 0 18 11h-2.5"/></svg></span> <b>Share</b> at the bottom<br>2. Scroll up and tap <b>Add to Home Screen</b><br>3. Tap <b>Add</b>';
+    else st.innerHTML = bip ? 'Tap <b>Add</b> below, then <b>Install</b>.' : '1. Tap <b>⋮</b> at the top<br>2. Tap <b>Add to Home screen</b>';
+    $('hcGo').textContent = !isIOS() && bip ? 'Add' : 'Got it';
+    // the icon is a separate copy of the game: bring your ladder name with you
+    $('hcCode').style.display = Net.player() ? '' : 'none';
+    hc.classList.add('show'); homeDemo(); return true;
+  }
+  const hcClose = () => { hc.classList.remove('show'); clearInterval(hcTimer); };
+  $('hcX').addEventListener('click', hcClose);
+  hc.addEventListener('pointerup', e => { if (e.target === hc) hcClose(); });
+  $('hcGo').addEventListener('click', async () => { if (!isIOS() && bip) { try { bip.prompt(); await bip.userChoice; } catch (_) {} bip = null; } hcClose(); });
+  $('hcCode').addEventListener('click', () => copyText(Net.playerKey(), 'Player code copied. When you open Popadop from your home screen, tap “Use your player code” and paste it.'));
+  $('setHome').addEventListener('click', () => { $('settings').classList.remove('show'); showHomeCard(true); });
+  if (standalone()) $('setHome').hidden = true;
   async function useCode() {
     const code = window.prompt('Paste your player code (from Pop on your other phone or your old icon: tap your best score, then “Copy your player code”).');
     if (!code) return;
@@ -11785,7 +11844,12 @@ const UI = (() => {
     catch (e) { toast("That code didn't work. Copy it again and paste the whole thing."); }
   }
   $('ncRestore').addEventListener('click', () => useCode());
-  $('ncLater').addEventListener('click', () => { nc.classList.remove('show'); if (!nc._renaming && !nc._invite) Store.set('nameLaterAt', Store.get('games', 0) | 0); });   // an invite isn't lost by tapping Not now: it's offered again next time
+  // (6 Dec, Mark) closing the card, however it's done, then runs whatever comes next (for a new player: "Do you know how to play?")
+  function closeNC() { nc.classList.remove('show'); const f = nc._after; nc._after = null; if (f) setTimeout(f, 300); }
+  const later = () => { if (!nc._renaming && !nc._invite) Store.set('nameLaterAt', Store.get('games', 0) | 0); closeNC(); };
+  $('ncLater').addEventListener('click', later);
+  $('ncX').addEventListener('click', later);
+  nc.addEventListener('pointerup', e => { if (e.target === nc) later(); });   // an invite isn't lost by tapping Not now: it's offered again next time
   $('ncGo').addEventListener('click', async () => {
     const first = $('ncFirst').value.trim().replace(/\s+/g, ' '), init = $('ncInit').value.trim(), nt = $('ncNote');
     const bad = m => { nt.className = 'ncnote err'; nt.textContent = m; };
@@ -11808,7 +11872,7 @@ const UI = (() => {
       return;
     }
     // joined: a hiccup in the effects below must never look like a failed join
-    nc.classList.remove('show');
+    closeNC();
     try { Sound.mysteryAppear(0); } catch (_) {}
     const taken = got !== name ? `${name} was taken, so you're ${got}. ` : '';
     const inv0 = nc._invite; nc._invite = null;
@@ -11977,7 +12041,7 @@ const UI = (() => {
     Input.armSwap(!Input.swapArmed()); if (Input.swapArmed()) toast('Tap the piece you want to swap'); UI.update(true);
   });
   $('bonusBtn').addEventListener('click', () => { Sound.unlock(); Input.dropStale(); if (!useBonusPiece()) toast(state.tray.some(p => !p) ? 'Try again in a moment' : 'Place a piece first to make room in your tray'); });
-  return { update, placeHint, showHint, dismissHint, toast, askDifficulty, showGameOver, hideGameOver, modalOpen: () => !!(document.getElementById('giftMoves') && document.getElementById('giftMoves').classList.contains('show')) || document.getElementById('tapStart').classList.contains('show') || document.getElementById('guide').classList.contains('show') || go.classList.contains('show') || st.classList.contains('show') || inv.classList.contains('show') || rescueEl.classList.contains('show') || askEl.classList.contains('show') || mp.classList.contains('show') || pinInfoEl.classList.contains('show') || nc.classList.contains('show') || fc.classList.contains('show') || document.getElementById('diffAsk').classList.contains('show') || document.getElementById('libPick').classList.contains('show') || document.getElementById('bgPick').classList.contains('show'),
+  return { setNameAfter: f => { nc._after = f; }, update, placeHint, showHint, dismissHint, toast, askDifficulty, showGameOver, hideGameOver, modalOpen: () => !!(document.getElementById('giftMoves') && document.getElementById('giftMoves').classList.contains('show')) || document.getElementById('tapStart').classList.contains('show') || document.getElementById('guide').classList.contains('show') || go.classList.contains('show') || st.classList.contains('show') || inv.classList.contains('show') || rescueEl.classList.contains('show') || askEl.classList.contains('show') || mp.classList.contains('show') || pinInfoEl.classList.contains('show') || nc.classList.contains('show') || fc.classList.contains('show') || document.getElementById('diffAsk').classList.contains('show') || document.getElementById('libPick').classList.contains('show') || document.getElementById('bgPick').classList.contains('show'),
     showRescue() { rescueEl.classList.add('show'); },
     pinInfo: n => pinInfo(n),
     pinEarned: () => pinEarned(),
@@ -12374,7 +12438,16 @@ const TapStart = (() => {
   return { show };
 })();
 (() => { const m = location.search.match(/[?&]f=([^&]+)/); if (m) { Store.set('pendingInvite', Net.cleanCode(decodeURIComponent(m[1]))); try { history.replaceState(null, '', location.pathname + location.search.replace(/[?&]f=[^&]+/, '').replace(/^&/, '?') + location.hash); } catch (_) {} } })();
-TapStart.show(async () => { if (Celebrate.active() || UI.modalOpen()) return; if (Guide.maybe(async () => { if (await UI.handleInvite()) return; UI.showNameCard(); })) return; if (await UI.handleInvite()) return; UI.showNameCard(); });
+TapStart.show(async () => { if (Celebrate.active() || UI.modalOpen()) return;
+  // (6 Dec, Mark) a brand-new player: joining the ladder is the very first thing, then the how-to-play question
+  // (6 Dec, Mark) ...and anyone already playing who hasn't joined gets it straight away on their next open; after that, every 3 games
+  if (!Net.player() && Net.enabled() && !Store.get('nameAskedFirst', false)) {
+    Store.set('nameAskedFirst', true); UI.setNameAfter(() => Guide.maybe(() => {}));
+    if (await UI.handleInvite()) return;
+    if (UI.showNameCard(true)) return;
+    UI.setNameAfter(null);
+  }
+  if (Guide.maybe(async () => { if (await UI.handleInvite()) return; UI.showNameCard(); })) return; if (await UI.handleInvite()) return; UI.showNameCard(); });
 Net.flush(); Net.refresh();
 document.addEventListener('visibilitychange', () => { if (document.hidden) Net.flush(); else Net.refresh(); });
 setInterval(() => { if (!document.hidden) Net.refresh(); }, 90000);
