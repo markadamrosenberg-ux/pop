@@ -477,8 +477,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 #squishMe{position:absolute;z-index:6;pointer-events:none;width:0;height:0;opacity:0}
 #squishMe.go{opacity:1}
 #squishMe.out{opacity:0;transition:opacity .3s ease}
-#squishMe .tx{position:absolute;bottom:0;left:0;white-space:nowrap;rotate:-6deg;transform-origin:50% 100%;
-  font-family:Fredoka,ui-rounded,'SF Pro Rounded',system-ui,sans-serif;font-weight:700;font-size:19px;line-height:1;color:#ffe08a;letter-spacing:.2px;
+#squishMe .tx{position:absolute;bottom:0;left:0;white-space:normal;width:max-content;max-width:250px;text-align:center;rotate:-4deg;transform-origin:50% 100%;
+  font-family:Fredoka,ui-rounded,'SF Pro Rounded',system-ui,sans-serif;font-weight:700;font-size:19px;line-height:1.15;color:#ffe08a;letter-spacing:.2px;
   text-shadow:1.5px 0 0 #3a1440,-1.5px 0 0 #3a1440,0 1.5px 0 #3a1440,0 -1.5px 0 #3a1440,1px 1px 0 #3a1440,-1px 1px 0 #3a1440,1px -1px 0 #3a1440,-1px -1px 0 #3a1440,0 3px 6px rgba(0,0,0,.45)}
 #squishMe .ti{display:inline-block;transform-origin:50% 80%}
 #squishMe .gl{position:absolute;left:-15px;width:32px;height:38px;transform-origin:50% 0;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
@@ -767,7 +767,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 6 Dec, 10:20pm, blue</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 6 Dec, 10:45pm, cool squish hints</div>
         <div id="glitchTag" style="font-size:11px;opacity:0.6;margin:-6px 0 8px;word-break:break-word;display:none"></div>
 
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
@@ -9315,7 +9315,7 @@ setInterval(() => {
 /* ---- Squish me: if nobody touches the game for a while, a bubble on the board asks to be squished ---- */
 // (1 Dec) draw the hint: the glove's fingertip on the ball, the words above it, nudged in from the edges so they stay readable
 const GLOVE = '<svg viewBox="0 0 40 48" width="32" height="38"><g fill="#2a0e2e" stroke="#2a0e2e" stroke-width="3.4" stroke-linejoin="round"><rect x="10" y="2" width="17" height="8.5" rx="3"/><ellipse cx="18" cy="19" rx="11.5" ry="9.5"/><ellipse cx="7.8" cy="21" rx="4.2" ry="6.6" transform="rotate(18 7.8 21)"/><circle cx="27.3" cy="17" r="5"/><circle cx="28" cy="23" r="5"/><circle cx="26.3" cy="28.6" r="4.6"/><rect x="14" y="21" width="8.6" height="25.5" rx="4.3"/></g><g fill="#fff3d9"><rect x="10" y="2" width="17" height="8.5" rx="3"/><ellipse cx="18" cy="19" rx="11.5" ry="9.5"/><ellipse cx="7.8" cy="21" rx="4.2" ry="6.6" transform="rotate(18 7.8 21)"/><circle cx="27.3" cy="17" r="5"/><circle cx="28" cy="23" r="5"/><circle cx="26.3" cy="28.6" r="4.6"/><rect x="14" y="21" width="8.6" height="25.5" rx="4.3"/></g><g fill="none" stroke="#2a0e2e" stroke-width="1.3" stroke-linecap="round"><path d="M11.5 10.2 L25.5 10.2"/><path d="M22.6 22.5 C24.5 21.5 25.5 20.5 26 19.5"/><path d="M22.6 27.5 C24 27 25.5 26 26.4 24.8"/><path d="M13.5 4.5 L13.5 7.8 M18.5 4.5 L18.5 7.8 M23.5 4.5 L23.5 7.8" stroke-width="1" opacity=".5"/></g></svg>';
-function hintShow(el, x, y, kind, text) {
+function hintShow(el, x, y, kind, text, ms = 2600) {
   el.className = ''; el.innerHTML = '<div class="gl">' + GLOVE + '</div><div class="tx"><span class="ti"></span></div>';
   el.querySelector('.ti').textContent = text;
   const r = L.c * 0.36, gl = el.querySelector('.gl'), tx = el.querySelector('.tx');
@@ -9324,7 +9324,7 @@ function hintShow(el, x, y, kind, text) {
   const pw = (el.offsetParent || el.parentElement).clientWidth, w = tx.offsetWidth, left = Math.max(6, Math.min(pw - w - 6, x - w / 2));
   tx.style.left = (left - x) + 'px'; tx.style.bottom = '40px';
   void el.offsetWidth; el.classList.add('go', kind);
-  clearTimeout(hintShow._t); hintShow._t = setTimeout(() => hintHide(el), 2600);
+  clearTimeout(hintShow._t); hintShow._t = setTimeout(() => hintHide(el), ms);
 }
 function hintHide(el) { if (!el || !el.classList.contains('go')) return; el.classList.add('out'); setTimeout(() => el.classList.remove('go', 'out', 'spin', 'squish', 'pop'), 320); }
 const hintKind = () => skin().bounce ? 'spin' : 'squish';
@@ -9333,21 +9333,34 @@ const hintText = (varied) => {
   if (skin().bounce) return varied && Math.random() < 0.5 ? 'Give me a twirl!' : 'Spin me!';
   return varied && Math.random() < 0.5 ? 'One little squish?' : 'Squish me!';
 };
+// (6 Dec, Mark) looks with their own cool sound or trick get a line that says what happens, so a new player knows it's worth a try
+const SPECIAL_HINT = {
+  'Faces': 'Press and hold a face. The harder you press, the higher it squirts!',
+  'Donuts': 'Squish a donut. Chomp!', 'Jam Donuts': 'Squish a donut and the jam squirts out!',
+  'Basketballs': 'Spin a basketball with your finger!', 'Tennis Balls': 'Tap a ball for a big serve!', 'Cricket Balls': 'Tap a ball. Howzat!',
+  'Ping-Pong Balls': 'Tap a ball. Ping!', 'Bowling Balls': 'Tap a ball. Strike!', 'Baseballs': 'Tap a ball. Home run!', 'Golf Balls': 'Tap a ball. Fore!',
+  'Eyeballs': 'Poke an eyeball. Ew!', 'Fishbowls': 'Tap a fishbowl and say hi to the fish!', 'Butterflies': 'Tap one and watch what happens!',
+  'Eggs': 'Tap an egg. Something hatches!', 'Pokies': 'Tap a pokie. Ka-ching!', 'Chocolate Wheels': 'Squish a chocolate wheel. Crunch!',
+  'Blueberries': 'Squish a blueberry. So juicy!', 'Soap Bubbles': 'Pop a soap bubble!', 'Balloons': 'Pop a balloon!', 'Records': 'Tap a record and hear it!',
+  'Guitars': 'Strum a guitar!', 'Dumplings': 'Squish a dumpling!', 'Bumblebees': 'Tap a bee. Bzzz!', 'Ice Hockey': 'Tap a puck. Slap shot!',
+  'Pool Table': 'Tap a ball. Clack!', 'Singers': 'Tap a singer. They sing!', 'Candles': 'Squish a candle. Whoosh, big flame!', 'Pop Drums': 'Play the drums! Tap them.',
+  'Pizza': 'Tap a pizza. Yum!', 'Dandelions': 'Tap a dandelion and blow it away!', 'Fizzy Bubbles': 'Squish a bubble. Fizz!',
+};
 const SquishMe = (() => {
   // (4 Dec, Mark) far fewer "Squish me"s. A new player was asking "Squish me? What for?". So:
   //  - ordinary watery looks: a couple of nudges ever, never in the first frame, and none once you've squished twice
   //  - a look with its own funny thing (basketballs spin, donuts chomp, jam squirts, faces fountain...): one gentle nudge the first time you meet it in a game, until you've tried it once
   //  - no more "I'm bored, poke me" when you go quiet
   const touch = () => {};
-  const special = sk => !!(sk.dry || sk.bounce || sk.chomp || sk.fountain || sk.singer || sk.fish || sk.hatch || sk.morph || sk.eye);
+  const special = sk => !!(SPECIAL_HINT[sk.name] || sk.dry || sk.bounce || sk.chomp || sk.fountain || sk.singer || sk.fish || sk.hatch || sk.morph || sk.eye || sk.hit);
   const done = new Set(Store.get('squishDone', []));
   let fr = -1, asked = new Set(), lastF = -99;
-  function show(text) {
+  function show(text, ms) {
     if (document.hidden || state.over || document.querySelector('.overlay.show, .overlay.open')) return;
     const cells = []; state.grid.forEach((v, i) => { if (v) cells.push(i); }); if (!cells.length) return;
     const pool = cells.filter(i => Math.floor(i / N) > 0), i = (pool.length ? pool : cells)[Math.floor(Math.random() * (pool.length || cells.length))];
     const [x, y] = cellCentre(i % N, Math.floor(i / N)), el = document.getElementById('squishMe'); if (!el) return;
-    hintShow(el, x, y, hintKind(), text);
+    hintShow(el, x, y, hintKind(), text, ms);
   }
   function placed(res) {
     const f = res.frameNo | 0; if (f !== fr) { fr = f; if (f === 0) { asked = new Set(); lastF = -99; } }
@@ -9355,7 +9368,7 @@ const SquishMe = (() => {
     const sk = skin(), nm = sk.name;
     if (special(sk)) {
       if (done.has(nm) || asked.has(nm)) return;
-      asked.add(nm); asked.add(f); lastF = f; setTimeout(() => show(hintText(false)), 1500); return;
+      asked.add(nm); asked.add(f); lastF = f; setTimeout(() => show(SPECIAL_HINT[nm] || hintText(false), 4500), 1500); return;
     }
     // (6 Dec, Mark) ordinary looks: "Squish me" every once in a while: now and then, at least 5 frames apart, never in the first frame
     if (f - lastF < 5 || Math.random() > 0.35) return;
