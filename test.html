@@ -786,7 +786,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 7 Dec, 9:15am, glowing gold star</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 7 Dec, 9:25am, birds + quieter thunder</div>
         <div id="glitchTag" style="font-size:11px;opacity:0.6;margin:-6px 0 8px;word-break:break-word;display:none"></div>
 
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
@@ -2599,8 +2599,8 @@ const Sound = (() => {
       if (!ok()) return; const t = ac.currentTime; if (t - (this._wx || 0) < 0.25) return; this._wx = t;
       // (2 Dec) Mark's real rain, lightning and thunder recordings, with the old synth sounds as a fallback
       if (kind === 'rain' && playSample('rain1', 0, 0.5, R(0.97, 1.05))) return;
-      if (kind === 'bolt' && playSample(Math.random() < 0.5 ? 'crack1' : 'crack2', 0, 0.55, R(0.95, 1.05))) return;
-      if (kind === 'thunder' && playSample('thun1', 0, 0.6, R(0.92, 1.02))) return;
+      if (kind === 'bolt' && playSample(Math.random() < 0.5 ? 'crack1' : 'crack2', 0, 0.44, R(0.95, 1.05))) return;
+      if (kind === 'thunder' && playSample('thun1', 0, 0.48, R(0.92, 1.02))) return;
       if (kind === 'rain') { noise(t, { type: 'bandpass', f: 4200, q: 0.5, peak: 0.05, attack: 0.15, decay: 1.1 }); for (let k = 0; k < 14; k++) tone(t + Math.random() * 1.0, { f: R(2500, 4200), type: 'sine', peak: 0.02, attack: 0.001, decay: 0.03 }); }
       else if (kind === 'bolt') { noise(t, { type: 'highpass', f: 2500, q: 0.7, peak: 0.16, attack: 0.001, decay: 0.12 }); noise(t + 0.02, { type: 'bandpass', f: 900, q: 0.6, peak: 0.12, attack: 0.002, decay: 0.25 }); noise(t + 0.2, { type: 'lowpass', f: 220, q: 0.6, peak: 0.16, attack: 0.06, decay: 0.9 }); }
       else if (kind === 'thunder') { noise(t, { type: 'lowpass', f: 180, q: 0.7, peak: 0.24, attack: 0.12, decay: 1.6 }); noise(t + 0.5, { type: 'lowpass', f: 130, q: 0.7, peak: 0.18, attack: 0.1, decay: 1.2 }); }
@@ -2608,7 +2608,7 @@ const Sound = (() => {
     },
     rowThunder() {   // (2 Dec) a row of clouds clears with a clap of thunder (one at a time)
       if (!ok()) return; const t = ac.currentTime; if (t - (this._rt || 0) < 0.8) return; this._rt = t;
-      const n = ['rowth1', 'rowth2', 'rowth3'][Math.floor(Math.random() * 3)]; if (!playSample(n, 0, 0.6, R(0.95, 1.03))) this.weather('thunder');
+      const n = ['rowth1', 'rowth2', 'rowth3'][Math.floor(Math.random() * 3)]; if (!playSample(n, 0, 0.48, R(0.95, 1.03))) this.weather('thunder');   // (7 Dec, Mark) thunder and lightning 20% quieter
     },
     choir(v = 1) {   // a soft, sweet "aah": a gentle major chord with slow swell and a little vibrato
       if (!ok()) return; const t = ac.currentTime; if (t - (this._ch || 0) < 0.6) return; this._ch = t;
@@ -6262,7 +6262,15 @@ function cloudWeather(x, y, kind) {
   if (kind === 'rain') for (let k = 0; k < 26; k++) WEATHER.push({ k: 'drop', x: x + (Math.random() - 0.5) * c * 0.8, y: y + c * 0.25, t0: now + Math.random() * 700, life: 500 + Math.random() * 200, len: c * (0.12 + Math.random() * 0.08) });
   else if (kind === 'bolt') { WEATHER.push({ k: 'bolt', x, y: y + c * 0.25, t0: now, life: 420, seed: Math.random() }); WEATHER.push({ k: 'bolt', x: x + c * 0.15, y: y + c * 0.25, t0: now + 180, life: 300, seed: Math.random() }); }
   else if (kind === 'thunder') { WEATHER.push({ k: 'rumble', x, y, t0: now, life: 1300 }); for (let k = 0; k < 10; k++) WEATHER.push({ k: 'drop', x: x + (Math.random() - 0.5) * c * 0.7, y: y + c * 0.25, t0: now + 300 + Math.random() * 600, life: 500, len: c * 0.14 }); }
-  else { WEATHER.push({ k: 'sun', x, y: y + c * 0.18, t0: now, life: 1900 }); for (let k = 0; k < 2; k++) WEATHER.push({ k: 'bird', x: x + c * 0.1, y: y + c * 0.3, t0: now + 300 + k * 260, life: 1500, dir: k ? -1 : 1 }); }
+  else { WEATHER.push({ k: 'sun', x, y: y + c * 0.18, t0: now, life: 1900 }); flock(x, y, now + 250, 5, false); }
+  if (kind === 'thunder' || kind === 'bolt') flock(x, y, now + 120, 4, true);   // (7 Dec, Mark) the storm scares birds out from behind the cloud
+}
+// (7 Dec, Mark) a little flock flies out from behind the cloud and away, flapping (bluebirds in the sun, dark birds scattering in a storm)
+function flock(x, y, t0, n, scared) {
+  const c = L.c;
+  for (let k = 0; k < n; k++) { const dir = Math.random() < 0.5 ? -1 : 1;
+    WEATHER.push({ k: 'bird', x: x + (Math.random() - 0.5) * c * 0.4, y: y - c * 0.05 + (Math.random() - 0.5) * c * 0.2, t0: t0 + k * (scared ? 70 : 160), life: scared ? 1300 : 2200,
+      dir, rise: (0.8 + Math.random() * 1.2) * (scared ? 1.3 : 1), far: (2 + Math.random() * 1.6) * (scared ? 1.3 : 1), sz: 0.85 + Math.random() * 0.4, ph: Math.random() * 6, scared }); }
 }
 function drawWeather(now) {
   const c = L.c;
@@ -6278,6 +6286,15 @@ function drawWeather(now) {
       ctx.translate(w.x, sy); ctx.rotate(now / 900); ctx.strokeStyle = '#ffd24a'; ctx.lineWidth = c * 0.045; ctx.lineCap = 'round';
       for (let k = 0; k < 10; k++) { const an = k / 10 * Math.PI * 2; ctx.beginPath(); ctx.moveTo(Math.cos(an) * c * 0.3, Math.sin(an) * c * 0.3); ctx.lineTo(Math.cos(an) * c * 0.45, Math.sin(an) * c * 0.45); ctx.stroke(); }
       const sg = ctx.createRadialGradient(0, 0, c * 0.02, 0, 0, c * 0.26); sg.addColorStop(0, '#fff7c2'); sg.addColorStop(1, '#ffc23a'); ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(0, 0, c * 0.25, 0, Math.PI * 2); ctx.fill(); }
+    else if (w.k === 'bird' && w.rise) {   // flies up and out from behind the cloud, wings flapping
+      const e = 1 - Math.pow(1 - u, 1.6), bx = w.x + w.dir * e * c * w.far, by = w.y - e * c * w.rise - Math.sin(u * Math.PI * 2) * c * 0.08, s2 = c * 0.28 * w.sz * (0.7 + 0.3 * Math.min(1, u * 4));
+      const flap = Math.sin(now / (w.scared ? 45 : 70) + w.ph); ctx.globalAlpha = u > 0.8 ? (1 - u) / 0.2 : Math.min(1, u * 6);
+      ctx.translate(bx, by); ctx.scale(w.dir, 1);
+      ctx.fillStyle = w.scared ? '#3a3f55' : '#3f9be8'; ctx.beginPath(); ctx.ellipse(0, 0, s2 * 0.55, s2 * 0.32, -0.15, 0, Math.PI * 2); ctx.fill();   // body
+      ctx.beginPath(); ctx.arc(s2 * 0.5, -s2 * 0.12, s2 * 0.24, 0, Math.PI * 2); ctx.fill();   // head
+      ctx.fillStyle = '#ffb040'; ctx.beginPath(); ctx.moveTo(s2 * 0.7, -s2 * 0.15); ctx.lineTo(s2 * 0.95, -s2 * 0.08); ctx.lineTo(s2 * 0.7, -s2 * 0.02); ctx.fill();   // beak
+      ctx.fillStyle = w.scared ? '#23263a' : '#2a7fd0'; ctx.beginPath(); ctx.moveTo(-s2 * 0.15, -s2 * 0.05); ctx.quadraticCurveTo(-s2 * 0.1, -s2 * (0.25 + 0.75 * flap), s2 * 0.35, -s2 * 0.05); ctx.closePath(); ctx.fill();   // flapping wing
+      ctx.beginPath(); ctx.moveTo(-s2 * 0.5, 0); ctx.lineTo(-s2 * 0.85, -s2 * 0.12); ctx.lineTo(-s2 * 0.8, s2 * 0.1); ctx.closePath(); ctx.fill(); }   // tail
     else if (w.k === 'bird') { const bx = w.x + w.dir * u * c * 2.2, by = w.y + c * 0.2 - Math.sin(u * Math.PI) * c * 0.6, fl = Math.sin(now / 60) * c * 0.05; ctx.globalAlpha = u > 0.8 ? (1 - u) / 0.2 : 1;
       ctx.fillStyle = '#4aa8f0'; ctx.beginPath(); ctx.ellipse(bx, by, c * 0.09, c * 0.065, 0, 0, Math.PI * 2); ctx.fill();   // a little bluebird
       ctx.strokeStyle = '#2f7fc8'; ctx.lineWidth = c * 0.03; ctx.beginPath(); ctx.moveTo(bx - c * 0.1, by - c * 0.02 - fl); ctx.quadraticCurveTo(bx, by - c * 0.12 - fl, bx + c * 0.1, by - c * 0.02 - fl); ctx.stroke();
