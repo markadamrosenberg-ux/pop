@@ -87,7 +87,7 @@ header,.meter{width:100%;max-width:600px;margin-left:auto;margin-right:auto}
 .iconbtn.undo .cost:empty{display:none}
 .iconbtn:disabled{opacity:.3}
 .iconbtn.pinbtn{position:relative}
-#lookName{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom, 0px) + 3px);text-align:center;font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,.38);pointer-events:none;z-index:5}
+#lookName{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom, 0px) + 3px);text-align:center;font-size:13px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,.38);pointer-events:none;z-index:5}
 #shelf{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom, 0px) + 30px);display:flex;gap:12px;align-items:center;padding:6px 12px;border-radius:24px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);z-index:6}
 #shelf.empty{display:none}
 .stcard{max-height:92%;overflow:auto;position:relative;text-align:left;padding:22px 20px 18px}.stcard h2{text-align:center;margin:0 0 2px}
@@ -786,7 +786,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 7 Dec, 1:35pm, Space: glowing sun, slow spin</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 7 Dec, 9:40pm, lifeline piece, clearer Move, frame label</div>
         <div id="glitchTag" style="font-size:11px;opacity:0.6;margin:-6px 0 8px;word-break:break-word;display:none"></div>
 
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
@@ -4812,9 +4812,25 @@ function refillTray(animate = true) {
   if (state.easyTest) state.tray[0] = makeMystery(true);   // test mode: a Frame Bubble every hand
   if (state.mysteryPending && (state.mysteryPending !== 'frame' || state.tutorial || needHelp())) { state.tray[Math.floor(Math.random() * 3)] = makeMystery(state.mysteryPending === 'frame'); state.mysteryPending = false; }   // (2 Dec) a waiting star waits until you're stuck
   dealGaps();   // pieces owed from this frame's starter board
+  try { lifeline(); } catch (_) {}
   const now = performance.now();
   FX.trayIn = state.tray.map((_, i) => now + i * 60);
   if (animate) Sound.trayIn();
+}
+// (7 Dec, Mark and Jacky) after frame 10, when the board is crowded and none of the three pieces could pop a line,
+// swap one of them for a piece that can (or, failing that, one that at least fits). The other two stay tough.
+function lifeline() {
+  if (early() || state.tutorial) return;
+  const filled = state.grid.filter(Boolean).length; if (filled < N * N * 0.5) return;
+  const clears = shape => { for (let gy = 0; gy <= N - shape.h; gy++) for (let gx = 0; gx <= N - shape.w; gx++) { if (!Logic.canPlace(state.grid, shape, gx, gy)) continue; const r = Logic.apply(state.grid, shape, gx, gy, 1); if (r.rows.length + r.cols.length) return true; } return false; };
+  const live = state.tray.filter(p => p && !p.mystery);
+  if (!live.length || live.some(p => clears(p.shape))) return;
+  let pick = SHAPES.filter(clears);
+  if (!pick.length) { if (live.some(p => Logic.anyFit(state.grid, p.shape))) return; pick = SHAPES.filter(sh => Logic.anyFit(state.grid, sh)); }
+  if (!pick.length) return;
+  pick.sort((a, b) => b.cells.length - a.cells.length); const sh = pick[Math.floor(Math.random() * Math.min(4, pick.length))];   // a decent-sized one, not always a single
+  const slots = state.tray.map((p, i) => p && !p.mystery ? i : -1).filter(i => i >= 0), at = slots[Math.floor(Math.random() * slots.length)];
+  state.tray[at] = { ...state.tray[at], shape: sh };
 }
 // A new frame always starts with a full hand of three: keep any mystery piece, fill every empty slot
 function fillHand() {
@@ -10370,14 +10386,19 @@ function draw(now) {
   }
 
   // Reposition armed: outline each movable piece (adjacent pieces of the same colour stay distinct)
+  if (repoOn && lifted) {   // (7 Dec) carrying a bubble: the empty spots it could go to glow softly
+    ctx.save(); const a = 0.16 + (settings.reduced ? 0 : Math.sin(now / 200) * 0.06); ctx.fillStyle = `rgba(120,255,200,${a})`;
+    for (let i = 0; i < N * N; i++) if (!state.grid[i]) { const gx = i % N, gy = Math.floor(i / N); rr(ctx, L.ix + gx * c + c * 0.1, L.iy + gy * c + c * 0.1, c * 0.8, c * 0.8, c * 0.2); ctx.fill(); }
+    ctx.restore();
+  }
   if (repoOn && !lifted) {
-    const a = 0.55 + (settings.reduced ? 0 : Math.sin(now / 160) * 0.3);
-    ctx.save(); ctx.strokeStyle = `rgba(255,210,63,${a})`; ctx.lineWidth = Math.max(2, c * 0.07); ctx.lineCap = 'round';
+    const a = 0.32 + (settings.reduced ? 0 : Math.sin(now / 160) * 0.14);   // (7 Dec) softer, so the golden ball and its countdown stand out
+    ctx.save(); ctx.strokeStyle = `rgba(255,210,63,${a})`; ctx.lineWidth = Math.max(1.5, c * 0.045); ctx.lineCap = 'round';
     ctx.shadowColor = 'rgba(255,184,28,0.9)'; ctx.shadowBlur = 10;
     const inset = c * 0.04;
     for (let gy = 0; gy < N; gy++) for (let gx = 0; gx < N; gx++) {
       const id = state.pid[Logic.idx(gx, gy)];
-      if (!state.grid[Logic.idx(gx, gy)] || (hidden && id === hidden)) continue;
+      if (!state.grid[Logic.idx(gx, gy)] || (hidden && id === hidden) || (state.golden && state.golden.i === Logic.idx(gx, gy))) continue;
       const same = () => false;   // (3 Dec) every bubble moves on its own, so each gets its own ring
       const x0 = L.ix + gx * c + inset, y0 = L.iy + gy * c + inset, x1 = L.ix + (gx + 1) * c - inset, y1 = L.iy + (gy + 1) * c - inset;
       ctx.beginPath();
@@ -11718,7 +11739,7 @@ const UI = (() => {
     const pn = Input.pinMode() ? String(Input.pinShots()) : pops > 0 ? String(pops) : '';
     if ($('pinN').textContent !== pn) $('pinN').textContent = pn;
     // (2 Dec) the current look's name, quietly at the bottom
-    { const ln = $('lookName'), nm = skin().name; if (ln.textContent !== nm) ln.textContent = nm; }
+    { const ln = $('lookName'), nm = 'Frame ' + (state.boardClears + 1) + '  ·  ' + skin().name; if (ln.textContent !== nm) ln.textContent = nm; }   // (7 Dec) which frame you're on
     // (2 Dec) the shelf: star (this frame only) and New Look tokens
     { const sb = $('starBtn'), kb = $('skipBtn'), sh = $('shelf'), st2 = hasStar() && state.shelfStar === (state.boardClears | 0), lk = lookTokens();
       sb.classList.toggle('none', !st2); kb.classList.toggle('none', true); const kn = lk > 1 ? String(lk) : ''; if ($('skipN').textContent !== kn) $('skipN').textContent = kn;
