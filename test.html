@@ -812,7 +812,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test build 8 Dec, 11:15am, Clouds: no bubble, more rain</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test build 8 Dec, 11:20am, no Not a bubble left line</div>
       </div>
     </div>
   </div>
@@ -11547,7 +11547,7 @@ const Celebrate = (() => {
         if (!run.revealed) { run.revealed = true; run.newSkin = info.onSkin(); Sound.revealLook(); }
         const sk = run.newSkin, idx = SKINS.indexOf(sk);
         const rows = [{ kind: 'look' }];
-        if (info.perfect) { const pn = Store.get('perfects', 0); rows.unshift({ kind: 'text', s: 'Not a bubble left! Perfect Pop' + (pn > 1 ? ' #' + pn : ''), col: '#ffd23f', glow: 'rgba(255,184,28,0.9)' }); }
+        if (false && info.perfect) { const pn = Store.get('perfects', 0); rows.unshift({ kind: 'text', s: 'Not a bubble left! Perfect Pop' + (pn > 1 ? ' #' + pn : ''), col: '#ffd23f', glow: 'rgba(255,184,28,0.9)' }); }
         if (info.multAfter > (info.multBefore || 1)) rows.push({ kind: 'text', s: '×' + info.multAfter + ' points next frame', col: '#ff8fd0', glow: 'rgba(255,45,138,0.9)' });
         if (info.bonusEarned) rows.push({ kind: 'text', s: '★ Bonus piece earned!', col: '#ffd23f', glow: 'rgba(255,184,28,0.9)' });
         if (info.pinEarned) rows.push({ kind: 'text', s: '📍 Pin earned!', col: '#ffd23f', glow: 'rgba(255,184,28,0.9)' });
