@@ -812,7 +812,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test build 8 Dec, 10:55am, apple crunch on food</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test build 8 Dec, 11:05am, Clouds: more lightning, quieter thunder, random storms</div>
       </div>
     </div>
   </div>
@@ -2659,7 +2659,7 @@ const Sound = (() => {
       // (2 Dec) Mark's real rain, lightning and thunder recordings, with the old synth sounds as a fallback
       if (kind === 'rain' && playSample('rain1', 0, 0.5, R(0.97, 1.05))) return;
       if (kind === 'bolt' && playSample(Math.random() < 0.5 ? 'crack1' : 'crack2', 0, 0.44, R(0.95, 1.05))) return;
-      if (kind === 'thunder' && playSample('thun1', 0, 0.48, R(0.92, 1.02))) return;
+      if (kind === 'thunder' && playSample('thun1', 0, 0.34, R(0.92, 1.02))) return;   // (8 Dec, Mark) 30% quieter
       if (kind === 'rain') { noise(t, { type: 'bandpass', f: 4200, q: 0.5, peak: 0.05, attack: 0.15, decay: 1.1 }); for (let k = 0; k < 14; k++) tone(t + Math.random() * 1.0, { f: R(2500, 4200), type: 'sine', peak: 0.02, attack: 0.001, decay: 0.03 }); }
       else if (kind === 'bolt') { noise(t, { type: 'highpass', f: 2500, q: 0.7, peak: 0.16, attack: 0.001, decay: 0.12 }); noise(t + 0.02, { type: 'bandpass', f: 900, q: 0.6, peak: 0.12, attack: 0.002, decay: 0.25 }); noise(t + 0.2, { type: 'lowpass', f: 220, q: 0.6, peak: 0.16, attack: 0.06, decay: 0.9 }); }
       else if (kind === 'thunder') { noise(t, { type: 'lowpass', f: 180, q: 0.7, peak: 0.24, attack: 0.12, decay: 1.6 }); noise(t + 0.5, { type: 'lowpass', f: 130, q: 0.7, peak: 0.18, attack: 0.1, decay: 1.2 }); }
@@ -2692,7 +2692,7 @@ const Sound = (() => {
     },
     rowThunder() {   // (2 Dec) a row of clouds clears with a clap of thunder (one at a time)
       if (!ok()) return; const t = ac.currentTime; if (t - (this._rt || 0) < 0.8) return; this._rt = t;
-      const n = ['rowth1', 'rowth2', 'rowth3'][Math.floor(Math.random() * 3)]; if (!playSample(n, 0, 0.48, R(0.95, 1.03))) this.weather('thunder');   // (7 Dec, Mark) thunder and lightning 20% quieter
+      const n = ['rowth1', 'rowth2', 'rowth3'][Math.floor(Math.random() * 3)]; if (!playSample(n, 0, 0.34, R(0.95, 1.03))) this.weather('thunder');   // (7 Dec, Mark) thunder and lightning 20% quieter
     },
     choir(v = 1) {   // a soft, sweet "aah": a gentle major chord with slow swell and a little vibrato
       if (!ok()) return; const t = ac.currentTime; if (t - (this._ch || 0) < 0.6) return; this._ch = t;
@@ -6390,11 +6390,23 @@ function drawCloud(x, r, col, dark = 0, shake = 0) {
   x.restore();
 }
 const WEATHER = [];
+// (8 Dec, Mark) a burst of lightning: forked bolts striking down from the cloud and the whole board lighting up
+function lightning(x, y, now, n = 3) { const c = L.c;
+  for (let k = 0; k < n; k++) WEATHER.push({ k: 'bolt', x: x + (Math.random() - 0.5) * c * 0.5, y: y + c * 0.25, t0: now + k * (120 + Math.random() * 120), life: 360 + Math.random() * 160, seed: Math.random() });
+  WEATHER.push({ k: 'flash', x, y, t0: now, life: 380 }); WEATHER.push({ k: 'flash', x, y, t0: now + 200, life: 260 }); }
+// (8 Dec, Mark) now and then, on its own, a cloud on the board rains, or brews up a storm with lightning and thunder
+function cloudIdle(now) {
+  const U = cloudIdle; if (!U.next || now - (U.seen || 0) > 3000) U.next = now + 8000 + Math.random() * 6000; U.seen = now;
+  if (now < U.next || state.over) return; U.next = now + 14000 + Math.random() * 14000;
+  const cells = []; state.grid.forEach((v, i) => { if (v) cells.push(i); }); if (!cells.length) return;
+  const i = cells[Math.floor(Math.random() * cells.length)], [x, y] = cellCentre(i % N, Math.floor(i / N)), kind = Math.random() < 0.55 ? 'rain' : 'thunder';
+  cloudWeather(x, y, kind); try { Sound._wx = 0; Sound.weather(kind); } catch (_) {}
+}
 function cloudWeather(x, y, kind) {
   const now = performance.now(), c = L.c;
   if (kind === 'rain') for (let k = 0; k < 26; k++) WEATHER.push({ k: 'drop', x: x + (Math.random() - 0.5) * c * 0.8, y: y + c * 0.25, t0: now + Math.random() * 700, life: 500 + Math.random() * 200, len: c * (0.12 + Math.random() * 0.08) });
-  else if (kind === 'bolt') { WEATHER.push({ k: 'bolt', x, y: y + c * 0.25, t0: now, life: 420, seed: Math.random() }); WEATHER.push({ k: 'bolt', x: x + c * 0.15, y: y + c * 0.25, t0: now + 180, life: 300, seed: Math.random() }); }
-  else if (kind === 'thunder') { WEATHER.push({ k: 'rumble', x, y, t0: now, life: 1300 }); for (let k = 0; k < 10; k++) WEATHER.push({ k: 'drop', x: x + (Math.random() - 0.5) * c * 0.7, y: y + c * 0.25, t0: now + 300 + Math.random() * 600, life: 500, len: c * 0.14 }); }
+  else if (kind === 'bolt') lightning(x, y, now, 3);   // (8 Dec, Mark) more lightning
+  else if (kind === 'thunder') { lightning(x, y, now, 2); /* (8 Dec, Mark) thunder always comes with lightning */ WEATHER.push({ k: 'rumble', x, y, t0: now, life: 1300 }); for (let k = 0; k < 10; k++) WEATHER.push({ k: 'drop', x: x + (Math.random() - 0.5) * c * 0.7, y: y + c * 0.25, t0: now + 300 + Math.random() * 600, life: 500, len: c * 0.14 }); }
   else { WEATHER.push({ k: 'sun', x, y: y + c * 0.18, t0: now, life: 1900 }); flock(x, y, now + 250, 5, false); }
   if (kind === 'thunder' || kind === 'bolt') flock(x, y, now + 120, 4, true);   // (7 Dec, Mark) the storm scares birds out from behind the cloud
 }
@@ -6691,6 +6703,7 @@ function drawWeather(now) {
       ctx.shadowColor = '#fff6a0'; ctx.shadowBlur = c * 0.4; ctx.strokeStyle = '#fffbd0'; ctx.lineWidth = c * 0.06; ctx.lineJoin = 'round';
       let bx = w.x, by = w.y, sd = w.seed * 97; ctx.beginPath(); ctx.moveTo(bx, by); for (let k = 0; k < 6; k++) { sd = (sd * 9301 + 49297) % 233280; bx += ((sd / 233280) - 0.5) * c * 0.45; by += c * 0.28; ctx.lineTo(bx, by); } ctx.stroke();
       ctx.globalAlpha = Math.max(0, a) * 0.25; ctx.fillStyle = '#fff8c0'; ctx.beginPath(); ctx.arc(w.x, w.y + c * 0.6, c * 1.2, 0, Math.PI * 2); ctx.fill(); }   // a flash under the cloud
+    else if (w.k === 'flash') { ctx.globalAlpha = (1 - u) * 0.28; ctx.fillStyle = '#eef6ff'; ctx.fillRect(L.bx, L.by, L.B, L.B); }   // the whole board lights up
     else if (w.k === 'rumble') { const d = Math.sin(Math.min(1, u * 1.4) * Math.PI) * 0.75; ctx.translate(w.x + Math.sin(now / 22) * c * 0.04 * d, w.y); drawCloud(ctx, c * 0.5, '#f4f7fc', d, 0); }   // the cloud turns stormy grey and shakes
     else if (w.k === 'sun') { const e = Math.min(1, u * 3), a = u > 0.75 ? (1 - u) / 0.25 : 1, sy = w.y + c * 0.25 * e; ctx.globalAlpha = a;
       ctx.translate(w.x, sy); ctx.rotate(now / 900); ctx.strokeStyle = '#ffd24a'; ctx.lineWidth = c * 0.045; ctx.lineCap = 'round';
@@ -10226,7 +10239,7 @@ function playResult(res, pointerGesture) {
     if (skin().soap || skin().soapy) Sound.soapSquish(0, true);
     if (skin().hockey) Sound.slapshot(res.lines);
     if (skin().tree) Sound.treeRow(res.lines);   // (7 Dec) a quiet rustle and a few birds
-    if (skin().cloud) Sound.rowThunder();   // (2 Dec) a row of clouds: a clap of thunder
+    if (skin().cloud) { Sound.rowThunder(); try { const now2 = performance.now(), xs = [L.bx + L.B * 0.25, L.bx + L.B * 0.6, L.bx + L.B * 0.85]; xs.forEach((x, k) => lightning(x + (Math.random() - 0.5) * L.c, L.by + L.B * (0.15 + Math.random() * 0.5), now2 + k * 140, 2)); } catch (_) {} }   // (8 Dec, Mark) a row of clouds: thunder, and lightning with it
     if (skin().guitar) Sound.strumRow();   // (30 Nov) a row: one of Mark's strummed phrases
     if (skin().pool) Sound.poolSink();   // (30 Nov) Mark's pocket recording, once per row   // (30 Nov) one slapshot and a soft goal horn   // (29 Nov) a row sounds like the squish Mark loves, once
     if (skin().rasp) Sound.raspRow();
@@ -10950,7 +10963,7 @@ function draw(now) {
   }
 
   if (SKINS[state.skin % SKINS.length].lights) drawWires(now);
-  { const dtp = Math.min(50, now - petalLast); petalLast = now; if (PETALS.length) drawPetals(now, dtp); if (TREEFALL.length) drawTreeFall(now); try { if (skin().space) ufoSign(now); } catch (_) {} try { if (skin().tree) { if (APPLES.length) drawApplePile(now); treeCritter(now); treeHop(now); }   /* (7 Dec, Mark) the dog's gone */ else if (APPLES.length) APPLES.length = 0; } catch (_) {} if (SPARKS.length) drawSparks(now, dtp); if (DETS.length) drawDets(now); if (FLIERS.length) drawFliers(now, dtp); if (SEEDS.length) drawSeeds(now, dtp); if (SLICES.length) drawSlices(now); if (SHARDS.length) drawShards(now, dtp); if (SMOKE.length) drawSmoke(now); if (FOUNT.length) drawFountains(now); fishJumps(now); drawStain(now); if (WINS.length) drawWins(now); if (SLOTWINS.length) drawSlotWins(now); if (DISCS.length) drawDiscs(now, dtp); if (STREAMS.length) drawStreams(now, dtp); if (SOAPS.length) drawSoaps(now, dtp); if (MONEY.length) drawMoney(now, dtp); if (NOTESP.length) drawNotesP(now, dtp); if (CRUMBS.length) drawCrumbs(now, dtp); HOOP.draw(now, 'back'); if (FLYERS2.length) drawFlyers2(now); HOOP.draw(now, 'front'); if (FOOD.length) drawFood(now, dtp2()); if (WEATHER.length) drawWeather(now); if (skin().pool || PoolBreak.active()) { PoolBreak.check(); PoolBreak.draw(now, dtp); } }
+  { const dtp = Math.min(50, now - petalLast); petalLast = now; if (PETALS.length) drawPetals(now, dtp); if (TREEFALL.length) drawTreeFall(now); try { if (skin().space) ufoSign(now); if (skin().cloud) cloudIdle(now); } catch (_) {} try { if (skin().tree) { if (APPLES.length) drawApplePile(now); treeCritter(now); treeHop(now); }   /* (7 Dec, Mark) the dog's gone */ else if (APPLES.length) APPLES.length = 0; } catch (_) {} if (SPARKS.length) drawSparks(now, dtp); if (DETS.length) drawDets(now); if (FLIERS.length) drawFliers(now, dtp); if (SEEDS.length) drawSeeds(now, dtp); if (SLICES.length) drawSlices(now); if (SHARDS.length) drawShards(now, dtp); if (SMOKE.length) drawSmoke(now); if (FOUNT.length) drawFountains(now); fishJumps(now); drawStain(now); if (WINS.length) drawWins(now); if (SLOTWINS.length) drawSlotWins(now); if (DISCS.length) drawDiscs(now, dtp); if (STREAMS.length) drawStreams(now, dtp); if (SOAPS.length) drawSoaps(now, dtp); if (MONEY.length) drawMoney(now, dtp); if (NOTESP.length) drawNotesP(now, dtp); if (CRUMBS.length) drawCrumbs(now, dtp); HOOP.draw(now, 'back'); if (FLYERS2.length) drawFlyers2(now); HOOP.draw(now, 'front'); if (FOOD.length) drawFood(now, dtp2()); if (WEATHER.length) drawWeather(now); if (skin().pool || PoolBreak.active()) { PoolBreak.check(); PoolBreak.draw(now, dtp); } }
   // dragged piece on top
   const d = Input.dragDraw();
   if (d) {
