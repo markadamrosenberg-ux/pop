@@ -786,7 +786,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 7 Dec, 10:25pm, Trees: soft light paper rustle</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 7 Dec, 10:12pm, Trees: paper only, very quiet</div>
         <div id="glitchTag" style="font-size:11px;opacity:0.6;margin:-6px 0 8px;word-break:break-word;display:none"></div>
 
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
@@ -2630,12 +2630,12 @@ const Sound = (() => {
       if (!ok()) return; const t = ac.currentTime; if (t - (this._ru || 0) < 0.3) return; this._ru = t;
       let k; do { k = Math.floor(Math.random() * 6); } while (k === this._ruk); this._ruk = k;
       for (let n = 0; n < 6; n++) sample('ru' + n);
-      playSample('ru' + k, 0, 0.12, 1);   // (7 Dec, Mark) soft, slow, no speeding up
+      playSample('ru' + k, 0, 0.07, 1);   // (7 Dec, Mark) soft, slow, no speeding up
     },
     treeRow(lines = 1) {   // (7 Dec, Mark) a row of trees: a quiet rustle and a few birds whistling
       if (!ok()) return; const t = ac.currentTime; if (t - (this._trw || 0) < 0.6) return; this._trw = t;
       for (let n = 0; n < 6; n++) { sample('ru' + n); sample('tw' + n % 5); }
-      playSample('ru' + Math.floor(Math.random() * 6), 0, 0.08, 1);
+      playSample('ru' + Math.floor(Math.random() * 6), 0, 0.045, 1);
       const order = [0, 1, 2, 3, 4].sort(() => Math.random() - 0.5), n = 2 + Math.min(2, lines);
       for (let k = 0; k < n; k++) playSample('tw' + order[k], 0.15 + k * R(0.18, 0.3), 0.2, R(0.95, 1.06));
     },
