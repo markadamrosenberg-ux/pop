@@ -786,7 +786,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 7 Dec, 11:05pm, Trees: fluffy brown poodle</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 7 Dec, 11:10pm, Trees: no dog</div>
         <div id="glitchTag" style="font-size:11px;opacity:0.6;margin:-6px 0 8px;word-break:break-word;display:none"></div>
 
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
@@ -10850,7 +10850,7 @@ function draw(now) {
   }
 
   if (SKINS[state.skin % SKINS.length].lights) drawWires(now);
-  { const dtp = Math.min(50, now - petalLast); petalLast = now; if (PETALS.length) drawPetals(now, dtp); if (TREEFALL.length) drawTreeFall(now); try { if (skin().tree) { if (APPLES.length) drawApplePile(now); treeCritter(now); treeHop(now); treeDog(now); } else if (APPLES.length) APPLES.length = 0; } catch (_) {} if (SPARKS.length) drawSparks(now, dtp); if (DETS.length) drawDets(now); if (FLIERS.length) drawFliers(now, dtp); if (SEEDS.length) drawSeeds(now, dtp); if (SLICES.length) drawSlices(now); if (SHARDS.length) drawShards(now, dtp); if (SMOKE.length) drawSmoke(now); if (FOUNT.length) drawFountains(now); fishJumps(now); drawStain(now); if (WINS.length) drawWins(now); if (SLOTWINS.length) drawSlotWins(now); if (DISCS.length) drawDiscs(now, dtp); if (STREAMS.length) drawStreams(now, dtp); if (SOAPS.length) drawSoaps(now, dtp); if (MONEY.length) drawMoney(now, dtp); if (NOTESP.length) drawNotesP(now, dtp); if (CRUMBS.length) drawCrumbs(now, dtp); HOOP.draw(now, 'back'); if (FLYERS2.length) drawFlyers2(now); HOOP.draw(now, 'front'); if (FOOD.length) drawFood(now, dtp2()); if (WEATHER.length) drawWeather(now); if (skin().pool || PoolBreak.active()) { PoolBreak.check(); PoolBreak.draw(now, dtp); } }
+  { const dtp = Math.min(50, now - petalLast); petalLast = now; if (PETALS.length) drawPetals(now, dtp); if (TREEFALL.length) drawTreeFall(now); try { if (skin().tree) { if (APPLES.length) drawApplePile(now); treeCritter(now); treeHop(now); }   /* (7 Dec, Mark) the dog's gone */ else if (APPLES.length) APPLES.length = 0; } catch (_) {} if (SPARKS.length) drawSparks(now, dtp); if (DETS.length) drawDets(now); if (FLIERS.length) drawFliers(now, dtp); if (SEEDS.length) drawSeeds(now, dtp); if (SLICES.length) drawSlices(now); if (SHARDS.length) drawShards(now, dtp); if (SMOKE.length) drawSmoke(now); if (FOUNT.length) drawFountains(now); fishJumps(now); drawStain(now); if (WINS.length) drawWins(now); if (SLOTWINS.length) drawSlotWins(now); if (DISCS.length) drawDiscs(now, dtp); if (STREAMS.length) drawStreams(now, dtp); if (SOAPS.length) drawSoaps(now, dtp); if (MONEY.length) drawMoney(now, dtp); if (NOTESP.length) drawNotesP(now, dtp); if (CRUMBS.length) drawCrumbs(now, dtp); HOOP.draw(now, 'back'); if (FLYERS2.length) drawFlyers2(now); HOOP.draw(now, 'front'); if (FOOD.length) drawFood(now, dtp2()); if (WEATHER.length) drawWeather(now); if (skin().pool || PoolBreak.active()) { PoolBreak.check(); PoolBreak.draw(now, dtp); } }
   // dragged piece on top
   const d = Input.dragDraw();
   if (d) {
