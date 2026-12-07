@@ -786,7 +786,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 7 Dec, 10:40pm, Trees: leaves fall all the way down</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 7 Dec, 10:45pm, Space: tap the UFO to blow it up</div>
         <div id="glitchTag" style="font-size:11px;opacity:0.6;margin:-6px 0 8px;word-break:break-word;display:none"></div>
 
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
@@ -2252,7 +2252,7 @@ const Sound = (() => {
       const src = ac.createBufferSource(), g = ac.createGain(); src.buffer = b; let node = g;
       g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.15, t + 0.8); g.gain.setValueAtTime(0.15, t + len - 1); g.gain.linearRampToValueAtTime(0, t + len);
       if (ac.createStereoPanner) { const pn = ac.createStereoPanner(); pn.pan.setValueAtTime(-0.7 * dir, t); pn.pan.linearRampToValueAtTime(0.7 * dir, t + len); g.connect(pn); node = pn; }
-      src.connect(g); node.connect(out); src.start(t); src.stop(t + len + 0.05);
+      src.connect(g); node.connect(out); src.start(t); src.stop(t + len + 0.05); this._ufoSrc = src;
     },
     needle() {   // (3 Dec: renamed, it shared a name with the Faces firework crackle and replaced it, so face rows played record static) (29 Nov) putting records down: just Mark's own needle static, soft, one at a time (a new drop takes over from the last)
       if (!ok()) return; const t = ac.currentTime + 0.05, vb = sample('vinyl'); if (!vb) return;
@@ -7801,6 +7801,7 @@ function ufoFly(now) {
   if (!U.f && now >= U.next) { U.f = { t0: now, dir: Math.random() < 0.5 ? 1 : -1, y: L.by + L.B * (0.12 + Math.random() * 0.76), D: 5000 }; U.next = now + 22000 + Math.random() * 16000; try { Sound.ufo(U.f.dir, 5); } catch (_) {} }
   const f = U.f; if (!f) return; const u = (now - f.t0) / f.D; if (u > 1) { U.f = null; return; }
   const W = ctx.canvas.width / (window.devicePixelRatio || 1), c = L.c, w = c * 1.15, x = f.dir > 0 ? -w + u * (W + 2 * w) : W + w - u * (W + 2 * w), y = f.y + Math.sin(now / 420) * c * 0.12;
+  U.pos = { x, y, w };
   ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(now / 600) * 0.06 + f.dir * 0.04); ctx.globalAlpha = 0.92;
   // the glass dome, with the alien inside
   ctx.beginPath(); ctx.ellipse(0, -w * 0.12, w * 0.26, w * 0.28, 0, Math.PI, 0); ctx.closePath(); ctx.fillStyle = 'rgba(150,220,255,0.28)'; ctx.fill();
@@ -11676,6 +11677,19 @@ const Input = (() => {
   // the piece then hides in its slot and nothing can be picked up. Put it back.
   let swapArm = false;
   const dropStale = () => { if (poke) releasePoke(performance.now()); if (drag) cancel({ pointerId: drag.pid }); };
+  // (7 Dec, Mark) tap the flying saucer: it blows up and you get bonus points
+  cv.addEventListener('pointerdown', e => {
+    const U = ufoFly, f = U.f, q = U.pos; if (!f || !q || !skin().space || state.over || f.hit) return;
+    const [x, y] = pos(e); if (Math.hypot(x - q.x, (y - q.y) * 1.6) > q.w * 0.62) return;
+    e.stopImmediatePropagation(); e.preventDefault(); f.hit = 1; U.f = null;
+    const pts = Math.round(1000 * frameMult() * diffMult()); state.score += pts; saveGame(); setTimeout(() => { shownTarget += pts; }, 350);
+    for (const col of ['#ffffff', '#ffd23f', '#ff7a1a', '#7be36a', '#5dd6ff']) spawnSparks(q.x, q.y, 14, col);
+    floatText('💥', q.x, q.y, L.c * 1.6, '#ffffff', 650);
+    floatText('UFO! +' + pts.toLocaleString(), q.x, q.y - L.c * 0.7, L.c * 0.5, '#7be36a', 1300, 250);
+    try { Sound.bang(); setTimeout(() => Sound.bang(), 90); Sound._ufoSrc && Sound._ufoSrc.stop(); } catch (_) {}
+    try { Haptics.pulse(30); } catch (_) {}
+    UI.update(true);
+  }, true);
   // Swap armed: the next tap on a tray piece swaps it; a tap anywhere else puts it away
   cv.addEventListener('pointerdown', e => {
     if (!swapArm) return;
