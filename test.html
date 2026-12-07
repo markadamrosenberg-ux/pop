@@ -786,7 +786,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 7 Dec, 9:40pm, lifeline piece, clearer Move, frame label</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 7 Dec, 9:30pm, sunflowers pop open like popcorn</div>
         <div id="glitchTag" style="font-size:11px;opacity:0.6;margin:-6px 0 8px;word-break:break-word;display:none"></div>
 
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
@@ -9824,7 +9824,8 @@ function playResult(res, pointerGesture) {
   for (const [x, y] of res.piece.shape.cells) FX.settle.set(Logic.idx(res.gx + x, res.gy + y), { t0: now + (x + y) * CONFIG.feel.rippleMs, amp: CONFIG.feel.landAmp });
   if (skin().popcorn) res.piece.shape.cells.forEach(([x, y], k) => { const at = now + 90 + k * 55 + Math.random() * 40; POPT.set(Logic.idx(res.gx + x, res.gy + y), at); Sound.popcorn((at - now) / 1000, (res.gx + x - 3.5) / 5, 2.1); });   // placing pops as loud as a row popping (26 Nov)
   if (skin().hatch) res.piece.shape.cells.forEach(([x, y], k) => { const at = now + 60 + k * 120 + Math.random() * 50; POPT.set(Logic.idx(res.gx + x, res.gy + y), at); if (res.lines) { /* this piece makes a line: just the normal clear sound, no cracking */ } else if (res.piece.shape.cells.length === 1) Sound.hatch((at - now + 260) / 1000, (res.gx + x - 3.5) / 5, 1.6); else if (k === 0) Sound.crackRun((at - now + 260) / 1000, res.piece.shape.cells.length, 1.6); if (!res.lines && k === 0 && eggKind() === 'fried') Sound.sizzle((at - now + 420) / 1000, 1 + Math.min(1, res.piece.shape.cells.length / 6)); });
-  if (skin().bloom) res.piece.shape.cells.forEach(([x, y], k) => { const at = now + 80 + k * 110 + Math.random() * 40; POPT.set(Logic.idx(res.gx + x, res.gy + y), at); Sound.bloom((at - now + 200) / 1000, (res.gx + x - 3.5) / 5, 1.6, k); });
+  if (skin().bloom && isSun()) res.piece.shape.cells.forEach(([x, y], k) => { const at = now + 90 + k * 55 + Math.random() * 40; POPT.set(Logic.idx(res.gx + x, res.gy + y), at); Sound.popcorn((at - now) / 1000, (res.gx + x - 3.5) / 5, 1.8); });   // (7 Dec, Mark) sunflowers pop open like popcorn: pop, pop, pop
+  else if (skin().bloom) res.piece.shape.cells.forEach(([x, y], k) => { const at = now + 80 + k * 110 + Math.random() * 40; POPT.set(Logic.idx(res.gx + x, res.gy + y), at); Sound.bloom((at - now + 200) / 1000, (res.gx + x - 3.5) / 5, 1.6, k); });
   if (skin().name === 'Fishbowls' && !FISHJ) { const cells = res.piece.shape.cells.map(([x, y]) => (res.gy + y) * CONFIG.gridSize + res.gx + x); setTimeout(() => { if (FISHJ || skin().name !== 'Fishbowls') return; const t2 = performance.now(); for (const i of cells.sort(() => Math.random() - 0.5)) if (fishJumpFrom(i, t2)) break; }, 1300); }   // (27 Nov) once they settle, one leaps next door and back
   if (skin().slot) {   // (28 Nov) the reels spin and stop one by one, left to right
     const cells = res.piece.shape.cells.map(([x, y]) => [res.gx + x, res.gy + y]).sort((a, b) => a[0] - b[0] || a[1] - b[1]), stops = [];
@@ -10328,6 +10329,17 @@ function draw(now) {
         POPT.delete(Logic.idx(gx, gy));
       }
       if (bl && isSun()) {
+        if (t < 260) {   // (7 Dec) a closed bud, then POP: it bursts open in a blink, overshoots and settles
+          const sd = gx * 3 + gy * 5, col = SUN_COLS[(v - 1) % SUN_COLS.length];
+          if (t < 0) { drawSunBud(x, y, c * 0.96, 1, 1, 1, sd, 0); continue; }
+          const u = t / 260, k = u < 0.35 ? 0.45 + (u / 0.35) * 0.72 : 1.17 - Math.sin((u - 0.35) / 0.65 * Math.PI / 2) * 0.17, lift = Math.sin(Math.min(1, u / 0.6) * Math.PI) * c * 0.07;
+          ctx.save(); ctx.translate(x, y - lift); ctx.scale(k, k); ctx.rotate(((sd * 2.39996) % (Math.PI * 2)));
+          drawSunflower(ctx, c * 0.96 * 0.5 * 1.02, col, v - 1, 1, 1, 1);
+          ctx.restore(); continue;
+        }
+        POPT.delete(Logic.idx(gx, gy));
+      }
+      if (false) {
         if (t < 2100) {
           const sd = gx * 3 + gy * 5, col = SUN_COLS[(v - 1) % SUN_COLS.length];
           if (t < 350) drawSunBud(x, y, c * 0.96, 1, 1, 1, sd, t / 350);   // the bud swells and a hint of gold shows
