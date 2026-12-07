@@ -786,7 +786,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 7 Dec, 9:30pm, sunflowers pop open like popcorn</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 7 Dec, 9:35pm, Space: little UFO flies past</div>
         <div id="glitchTag" style="font-size:11px;opacity:0.6;margin:-6px 0 8px;word-break:break-word;display:none"></div>
 
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
@@ -7724,6 +7724,32 @@ function flowerKind() {   // (27 Nov) each Flowers frame is a surprise: the orig
   return state._flowerKind;
 }
 const isSun = () => { try { return flowerKind() === 'sunflower'; } catch (_) { return false; } };
+// (7 Dec, Mark) Space: every so often a little flying saucer drifts slowly across behind the planets, an alien at the wheel.
+// About twice a minute, five seconds to cross, a random height and direction each time.
+function ufoFly(now) {
+  const U = ufoFly; if (!U.next || now - (U.seen || 0) > 3000) U.next = now + 6000 + Math.random() * 6000;   // first one soon after Space appears
+  U.seen = now;
+  if (!U.f && now >= U.next) { U.f = { t0: now, dir: Math.random() < 0.5 ? 1 : -1, y: L.by + L.B * (0.12 + Math.random() * 0.76), D: 5000 }; U.next = now + 22000 + Math.random() * 16000; }
+  const f = U.f; if (!f) return; const u = (now - f.t0) / f.D; if (u > 1) { U.f = null; return; }
+  const W = ctx.canvas.width / (window.devicePixelRatio || 1), c = L.c, w = c * 1.15, x = f.dir > 0 ? -w + u * (W + 2 * w) : W + w - u * (W + 2 * w), y = f.y + Math.sin(now / 420) * c * 0.12;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(now / 600) * 0.06 + f.dir * 0.04); ctx.globalAlpha = 0.92;
+  // the glass dome, with the alien inside
+  ctx.beginPath(); ctx.ellipse(0, -w * 0.12, w * 0.26, w * 0.28, 0, Math.PI, 0); ctx.closePath(); ctx.fillStyle = 'rgba(150,220,255,0.28)'; ctx.fill();
+  ctx.fillStyle = '#7be36a'; ctx.beginPath(); ctx.ellipse(0, -w * 0.2, w * 0.11, w * 0.12, 0, 0, Math.PI * 2); ctx.fill();   // head
+  ctx.strokeStyle = '#7be36a'; ctx.lineWidth = Math.max(1, w * 0.02); ctx.beginPath(); ctx.moveTo(-w * 0.05, -w * 0.3); ctx.lineTo(-w * 0.09, -w * 0.39); ctx.moveTo(w * 0.05, -w * 0.3); ctx.lineTo(w * 0.09, -w * 0.39); ctx.stroke();
+  ctx.fillStyle = '#ffe14d'; for (const s2 of [-1, 1]) { ctx.beginPath(); ctx.arc(s2 * w * 0.09, -w * 0.39, w * 0.025, 0, Math.PI * 2); ctx.fill(); }
+  const blink = Math.sin(now / 900) > 0.93 ? 0.15 : 1;
+  ctx.fillStyle = '#10161a'; for (const s2 of [-1, 1]) { ctx.beginPath(); ctx.ellipse(s2 * w * 0.045 + f.dir * w * 0.015, -w * 0.21, w * 0.03, w * 0.042 * blink, 0, 0, Math.PI * 2); ctx.fill(); }
+  ctx.beginPath(); ctx.ellipse(0, -w * 0.12, w * 0.26, w * 0.28, 0, Math.PI, 0); ctx.strokeStyle = 'rgba(220,245,255,0.6)'; ctx.lineWidth = Math.max(1, w * 0.018); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.beginPath(); ctx.ellipse(-w * 0.12, -w * 0.28, w * 0.04, w * 0.07, -0.5, 0, Math.PI * 2); ctx.fill();   // shine on the glass
+  // the saucer
+  const g = ctx.createLinearGradient(0, -w * 0.14, 0, w * 0.12); g.addColorStop(0, '#e9eef5'); g.addColorStop(0.5, '#9aa6b8'); g.addColorStop(1, '#556070');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0, 0, w * 0.5, w * 0.14, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#6c7787'; ctx.beginPath(); ctx.ellipse(0, w * 0.08, w * 0.26, w * 0.06, 0, 0, Math.PI * 2); ctx.fill();
+  const cols = ['#ff5d5d', '#ffe14d', '#5dd6ff', '#7be36a'];
+  for (let k = 0; k < 5; k++) { const on = Math.floor(now / 220 + k) % 4; ctx.fillStyle = cols[on]; ctx.globalAlpha = 0.95; ctx.beginPath(); ctx.arc((k - 2) * w * 0.17, w * 0.015, w * 0.03, 0, Math.PI * 2); ctx.fill(); }
+  ctx.restore();
+}
 // a sunflower head: two rings of golden petals around a dark disc of seeds in a spiral. grow 0..1 lets it unfold.
 function drawSunflower(x, r, col, seed, grow = 1, petalsT = 1, discT = 1) {
   const n = 18, rot = seed * 0.7;
@@ -10156,7 +10182,7 @@ function draw(now) {
   ctx.fillStyle = th.boardFill; ctx.fill();
   if (th.stars) { ctx.save(); ctx.clip(); if (!draw._st) { draw._st = []; for (let n = 0; n < 140; n++) draw._st.push([Math.random(), Math.random(), Math.random() * 0.9 + 0.3, Math.random() * 6]); }   // (7 Dec) a twinkling star field behind Space
     for (const [sx, sy, sz, ph] of draw._st) { ctx.globalAlpha = 0.35 + 0.5 * (0.5 + 0.5 * Math.sin(now / 700 + ph)); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(L.bx + sx * L.B, L.by + sy * L.B, sz * L.c * 0.025, 0, Math.PI * 2); ctx.fill(); }
-    ctx.restore(); rr(ctx, L.bx + 0.75, L.by + 0.75, L.B - 1.5, L.B - 1.5, L.c * 0.32); }
+    ctx.restore(); try { ufoFly(now); } catch (_) {} rr(ctx, L.bx + 0.75, L.by + 0.75, L.B - 1.5, L.B - 1.5, L.c * 0.32); }
   if (onScene()) {   // the same dark glass behind the waiting pieces
     ctx.save(); rr(ctx, L.bx + 0.75, L.ty + L.T * 0.04, L.B - 1.5, L.T * 0.92, L.c * 0.32); ctx.fillStyle = th.boardFill; ctx.fill();
     ctx.strokeStyle = 'rgba(255,255,255,0.25)'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore();
