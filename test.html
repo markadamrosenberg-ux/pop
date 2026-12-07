@@ -788,7 +788,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:12px;font-weight:600;opacity:0.55;color:#7fe0d0;margin:-4px 0 10px">Test build 7 Dec, 11:30pm, same as live</div>
+        <div id="buildTag" style="font-size:12px;font-weight:600;opacity:0.55;color:#7fe0d0;margin:-4px 0 10px">Test build 8 Dec, 7:30am, drag fix, quieter candle flame</div>
         <div id="glitchTag" style="font-size:11px;opacity:0.6;margin:-6px 0 8px;word-break:break-word;display:none"></div>
 
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
@@ -2536,7 +2536,7 @@ const Sound = (() => {
       const k = 1 + Math.floor(Math.random() * 6); playSample('achoo' + k, 0, 1, R(0.97, 1.03)); return [480, 140, 120, 390, 330, 450][k - 1]; },   // (3 Dec) Mark's own sneezes; returns when the CHOO lands, for the snot
     flare(pan = 0) {   // (3 Dec) squeeze a candle: a real-sounding flame, a soft WHOOMPH as it catches, a flickering roar and a few crackles
       if (!ok()) return; const t = ac.currentTime; if (t - (this._fl || 0) < 0.15) return; this._fl = t;
-      playSample('flame' + (1 + Math.floor(Math.random() * 3)), 0, 1, R(0.9, 1.1)); },
+      playSample('flame' + (1 + Math.floor(Math.random() * 3)), 0, 0.5, R(0.9, 1.1)); },   // (8 Dec, Mark) half as loud
     snuff(pan = 0) {   // a candle going out: a tiny soft 'fft'
       if (!ok()) return; const t = ac.currentTime; if (t - (this._sn || 0) < 0.06) return; this._sn = t;
       noise(t, { type: 'bandpass', f: 1400, f2: 700, q: 1, peak: 0.035, attack: 0.005, decay: 0.09, pan });
@@ -9758,6 +9758,9 @@ const SquishMe = (() => {
   //  - a look with its own funny thing (basketballs spin, donuts chomp, jam squirts, faces fountain...): one gentle nudge the first time you meet it in a game, until you've tried it once
   //  - no more "I'm bored, poke me" when you go quiet
   const touch = () => {};
+  const fingers = new Set(); ['pointerdown', 'pointerup', 'pointercancel'].forEach(t => window.addEventListener(t, e => { if (!e.isTrusted) return; if (t === 'pointerdown') fingers.add(e.pointerId); else fingers.delete(e.pointerId); }, true));
+  window.addEventListener('blur', () => fingers.clear()); document.addEventListener('visibilitychange', () => fingers.clear());
+  const busy = () => fingers.size > 0 || (Input.liftedId && Input.liftedId()) || document.querySelector('.overlay.show, .overlay.open');   // (8 Dec) never demo while you're touching the screen
   const special = sk => !!(sk.space || sk.tree || SPECIAL_HINT[sk.name] || sk.dry || sk.bounce || sk.chomp || sk.fountain || sk.singer || sk.fish || sk.hatch || sk.morph || sk.eye || sk.hit);
   const done = new Set(Store.get('squishDone2', []));   // (6 Dec) a fresh start, so everyone sees the new show-me squish
   const testAll = /[?&]test=squish\b/.test(location.search);
@@ -9765,23 +9768,23 @@ const SquishMe = (() => {
   // (6 Dec, Mark) don't write what it does, SHOW it: the glove squishes a ball twice, for real, so you see and hear the trick
   function pick() { const cells = []; state.grid.forEach((v, i) => { if (v && Math.floor(i / N) > 0) cells.push(i); }); return cells.length ? cells[Math.floor(Math.random() * cells.length)] : -1; }
   async function demo() {
-    if (document.hidden || state.over || document.querySelector('.overlay.show, .overlay.open')) return;
+    if (document.hidden || state.over || busy()) return;
     const i = pick(); if (i < 0) return; const el = document.getElementById('squishMe'); if (!el) return;
     const [x, y] = cellCentre(i % N, Math.floor(i / N)), r = cv.getBoundingClientRect();
     const cx = r.left + x, cy = r.top + y, spin = !!skin().bounce, wait = ms => new Promise(f => setTimeout(f, ms));
     hintShow(el, x, y, hintKind(), hintText(false), 4200);
-    const ev = (type, px, py) => cv.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 77, pointerType: 'touch', isPrimary: true, clientX: px, clientY: py, pressure: 0.8 }));
+    const ev = (type, px, py) => (type === 'pointerdown' && busy()) ? false : cv.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 77, pointerType: 'touch', isPrimary: true, clientX: px, clientY: py, pressure: 0.8 }));
     window._demoSq = true;
     if (skin().singer) {   // (6 Dec, Mark) Singers: one sings a note... then two squeezed together sing a chord
       const pt = (type, px, py, id) => (type === 'pointerdown' ? cv : window).dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: id, pointerType: 'touch', isPrimary: id === 77, clientX: px, clientY: py, pressure: 0.8 }));
       const gx = i % N, gy = Math.floor(i / N), nx = gx < N - 2 && state.grid[i + 2] ? i + 2 : gx < N - 1 && state.grid[i + 1] ? i + 1 : gx > 1 && state.grid[i - 2] ? i - 2 : gx > 0 && state.grid[i - 1] ? i - 1 : -1;
       try {
         hintShow(el, x, y, 'squish', 'Squish me!', 3000);
-        await wait(700); pt('pointerdown', cx, cy, 77); await wait(800); pt('pointerup', cx, cy, 77);
+        await wait(700); if (busy()) return; pt('pointerdown', cx, cy, 77); await wait(800); pt('pointerup', cx, cy, 77);
         if (nx >= 0 && !state.over) {
           const [x2, y2] = cellCentre(nx % N, Math.floor(nx / N)), c2 = r.left + x2, d2 = r.top + y2;
           await wait(500); hintShow(el, (x + x2) / 2, y, 'squish', 'Squish two together!', 2600);
-          await wait(600); pt('pointerdown', cx, cy, 77); await wait(40); pt('pointerdown', c2, d2, 78); await wait(1300); pt('pointerup', cx, cy, 77); pt('pointerup', c2, d2, 78);
+          await wait(600); if (busy()) { pt('pointerup', cx, cy, 77); return; } pt('pointerdown', cx, cy, 77); await wait(40); pt('pointerdown', c2, d2, 78); await wait(1300); pt('pointerup', cx, cy, 77); pt('pointerup', c2, d2, 78);
         }
       } finally { window._demoSq = false; }
       return;
@@ -9789,7 +9792,7 @@ const SquishMe = (() => {
     try {
       for (let k = 0; k < 2; k++) {
         await wait(k ? 650 : 700); if (state.over || !state.grid[i]) break;
-        ev('pointerdown', cx, cy);
+        if (busy()) break; ev('pointerdown', cx, cy);
         if (spin) { for (let m = 1; m <= 6; m++) { await wait(40); window.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerId: 77, pointerType: 'touch', isPrimary: true, clientX: cx + m * 9, clientY: cy })); } }
         await wait(spin ? 120 : 650);
         window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 77, pointerType: 'touch', isPrimary: true, clientX: cx + (spin ? 54 : 0), clientY: cy }));
@@ -11771,7 +11774,7 @@ const Input = (() => {
     if (y >= L.ty && y <= L.ty + L.T) { const slot = Math.max(0, Math.min(2, Math.floor((x - L.bx) / L.slotW))); if (state.tray[slot]) swapPiece(slot); }
     UI.update(true);
   }, true);
-  cv.addEventListener('pointerdown', e => { if (drag && e.pointerId !== drag.pid) dropStale(); down(e); }, true);
+  cv.addEventListener('pointerdown', e => { if (!e.isTrusted && drag) { e.stopImmediatePropagation(); return; } if (drag && e.pointerId !== drag.pid) dropStale(); down(e); }, true);   // (8 Dec, Mark) a pretend touch from a demo never knocks a piece out of your hand
   document.addEventListener('visibilitychange', () => { if (document.hidden) dropStale(); });
   window.addEventListener('pagehide', dropStale); window.addEventListener('blur', dropStale);
   window.addEventListener('pointermove', moveEv, { passive: false });
