@@ -812,7 +812,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test build 8 Dec, 11:05am, Clouds: more lightning, quieter thunder, random storms</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test build 8 Dec, 11:15am, Clouds: no bubble, more rain</div>
       </div>
     </div>
   </div>
@@ -5426,7 +5426,7 @@ function sprite(skinIdx, colour) {
   const x = c.getContext('2d');
   x.scale(dpr, dpr); x.translate(box / dpr / 2, box / dpr / 2);
   const sk = SKINS[skinIdx % SKINS.length], th = withScene(themeFor(sk));
-  const noRing = sk.noBall || ['balloon', 'slot', 'candle', 'lights', 'ladybug', 'hatch', 'bloom', 'morph', 'popcorn', 'dandelion', 'pizza'].some(f => sk[f]);   // (28 Nov) looks that aren't balls don't get the round outline on dark backgrounds
+  const noRing = sk.noBall || ['balloon', 'slot', 'candle', 'lights', 'ladybug', 'hatch', 'bloom', 'morph', 'popcorn', 'dandelion', 'pizza', 'cloud', 'tree'].some(f => sk[f]);   /* (8 Dec, Mark) clouds and trees: just the cloud, no bubble round it */   // (28 Nov) looks that aren't balls don't get the round outline on dark backgrounds
   if (th.ballShadow) {   // soft shadow just below: the marble sits slightly above the board
     const g = x.createRadialGradient(0, size * 0.09, size * 0.2, 0, size * 0.09, size * 0.56);
     g.addColorStop(0, `rgba(10,4,24,${th.ballShadow})`); g.addColorStop(1, 'rgba(10,4,24,0)');
@@ -6399,7 +6399,7 @@ function cloudIdle(now) {
   const U = cloudIdle; if (!U.next || now - (U.seen || 0) > 3000) U.next = now + 8000 + Math.random() * 6000; U.seen = now;
   if (now < U.next || state.over) return; U.next = now + 14000 + Math.random() * 14000;
   const cells = []; state.grid.forEach((v, i) => { if (v) cells.push(i); }); if (!cells.length) return;
-  const i = cells[Math.floor(Math.random() * cells.length)], [x, y] = cellCentre(i % N, Math.floor(i / N)), kind = Math.random() < 0.55 ? 'rain' : 'thunder';
+  const i = cells[Math.floor(Math.random() * cells.length)], [x, y] = cellCentre(i % N, Math.floor(i / N)), kind = Math.random() < 0.75 ? 'rain' : 'thunder';
   cloudWeather(x, y, kind); try { Sound._wx = 0; Sound.weather(kind); } catch (_) {}
 }
 function cloudWeather(x, y, kind) {
@@ -10124,6 +10124,7 @@ function playResult(res, pointerGesture) {
   if (skin().bee) { res.piece.shape.cells.forEach(([x, y], k) => POPT.set(Logic.idx(res.gx + x, res.gy + y), now + k * 35)); if (!res.lines) Sound.buzz(0.8); }   // (2 Dec) a buzz as each bee lands   // (30 Nov) bees drift down and settle
   if (skin().hockey) { window._puckDir = Math.random() < 0.5 ? -1 : 1; res.piece.shape.cells.forEach(([x, y], k) => POPT.set(Logic.idx(res.gx + x, res.gy + y), now + k * 25)); if (!res.lines) Sound.puckHit(); }   // (30 Nov) the stick hits the puck (a row has its own slapshot)   // (30 Nov) pucks glide in across the ice
   if (skin().pool) { PoolBreak.skip(); if (!res.lines) Sound.poolCrack(); }   // (30 Nov) a crisp ball-on-ball crack (a row has the pocket instead)   // (30 Nov) one clean click per piece   // (28 Nov) balloons bounce in on their strings
+  if (skin().cloud && !res.lines && Math.random() < 0.35) setTimeout(() => { try { res.piece.shape.cells.forEach(([x, y]) => { const [cx, cy] = cellCentre(res.gx + x, res.gy + y); cloudWeather(cx, cy, 'rain'); }); Sound._wx = 0; Sound.weather('rain'); } catch (_) {} }, 250);   // (8 Dec, Mark) now and then a cloud you put down rains
   if (skin().vinyl) { res.piece.shape.cells.forEach(([x, y], k) => POPT.set(Logic.idx(res.gx + x, res.gy + y), now + 40 + k * 60)); Sound.needle(); }   // (27 Nov) the needle drops and the record crackles
   if (skin().singer) res.piece.shape.cells.forEach(([x, y], k) => POPT.set(Logic.idx(res.gx + x, res.gy + y), now + 60 + k * 50));   // (27 Nov) the mouths close as they land
   if (skin().eye) res.piece.shape.cells.forEach(([x, y], k) => POPT.set(Logic.idx(res.gx + x, res.gy + y), now + 120 + k * 90 + Math.random() * 60));   // (27 Nov) each eye wakes up in turn
@@ -10239,7 +10240,8 @@ function playResult(res, pointerGesture) {
     if (skin().soap || skin().soapy) Sound.soapSquish(0, true);
     if (skin().hockey) Sound.slapshot(res.lines);
     if (skin().tree) Sound.treeRow(res.lines);   // (7 Dec) a quiet rustle and a few birds
-    if (skin().cloud) { Sound.rowThunder(); try { const now2 = performance.now(), xs = [L.bx + L.B * 0.25, L.bx + L.B * 0.6, L.bx + L.B * 0.85]; xs.forEach((x, k) => lightning(x + (Math.random() - 0.5) * L.c, L.by + L.B * (0.15 + Math.random() * 0.5), now2 + k * 140, 2)); } catch (_) {} }   // (8 Dec, Mark) a row of clouds: thunder, and lightning with it
+    if (skin().cloud && Math.random() < 0.65) { try { const now2 = performance.now(); for (const r of res.rows) for (let gx = 0; gx < N; gx += 2) { const [x, y] = cellCentre(gx, r); cloudWeather(x, y - L.c * 0.2, 'rain'); } for (const cc of res.cols) for (let gy = 0; gy < N; gy += 2) { const [x, y] = cellCentre(cc, gy); cloudWeather(x, y - L.c * 0.2, 'rain'); } Sound._wx = 0; Sound.weather('rain'); } catch (_) {} }   // (8 Dec, Mark) rain is pretty: most rows rain
+    else if (skin().cloud) { Sound.rowThunder(); try { const now2 = performance.now(), xs = [L.bx + L.B * 0.25, L.bx + L.B * 0.6, L.bx + L.B * 0.85]; xs.forEach((x, k) => lightning(x + (Math.random() - 0.5) * L.c, L.by + L.B * (0.15 + Math.random() * 0.5), now2 + k * 140, 2)); } catch (_) {} }   // (8 Dec, Mark) a row of clouds: thunder, and lightning with it
     if (skin().guitar) Sound.strumRow();   // (30 Nov) a row: one of Mark's strummed phrases
     if (skin().pool) Sound.poolSink();   // (30 Nov) Mark's pocket recording, once per row   // (30 Nov) one slapshot and a soft goal horn   // (29 Nov) a row sounds like the squish Mark loves, once
     if (skin().rasp) Sound.raspRow();
