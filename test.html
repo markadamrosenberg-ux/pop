@@ -538,6 +538,14 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 @keyframes ringFlow{0%{background-position:0% 50%}100%{background-position:300% 50%}}
 @keyframes ringPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.5)}}
 @media (prefers-reduced-motion:reduce){#comboRing,#comboRingGlow{animation:none}#quip.go{animation-duration:.9s}}
+/* (8 Dec, Mark) Settings as one tidy list */
+.slist{margin:6px 0 0;border-radius:16px;background:rgba(255,255,255,.05);overflow:hidden}
+.sli{display:flex;align-items:center;gap:12px;width:100%;padding:15px 16px;background:none;border:0;border-top:1px solid rgba(255,255,255,.07);color:#fff;font:inherit;font-size:17px;text-align:left;cursor:pointer}
+.sli:first-child{border-top:0}.sli[hidden]{display:none}
+.sli i{font-style:normal;font-size:20px;width:26px;text-align:center}.sli b{flex:1;font-weight:600}
+.sli em{font-style:normal;font-size:14px;opacity:.55}.sli s{text-decoration:none;opacity:.4;font-size:22px;line-height:1}
+.sli:active{background:rgba(255,255,255,.08)}
+.snew{display:block;margin:16px auto 0;padding:10px 22px;background:none;border:0;color:#ff7aa8;font:inherit;font-size:16px;font-weight:600;cursor:pointer}
 </style>
 </head>
 <body>
@@ -788,18 +796,23 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:12px;font-weight:600;opacity:0.55;color:#7fe0d0;margin:-4px 0 10px">Test build 8 Dec, 10:05am, glass marbles, 4 lines per frame, softer candle</div>
         <div id="glitchTag" style="font-size:11px;opacity:0.6;margin:-6px 0 8px;word-break:break-word;display:none"></div>
 
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
         <div class="row"><span>Vibration<div class="note" id="vibeNote"></div></span><button class="toggle" id="tVibe" aria-label="Vibration"></button></div>
         <div class="row diffrow" style="display:none"><span>Difficulty<div class="note">Easy scores ½ points · Hard scores 2×</div></span>
           <div class="seg" id="modeSeg"><button data-m="easy">😌 Easy<small>½ pts</small></button><button data-m="medium">👌 Medium<small>1× pts</small></button><button data-m="hard">🔥 Hard<small>2× pts</small></button></div></div>
-        <div class="row"><span>Ball library<div class="note" id="libNote"></div></span><button class="bgbtn" id="libBtn">See all ›</button></div>
-        <button class="btn ubtn" id="setHome" style="margin:0 0 10px;font-size:19px;background:linear-gradient(#3b9dff,#0a72e0);box-shadow:0 5px 0 #0753a8">📲 Add to home screen</button>
-        <button class="btn ghost" id="setGuide" style="margin:0 0 12px">Show me how to play</button>
+        <!-- (8 Dec, Mark) one clean list: same size, same style, an icon, a word, an arrow -->
+        <div class="slist">
+          <button class="sli" id="libBtn"><i>🎨</i><b>Ball library</b><em id="libNote"></em><s>›</s></button>
+          <button class="sli" id="setHome"><i>📲</i><b>Add to home screen</b><s>›</s></button>
+          <button class="sli" id="setGuide"><i>❓</i><b>How to play</b><s>›</s></button>
+          <button class="sli" id="setInvite"><i>👋</i><b>Invite friends</b><s>›</s></button>
+          <button class="sli" id="setStats" hidden><i>📊</i><b>Stats</b><s>›</s></button>
+        </div>
+        <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div class="setbtns"><button class="btn ghost" id="restart2">New game</button><button class="btn ghost" id="setInvite">Invite friends</button><button class="btn ghost" id="setStats" hidden>Stats</button></div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test build 8 Dec, 10:15am, tidy Settings list</div>
       </div>
     </div>
   </div>
@@ -12152,7 +12165,7 @@ const UI = (() => {
   $('bgX').addEventListener('click', () => bgPick.classList.remove('show'));
   bgGrid.addEventListener('click', e => { const bt = e.target.closest('button'); if (!bt || bt.disabled) return; Backdrops.choose(bt.dataset.v); syncBg(); bgPick.classList.remove('show'); });
   const libPick = $('libPick');
-  const syncLib = () => { $('libNote').textContent = Library.count() + ' of ' + SKINS.length + ' collected'; };
+  const syncLib = () => { $('libNote').textContent = Library.count() + '/' + SKINS.length; };
   const openLib = () => {
     const have = Library.count(), dpr2 = Math.min(2, window.devicePixelRatio || 1);
     $('libSub').innerHTML = `${have} of ${SKINS.length} collected. Each frame you clear brings a new ball, so the further you get, the more you collect.<div class="libbar"><i style="width:${Math.round(have / SKINS.length * 100)}%"></i></div>`;
