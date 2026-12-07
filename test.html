@@ -786,7 +786,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 7 Dec, 10:55pm, Trees: squirrels tree to tree, a dog</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 7 Dec, 11:05pm, Trees: fluffy brown poodle</div>
         <div id="glitchTag" style="font-size:11px;opacity:0.6;margin:-6px 0 8px;word-break:break-word;display:none"></div>
 
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
@@ -6509,6 +6509,36 @@ function treeHop(now) {
     ctx.font = `${Math.round(c * 0.42)}px system-ui, "Apple Color Emoji", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('🐿️', 0, 0); ctx.restore(); }
 }
 // (7 Dec, Mark) now and then a dog wanders along under the board, sniffs a tree and cocks his leg on it, then trots off
+// (7 Dec, Mark) a cute, fluffy brown toy poodle, drawn from soft pom-poms. Faces right; walk 0..1 swings the legs, sniff lowers the head, wee lifts a back leg.
+function drawPoodle(x, y, s, face, walk, sniff, wee) {
+  const fluff = (cx, cy, r, n, col, hi) => { for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2 + cx * 7, rr = r * (0.55 + 0.12 * Math.sin(k * 2.3 + cy * 5)); ctx.fillStyle = col; ctx.beginPath(); ctx.arc(cx + Math.cos(a) * r * 0.5, cy + Math.sin(a) * r * 0.5, rr, 0, Math.PI * 2); ctx.fill(); }
+    ctx.fillStyle = col; ctx.beginPath(); ctx.arc(cx, cy, r * 0.75, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = hi; ctx.beginPath(); ctx.arc(cx - r * 0.25, cy - r * 0.3, r * 0.35, 0, Math.PI * 2); ctx.fill(); };
+  const B = '#a8683a', D = '#80492a', H = 'rgba(232,176,120,0.55)';
+  ctx.save(); ctx.translate(x, y - s * 0.44); ctx.scale(face * s, s);
+  const sw = Math.sin(walk * Math.PI * 2) * 0.09;
+  const leg = (lx, ph, lift) => { ctx.save(); ctx.translate(lx, 0.12); ctx.rotate(lift ? 1.25 * lift : sw * ph * 3.2);
+    ctx.fillStyle = D; ctx.fillRect(-0.03, 0, 0.06, 0.24); fluff(0, 0.27, 0.075, 5, B, H); ctx.restore(); };
+  leg(-0.2, 1, 0); leg(0.16, -1, 0);   // far legs, behind the body
+  ctx.fillStyle = 'rgba(0,0,0,0)';
+  // tail: a little pom-pom on a stick, wagging
+  ctx.save(); ctx.translate(-0.33, -0.08); ctx.rotate(-0.9 + Math.sin(performance.now() / 120) * 0.25); ctx.fillStyle = D; ctx.fillRect(-0.02, -0.18, 0.04, 0.18); fluff(0, -0.22, 0.09, 6, B, H); ctx.restore();
+  // body: a big fluffy cloud
+  for (const [bx, by] of [[-0.2, 0.02], [0, -0.03], [0.17, 0.0], [-0.08, 0.08], [0.08, 0.08]]) fluff(bx, by, 0.17, 7, B, H);
+  leg(-0.27, -1, wee); leg(0.24, 1, 0);   // near legs
+  // head on a fluffy neck, dipping to sniff
+  ctx.save(); ctx.translate(0.22, -0.1); ctx.rotate(sniff * 0.55 + (sniff ? Math.sin(performance.now() / 70) * 0.04 : 0));
+  fluff(0.04, -0.1, 0.12, 6, B, H);
+  fluff(0.12, -0.2, 0.15, 7, B, H);   // head
+  fluff(0.12, -0.36, 0.11, 6, B, H);   // top knot
+  ctx.fillStyle = '#b97b4b'; ctx.beginPath(); ctx.ellipse(0.27, -0.16, 0.1, 0.065, 0.1, 0, Math.PI * 2); ctx.fill();   // muzzle
+  ctx.fillStyle = '#1b1210'; ctx.beginPath(); ctx.arc(0.36, -0.17, 0.028, 0, Math.PI * 2); ctx.fill();   // nose
+  ctx.beginPath(); ctx.arc(0.17, -0.23, 0.026, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(0.178, -0.238, 0.009, 0, Math.PI * 2); ctx.fill();   // eye
+  for (let k = 0; k < 3; k++) fluff(0.03 - k * 0.005, -0.15 + k * 0.08, 0.075, 5, D, 'rgba(200,140,90,0.4)');   // floppy fluffy ear
+  ctx.restore();
+  ctx.restore();
+}
+// now and then the poodle trots along under the board to a tree, sniffs it, turns round and does a wee, then trots off
 function treeDog(now) {
   const U = treeDog; if (!U.next || now - (U.seen || 0) > 3000) U.next = now + 25000 + Math.random() * 20000; U.seen = now;
   if (!U.f && now >= U.next && !state.over) {
@@ -6517,19 +6547,20 @@ function treeDog(now) {
       U.f = { t0: now, dir: Math.random() < 0.5 ? 1 : -1, ti }; }
     U.next = now + 45000 + Math.random() * 30000;
   }
-  const f = U.f; if (!f) return; const c = L.c, W = ctx.canvas.width / (window.devicePixelRatio || 1);
-  const tx0 = cellCentre(f.ti % N, Math.floor(f.ti / N))[0], yb = L.by + L.B + c * 0.2, x0 = f.dir > 0 ? -c : W + c, sp = c * 1.3;
-  const stopX = tx0 - f.dir * c * 0.45, walk1 = Math.abs(stopX - x0) / sp * 1000, sniff = 1300, leg = 1600, walk2 = (W + 2 * c) / sp * 1000 * 0.6, t = now - f.t0;
-  let x, y = yb, ang = 0, face = f.dir, legUp = 0;
-  if (t < walk1) { x = x0 + f.dir * sp * t / 1000; y -= Math.abs(Math.sin(t / 140)) * c * 0.04; }
-  else if (t < walk1 + sniff) { x = stopX + Math.sin((t - walk1) / 90) * c * 0.02; ang = f.dir * 0.12 + Math.sin((t - walk1) / 110) * 0.05; }   // nose down, sniff sniff
-  else if (t < walk1 + sniff + leg) { x = stopX; const u = (t - walk1 - sniff) / leg; face = -f.dir; legUp = Math.min(1, u / 0.15, (1 - u) / 0.15);   // turn round, leg up
-    ang = -f.dir * 0.32 * legUp;
-    if (u > 0.2 && u < 0.85) { ctx.save(); ctx.fillStyle = 'rgba(255,230,120,0.8)'; for (let n = 0; n < 4; n++) { const v = ((now / 300 + n / 4) % 1); ctx.beginPath(); ctx.arc(stopX + f.dir * c * (0.12 + v * 0.3), yb - c * 0.05 + v * v * c * 0.2, c * 0.025, 0, Math.PI * 2); ctx.fill(); } ctx.restore(); } }
-  else if (t < walk1 + sniff + leg + walk2) { const u = t - walk1 - sniff - leg; x = stopX + f.dir * sp * u / 1000; y -= Math.abs(Math.sin(u / 140)) * c * 0.04; }   // happy, off he goes
-  else { U.f = null; return; }
-  ctx.save(); ctx.translate(x, y); ctx.rotate(ang); if (face > 0) ctx.scale(-1, 1);
-  ctx.font = `${Math.round(c * 0.55)}px system-ui, "Apple Color Emoji", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('🐕', 0, 0); ctx.restore();
+  const f = U.f; if (!f) return; const c = L.c, W = ctx.canvas.width / (window.devicePixelRatio || 1), S = c * 0.85;
+  const [tx0, ty0] = cellCentre(f.ti % N, Math.floor(f.ti / N)), yb = ty0 + c * 0.46, x0 = f.dir > 0 ? -S : W + S, sp = c * 1.2;
+  const stopX = tx0 - f.dir * S * 0.55, walk1 = Math.abs(stopX - x0) / sp * 1000, sniff = 1500, turn = 250, wee = 1800, t = now - f.t0;
+  let x = stopX, face = f.dir, walk = 0, sn = 0, lift = 0;
+  if (t < walk1) { x = x0 + f.dir * sp * t / 1000; walk = t / 420; }
+  else if (t < walk1 + sniff) sn = Math.min(1, (t - walk1) / 250);   // nose down, sniff sniff
+  else if (t < walk1 + sniff + turn + wee) {
+    const u = t - walk1 - sniff; face = -f.dir; x = tx0 - f.dir * S * 0.5;   // turns round, bottom to the tree
+    if (u > turn) { const w = (u - turn) / wee; lift = Math.min(1, w / 0.12, (1 - w) / 0.12);
+      if (w > 0.15 && w < 0.85) { ctx.save(); ctx.fillStyle = 'rgba(255,225,110,0.85)'; const hx = x + f.dir * S * 0.3, hy = yb - S * 0.3;
+        for (let n = 0; n < 6; n++) { const v = (now / 280 + n / 6) % 1; ctx.beginPath(); ctx.arc(hx + f.dir * v * S * 0.25, hy + v * v * S * 0.3, c * 0.022, 0, Math.PI * 2); ctx.fill(); } ctx.restore(); } }
+  }
+  else { const u = t - walk1 - sniff - turn - wee; face = -f.dir; x = tx0 - f.dir * S * 0.5 - f.dir * sp * u / 1000; walk = u / 420; if (x < -S * 2 || x > W + S * 2) { U.f = null; return; } }   // off he trots, happy
+  drawPoodle(x, yb - (walk ? Math.abs(Math.sin(walk * Math.PI * 2)) * c * 0.03 : 0), S, face, walk, sn, lift);
 }
 function drawTreeFall(now) {
   const c = L.c;
