@@ -786,7 +786,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 7 Dec, 10:45pm, Space: tap the UFO to blow it up</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 7 Dec, 10:55pm, Trees: squirrels tree to tree, a dog</div>
         <div id="glitchTag" style="font-size:11px;opacity:0.6;margin:-6px 0 8px;word-break:break-word;display:none"></div>
 
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
@@ -6489,6 +6489,48 @@ function drawApplePile(now) {
   for (const a of APPLES) { const u = Math.min(1, (now - a.t0) / 450), e = 1 - Math.pow(1 - u, 2), x = a.x + (a.tx - a.x) * e, y = a.y + (a.ty - a.y) * e - Math.sin(u * Math.PI) * ah * 0.15;
     ctx.save(); ctx.translate(x, y); ctx.rotate(a.rot + a.roll * e); ctx.drawImage(im, -aw / 2, -ah / 2, aw, ah); ctx.restore(); }
 }
+// (7 Dec, Mark) squirrels darting from tree to tree across the board
+function treeHop(now) {
+  const U = treeHop; if (!U.next || now - (U.seen || 0) > 3000) U.next = now + 4000 + Math.random() * 4000; U.seen = now;
+  if (!U.list) U.list = [];
+  if (now >= U.next && !state.over) {
+    const trees = []; state.grid.forEach((v, i) => { if (v) trees.push(i); });
+    if (trees.length >= 2) { const a = trees[Math.floor(Math.random() * trees.length)], others = trees.filter(i => i !== a && Math.abs(i % N - a % N) + Math.abs(Math.floor(i / N) - Math.floor(a / N)) <= 4), b = (others.length ? others : trees.filter(i => i !== a))[Math.floor(Math.random() * (others.length || trees.length - 1))];
+      const d = Math.hypot(b % N - a % N, Math.floor(b / N) - Math.floor(a / N)); U.list.push({ a, b, t0: now, D: 500 + d * 260 }); }
+    U.next = now + 5000 + Math.random() * 7000;
+  }
+  const c = L.c;
+  for (let k = U.list.length - 1; k >= 0; k--) { const h = U.list[k], u = (now - h.t0) / h.D;
+    if (u >= 1 || !state.grid[h.a] || !state.grid[h.b]) { if (u >= 1 && state.grid[h.b]) { const [bx, by] = cellCentre(h.b % N, Math.floor(h.b / N)); treeDrop(bx, by, '🍃', now); } U.list.splice(k, 1); continue; }
+    const [ax, ay] = cellCentre(h.a % N, Math.floor(h.a / N)), [bx, by] = cellCentre(h.b % N, Math.floor(h.b / N)), dir = bx >= ax ? 1 : -1;
+    const hop = Math.abs(Math.sin(u * Math.PI * Math.max(2, Math.round(h.D / 260)))) * c * 0.22;   // little bounding hops
+    const x = ax + (bx - ax) * u, y = ay + (by - ay) * u - c * 0.1 - hop - Math.sin(u * Math.PI) * c * 0.35, a = Math.min(1, u / 0.12, (1 - u) / 0.12);
+    ctx.save(); ctx.globalAlpha = Math.max(0, a); ctx.translate(x, y); if (dir > 0) ctx.scale(-1, 1);
+    ctx.font = `${Math.round(c * 0.42)}px system-ui, "Apple Color Emoji", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('🐿️', 0, 0); ctx.restore(); }
+}
+// (7 Dec, Mark) now and then a dog wanders along under the board, sniffs a tree and cocks his leg on it, then trots off
+function treeDog(now) {
+  const U = treeDog; if (!U.next || now - (U.seen || 0) > 3000) U.next = now + 25000 + Math.random() * 20000; U.seen = now;
+  if (!U.f && now >= U.next && !state.over) {
+    const trees = []; state.grid.forEach((v, i) => { if (v) trees.push(i); });
+    if (trees.length) { const low = Math.max(...trees.map(i => Math.floor(i / N))), row = trees.filter(i => Math.floor(i / N) === low), ti = row[Math.floor(Math.random() * row.length)];
+      U.f = { t0: now, dir: Math.random() < 0.5 ? 1 : -1, ti }; }
+    U.next = now + 45000 + Math.random() * 30000;
+  }
+  const f = U.f; if (!f) return; const c = L.c, W = ctx.canvas.width / (window.devicePixelRatio || 1);
+  const tx0 = cellCentre(f.ti % N, Math.floor(f.ti / N))[0], yb = L.by + L.B + c * 0.2, x0 = f.dir > 0 ? -c : W + c, sp = c * 1.3;
+  const stopX = tx0 - f.dir * c * 0.45, walk1 = Math.abs(stopX - x0) / sp * 1000, sniff = 1300, leg = 1600, walk2 = (W + 2 * c) / sp * 1000 * 0.6, t = now - f.t0;
+  let x, y = yb, ang = 0, face = f.dir, legUp = 0;
+  if (t < walk1) { x = x0 + f.dir * sp * t / 1000; y -= Math.abs(Math.sin(t / 140)) * c * 0.04; }
+  else if (t < walk1 + sniff) { x = stopX + Math.sin((t - walk1) / 90) * c * 0.02; ang = f.dir * 0.12 + Math.sin((t - walk1) / 110) * 0.05; }   // nose down, sniff sniff
+  else if (t < walk1 + sniff + leg) { x = stopX; const u = (t - walk1 - sniff) / leg; face = -f.dir; legUp = Math.min(1, u / 0.15, (1 - u) / 0.15);   // turn round, leg up
+    ang = -f.dir * 0.32 * legUp;
+    if (u > 0.2 && u < 0.85) { ctx.save(); ctx.fillStyle = 'rgba(255,230,120,0.8)'; for (let n = 0; n < 4; n++) { const v = ((now / 300 + n / 4) % 1); ctx.beginPath(); ctx.arc(stopX + f.dir * c * (0.12 + v * 0.3), yb - c * 0.05 + v * v * c * 0.2, c * 0.025, 0, Math.PI * 2); ctx.fill(); } ctx.restore(); } }
+  else if (t < walk1 + sniff + leg + walk2) { const u = t - walk1 - sniff - leg; x = stopX + f.dir * sp * u / 1000; y -= Math.abs(Math.sin(u / 140)) * c * 0.04; }   // happy, off he goes
+  else { U.f = null; return; }
+  ctx.save(); ctx.translate(x, y); ctx.rotate(ang); if (face > 0) ctx.scale(-1, 1);
+  ctx.font = `${Math.round(c * 0.55)}px system-ui, "Apple Color Emoji", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('🐕', 0, 0); ctx.restore();
+}
 function drawTreeFall(now) {
   const c = L.c;
   for (let i = TREEFALL.length - 1; i >= 0; i--) { const p = TREEFALL[i], u = (now - p.t0) / 1000; if (u < 0) continue;
@@ -10777,7 +10819,7 @@ function draw(now) {
   }
 
   if (SKINS[state.skin % SKINS.length].lights) drawWires(now);
-  { const dtp = Math.min(50, now - petalLast); petalLast = now; if (PETALS.length) drawPetals(now, dtp); if (TREEFALL.length) drawTreeFall(now); try { if (skin().tree) { if (APPLES.length) drawApplePile(now); treeCritter(now); } else if (APPLES.length) APPLES.length = 0; } catch (_) {} if (SPARKS.length) drawSparks(now, dtp); if (DETS.length) drawDets(now); if (FLIERS.length) drawFliers(now, dtp); if (SEEDS.length) drawSeeds(now, dtp); if (SLICES.length) drawSlices(now); if (SHARDS.length) drawShards(now, dtp); if (SMOKE.length) drawSmoke(now); if (FOUNT.length) drawFountains(now); fishJumps(now); drawStain(now); if (WINS.length) drawWins(now); if (SLOTWINS.length) drawSlotWins(now); if (DISCS.length) drawDiscs(now, dtp); if (STREAMS.length) drawStreams(now, dtp); if (SOAPS.length) drawSoaps(now, dtp); if (MONEY.length) drawMoney(now, dtp); if (NOTESP.length) drawNotesP(now, dtp); if (CRUMBS.length) drawCrumbs(now, dtp); HOOP.draw(now, 'back'); if (FLYERS2.length) drawFlyers2(now); HOOP.draw(now, 'front'); if (FOOD.length) drawFood(now, dtp2()); if (WEATHER.length) drawWeather(now); if (skin().pool || PoolBreak.active()) { PoolBreak.check(); PoolBreak.draw(now, dtp); } }
+  { const dtp = Math.min(50, now - petalLast); petalLast = now; if (PETALS.length) drawPetals(now, dtp); if (TREEFALL.length) drawTreeFall(now); try { if (skin().tree) { if (APPLES.length) drawApplePile(now); treeCritter(now); treeHop(now); treeDog(now); } else if (APPLES.length) APPLES.length = 0; } catch (_) {} if (SPARKS.length) drawSparks(now, dtp); if (DETS.length) drawDets(now); if (FLIERS.length) drawFliers(now, dtp); if (SEEDS.length) drawSeeds(now, dtp); if (SLICES.length) drawSlices(now); if (SHARDS.length) drawShards(now, dtp); if (SMOKE.length) drawSmoke(now); if (FOUNT.length) drawFountains(now); fishJumps(now); drawStain(now); if (WINS.length) drawWins(now); if (SLOTWINS.length) drawSlotWins(now); if (DISCS.length) drawDiscs(now, dtp); if (STREAMS.length) drawStreams(now, dtp); if (SOAPS.length) drawSoaps(now, dtp); if (MONEY.length) drawMoney(now, dtp); if (NOTESP.length) drawNotesP(now, dtp); if (CRUMBS.length) drawCrumbs(now, dtp); HOOP.draw(now, 'back'); if (FLYERS2.length) drawFlyers2(now); HOOP.draw(now, 'front'); if (FOOD.length) drawFood(now, dtp2()); if (WEATHER.length) drawWeather(now); if (skin().pool || PoolBreak.active()) { PoolBreak.check(); PoolBreak.draw(now, dtp); } }
   // dragged piece on top
   const d = Input.dragDraw();
   if (d) {
