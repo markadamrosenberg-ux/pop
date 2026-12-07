@@ -786,7 +786,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 7 Dec, 10:10pm, Trees: softer, slower rustle</div>
+        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 7 Dec, 10:15pm, Trees: rows rustle and birds sing</div>
         <div id="glitchTag" style="font-size:11px;opacity:0.6;margin:-6px 0 8px;word-break:break-word;display:none"></div>
 
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
@@ -2632,6 +2632,13 @@ const Sound = (() => {
       for (let n = 0; n < 6; n++) sample('ru' + n);
       playSample('ru' + k, 0, 0.22, 1);   // (7 Dec, Mark) soft, slow, no speeding up
     },
+    treeRow(lines = 1) {   // (7 Dec, Mark) a row of trees: a quiet rustle and a few birds whistling
+      if (!ok()) return; const t = ac.currentTime; if (t - (this._trw || 0) < 0.6) return; this._trw = t;
+      for (let n = 0; n < 6; n++) { sample('ru' + n); sample('tw' + n % 5); }
+      playSample('ru' + Math.floor(Math.random() * 6), 0, 0.14, 1);
+      const order = [0, 1, 2, 3, 4].sort(() => Math.random() - 0.5), n = 2 + Math.min(2, lines);
+      for (let k = 0; k < n; k++) playSample('tw' + order[k], 0.15 + k * R(0.18, 0.3), 0.2, R(0.95, 1.06));
+    },
     rowThunder() {   // (2 Dec) a row of clouds clears with a clap of thunder (one at a time)
       if (!ok()) return; const t = ac.currentTime; if (t - (this._rt || 0) < 0.8) return; this._rt = t;
       const n = ['rowth1', 'rowth2', 'rowth3'][Math.floor(Math.random() * 3)]; if (!playSample(n, 0, 0.48, R(0.95, 1.03))) this.weather('thunder');   // (7 Dec, Mark) thunder and lightning 20% quieter
@@ -2830,6 +2837,7 @@ const Sound = (() => {
       if (typeof skin === 'function' && skin().popcorn) { const t = ac.currentTime; if (t - (this._pc || 0) < 0.075) return; this._pc = t; return this.popcorn(0, pan, R(0.35, 0.5)); }   // a row of popcorn: soft, spaced-out pops (ASMR), never a pile-up
       if (typeof skin === 'function' && skin().bloom) return;
       if (typeof skin === 'function' && skin().quietClear) return;   // looks with their own clear sound (dandelions' gust of wind...)   // flowers play a whole scale when a row clears (scale below)
+      if (typeof skin === 'function' && skin().tree) return;   // (7 Dec) a row of trees: a quiet rustle and birdsong instead (treeRow)
       if (typeof skin === 'function' && skin().morph) return;   // the wing flaps are the clear sound for butterflies
       if (typeof skin === 'function' && skin().fw) return;   // fireworks make their own launch and bang   // popcorn pops instead of bubble pops
       const t = ac.currentTime;
@@ -10009,6 +10017,7 @@ function playResult(res, pointerGesture) {
     if (skin().vinyl) Sound.djScratch(0, 0.45);   // (29 Nov) a row of records: one soft scratch, nothing else
     if (skin().soap || skin().soapy) Sound.soapSquish(0, true);
     if (skin().hockey) Sound.slapshot(res.lines);
+    if (skin().tree) Sound.treeRow(res.lines);   // (7 Dec) a quiet rustle and a few birds
     if (skin().cloud) Sound.rowThunder();   // (2 Dec) a row of clouds: a clap of thunder
     if (skin().guitar) Sound.strumRow();   // (30 Nov) a row: one of Mark's strummed phrases
     if (skin().pool) Sound.poolSink();   // (30 Nov) Mark's pocket recording, once per row   // (30 Nov) one slapshot and a soft goal horn   // (29 Nov) a row sounds like the squish Mark loves, once
