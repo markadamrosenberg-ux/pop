@@ -660,14 +660,14 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
         <div class="unum mpbest" id="mpBest" data-v="0">0</div>
         <div class="mprows">
           <div class="ladder" id="mpLadder"></div>
-          <div class="mprow"><span class="mpi st"></span><span class="mpk">Days in a row</span><span class="mpv" id="mpStreak">0</span></div>
-          <div class="mpnext" id="mpNext"></div>
-          <div class="mprow"><span class="mpi pn"></span><span class="mpk">Pops saved</span><span class="mpv" id="mpPins">0</span></div>
-          <div class="mprow"><span class="mpi gm"></span><span class="mpk">Games played</span><span class="mpv" id="mpGames">0</span></div>
+          <div style="display:none" class="mprow"><span class="mpi st"></span><span class="mpk">Days in a row</span><span class="mpv" id="mpStreak">0</span></div>
+          <div style="display:none" class="mpnext" id="mpNext"></div>
+          <div style="display:none" class="mprow"><span class="mpi pn"></span><span class="mpk">Pops saved</span><span class="mpv" id="mpPins">0</span></div>
+          <div style="display:none" class="mprow"><span class="mpi gm"></span><span class="mpk">Games played</span><span class="mpv" id="mpGames">0</span></div>
         </div>
         <div class="mpnote" id="mpNote"></div>
-        <button class="btn invbtn" id="mpShare">Play with friends</button>
-        <button class="btn ghost" id="mpDone">Done</button>
+        <button class="btn invbtn" id="mpShare">Challenge a friend</button>
+        <button class="btn ghost" id="mpDone" hidden>Done</button>
       </div>
     </div>
     <div id="tapStart"><div class="tsball"><span class="tsplain"><i>P</i><i>o</i><i>p</i></span></div><div class="tsgo">Tap Pop to play</div><div class="tssnd">🔊 Sound on</div></div>
@@ -749,13 +749,14 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       </div>
     </div>
     <div class="overlay" id="invite">
-      <div class="card invcard">
+      <div class="card invcard" style="position:relative">
+        <button class="setx" id="invX" aria-label="Close">✕</button>
         <div class="invbubs"><span class="a"></span><span class="b"></span><span class="c"></span></div>
-        <h2>Play with friends!</h2>
-        <div class="invlead" id="inviteLead">Challenge them to beat your best</div>
+        <h2>Challenge your friends</h2>
+        <div class="invlead" id="inviteLead" hidden></div>
         <div class="invmsg" id="inviteText"></div>
-        <button class="btn invbtn" id="sendInvite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>Share Pop</button>
-        <div class="invsmall"><button class="btn ghost" id="copyInvite">Copy link</button><button class="btn ghost" id="closeInvite">Done</button></div>
+        <button class="btn invbtn" id="sendInvite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>Share</button>
+        <div class="invsmall"><button class="btn ghost" id="copyInvite" style="flex:0 1 auto;margin:0 auto;padding:10px 22px;font-size:15px">Copy link</button><button class="btn ghost" id="closeInvite" hidden>Done</button></div>
         <div class="note" id="inviteNote" style="margin-top:8px;min-height:18px"></div>
       </div>
     </div>
@@ -773,6 +774,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
         <h2>Ball library</h2>
         <div class="libsub" id="libSub"></div>
         <div class="libgrid" id="libGrid"></div>
+        <div class="row" style="margin-top:14px"><span>Background</span><button class="bgbtn" id="bgBtn"><span id="bgNow">Automatic</span> ›</button></div>
       </div>
     </div>
     <div class="overlay" id="bgPick" style="z-index:7">
@@ -786,7 +788,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:15px;font-weight:700;opacity:0.85;color:#7fe0d0;margin:-2px 0 8px">Test build 7 Dec, 11:10pm, same as live</div>
+        <div id="buildTag" style="font-size:12px;font-weight:600;opacity:0.55;color:#7fe0d0;margin:-4px 0 10px">Test build 7 Dec, 11:25pm, simpler Settings, ladder and invite</div>
         <div id="glitchTag" style="font-size:11px;opacity:0.6;margin:-6px 0 8px;word-break:break-word;display:none"></div>
 
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
@@ -794,11 +796,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
         <div class="row diffrow" style="display:none"><span>Difficulty<div class="note">Easy scores ½ points · Hard scores 2×</div></span>
           <div class="seg" id="modeSeg"><button data-m="easy">😌 Easy<small>½ pts</small></button><button data-m="medium">👌 Medium<small>1× pts</small></button><button data-m="hard">🔥 Hard<small>2× pts</small></button></div></div>
         <div class="row"><span>Ball library<div class="note" id="libNote"></div></span><button class="bgbtn" id="libBtn">See all ›</button></div>
-        <div class="row"><span>Background</span><button class="bgbtn" id="bgBtn"><span id="bgNow">Automatic</span> ›</button></div>
         <button class="btn ubtn" id="setHome" style="margin:0 0 10px;font-size:19px;background:linear-gradient(#3b9dff,#0a72e0);box-shadow:0 5px 0 #0753a8">📲 Add to home screen</button>
-        <button class="btn ghost" id="setGuide" style="margin:0 0 10px">Show me how to play</button>
-        <details class="howto"><summary>How to play</summary>Drag pieces onto the grid. Fill a row across or a column down to pop it. Pop enough lines and a golden ball appears: pop a line through it to win the ★ Frame Bubble, then drop that anywhere to clear the frame and unlock a new look. Emptying the whole board yourself clears the frame too, with a bonus. Your score multiplies when you clear lines on back-to-back moves. A glowing ? piece is a mystery piece: pick it up to reveal a special shape. When you earn a Pin it appears at the top left: tap it, then tap up to 3 bubbles to pop them.</details>
-        <button class="btn" id="closeSettings">Done</button>
+        <button class="btn ghost" id="setGuide" style="margin:0 0 12px">Show me how to play</button>
+        <button class="btn" id="closeSettings" hidden>Done</button>
         <div class="setbtns"><button class="btn ghost" id="restart2">New game</button><button class="btn ghost" id="setInvite">Invite friends</button><button class="btn ghost" id="setStats" hidden>Stats</button></div>
       </div>
     </div>
@@ -12168,9 +12168,7 @@ const UI = (() => {
     }
     const hasFriends = !!(fb && fb.friends > 0);
     // one button: sends your personal invite link; they tap it and tap "Add Mark R". The code is only a fallback.
-    const tail = () => `<div class="ladlinks"><a id="mpRename">Change name</a></div>`
-        + `<div class="ladlinks"><a id="mpMove">Playing on another phone? Copy your player code</a></div>`
-        + (before ? `<div class="ladlinks"><span></span><span>Before the ladder: ${before.toLocaleString()}</span></div>` : '');
+    const tail = () => `<div class="ladlinks" style="justify-content:center;gap:18px;font-size:13px;opacity:.7"><a id="mpRename">Change name</a><a id="mpMove">Copy player code</a></div>`;   // (7 Dec) one small line
     const tab = 'world';   // (6 Dec, Mark) one ladder for now: everyone, all time
     let html = ''; void `<div class="ladtabs"><button data-t="friends" class="${tab === 'friends' ? 'on' : ''}">Friends</button><button data-t="world" class="${tab === 'world' ? 'on' : ''}">World</button></div>`;
     // (1 Dec) WEEKLY LADDER: This week / All time
@@ -12501,14 +12499,12 @@ const UI = (() => {
   const inv = $('invite');
   function openInvite() {
     const best = Math.max(Store.get('best', 0), state.score);
-    const code = Net.player() ? Store.get('friendCode', null) : null;
-    if (Net.player() && !code) Net.myCode().then(c => { if (c && inv.classList.contains('show')) openInvite(); });
-    const link = CONFIG.shareUrl + (code ? '?f=' + Net.fmtCode(code) : '');
-    const msg = (best > 0 ? 'I scored ' + best.toLocaleString() + ' on ' + CONFIG.title + '. Can you beat me? ' : 'Come and play ' + CONFIG.title + ' with me! ') + '🫧 ' + link + (code ? ` (my friend code: ${Net.fmtCode(code)})` : '');
-    $('inviteText').textContent = msg; $('inviteNote').textContent = '';
+    const link = CONFIG.shareUrl;   // (7 Dec) just the game: no friend codes now there's one ladder
+    const msg = (best > 0 ? 'I scored ' + best.toLocaleString() + ' on ' + CONFIG.title + '. Can you beat me? ' : 'Come and play ' + CONFIG.title + ' with me! ') + '🫧';
+    $('inviteText').textContent = msg; inv._link = link; $('inviteNote').textContent = '';
     $('inviteLead').textContent = best > 0 ? 'Challenge them to beat your best' : 'Send Pop to anyone. They can play straight away';
     try { Input.dropStale(); } catch (_) {}   // (2 Dec) never leave a half-finished drag or squeeze holding the screen
-    st.classList.remove('show'); go.classList.remove('show'); inv.classList.add('show');
+    st.classList.remove('show'); go.classList.remove('show'); try { $('mypop').classList.remove('show'); } catch (_) {} inv.classList.add('show');   // (7 Dec) on its own, nothing stacked behind
   }
   const closeInv = () => { inv.classList.remove('show'); if (state.over) go.classList.add('show'); };
   inv.addEventListener('pointerup', e => { if (e.target === inv) closeInv(); });   // (2 Dec) tap outside the card to close it
@@ -12521,9 +12517,10 @@ const UI = (() => {
   $('setGuide').addEventListener('click', () => { st.classList.remove('show'); Store.set('tipsSeen', []); Guide.open(); });   // replay the guide, and the one-off tips come back too
   $('goInvite').addEventListener('click', openInvite);
   $('closeInvite').addEventListener('click', closeInv);
+  $('invX').addEventListener('click', closeInv);
   $('closeInvite').addEventListener('pointerup', closeInv);   // (2 Dec) answer the finger lifting too, in case the phone never sends the click
   async function copyInvite() {
-    const text = $('inviteText').textContent;
+    const text = $('inviteText').textContent + ' ' + (inv._link || CONFIG.shareUrl);
     let done = false;
     try { await navigator.clipboard.writeText(text); done = true; } catch (e) {}
     if (!done) { try { const r = document.createRange(); r.selectNodeContents($('inviteText')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); done = document.execCommand('copy'); } catch (e) {} }
@@ -12536,7 +12533,7 @@ const UI = (() => {
     Sound.pickup();
     const text = $('inviteText').textContent;
     if (navigator.share) {
-      try { await navigator.share({ title: CONFIG.title, text }); $('inviteNote').textContent = 'Sent! 🫧'; return; }
+      try { await navigator.share({ title: CONFIG.title, text, url: inv._link || CONFIG.shareUrl }); $('inviteNote').textContent = 'Sent! 🫧'; return; }
       catch (e) { if (e && e.name === 'AbortError') return; }
     }
     copyInvite();
@@ -12649,7 +12646,8 @@ function logGlitch(e) { const msg = String(e && e.message || e).slice(0, 120) + 
   if (msg === glitchSeen) return; glitchSeen = msg;
   try { const list = Store.get('glitches', []); list.unshift({ t: new Date().toLocaleString('en-AU', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }), look: skin().name, msg }); Store.set('glitches', list.slice(0, 3)); } catch (err) {}
   showGlitch(); }
-function showGlitch() { const el = document.getElementById('glitchTag'); if (!el) return; const g = (Store.get('glitches', []) || [])[0];
+function showGlitch() { const el = document.getElementById('glitchTag'); if (!el || !Store.get('isAdmin', false)) return;   // (7 Dec) only the admin sees glitch notes
+  const g = (Store.get('glitches', []) || [])[0];
   if (g) { el.style.display = ''; el.textContent = 'Last glitch ' + g.t + ' (' + g.look + '): ' + g.msg; } }
 // (1 Dec) SAFETY NET: never sit with an empty hand. Broken pieces are dropped, and an empty hand with nothing animating is dealt a fresh one
 let handEmptySince = 0, stuckSince = 0, stuckCheckAt = 0;
