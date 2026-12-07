@@ -788,7 +788,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <div class="card setcard">
         <button class="setx" id="setX" aria-label="Close">✕</button>
         <h2 id="titleText">Popadop</h2>
-        <div id="buildTag" style="font-size:12px;font-weight:600;opacity:0.55;color:#7fe0d0;margin:-4px 0 10px">Test build 8 Dec, 7:45am, piece stays in your hand</div>
+        <div id="buildTag" style="font-size:12px;font-weight:600;opacity:0.55;color:#7fe0d0;margin:-4px 0 10px">Test build 8 Dec, 7:50am, piece fix plus drop detector</div>
         <div id="glitchTag" style="font-size:11px;opacity:0.6;margin:-6px 0 8px;word-break:break-word;display:none"></div>
 
         <div class="row"><span>Sound</span><div class="vol"><input type="range" min="0" max="100" id="vSfx" aria-label="Sound effects volume"><span id="vSfxV"></span></div></div>
@@ -11702,12 +11702,15 @@ const Input = (() => {
     drag.x = x; drag.y = y;
     e.preventDefault();
   }
+  // (8 Dec) TEST PAGE ONLY: say why a held piece went back, so we can catch the "falls out of my hand" bug on video
+  const dropWhy = why => { try { if (/test\.html/.test(location.pathname)) UI.toast('🔍 Piece went back: ' + why); logGlitch({ message: 'piece went back: ' + why, stack: '' }); } catch (_) {} };
   function up(e) {
     if (poke && !poke.rel && e.pointerId === poke.pid) { releasePoke(performance.now()); return; }
     if (!drag || e.pointerId !== drag.pid) return;
     const [x, y] = pos(e); drag.x = x; drag.y = y;
     const now = performance.now();
     compute(now);
+    if (!drag.repo && !(pv && pv.valid)) dropWhy(pv && pv.onBoard ? `finger lifted (${e.type || 'touch end'}) over a spot it doesn't fit` : `finger lifted (${e.type || 'touch end'}) off the board`);
     const d = drag; drag = null;
     if (d.repo) {
       const P = d.repo;
@@ -11753,6 +11756,7 @@ const Input = (() => {
   function cancel(e) {
     if (poke && !poke.rel && e.pointerId === poke.pid) { releasePoke(performance.now()); return; }
     if (!drag || e.pointerId !== drag.pid) return;
+    if (!drag.repo && !(e.type === 'pointercancel' && drag.lx != null && !drag.lost)) dropWhy(e.why || e.type || 'reset by the game');
     if (e.type === 'pointercancel' && !drag.repo && drag.lx != null && !drag.lost) { const d = drag; d.lost = true; clearTimeout(lostT); lostT = setTimeout(() => finishLost(d), 1500); return; }   // keep it in hand
     const d = drag; drag = null; pv = null;
     if (d.repo) { ret = null; return; }   // the piece never left the board
@@ -11785,8 +11789,8 @@ const Input = (() => {
     UI.update(true);
   }, true);
   cv.addEventListener('pointerdown', e => { if (drag && e.pointerId !== drag.pid && !drag.lost) { e.stopImmediatePropagation(); return; } if (drag && drag.lost) { const d = drag; finishLost(d); } down(e); }, true);   // (8 Dec, Mark) another touch while you hold a piece (a demo, a thumb, a palm) is ignored: the piece stays in your hand   // (8 Dec, Mark) a pretend touch from a demo never knocks a piece out of your hand
-  document.addEventListener('visibilitychange', () => { if (document.hidden) dropStale(); });
-  window.addEventListener('pagehide', dropStale); window.addEventListener('blur', dropStale);
+  document.addEventListener('visibilitychange', () => { if (document.hidden && drag) cancel({ pointerId: drag.pid, why: 'page hidden' }); else if (document.hidden) dropStale(); });
+  window.addEventListener('pagehide', () => { if (drag) cancel({ pointerId: drag.pid, why: 'page closing' }); else dropStale(); }); window.addEventListener('blur', () => { if (drag) cancel({ pointerId: drag.pid, why: 'window lost focus (blur)' }); else dropStale(); });
   window.addEventListener('pointermove', moveEv, { passive: false });
   window.addEventListener('pointerup', up);
   window.addEventListener('pointercancel', cancel);
@@ -11823,7 +11827,7 @@ const Input = (() => {
     isDragging: () => !!drag,
     swapArmed: () => swapArm,
     armSwap(v) { swapArm = v; },
-    dropStale: () => { if (drag) cancel({ pointerId: drag.pid }); },
+    dropStale: () => { if (drag) cancel({ pointerId: drag.pid, why: 'game reset the drag (' + (new Error().stack || '').split('\n')[2]?.trim().slice(0, 60) + ')' }); },
     dragPiece: () => (drag ? drag.piece : null),
     dragPoint: () => (drag ? { x: drag.x, y: drag.y - (drag.grab ? 0 : liftFor(drag.type, drag.piece)) } : null),
     dragLift: () => (drag ? drag.t0 : 0),
