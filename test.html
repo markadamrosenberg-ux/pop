@@ -546,6 +546,10 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 .sli em{font-style:normal;font-size:14px;opacity:.55}.sli s{text-decoration:none;opacity:.4;font-size:22px;line-height:1}
 .sli:active{background:rgba(255,255,255,.08)}
 .snew{display:block;margin:16px auto 0;padding:10px 22px;background:none;border:0;color:#ff7aa8;font:inherit;font-size:16px;font-weight:600;cursor:pointer}
+#rewardAnn{position:fixed;transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;z-index:40;text-align:center;transition:transform .35s cubic-bezier(.2,1.6,.4,1),opacity .3s;white-space:nowrap}
+#rewardAnn.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#rewardAnn .ra1{font:900 29px Fredoka,system-ui,sans-serif;letter-spacing:.5px;text-shadow:0 3px 0 rgba(0,0,0,.45),0 0 18px rgba(255,200,40,.6)}
+#rewardAnn .ra2{margin-top:4px;font:700 17px Fredoka,system-ui,sans-serif;color:#fff;opacity:.9;text-shadow:0 2px 6px rgba(0,0,0,.6)}
 </style>
 </head>
 <body>
@@ -812,7 +816,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test build 8 Dec, 6:15pm, no giant pieces from the helpers</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test build 8 Dec, 6:35pm, earn pins and gold balls</div>
       </div>
     </div>
   </div>
@@ -981,7 +985,7 @@ const CONFIG = {
 
   // Pin: a saved reward that pops up to `pops` bubbles of your choice. Pops you don't use stay saved.
   // Earned: some mystery rewards, every frame clear, streak days; one to try in your first game.
-  pin: { pops: 3, rewardShare: 0.05, maxPins: 1, maxTriples: 0, everyFrames: 10, starter: 1, swellMs: 380 },   // rarer again (Mark, 25 Nov): was every 6th frame and 12% of mystery rewards
+  pin: { pops: 3, rewardShare: 0, maxPins: 5, maxTriples: 0, everyFrames: 999999, starter: 1, swellMs: 380 },   // rarer again (Mark, 25 Nov): was every 6th frame and 12% of mystery rewards
 
   // Days in a row: a day counts once you place a piece. One missed day a week is forgiven.
   // Milestones hand out a Pin every 14th day (was 7th; the Triple Pin is gone).
@@ -4859,7 +4863,7 @@ function serialise() {
   return { grid: state.grid, tray: state.tray.map(packPiece),
     score: state.score, combo: state.combo, sinceClear: state.sinceClear, skin: state.skin, skinOrder: state.skinOrder, boardClears: state.boardClears, frameLines: state.frameLines,
     mysteryLines: state.mysteryLines, mysteryCount: state.mysteryCount, mysteryPending: state.mysteryPending, mysterySinceFrame: state.mysterySinceFrame, rescueGiven: !!state.rescueGiven, shelfStar: state.shelfStar,
-    giftDue: !!state.giftDue, gameMoves: state.gameMoves | 0, lateStart: state.lateStart, combosGame: state.combosGame | 0, eggKind: state._eggKind || null, eggFrame: state._eggFrame, flowerKind: state._flowerKind || null, pid: state.pid, nextPid: state.nextPid, golden: state.golden || null, goldenDone: !!state.goldenDone, goldenDue: !!state.goldenDue, frameMoves: state.frameMoves | 0, goldenAt: state.goldenAt | 0, goldenFrames: state.goldenFrames || [], goldenFrame: !!state.goldenFrame, bonusFrame: state.bonusFrame == null ? -1 : state.bonusFrame, helpFrames: state.helpFrames || [], gapQueue: state.gapQueue || [], puzzlePure: !!state.puzzlePure, frameStart: state.frameStart | 0, repo: state.repo, continues: state.continues | 0, tainted: !!state.tainted, bgOffset: state.bgOffset | 0, tutorial: !!state.tutorial, easyTest: !!state.easyTest, swaps: state.swaps | 0 };
+    goldenEarned: !!state.goldenEarned, giftDue: !!state.giftDue, gameMoves: state.gameMoves | 0, lateStart: state.lateStart, combosGame: state.combosGame | 0, eggKind: state._eggKind || null, eggFrame: state._eggFrame, flowerKind: state._flowerKind || null, pid: state.pid, nextPid: state.nextPid, golden: state.golden || null, goldenDone: !!state.goldenDone, goldenDue: !!state.goldenDue, frameMoves: state.frameMoves | 0, goldenAt: state.goldenAt | 0, goldenFrames: state.goldenFrames || [], goldenFrame: !!state.goldenFrame, bonusFrame: state.bonusFrame == null ? -1 : state.bonusFrame, helpFrames: state.helpFrames || [], gapQueue: state.gapQueue || [], puzzlePure: !!state.puzzlePure, frameStart: state.frameStart | 0, repo: state.repo, continues: state.continues | 0, tainted: !!state.tainted, bgOffset: state.bgOffset | 0, tutorial: !!state.tutorial, easyTest: !!state.easyTest, swaps: state.swaps | 0 };
 }
 function saveGame() { if (state.over) Store.set('game', null); else Store.set('game', serialise()); }
 function restoreGame() {
@@ -4948,6 +4952,23 @@ function isStuck() {
 const pinCounts = () => ({ pins: Store.get('pins', 0), triples: Store.get('triplePins', 0), spare: Store.get('pinSpare', 0) });
 const pinPops = (c = pinCounts()) => (c.pins + c.triples) * CONFIG.pin.pops + c.spare;
 const hasPin = () => pinPops() > 0;
+// (8 Dec, Mark) rewards are earned, never random: clear lines on 5 moves in a row and you win a Pin; every 6th Pin you win also earns a Gold ball.
+// Each one is announced big, with the reason.
+function rewardAnnounce(title, why, col) {
+  let el = document.getElementById('rewardAnn');
+  if (!el) { el = document.createElement('div'); el.id = 'rewardAnn'; el.innerHTML = '<div class="ra1"></div><div class="ra2"></div>'; document.body.appendChild(el); }
+  const r = cv.getBoundingClientRect(); el.style.left = (r.left + L.bx + L.B / 2) + 'px'; el.style.top = (r.top + L.by + L.B * 0.3) + 'px';
+  el.querySelector('.ra1').textContent = title; el.querySelector('.ra1').style.color = col; el.querySelector('.ra2').textContent = why;
+  el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); clearTimeout(rewardAnnounce._t); rewardAnnounce._t = setTimeout(() => el.classList.remove('on'), 2600);
+  try { Sound.fanfare ? Sound.fanfare() : Sound.ding && Sound.ding(); } catch (_) {} try { Haptics.pulse(20); } catch (_) {}
+}
+function earnPin() {
+  const won = Store.get('pinsWon', 0) + 1; Store.set('pinsWon', won);
+  grantPin(); tally('pinsWon');
+  setTimeout(() => rewardAnnounce('📌 PIN EARNED!', '5 lines in a row', '#ffd23f'), 900);
+  if (won % 6 === 0) { state.goldenEarned = true; setTimeout(() => rewardAnnounce('🟡 GOLD BALL EARNED!', '6 pins won. Pop it for the Star!', '#ffcf33'), 3700); }
+  saveGame(); try { UI.update(true); } catch (_) {}
+}
 function grantPin(triple = false) {
   const P = CONFIG.pin;
   if (triple) { const n = Store.get('triplePins', 0); if (n >= P.maxTriples) return false; Store.set('triplePins', n + 1); return true; }
@@ -5180,7 +5201,7 @@ function undo() {
   state.grid = g.grid.slice();
   state.tray = g.tray.map(unpackPiece);
   state.mysteryLines = g.mysteryLines; state.mysteryCount = g.mysteryCount; state.mysteryPending = g.mysteryPending; state.mysterySinceFrame = g.mysterySinceFrame;
-  state.combo = g.combo; state.sinceClear = g.sinceClear; state.skin = g.skin;
+  state.combo = g.combo; state.sinceClear = g.sinceClear; state.skin = g.skin; state.goldenEarned = !!g.goldenEarned;
   state.boardClears = g.boardClears; state.frameLines = g.frameLines; state.over = false;
   state.pid = g.pid.slice(); state.nextPid = g.nextPid; state.repo = g.repo;
   Input.cancelRepo();
@@ -5302,9 +5323,9 @@ function move(slot, gx, gy, repo = null) {
         giveStar(); tally('golds');
         golden = { kind: 'won', i: state.golden.i, slot: -1 }; state.golden = null;
       } else if (!state.grid[state.golden.i] || --state.golden.left <= 0) { golden = { kind: 'lost', i: state.golden.i }; state.golden = null; state.goldenDone = false; if (CONFIG.frames.enabled) state.frameLines = Math.max(0, frameTarget() - 2); }   // it comes back after two more lines
-    } else if (!early() && ((!state.goldenDone && state.goldenAt && state.frameMoves >= state.goldenAt) || state.goldenDue) && state.bonusFrame !== (state.boardClears | 0) && !G.noSkins.includes(skin().name) && helpRoom() && needHelp()) {   // (2 Dec) and only when they're getting stuck   // (28 Nov) never in a frame that's already had a bonus
+    } else if (!early() && state.goldenEarned && state.bonusFrame !== (state.boardClears | 0)) {   // (8 Dec, Mark) a gold ball only when you've earned it: 6 pins won   // (2 Dec) and only when they're getting stuck   // (28 Nov) never in a frame that's already had a bonus
       const i = pickGolden();
-      if (i >= 0) { state.golden = { i, left: G.moves }; state.goldenDone = true; state.goldenDue = false; golden = { kind: 'new', i }; state.goldenHelpOwed = !giveGoldenHelper(); helpUsed(); const fr = state.boardClears | 0; state.goldenFrames = (state.goldenFrames || []).filter(x => x !== fr).concat(fr); }
+      if (i >= 0) { state.golden = { i, left: G.moves }; state.goldenDone = true; state.goldenDue = false; state.goldenEarned = false; golden = { kind: 'new', i }; state.goldenHelpOwed = !giveGoldenHelper(); helpUsed(); const fr = state.boardClears | 0; state.goldenFrames = (state.goldenFrames || []).filter(x => x !== fr).concat(fr); }
     }
   }
 
@@ -10294,6 +10315,7 @@ function playResult(res, pointerGesture) {
     cx /= n; cy /= n;
     floatText('+' + res.linePts, cx, cy, L.c * 0.6, '#ffffff', 720, 40);
     const partied = res.lines >= 2 || res.combo >= 2; if (partied) try { comboParty(res, cx, cy); } catch (_) {}
+    try { if (!early() && res.lines > 0 && (res.combo | 0) >= 5 && res.combo % 5 === 0) earnPin(); } catch (_) {}   // (8 Dec, Mark) 5 lines in a row earns a pin
     if (CONFIG.haptics.lineClear) Haptics.pulse(CONFIG.haptics.lineClear);
     if (!partied) try { Quip.move(res, cx, cy); } catch (_) {}   // (6 Dec) one big word at a time
     if (res.colourMatches && res.colourMatches.length) {
