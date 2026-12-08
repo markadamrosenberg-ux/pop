@@ -837,7 +837,7 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test build 8 Dec, 9:25pm, dumplings squish</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test build 8 Dec, 9:25pm, dumplings squish, softer crunch</div>
       </div>
     </div>
   </div>
@@ -2125,7 +2125,7 @@ const Sound = (() => {
       for (let i = 0; i < 10; i++) plip(t + 0.05 + Math.random() * 0.9, R(2600, 5200), 0.014, 0.007, R(-0.7, 0.7));
     },
     // the real thing: a racket on a tennis ball, a bat on a cricket ball, a paddle on a ping-pong ball, a squishy eyeball
-    crunch(vol = 0.45) {   // (8 Dec, Mark) his own apple crunches, for every food look: one bite, never the same one twice running
+    crunch(vol = 0.3) {   // (8 Dec, Mark) a third quieter   // (8 Dec, Mark) his own apple crunches, for every food look: one bite, never the same one twice running
       if (!ok()) return; const t = ac.currentTime; if (t - (this._crt || 0) < 0.12) return; this._crt = t;
       for (let n = 0; n < 9; n++) sample('crn' + n); let k; do { k = Math.floor(Math.random() * 9); } while (k === this._crk); this._crk = k;
       playSample('crn' + k, 0, vol, R(0.95, 1.06));
