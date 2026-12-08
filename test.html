@@ -838,7 +838,7 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test build 8 Dec, 11:28pm, more remarks, singer + tree lines, louder festoons, softer birds</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test build 8 Dec, 11:35pm, Isaac Newton + more remarks</div>
       </div>
     </div>
   </div>
@@ -6773,11 +6773,52 @@ function treeDog(now) {
   else { const u = t - walk1 - sniff - turn - wee; face = -f.dir; x = tx0 - f.dir * S * 0.5 - f.dir * sp * u / 1000; walk = u / 420; if (x < -S * 2 || x > W + S * 2) { U.f = null; return; } }   // off he trots, happy
   drawPoodle(x, yb - (walk ? Math.abs(Math.sin(walk * Math.PI * 2)) * c * 0.03 : 0), S, face, walk, sn, lift);
 }
+// (8 Dec, Mark) a little Isaac Newton sits at the bottom of the Trees look; now and then an apple bonks him on the head
+function newtonSpot() { const W = ctx.canvas.width / (window.devicePixelRatio || 1), S = L.c * 1.7; return { x: Math.max(S * 0.45, L.bx + L.c * 0.5), yb: appleFloor() + L.c * 0.1, S }; }
+function drawNewton(now) {
+  const { x, yb, S } = newtonSpot(), U = drawNewton, c = L.c;
+  if (!U.next) U.next = now + 12000 + Math.random() * 8000;
+  if (now > U.next && !state.over) {   // an apple falls straight onto his head from under the board
+    U.next = now + 25000 + Math.random() * 20000;
+    TREEFALL.push({ x: x + S * 0.05, y: L.by + L.B + c * 0.2, vx: 0, vy: 0, t0: now, what: '🍎', rot: Math.random() * 6, vr: 1.5, newton: true });
+  }
+  const bonk = U.bonk ? (now - U.bonk) / 1000 : 9, daze = bonk < 2.4, wob = daze ? Math.sin(bonk * 14) * 0.06 * (1 - bonk / 2.4) : 0;
+  ctx.save(); ctx.translate(x, yb); ctx.scale(S / 100, S / 100); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  // legs out in front: breeches, white stockings, buckled shoes
+  ctx.fillStyle = '#5a3b22'; ctx.beginPath(); ctx.ellipse(18, -12, 26, 10, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#f2efe6'; ctx.fillRect(34, -19, 16, 13);
+  ctx.fillStyle = '#1d1a18'; ctx.beginPath(); ctx.ellipse(54, -10, 9, 7, -0.2, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#d8b24a'; ctx.fillRect(51, -15, 4, 3);
+  ctx.rotate(wob);
+  // coat
+  ctx.fillStyle = '#7a2e2a'; ctx.beginPath(); ctx.moveTo(-22, -4); ctx.lineTo(-17, -46); ctx.quadraticCurveTo(-2, -54, 13, -46); ctx.lineTo(16, -4); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#f6f3ea'; ctx.beginPath(); ctx.moveTo(-5, -48); ctx.lineTo(3, -48); ctx.lineTo(-1, -36); ctx.closePath(); ctx.fill();   // cravat
+  ctx.fillStyle = '#d8b24a'; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.arc(4, -34 + k * 9, 1.6, 0, Math.PI * 2); ctx.fill(); }
+  // arm resting on his knee, holding a book
+  ctx.strokeStyle = '#7a2e2a'; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(8, -38); ctx.quadraticCurveTo(22, -28, 30, -22); ctx.stroke();
+  ctx.fillStyle = '#2f4a7a'; ctx.fillRect(26, -30, 14, 10);
+  // head and the big curly wig
+  ctx.fillStyle = '#ece8df'; for (const [wx, wy, wr] of [[-14, -62, 9], [12, -62, 9], [-15, -52, 8], [13, -52, 8], [-12, -73, 9], [10, -73, 9], [-1, -78, 10]]) { ctx.beginPath(); ctx.arc(wx, wy, wr, 0, Math.PI * 2); ctx.fill(); }
+  ctx.strokeStyle = 'rgba(120,110,100,0.35)'; ctx.lineWidth = 1.2; for (const [wx, wy, wr] of [[-14, -62, 9], [12, -62, 9], [-12, -73, 9], [10, -73, 9]]) { ctx.beginPath(); ctx.arc(wx, wy, wr * 0.55, 0.5, 4); ctx.stroke(); }
+  ctx.fillStyle = '#f3c9a4'; ctx.beginPath(); ctx.ellipse(-1, -63, 10, 12, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#2a1c14'; ctx.strokeStyle = '#2a1c14'; ctx.lineWidth = 1.6;
+  if (daze) { for (const ex of [-5, 3]) { ctx.beginPath(); ctx.moveTo(ex - 2, -67); ctx.lineTo(ex + 2, -63); ctx.moveTo(ex + 2, -67); ctx.lineTo(ex - 2, -63); ctx.stroke(); } ctx.beginPath(); ctx.ellipse(-1, -56, 2.5, 3, 0, 0, Math.PI * 2); ctx.stroke(); }
+  else { const blink = (now % 4200) < 140; for (const ex of [-5, 3]) { ctx.beginPath(); if (blink) { ctx.moveTo(ex - 2, -65); ctx.lineTo(ex + 2, -65); ctx.stroke(); } else { ctx.arc(ex, -65, 1.7, 0, Math.PI * 2); ctx.fill(); } } ctx.beginPath(); ctx.arc(-1, -58, 3.5, 0.2, Math.PI - 0.2); ctx.stroke(); }
+  if (daze) {   // stars circling his head
+    ctx.fillStyle = '#ffd23f'; for (let k = 0; k < 3; k++) { const a = bonk * 5 + k * 2.1; const sx = -1 + Math.cos(a) * 18, sy = -84 + Math.sin(a) * 5; ctx.font = '12px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('★', sx, sy); }
+  }
+  ctx.restore();
+}
+function newtonBonk(p, xx, yy, now) {   // the apple hits his head, bounces off, and the penny drops
+  drawNewton.bonk = now; p.newton = false; p.x = xx; p.y = yy; p.vx = L.c * 1.4; p.vy = -L.c * 1.6; p.t0 = now;
+  try { Sound.hit && playSample('golfputt', 0, 0.25, 1.4); } catch (_) {}
+  try { if (!state.over) Quip.show('AND JUST LIKE THAT, GRAVITY WAS INVENTED!', L.bx + L.B / 2, L.by + L.B * 0.78); } catch (_) {}
+}
 function drawTreeFall(now) {
   const c = L.c;
   for (let i = TREEFALL.length - 1; i >= 0; i--) { const p = TREEFALL[i], u = (now - p.t0) / 1000; if (u < 0) continue;
     if (p.what === '🍎') {   // slowly, all the way down
       const g = c * 3, yy = p.y + p.vy * u + 0.5 * g * u * u, xx = p.x + p.vx * u * 0.6;
+      if (p.newton) { const ns = newtonSpot(); if (yy >= ns.yb - ns.S * 0.86) { newtonBonk(p, xx, yy, now); continue; } }
       if (yy >= pileTop(xx) - c * 0.21) { TREEFALL.splice(i, 1); appleLand(p, xx, yy, now); continue; }
       if (u > 9) { TREEFALL.splice(i, 1); continue; }
       const a = TREE_IMG.apple; if (a && a.naturalWidth) { const ah = c * 0.42, aw = ah * a.naturalWidth / a.naturalHeight; ctx.save(); ctx.translate(xx, yy); ctx.rotate(p.rot + p.vr * u * 0.3); ctx.drawImage(a, -aw / 2, -ah / 2, aw, ah); ctx.restore(); }
@@ -11151,7 +11192,7 @@ function draw(now) {
   }
 
   if (SKINS[state.skin % SKINS.length].lights) drawWires(now);
-  { const dtp = Math.min(50, now - petalLast); petalLast = now; if (PETALS.length) drawPetals(now, dtp); if (TREEFALL.length) drawTreeFall(now); try { if (skin().space) ufoSign(now); if (skin().cloud) cloudIdle(now); if (skin().hit === 'marble' && !(draw._mbp > now)) { draw._mbp = now + 2000; for (let n = 0; n < 8; n++) Sound.prime('mb' + n); for (let n = 0; n < 3; n++) Sound.prime('mbr' + n); for (let n = 0; n < 5; n++) Sound.prime('mbs' + n); } } catch (_) {}   /* (8 Dec) have the marble clinks ready before the first piece lands */ try { if (skin().tree) { if (APPLES.length) drawApplePile(now); treeCritter(now); treeHop(now); }   /* (7 Dec, Mark) the dog's gone */ else if (APPLES.length) APPLES.length = 0; } catch (_) {} if (SPARKS.length) drawSparks(now, dtp); if (DETS.length) drawDets(now); if (FLIERS.length) drawFliers(now, dtp); if (SEEDS.length) drawSeeds(now, dtp); if (SLICES.length) drawSlices(now); if (SHARDS.length) drawShards(now, dtp); if (SMOKE.length) drawSmoke(now); if (FOUNT.length) drawFountains(now); fishJumps(now); drawStain(now); if (WINS.length) drawWins(now); if (SLOTWINS.length) drawSlotWins(now); if (DISCS.length) drawDiscs(now, dtp); if (STREAMS.length) drawStreams(now, dtp); if (SOAPS.length) drawSoaps(now, dtp); if (MONEY.length) drawMoney(now, dtp); if (NOTESP.length) drawNotesP(now, dtp); if (CRUMBS.length) drawCrumbs(now, dtp); HOOP.draw(now, 'back'); if (FLYERS2.length) drawFlyers2(now); HOOP.draw(now, 'front'); if (FOOD.length) drawFood(now, dtp2()); if (WEATHER.length) drawWeather(now); if (skin().pool || PoolBreak.active()) { PoolBreak.check(); PoolBreak.draw(now, dtp); } }
+  { const dtp = Math.min(50, now - petalLast); petalLast = now; if (PETALS.length) drawPetals(now, dtp); try { if (skin().tree && !settings.reduced) drawNewton(now); } catch (_) {} if (TREEFALL.length) drawTreeFall(now); try { if (skin().space) ufoSign(now); if (skin().cloud) cloudIdle(now); if (skin().hit === 'marble' && !(draw._mbp > now)) { draw._mbp = now + 2000; for (let n = 0; n < 8; n++) Sound.prime('mb' + n); for (let n = 0; n < 3; n++) Sound.prime('mbr' + n); for (let n = 0; n < 5; n++) Sound.prime('mbs' + n); } } catch (_) {}   /* (8 Dec) have the marble clinks ready before the first piece lands */ try { if (skin().tree) { if (APPLES.length) drawApplePile(now); treeCritter(now); treeHop(now); }   /* (7 Dec, Mark) the dog's gone */ else if (APPLES.length) APPLES.length = 0; } catch (_) {} if (SPARKS.length) drawSparks(now, dtp); if (DETS.length) drawDets(now); if (FLIERS.length) drawFliers(now, dtp); if (SEEDS.length) drawSeeds(now, dtp); if (SLICES.length) drawSlices(now); if (SHARDS.length) drawShards(now, dtp); if (SMOKE.length) drawSmoke(now); if (FOUNT.length) drawFountains(now); fishJumps(now); drawStain(now); if (WINS.length) drawWins(now); if (SLOTWINS.length) drawSlotWins(now); if (DISCS.length) drawDiscs(now, dtp); if (STREAMS.length) drawStreams(now, dtp); if (SOAPS.length) drawSoaps(now, dtp); if (MONEY.length) drawMoney(now, dtp); if (NOTESP.length) drawNotesP(now, dtp); if (CRUMBS.length) drawCrumbs(now, dtp); HOOP.draw(now, 'back'); if (FLYERS2.length) drawFlyers2(now); HOOP.draw(now, 'front'); if (FOOD.length) drawFood(now, dtp2()); if (WEATHER.length) drawWeather(now); if (skin().pool || PoolBreak.active()) { PoolBreak.check(); PoolBreak.draw(now, dtp); } }
   // dragged piece on top
   const d = Input.dragDraw();
   if (d) {
