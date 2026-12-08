@@ -837,7 +837,7 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test build 8 Dec, 9:20pm, 6 in a row for a pin, 3 pins for a gold ball</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test build 8 Dec, 9:25pm, 5 in a row for a pin, 3 pins for a gold ball</div>
       </div>
     </div>
   </div>
@@ -5011,7 +5011,7 @@ function earnPin() {
   grantPin(); tally('pinsWon');
   const k = ((state.pinsGame - 1) % 3) + 1, stars = '<div class="pzStars">' + [0, 1, 2].map(n => `<span class="${n < k ? 'on' : 'off'}">⭐</span>`).join('') + '</div>';
   const line = k < 3 ? `${k} of 3 pins this game for a gold ball!` : '3 pins! Gold ball unlocked!';
-  setTimeout(() => prizeParty('📌', 'PIN\nEARNED!', '<div>6 in a row!</div>' + stars + '<div>' + line + '</div>', 'pin'), 2300);   // (8 Dec, Mark) after the streak party: big and colourful, and where you're up to
+  setTimeout(() => prizeParty('📌', 'PIN\nEARNED!', '<div>5 in a row!</div>' + stars + '<div>' + line + '</div>', 'pin'), 2300);   // (8 Dec, Mark) after the streak party: big and colourful, and where you're up to
   if (k === 3) { state.goldenEarned = true; setTimeout(() => prizeParty('🟡', 'GOLD\nBALL!', '<div>3 pins in one game!</div><div>Pop it for the Star</div>', 'gold'), 5300); }
   saveGame(); try { UI.update(true); } catch (_) {}
 }
@@ -10137,8 +10137,8 @@ function comboParty(res, cx, cy) {
   const sub = lines >= 2 ? [streak, res.comboBoost > 1 ? `Combo #${res.comboNo}: ×${res.comboBoost}` : lines + ' lines at once!'].filter(Boolean).join(' · ') : combo + ' in a row!';
   // (8 Dec, Mark) something to aim for: 5 dots towards a pin, and once you're close, how many more
   let pinGoal = '';
-  if (combo >= 2) { const k = combo % 6 || 6, left = 6 - k;
-    pinGoal = '<span class="pgIcons">' + [0, 1, 2, 3, 4, 5].map(n => `<span class="${n < k ? 'on' : 'off'}">📌</span>`).join('') + '</span><span class="pgTxt">' + (left ? `${k} of 6 for a pin` : 'PIN!') + '</span>'; }
+  if (combo >= 2) { const k = combo % 5 || 5, left = 5 - k;
+    pinGoal = '<span class="pgIcons">' + [0, 1, 2, 3, 4].map(n => `<span class="${n < k ? 'on' : 'off'}">📌</span>`).join('') + '</span><span class="pgTxt">' + (left ? `${k} of 5 for a pin` : 'PIN!') + '</span>'; }
   let el = document.getElementById('comboBig');
   if (!el) { el = document.createElement('div'); el.id = 'comboBig'; el.innerHTML = '<div class="cb1"></div><div class="cb2"></div><div class="cb3"></div>'; document.body.appendChild(el); }
   const r = cv.getBoundingClientRect();
@@ -10367,7 +10367,7 @@ function playResult(res, pointerGesture) {
     cx /= n; cy /= n;
     floatText('+' + res.linePts, cx, cy, L.c * 0.6, '#ffffff', 720, 40);
     const partied = res.lines >= 2 || res.combo >= 2; if (partied) try { comboParty(res, cx, cy); } catch (_) {}
-    try { if (res.lines > 0 && (res.combo | 0) >= 6 && res.combo % 6 === 0) earnPin(); /* (8 Dec, Mark) 6 in a row */ } catch (_) {}   // (8 Dec, Mark) in any frame, even the first ten   // (8 Dec, Mark) 5 lines in a row earns a pin
+    try { if (res.lines > 0 && (res.combo | 0) >= 5 && res.combo % 5 === 0) earnPin(); /* (8 Dec, Mark) 5 in a row */ } catch (_) {}   // (8 Dec, Mark) in any frame, even the first ten   // (8 Dec, Mark) 5 lines in a row earns a pin
     if (CONFIG.haptics.lineClear) Haptics.pulse(CONFIG.haptics.lineClear);
     if (!partied) try { Quip.move(res, cx, cy); } catch (_) {}   // (6 Dec) one big word at a time
     if (res.colourMatches && res.colourMatches.length) {
