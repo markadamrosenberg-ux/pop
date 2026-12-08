@@ -550,6 +550,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 #rewardAnn.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 #rewardAnn .ra1{font:900 29px Fredoka,system-ui,sans-serif;letter-spacing:.5px;text-shadow:0 3px 0 rgba(0,0,0,.45),0 0 18px rgba(255,200,40,.6)}
 #rewardAnn .ra2{margin-top:4px;font:700 17px Fredoka,system-ui,sans-serif;color:#fff;opacity:.9;text-shadow:0 2px 6px rgba(0,0,0,.6)}
+#pinTip{position:fixed;z-index:62;transform:translate(-50%,-100%);background:#fff;color:#2a1b4a;font:700 17px Fredoka,ui-rounded,system-ui,sans-serif;padding:12px 16px;border-radius:16px;box-shadow:0 6px 24px rgba(0,0,0,.35);text-align:center;max-width:240px;line-height:1.25;animation:pinTipIn .45s cubic-bezier(.2,1.6,.4,1) both}#pinTip:after{content:"";position:absolute;left:var(--ax,50%);bottom:-10px;transform:translateX(-50%);border:11px solid transparent;border-bottom:0;border-top-color:#fff}#pinTip .hand{display:block;font-size:30px;animation:pinTipBob .8s ease-in-out infinite}@keyframes pinTipIn{from{opacity:0;transform:translate(-50%,-80%) scale(.6)}}@keyframes pinTipBob{50%{transform:translateY(6px)}}
 #prizeBig{position:fixed;z-index:60;pointer-events:none;transform:translate(-50%,-50%);text-align:center;opacity:0;font-family:Fredoka,system-ui,sans-serif}
 #prizeBig.on{animation:pzIn 2.7s ease forwards}
 @keyframes pzIn{0%{opacity:0;transform:translate(-50%,-50%) scale(.2) rotate(-8deg)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.15) rotate(3deg)}20%{transform:translate(-50%,-50%) scale(1) rotate(0)}85%{opacity:1;transform:translate(-50%,-50%) scale(1.04)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.3)}}
@@ -837,7 +838,7 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Version 8 Dec, 9:30pm</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Version 8 Dec, 9:50pm</div>
       </div>
     </div>
   </div>
@@ -1451,7 +1452,7 @@ const Logic = (() => {
 function hexToRgb(h) { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
 function mix(h, target, t) { const a = hexToRgb(h), b = hexToRgb(target); return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(',')})`; }
 // (8 Dec, Mark) the food looks: squeezing one is a crunch
-const FOOD_LOOKS = new Set(['Cupcakes', 'Donuts', 'Jam Donuts', 'Pizza', 'Popcorn', 'Macarons', 'Citrus Slices', 'Dumplings', 'Lollipops', 'Gummy Drops']);
+const FOOD_LOOKS = new Set(['Cupcakes', 'Donuts', 'Jam Donuts', 'Pizza', 'Popcorn', 'Macarons', 'Citrus Slices', 'Lollipops', 'Gummy Drops']);
 const light = (h, t) => mix(h, '#ffffff', t);
 const dark = (h, t) => mix(h, '#06121c', t);
 function rgba(h, a) { const [r, g, b] = hexToRgb(h); return `rgba(${r},${g},${b},${a})`; }
@@ -2125,7 +2126,7 @@ const Sound = (() => {
       for (let i = 0; i < 10; i++) plip(t + 0.05 + Math.random() * 0.9, R(2600, 5200), 0.014, 0.007, R(-0.7, 0.7));
     },
     // the real thing: a racket on a tennis ball, a bat on a cricket ball, a paddle on a ping-pong ball, a squishy eyeball
-    crunch(vol = 0.45) {   // (8 Dec, Mark) his own apple crunches, for every food look: one bite, never the same one twice running
+    crunch(vol = 0.3) {   // (8 Dec, Mark) a third quieter   // (8 Dec, Mark) his own apple crunches, for every food look: one bite, never the same one twice running
       if (!ok()) return; const t = ac.currentTime; if (t - (this._crt || 0) < 0.12) return; this._crt = t;
       for (let n = 0; n < 9; n++) sample('crn' + n); let k; do { k = Math.floor(Math.random() * 9); } while (k === this._crk); this._crk = k;
       playSample('crn' + k, 0, vol, R(0.95, 1.06));
@@ -4104,7 +4105,7 @@ const NEW_SKINS = [
   { name: 'Pool Table', pool: true, quietClear: true, dry: true, squish: 0.4, fixedColours: true, colours: ['#f2c200', '#1e4fd0', '#d42a2a', '#6b2c93', '#f07a10', '#178a3e', '#7c1c1c'],   // (30 Nov)
     theme: { bgEdge: '#120a04', glow: ['#3a2412', '#1e1208', '#0a0603'], glowAlpha: 1, blobs: [], pool: 0,
       cellTop: 'rgba(0,0,0,0.07)', cellBot: 'rgba(0,0,0,0.12)', cellStroke: 'rgba(0,40,15,0.35)',
-      boardFill: 'rgba(22,118,58,0.97)', border: '#7a4a22', ink: 'rgba(230,255,235,0.75)', ballShadow: 0 },
+      boardFill: 'rgba(22,118,58,1)', border: '#7a4a22', ink: 'rgba(230,255,235,0.75)', ballShadow: 0.35, solid: true },
     draw(ctx, s, c, i) { drawPoolBall(ctx, s * 0.46, POOL_NUMS[i % POOL_NUMS.length], 0); },
     anim(ctx, s, c, i, t, seed) { if (HAND) return; const o = mouthOpen(); if (o > 0.02) drawPoolBall(ctx, s * 0.46, POOL_NUMS[i % POOL_NUMS.length], t * 14 * o); },   // (2 Dec) balls in the hand sit still
   },
@@ -4285,11 +4286,12 @@ const themeFor = sk => (CONFIG.themes !== false && sk && sk.theme) ? Object.assi
 // On any scene but Night, the board and tray sit on a dark glass panel and every bubble gets a soft
 // shadow and a fine light rim, so the bubbles stand right out whatever the scene behind them.
 const onScene = () => Backdrops.current() !== 'night';
-const withScene = t => onScene() ? Object.assign({}, t, {
+const withScene = t => onScene() && !t.solid ? Object.assign({}, t, {
   boardFill: 'rgba(10,12,30,0.4)', border: 'rgba(255,255,255,0.85)', cellTop: 'rgba(10,12,30,0.16)', cellBot: 'rgba(255,255,255,0.08)', cellStroke: 'rgba(255,255,255,0.22)',
   ballShadow: Math.max(t.ballShadow || 0, 0.7), ballRim: t.ballRim || 'rgba(255,255,255,0.6)',
 }) : t;
-const theme = () => withScene(themeFor(skin()));
+const FELTS = ['rgba(22,118,58,1)', 'rgba(22,118,58,1)', 'rgba(24,84,168,1)', 'rgba(22,118,58,1)', 'rgba(150,26,34,1)', 'rgba(22,118,58,1)', 'rgba(196,96,20,1)'];   // (8 Dec, Mark) a solid felt table: mostly green, sometimes blue, red or orange
+const theme = () => { const t = withScene(themeFor(skin())); if (skin().pool) t.boardFill = FELTS[(state.boardClears | 0) % FELTS.length]; return t; };
 // Background scenes. By default the scene changes every frame (with the bubble look); the special ones
 // are unlocked with your best score and then join the rotation. You can also pin one in Settings.
 // Ball library: every look you've reached in a game is collected for good. A new game always starts on the
@@ -5003,16 +5005,30 @@ function prizeParty(icon, big, why, kind) {
     const f = document.createElement('div'); f.className = 'prizeFly'; f.textContent = icon; f.style.left = cx + 'px'; f.style.top = cy + 'px'; document.body.appendChild(f);
     requestAnimationFrame(() => { if (b && b.width) { f.style.left = (b.left + b.width / 2) + 'px'; f.style.top = (b.top + b.height / 2) + 'px'; } f.style.transform = 'translate(-50%,-50%) scale(.5) rotate(360deg)'; f.style.opacity = '.2'; });
     setTimeout(() => { f.remove(); if (btn) { btn.classList.remove('prizeBump'); void btn.offsetWidth; btn.classList.add('prizeBump'); } try { Sound.ding ? Sound.ding() : 0; } catch (_) {} }, 750);
+    if (kind === 'pin') setTimeout(pinTip, 800);   /* (8 Dec, Mark) point at the pin so they know it's there */
   }, 2100);
   clearTimeout(prizeParty._t); prizeParty._t = setTimeout(() => el.classList.remove('on'), 2700);
 }
-function earnPin() {
-  const won = Store.get('pinsWon', 0) + 1; Store.set('pinsWon', won); state.pinsGame = (state.pinsGame | 0) + 1;   // (8 Dec, Mark) 3 pins in one game = a gold ball
-  grantPin(); tally('pinsWon');
-  const k = ((state.pinsGame - 1) % 3) + 1, stars = '<div class="pzStars">' + [0, 1, 2].map(n => `<span class="${n < k ? 'on' : 'off'}">⭐</span>`).join('') + '</div>';
-  const line = k < 3 ? `${k} of 3 pins this game for a gold ball!` : '3 pins! Gold ball unlocked!';
-  setTimeout(() => prizeParty('📌', 'PIN\nEARNED!', '<div>5 in a row!</div>' + stars + '<div>' + line + '</div>', 'pin'), 2300);   // (8 Dec, Mark) after the streak party: big and colourful, and where you're up to
-  if (k === 3) { state.goldenEarned = true; setTimeout(() => prizeParty('🟡', 'GOLD\nBALL!', '<div>3 pins in one game!</div><div>Pop it for the Star</div>', 'gold'), 5300); }
+function pinTip() {   // (8 Dec, Mark) "Here's your pin": a bubble pointing at the pin button, gone after a few seconds or a tap
+  const btn = document.getElementById('pinBtn'), b = btn && btn.getBoundingClientRect();
+  if (!b || !b.width || state.over) return;
+  let el = document.getElementById('pinTip'); if (el) el.remove();
+  el = document.createElement('div'); el.id = 'pinTip';
+  el.innerHTML = "Here's your pin!<br>Tap it any time to pop 3 balls.<span class=\"hand\">👇</span>";
+  const cx = b.left + b.width / 2, half = 125, x = Math.max(half + 8, Math.min(innerWidth - half - 8, cx));
+  el.style.left = x + 'px'; el.style.top = (b.top - 14) + 'px'; el.style.setProperty('--ax', (50 + (cx - x) / 2.4) + '%');
+  document.body.appendChild(el);
+  const bye = () => { el.remove(); removeEventListener('pointerdown', bye, true); };
+  setTimeout(() => addEventListener('pointerdown', bye, true), 400); setTimeout(bye, 5000);
+}
+function earnPin(n = 1, bonanza = false) {   // (8 Dec, Mark) n pins at once; 5 lines with one piece is a SUPER BONANZA: 2 pins
+  let gold = false;
+  for (let q = 0; q < n; q++) { Store.set('pinsWon', Store.get('pinsWon', 0) + 1); state.pinsGame = (state.pinsGame | 0) + 1; grantPin(); tally('pinsWon'); if (state.pinsGame % 3 === 0) gold = true; }
+  const k = ((state.pinsGame - 1) % 3) + 1, stars = '<div class="pzStars">' + [0, 1, 2].map(m => `<span class="${m < k ? 'on' : 'off'}">⭐</span>`).join('') + '</div>';
+  const line = gold ? '3 pins! Gold ball unlocked!' : `${k} of 3 pins this game for a gold ball!`;
+  const title = bonanza ? 'SUPER\nBONANZA!' : 'PIN\nEARNED!', why = bonanza ? '<div>5 lines at once! ' + n + ' pins!</div>' : '<div>5 lines in a row!</div>';
+  setTimeout(() => prizeParty(bonanza ? '📌📌📌' : '📌', title, why + stars + '<div>' + line + '</div>', 'pin'), 2300);
+  if (gold) { state.goldenEarned = true; setTimeout(() => prizeParty('🟡', 'GOLD\nBALL!', '<div>3 pins in one game!</div><div>Pop it for the Star</div>', 'gold'), 5300); }
   saveGame(); try { UI.update(true); } catch (_) {}
 }
 function grantPin(triple = false) {
@@ -5127,6 +5143,7 @@ function nextSkin() {
   return o[(o.indexOf(state.skin) + 1) % o.length];
 }
 function newGame() {
+  state.streakLines = 0;
   state.pinsGame = 0; state.goldenEarned = false;   // (8 Dec) the gold-ball count starts again each game
   try { APPLES.length = 0; } catch (_) {}   // (7 Dec) a fresh game starts with no apples on the ground
   try { if (typeof Quip !== 'undefined') Quip.reset(); } catch (_) {}   // no repeated lines within a run
@@ -6853,6 +6870,13 @@ function drawPuck(x, r, col, spin = 0) {
   x.fillStyle = 'rgba(255,255,255,0.22)'; x.beginPath(); x.ellipse(-w * 0.35, top - h * 0.35, w * 0.32, h * 0.16, -0.2, 0, Math.PI * 2); x.fill();   // a shine
 }
 // (1 Dec) BASKETBALLS: spin one with your finger. It turns with your finger as fast as you spin it, keeps spinning for 3 seconds, then slows to a stop
+const PEEK = new Map();   // (8 Dec, Mark) board square -> when its caterpillar was squeezed: a quick glimpse of its wings
+function drawPeek(i, x, y, c, v, now) {   // (8 Dec, Mark) a quick glimpse of the butterfly to come: wings flick open behind the caterpillar, then fold away
+  const u = now - PEEK.get(i);
+  if (u > 900) { PEEK.delete(i); return; }
+  const env = Math.sin(Math.PI * u / 900), flap = 0.55 + 0.45 * Math.sin(u / 55);
+  drawButterfly(x, y - c * 0.1 * env, c * 0.96 * (0.9 + 0.6 * env), v - 1, flap, env);
+}
 const FLARE = new Map();   // (2 Dec) board square -> when its candle was squeezed
 const BSPIN = new Map();   // board square -> { a: angle, w: spin speed (radians a second), rel: when the finger let go, t: last update }
 function bbSpinAngle(i, now) { const sp = BSPIN.get(i); if (!sp) return null;
@@ -8421,7 +8445,7 @@ function buildBoardBg() {
   boardBg.width = Math.ceil(L.B * dpr); boardBg.height = Math.ceil(L.B * dpr);
   const x = boardBg.getContext('2d'); x.scale(dpr, dpr);
   const c = L.c, bp = L.bp, th = theme();
-  boardBgKey = state.skin + '|' + (CONFIG.themes !== false) + Backdrops.current();
+  boardBgKey = state.skin + '|' + (CONFIG.themes !== false) + Backdrops.current() + '|' + (skin().pool ? state.boardClears | 0 : 0);
   for (let gy = 0; gy < N; gy++) for (let gx = 0; gx < N; gx++) {
     const px = bp + gx * c + c * 0.055, py = bp + gy * c + c * 0.055, w = c * 0.89;
     rr(x, px, py, w, w, c * 0.24);   // (2 Dec) no more honeycomb on the bee board
@@ -10136,8 +10160,9 @@ function comboParty(res, cx, cy) {
   const sub = lines >= 2 ? [streak, res.comboBoost > 1 ? `Combo #${res.comboNo}: ×${res.comboBoost}` : lines + ' lines at once!'].filter(Boolean).join(' · ') : combo + ' in a row!';
   // (8 Dec, Mark) something to aim for: 5 dots towards a pin, and once you're close, how many more
   let pinGoal = '';
-  if (combo >= 2) { const k = combo % 5 || 5, left = 5 - k;
-    pinGoal = '<span class="pgIcons">' + [0, 1, 2, 3, 4].map(n => `<span class="${n < k ? 'on' : 'off'}">📌</span>`).join('') + '</span><span class="pgTxt">' + (left ? `${k} of 5 for a pin` : 'PIN!') + '</span>'; }
+  const sl = res.streakLines | 0;
+  if (sl >= 1 && (combo >= 2 || lines >= 2)) { const k = Math.min(5, sl), left = 5 - k;
+    pinGoal = '<span class="pgIcons">' + [0, 1, 2, 3, 4].map(n => `<span class="${n < k ? 'on' : 'off'}">📌</span>`).join('') + '</span><span class="pgTxt">' + (left ? `${k} of 5 lines for a pin` : 'PIN!') + '</span>'; }
   let el = document.getElementById('comboBig');
   if (!el) { el = document.createElement('div'); el.id = 'comboBig'; el.innerHTML = '<div class="cb1"></div><div class="cb2"></div><div class="cb3"></div>'; document.body.appendChild(el); }
   const r = cv.getBoundingClientRect();
@@ -10365,8 +10390,9 @@ function playResult(res, pointerGesture) {
     if (skin().fw && !settings.reduced) detonate(res);
     cx /= n; cy /= n;
     floatText('+' + res.linePts, cx, cy, L.c * 0.6, '#ffffff', 720, 40);
+    if (res.lines > 0) { if ((res.combo | 0) <= 1) state.streakLines = 0; state.streakLines = (state.streakLines | 0) + res.lines; res.streakLines = state.streakLines; }   // (8 Dec, Mark) lines count, not moves: a 5× combo is 5 lines
     const partied = res.lines >= 2 || res.combo >= 2; if (partied) try { comboParty(res, cx, cy); } catch (_) {}
-    try { if (res.lines > 0 && (res.combo | 0) >= 5 && res.combo % 5 === 0) earnPin(); /* (8 Dec, Mark) 5 in a row */ } catch (_) {}   // (8 Dec, Mark) in any frame, even the first ten   // (8 Dec, Mark) 5 lines in a row earns a pin
+    try { if (res.lines > 0) { let n = 0; while ((state.streakLines | 0) >= 5) { state.streakLines -= 5; n++; } const big = res.lines >= 5; if (big) n = Math.max(3, n); if (n) earnPin(n, big);   /* (8 Dec, Mark) 5 lines at once: 3 pins */ } /* (8 Dec, Mark) every 5 lines in a row, however they come, earns a pin */ } catch (_) {}   // (8 Dec, Mark) in any frame, even the first ten   // (8 Dec, Mark) 5 lines in a row earns a pin
     if (CONFIG.haptics.lineClear) Haptics.pulse(CONFIG.haptics.lineClear);
     if (!partied) try { Quip.move(res, cx, cy); } catch (_) {}   // (6 Dec) one big word at a time
     if (res.colourMatches && res.colourMatches.length) {
@@ -10623,6 +10649,7 @@ function draw(now) {
       continue;
     }
     if (skin().bounce && BSPIN.has(Logic.idx(gx, gy)) && !POPT.has(Logic.idx(gx, gy))) { const ang = bbSpinAngle(Logic.idx(gx, gy), now); if (ang) { drawSpunBall(state.skin, v - 1, x, y, c * 0.96 * s, ang); continue; } }   // (1 Dec) a basketball spun with a finger
+    if (skin().morph && PEEK.has(Logic.idx(gx, gy)) && !POPT.has(Logic.idx(gx, gy))) drawPeek(Logic.idx(gx, gy), x, y, c, v, now);   // squeezed caterpillar: wings flick open behind it
     const pt = POPT.get(Logic.idx(gx, gy));
     if (pt !== undefined) {
       const t = now - pt;
@@ -10781,6 +10808,7 @@ function draw(now) {
 
   if (gooDraw) {
     const { v, x, y, seed, dim } = gooDraw, m = goo.m;
+    if (skin().morph && PEEK.has(goo.i)) drawPeek(goo.i, x, y, L.c, v, now);
     ctx.save(); ctx.translate(x + goo.ox, y + goo.oy); ctx.transform(m[0], m[1], m[2], m[3], 0, 0); ctx.translate(-x, -y);
     drawBubble(state.skin, v - 1, x, y, c * 0.96, 1, 1, dim, seed, now);
     ctx.restore();
@@ -11836,7 +11864,8 @@ const Input = (() => {
             if (skin().blueberry) { blueSplat(bx, by); STAIN.last = [bx, by]; }
             if (skin().bee) { const hc = ['#f5b21a', '#eea514', '#f7bd2c'][Math.floor(Math.random() * 3)]; jamBlob(bx, by + L.c * 0.12, hc); jamDrips(bx, by + L.c * 0.3, hc, 2 + (Math.random() < 0.5 ? 1 : 0), 0.32); }   // (2 Dec) glossy golden honey that drips slowly down the screen
             if (skin().dumpling) dumplingSquish(bx, by);   // (1 Dec) the filling spills out and broth dribbles down
-            if (skin().candle || skin().sneeze) FLARE.set(Logic.idx(gx, gy), performance.now());   // (2 Dec) Sneezers: the nose squashes with the honk
+            if (skin().candle || skin().sneeze) FLARE.set(Logic.idx(gx, gy), performance.now());
+            if (skin().morph) PEEK.set(Logic.idx(gx, gy), performance.now());   // (2 Dec) Sneezers: the nose squashes with the honk
             if (skin().fizz) fizzSquish(bx, by, col);
             if (skin().jamdonut) jamSquish(bx, by, col);   // (1 Dec) the jam oozes out   // (30 Nov) squeeze a bee: a drop of honey
             if (skin().slot) { const si = Logic.idx(gx, gy); SLOT_NUM.set(si, Math.floor(Math.random() * FRUITS)); SLOT_SPIN.set(si, { t0: performance.now(), D: 700 }); Sound.slotCoins(); }   // (28 Nov) touch a reel and it spins
