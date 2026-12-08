@@ -4228,7 +4228,8 @@ const NEW_SKINS = [
       ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.beginPath(); ctx.ellipse(-r * 0.42, -r * 0.5, r * 0.22, r * 0.1, -0.6, 0, Math.PI * 2); ctx.fill();
     },
   },
-  { name: 'Golf Balls', hit: 'golf', squish: 1.2, fixedColours: true, colours: ['#fbfbf8', '#ffe08a', '#ffb8d2', '#bff0a8', '#b8e4ff', '#ffc89a', '#e0d0ff'],
+  { name: 'Golf Balls', hit: 'golf', golf: true, squish: 1.2, fixedColours: true, colours: ['#fbfbf8', '#ffe08a', '#ffb8d2', '#bff0a8', '#b8e4ff', '#ffc89a', '#e0d0ff'],
+    theme: { boardFill: 'rgba(52,128,48,1)', border: '#2c6a28', cellTop: 'rgba(255,255,255,0.03)', cellBot: 'rgba(0,0,0,0.05)', cellStroke: 'rgba(10,50,10,0.22)', ink: 'rgba(235,255,230,0.8)', ballShadow: 0.4, solid: true },   // (8 Dec, Mark) a golf course: fairway, tee box and a putting green with the hole
     // a dimpled golf ball: rows of shallow dimples that squash toward the edge, a glossy coat on top
     draw(ctx, s, c, i) {
       const r = s * 0.45, lx = -0.55, ly = -0.65;
@@ -8440,6 +8441,30 @@ function wobbleAmount(w, now) {
   return w.amp * Math.exp(-t / F.wobbleDecay) * Math.sin(t * Math.PI * 2 * F.wobbleHz);
 }
 
+const GOLF_HOLE = [6, 1];   // (8 Dec, Mark) the cup sits in this square, top right; the tee box is bottom left
+function golfHolePos() { return cellCentre(GOLF_HOLE[0], GOLF_HOLE[1]); }
+function paintCourse(x, bp, c) {   // mowing stripes, a smooth light putting green round the cup, and a tee box with two markers
+  const B = L.B;
+  for (let k = 0; k < N; k++) { x.fillStyle = k % 2 ? 'rgba(255,255,255,0.045)' : 'rgba(0,0,0,0.035)'; x.fillRect(bp + k * c, 0, c, B); }
+  const hx = bp + (GOLF_HOLE[0] + 0.5) * c, hy = bp + (GOLF_HOLE[1] + 0.5) * c;
+  let g = x.createRadialGradient(hx, hy, c * 0.2, hx, hy, c * 2.3);
+  g.addColorStop(0, '#7fd06a'); g.addColorStop(0.8, '#62b850'); g.addColorStop(1, 'rgba(98,184,80,0)');
+  x.fillStyle = g; x.beginPath(); x.ellipse(hx, hy, c * 2.4, c * 1.9, -0.3, 0, Math.PI * 2); x.fill();
+  x.fillStyle = '#16220f'; x.beginPath(); x.ellipse(hx, hy + c * 0.05, c * 0.2, c * 0.13, 0, 0, Math.PI * 2); x.fill();   // the cup
+  x.strokeStyle = 'rgba(255,255,255,0.35)'; x.lineWidth = 1.2; x.beginPath(); x.ellipse(hx, hy + c * 0.05, c * 0.2, c * 0.13, 0, 0, Math.PI); x.stroke();
+  const tx = bp + c * 0.4, ty = bp + c * 5.6, tw = c * 2.2, th = c * 2.0;   // tee box
+  x.fillStyle = '#5cb04a'; rr(x, tx, ty, tw, th, c * 0.15); x.fill();
+  x.strokeStyle = 'rgba(255,255,255,0.18)'; x.lineWidth = 1; x.stroke();
+  for (const [mx, col] of [[tx + c * 0.35, '#e8363c'], [tx + tw - c * 0.35, '#e8363c']]) { x.fillStyle = col; x.beginPath(); x.arc(mx, ty + c * 0.35, c * 0.12, 0, Math.PI * 2); x.fill(); x.fillStyle = 'rgba(255,255,255,0.5)'; x.beginPath(); x.arc(mx - c * 0.04, ty + c * 0.31, c * 0.04, 0, Math.PI * 2); x.fill(); }
+}
+function drawGolfFlag(now) {   // the flagstick stands in the cup on top of everything, flag gently waving
+  const [hx, hy] = golfHolePos(), c = L.c, top = hy - c * 1.25, w = Math.sin(now / 420) * c * 0.06;
+  ctx.save(); ctx.globalAlpha = 0.92;
+  ctx.strokeStyle = '#f4f1e6'; ctx.lineWidth = Math.max(1.5, c * 0.045); ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx, top); ctx.stroke();
+  ctx.fillStyle = '#e8363c'; ctx.beginPath(); ctx.moveTo(hx, top); ctx.quadraticCurveTo(hx + c * 0.3, top + c * 0.08 + w, hx + c * 0.55, top + c * 0.2 + w); ctx.quadraticCurveTo(hx + c * 0.28, top + c * 0.3 - w, hx, top + c * 0.42); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
 let boardBg = null, boardBgKey = '';
 function buildBoardBg() {
   boardBg = document.createElement('canvas');
@@ -8447,6 +8472,7 @@ function buildBoardBg() {
   const x = boardBg.getContext('2d'); x.scale(dpr, dpr);
   const c = L.c, bp = L.bp, th = theme();
   boardBgKey = state.skin + '|' + (CONFIG.themes !== false) + Backdrops.current() + '|' + (skin().pool ? state.boardClears | 0 : 0);
+  if (skin().golf) paintCourse(x, bp, c);
   for (let gy = 0; gy < N; gy++) for (let gx = 0; gx < N; gx++) {
     const px = bp + gx * c + c * 0.055, py = bp + gy * c + c * 0.055, w = c * 0.89;
     rr(x, px, py, w, w, c * 0.24);   // (2 Dec) no more honeycomb on the bee board
@@ -10670,6 +10696,18 @@ function draw(now) {
         }
         POPT.delete(Logic.idx(gx, gy));
       }
+      if (skin().golf) {   // (8 Dec, Mark) a cleared line putts into the cup: each ball rolls across the green and drops in
+        if (t < 0) { drawBubble(state.skin, v - 1, x, y, c * 0.96, 1, 1, 1, gx * 3 + gy * 5, now); continue; }
+        const [hx, hy] = golfHolePos(), D = 560 + Math.hypot(hx - x, hy - y) / c * 25;
+        if (t < D + 180) {
+          const u = Math.min(1, t / D), e = 1 - Math.pow(1 - u, 2.2), bx = x + (hx - x) * e, by = y + (hy - y) * e;
+          const drop = t > D ? (t - D) / 180 : 0, sz = c * 0.96 * (1 - 0.25 * u) * (1 - 0.8 * drop);
+          if (u < 1) { ctx.save(); ctx.globalAlpha = 0.25 * (1 - u); ctx.strokeStyle = '#d8f5cc'; ctx.lineWidth = c * 0.08; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x + (hx - x) * Math.max(0, e - 0.25), y + (hy - y) * Math.max(0, e - 0.25)); ctx.lineTo(bx, by); ctx.stroke(); ctx.restore(); }
+          ctx.save(); ctx.globalAlpha = 1 - drop * 0.6; drawBubble(state.skin, v - 1, bx, by + c * 0.08 * drop, sz, 1, 1, 1, gx * 3 + gy * 5, now); ctx.restore();
+          continue;
+        }
+        POPT.delete(Logic.idx(gx, gy));
+      }
       if (skin().hatch) {
         if (t < 0) { HAND = true; drawBubble(state.skin, v - 1, x, y, c * 0.96, 1, 1, 1, gx * 3 + gy * 5, now); HAND = false; continue; }
         if (t < 1100) {
@@ -10814,6 +10852,7 @@ function draw(now) {
     drawBubble(state.skin, v - 1, x, y, c * 0.96, 1, 1, dim, seed, now);
     ctx.restore();
   }
+  if (skin().golf) drawGolfFlag(now);   // (8 Dec, Mark)
 
   // Reposition armed: outline each movable piece (adjacent pieces of the same colour stay distinct)
   if (repoOn && lifted) {   // (7 Dec) carrying a bubble: the empty spots it could go to glow softly
