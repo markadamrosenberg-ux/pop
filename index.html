@@ -838,7 +838,7 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Version 8 Dec, 10:58pm</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Version 9 Dec, 8:10am</div>
       </div>
     </div>
   </div>
@@ -2657,18 +2657,18 @@ const Sound = (() => {
     },
     bulbOn(delay = 0, pan = 0) {   // (27 Nov) a festoon bulb switching on: a soft click and a warm little glow-tone
       if (!ok()) return; const t = ac.currentTime + Math.max(0, delay);
-      noise(t, { type: 'bandpass', f: 3200, q: 2, peak: 0.06, attack: 0.001, decay: 0.012, pan });
-      tone(t + 0.02, { f: R(520, 700), type: 'sine', peak: 0.03, attack: 0.03, decay: 0.35, pan });
+      noise(t, { type: 'bandpass', f: 3200, q: 2, peak: 0.11, attack: 0.001, decay: 0.012, pan });   // (8 Dec, Mark) louder: it's a lovely sound
+      tone(t + 0.02, { f: R(520, 700), type: 'sine', peak: 0.055, attack: 0.03, decay: 0.35, pan });
     },
     flicker(lines = 1) {   // (27 Nov) bulbs flickering before they burst: an electrical buzz and crackle
       if (!ok()) return; const t = ac.currentTime + 0.12;
-      for (let k = 0; k < 7; k++) noise(t + k * 0.05 + R(0, 0.02), { type: 'bandpass', f: R(1800, 3500), q: 3, peak: R(0.02, 0.04) * Math.min(1.5, lines), attack: 0.002, decay: 0.02 });
-      tone(t, { f: 100, type: 'sawtooth', peak: 0.012, attack: 0.02, decay: 0.35 });
+      for (let k = 0; k < 7; k++) noise(t + k * 0.05 + R(0, 0.02), { type: 'bandpass', f: R(1800, 3500), q: 3, peak: R(0.035, 0.07) * Math.min(1.5, lines), attack: 0.002, decay: 0.02 });
+      tone(t, { f: 100, type: 'sawtooth', peak: 0.02, attack: 0.02, decay: 0.35 });
     },
     bulbPop(pan = 0) {   // a bulb bursting: a little pop and the tinkle of glass (never piled up)
       if (!ok()) return; const t = ac.currentTime; if (t - (this._bp || 0) < 0.05) return; this._bp = t;
-      noise(t, { type: 'bandpass', f: 1800, q: 1, peak: 0.07, attack: 0.001, decay: 0.03, pan });
-      for (let k = 0; k < 3; k++) tone(t + 0.01 + k * 0.025, { f: R(3000, 5500), type: 'sine', peak: 0.012, attack: 0.001, decay: 0.1, pan });
+      noise(t, { type: 'bandpass', f: 1800, q: 1, peak: 0.12, attack: 0.001, decay: 0.03, pan });
+      for (let k = 0; k < 3; k++) tone(t + 0.01 + k * 0.025, { f: R(3000, 5500), type: 'sine', peak: 0.022, attack: 0.001, decay: 0.1, pan });
     },
     toppings(n = 1) {   // (28 Nov) each topping landing on the cheese: a soft little pit-pat, in time with what you see
       if (!ok()) return; const t = ac.currentTime;
@@ -2711,7 +2711,7 @@ const Sound = (() => {
       if (!ok()) return; const t = ac.currentTime; if (t - (this._tw || 0) < 0.5) return; this._tw = t;
       let k; do { k = Math.floor(Math.random() * 5); } while (k === this._twk); this._twk = k;
       for (let n = 0; n < 5; n++) sample('tw' + n);   // have them all ready
-      playSample('tw' + k, 0.02, 0.32, R(0.95, 1.06));
+      playSample('tw' + k, 0.02, 0.2, R(0.95, 1.06));
     },
     rustle(pan = 0) {   // (7 Dec, Mark) squeezing a tree: his own paper rustle, as recorded, quietly
       if (!ok()) return; const t = ac.currentTime; if (t - (this._ru || 0) < 0.3) return; this._ru = t;
@@ -2724,7 +2724,7 @@ const Sound = (() => {
       for (let n = 0; n < 6; n++) { sample('ru' + n); sample('tw' + n % 5); }
       playSample('ru' + Math.floor(Math.random() * 6), 0, 0.3, 1);
       const order = [0, 1, 2, 3, 4].sort(() => Math.random() - 0.5), n = 2 + Math.min(2, lines);
-      for (let k = 0; k < n; k++) playSample('tw' + order[k], 0.15 + k * R(0.18, 0.3), 0.2, R(0.95, 1.06));
+      for (let k = 0; k < n; k++) playSample('tw' + order[k], 0.15 + k * R(0.18, 0.3), 0.13, R(0.95, 1.06));
     },
     rowThunder() {   // (2 Dec) a row of clouds clears with a clap of thunder (one at a time)
       if (!ok()) return; const t = ac.currentTime; if (t - (this._rt || 0) < 0.8) return; this._rt = t;
@@ -3145,6 +3145,12 @@ const Haptics = (() => {
     supported: canVibrate || /iP(hone|ad|od)/.test(navigator.userAgent),
     pulse(pattern) {
       if (!settings.vibe || !pattern || (Array.isArray(pattern) && !pattern.length)) return;
+      // (9 Dec, Mark) in the iPhone app, the real Taptic Engine: a firm thud for a row, a rolling triple thump for a board clear
+      const H = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Haptics;
+      if (H) { try {
+        if (Array.isArray(pattern)) { H.notification({ type: 'SUCCESS' }); [120, 260, 420].forEach((t, k) => setTimeout(() => H.impact({ style: k === 2 ? 'HEAVY' : 'MEDIUM' }), t)); }
+        else H.impact({ style: pattern >= 18 ? 'HEAVY' : 'MEDIUM' });
+        return; } catch (e) {} }
       if (canVibrate) { try { navigator.vibrate(pattern); return; } catch (e) {} }
       // iPhone (iOS 18+): toggling a "switch" checkbox gives a haptic tap. The proven way: a fresh label with the
       // switch inside it, put in the page, clicked, and taken away again, all during a touch.
@@ -6772,11 +6778,52 @@ function treeDog(now) {
   else { const u = t - walk1 - sniff - turn - wee; face = -f.dir; x = tx0 - f.dir * S * 0.5 - f.dir * sp * u / 1000; walk = u / 420; if (x < -S * 2 || x > W + S * 2) { U.f = null; return; } }   // off he trots, happy
   drawPoodle(x, yb - (walk ? Math.abs(Math.sin(walk * Math.PI * 2)) * c * 0.03 : 0), S, face, walk, sn, lift);
 }
+// (8 Dec, Mark) a little Isaac Newton sits at the bottom of the Trees look; now and then an apple bonks him on the head
+function newtonSpot() { const W = ctx.canvas.width / (window.devicePixelRatio || 1), S = L.c * 1.7; return { x: Math.max(S * 0.45, L.bx + L.c * 0.5), yb: appleFloor() + L.c * 0.1, S }; }
+function drawNewton(now) {
+  const { x, yb, S } = newtonSpot(), U = drawNewton, c = L.c;
+  if (!U.next) U.next = now + 12000 + Math.random() * 8000;
+  if (now > U.next && !state.over) {   // an apple falls straight onto his head from under the board
+    U.next = now + 25000 + Math.random() * 20000;
+    TREEFALL.push({ x: x + S * 0.05, y: L.by + L.B + c * 0.2, vx: 0, vy: 0, t0: now, what: '🍎', rot: Math.random() * 6, vr: 1.5, newton: true });
+  }
+  const bonk = U.bonk ? (now - U.bonk) / 1000 : 9, daze = bonk < 2.4, wob = daze ? Math.sin(bonk * 14) * 0.06 * (1 - bonk / 2.4) : 0;
+  ctx.save(); ctx.translate(x, yb); ctx.scale(S / 100, S / 100); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  // legs out in front: breeches, white stockings, buckled shoes
+  ctx.fillStyle = '#5a3b22'; ctx.beginPath(); ctx.ellipse(18, -12, 26, 10, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#f2efe6'; ctx.fillRect(34, -19, 16, 13);
+  ctx.fillStyle = '#1d1a18'; ctx.beginPath(); ctx.ellipse(54, -10, 9, 7, -0.2, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#d8b24a'; ctx.fillRect(51, -15, 4, 3);
+  ctx.rotate(wob);
+  // coat
+  ctx.fillStyle = '#7a2e2a'; ctx.beginPath(); ctx.moveTo(-22, -4); ctx.lineTo(-17, -46); ctx.quadraticCurveTo(-2, -54, 13, -46); ctx.lineTo(16, -4); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#f6f3ea'; ctx.beginPath(); ctx.moveTo(-5, -48); ctx.lineTo(3, -48); ctx.lineTo(-1, -36); ctx.closePath(); ctx.fill();   // cravat
+  ctx.fillStyle = '#d8b24a'; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.arc(4, -34 + k * 9, 1.6, 0, Math.PI * 2); ctx.fill(); }
+  // arm resting on his knee, holding a book
+  ctx.strokeStyle = '#7a2e2a'; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(8, -38); ctx.quadraticCurveTo(22, -28, 30, -22); ctx.stroke();
+  ctx.fillStyle = '#2f4a7a'; ctx.fillRect(26, -30, 14, 10);
+  // head and the big curly wig
+  ctx.fillStyle = '#ece8df'; for (const [wx, wy, wr] of [[-14, -62, 9], [12, -62, 9], [-15, -52, 8], [13, -52, 8], [-12, -73, 9], [10, -73, 9], [-1, -78, 10]]) { ctx.beginPath(); ctx.arc(wx, wy, wr, 0, Math.PI * 2); ctx.fill(); }
+  ctx.strokeStyle = 'rgba(120,110,100,0.35)'; ctx.lineWidth = 1.2; for (const [wx, wy, wr] of [[-14, -62, 9], [12, -62, 9], [-12, -73, 9], [10, -73, 9]]) { ctx.beginPath(); ctx.arc(wx, wy, wr * 0.55, 0.5, 4); ctx.stroke(); }
+  ctx.fillStyle = '#f3c9a4'; ctx.beginPath(); ctx.ellipse(-1, -63, 10, 12, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#2a1c14'; ctx.strokeStyle = '#2a1c14'; ctx.lineWidth = 1.6;
+  if (daze) { for (const ex of [-5, 3]) { ctx.beginPath(); ctx.moveTo(ex - 2, -67); ctx.lineTo(ex + 2, -63); ctx.moveTo(ex + 2, -67); ctx.lineTo(ex - 2, -63); ctx.stroke(); } ctx.beginPath(); ctx.ellipse(-1, -56, 2.5, 3, 0, 0, Math.PI * 2); ctx.stroke(); }
+  else { const blink = (now % 4200) < 140; for (const ex of [-5, 3]) { ctx.beginPath(); if (blink) { ctx.moveTo(ex - 2, -65); ctx.lineTo(ex + 2, -65); ctx.stroke(); } else { ctx.arc(ex, -65, 1.7, 0, Math.PI * 2); ctx.fill(); } } ctx.beginPath(); ctx.arc(-1, -58, 3.5, 0.2, Math.PI - 0.2); ctx.stroke(); }
+  if (daze) {   // stars circling his head
+    ctx.fillStyle = '#ffd23f'; for (let k = 0; k < 3; k++) { const a = bonk * 5 + k * 2.1; const sx = -1 + Math.cos(a) * 18, sy = -84 + Math.sin(a) * 5; ctx.font = '12px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('★', sx, sy); }
+  }
+  ctx.restore();
+}
+function newtonBonk(p, xx, yy, now) {   // the apple hits his head, bounces off, and the penny drops
+  drawNewton.bonk = now; p.newton = false; p.x = xx; p.y = yy; p.vx = L.c * 1.4; p.vy = -L.c * 1.6; p.t0 = now;
+  try { Sound.hit && playSample('golfputt', 0, 0.25, 1.4); } catch (_) {}
+  try { if (!state.over) Quip.show('AND JUST LIKE THAT, GRAVITY WAS INVENTED!', L.bx + L.B / 2, L.by + L.B * 0.78); } catch (_) {}
+}
 function drawTreeFall(now) {
   const c = L.c;
   for (let i = TREEFALL.length - 1; i >= 0; i--) { const p = TREEFALL[i], u = (now - p.t0) / 1000; if (u < 0) continue;
     if (p.what === '🍎') {   // slowly, all the way down
       const g = c * 3, yy = p.y + p.vy * u + 0.5 * g * u * u, xx = p.x + p.vx * u * 0.6;
+      if (p.newton) { const ns = newtonSpot(); if (yy >= ns.yb - ns.S * 0.86) { newtonBonk(p, xx, yy, now); continue; } }
       if (yy >= pileTop(xx) - c * 0.21) { TREEFALL.splice(i, 1); appleLand(p, xx, yy, now); continue; }
       if (u > 9) { TREEFALL.splice(i, 1); continue; }
       const a = TREE_IMG.apple; if (a && a.naturalWidth) { const ah = c * 0.42, aw = ah * a.naturalWidth / a.naturalHeight; ctx.save(); ctx.translate(xx, yy); ctx.rotate(p.rot + p.vr * u * 0.3); ctx.drawImage(a, -aw / 2, -ah / 2, aw, ah); ctx.restore(); }
@@ -10063,6 +10110,11 @@ const SquishMe = (() => {
   function placed(res) {
     const f = res.frameNo | 0; if (f !== fr) { fr = f; if (f === 0) { asked = new Set(); lastF = -99; } }
     if (testAll && res.lines > 0) { setTimeout(() => demo(), 1200); return; }   // ?test=squish: show it after every line, on any look
+    if (skin().singer && !asked.has(f) && (Store.get('chords', 0) | 0) < 2 && state.grid.filter(Boolean).length >= 6) {   /* until you've played a chord yourself twice */   // (8 Dec, Mark) every Singers frame, as soon as there's a little choir on the board: show them singing (no line needed, even if you've done it before)
+      asked.add(f); lastF = f; let tries = 0;
+      const go = () => { if (state.over || !skin().singer) return; if (busy() && tries++ < 6) { setTimeout(go, 1500); return; } demo(); };
+      setTimeout(go, 1000); return;
+    }
     if (!(res.lines > 0) || asked.has(f)) return;
     const sk = skin(), nm = sk.name;
     if (sk.tree) { asked.add(f); setTimeout(() => demo(), 1200); return; }   // (8 Dec, Mark) every Trees frame: after the first line, a tree is hugged for you, it shakes, and it says Hug me!   // (7 Dec, Mark) Trees: "Hug me!" pops up every once in a while (the sign on the cat tree is gone)
@@ -10077,7 +10129,7 @@ const SquishMe = (() => {
     asked.add(f); lastF = f; Store.set('squishHints', (Store.get('squishHints', 0) | 0) + 1);
     setTimeout(() => show(firstEver ? 'Squish me, just for fun!' : 'Squish me!'), 1500);
   }
-  function squished() { if (window._demoSq) return; const nm = skin().name; Store.set('squishCount', (Store.get('squishCount', 0) | 0) + 1); if (!done.has(nm)) { done.add(nm); Store.set('squishDone2', [...done]); } hintHide(document.getElementById('squishMe')); }
+  function squished() { if (window._demoSq) return; const nm = skin().name; if (skin().singer && fingers.size >= 2) Store.set('chords', (Store.get('chords', 0) | 0) + 1);   /* (8 Dec, Mark) a chord: two or more singers held at once */ Store.set('squishCount', (Store.get('squishCount', 0) | 0) + 1); if (!done.has(nm)) { done.add(nm); Store.set('squishDone2', [...done]); } hintHide(document.getElementById('squishMe')); }
   window.addEventListener('pointerdown', () => { if (!window._demoSq) hintHide(document.getElementById('squishMe')); }, { passive: true });
   return { touch, placed, squished };
 })();
@@ -10094,17 +10146,18 @@ const Quip = (() => {
     // a long streak: combo reaches 4, 7, 10, 14, 18...
     streak: ['ON FIRE!', 'UNSTOPPABLE!', 'HOT STREAK!', 'KEEP GOING!', 'SMOOTH!', 'ON A ROLL!'],
     // after some fart squishes
+    nice: ['NICE!', 'LOVELY!', 'SWEET!', 'TIDY!', 'GOOD ONE!', 'SMOOTH MOVE!', 'YES!', 'LOOK AT YOU GO!'],   // (8 Dec, Mark) everyday clears; looks with their own lines use those instead
     fart: ['EXCUSE YOU!', 'EX-SQUEEZE ME!', 'WHO DID THAT?', 'BETTER OUT!', 'BLAME THE DOG!', 'PARDON ME!', 'OOPS!'],
   };
   // (29 Nov) remarks that suit the look you're playing: about 7 times in 10 a look with its own lines uses them instead of the general ones
-  const THEMED = {"Space": ["OUT OF THIS WORLD!", "TO THE MOON!", "STELLAR!", "ROCKET SCIENCE!", "ONE GIANT LEAP!"], "Trees": ["TREE-MENDOUS!", "BRANCHING OUT!", "LEAF IT TO ME!", "UNBE-LEAF-ABLE!", "OAK-AY!"], "Pizza": ["GREAT SLICE!", "MEDIUM SUPREME!", "ONE SLICE OR TWO?", "EXTRA CHILLI!", "GET IT WHILE IT'S HOT!", "EXTRA CHEESE!", "HOT OUT THE OVEN!"], "Golf Balls": ["GREAT SWING!", "GREAT SHOT!", "WHACK!", "SMASHED IT!", "BEAUTIFUL SHOT!", "FORE!", "HOLE IN ONE!", "WATCH OUT, INCOMING!"], "Baseballs": ["GREAT SWING!", "CRACKED IT!", "SMASHED IT!", "OUT OF THE PARK!", "INCOMING!", "HOME RUN!", "BATTER UP!"], "Tennis Balls": ["ACE!", "GREAT RALLY!", "GAME, SET, MATCH!", "WHAT A SERVE!", "LOVE IT!", "SMASH!"], "Cricket Balls": ["SIX AND OUT!", "OUT OF THE PARK!", "SHOT!", "SMASHED IT!", "WHAT A SHOT!", "WHAT A CATCH!", "HOWZAT!"], "Basketballs": ["SWISH!", "SLAM DUNK!", "NOTHING BUT NET!", "BUZZER BEATER!", "FROM DOWNTOWN!"], "Bowling Balls": ["STRIKE!", "SPARE!", "TURKEY!", "RIGHT DOWN THE LANE!", "PINS EVERYWHERE!"], "Ping-Pong Balls": ["PING PONG!", "GREAT RALLY!", "SPIN SHOT!", "TOP SPIN!", "SMASH!"], "Pokies": ["JACKPOT!", "CHA-CHING!", "BIG WINNER!", "CASH IN!", "LUCKY SPIN!", "HIT THE BIG ONE!"], "Chocolate Wheels": ["ROUND AND ROUND!", "WINNER WINNER!", "SPIN TO WIN!", "LUCKY NUMBER!", "PRIZE TIME!"], "Candles": ["LIGHT MY FIRE!", "YOU'RE SO HOT!", "DON'T BURN THE CANDLE AT BOTH ENDS!", "MAKE A WISH!", "ON FIRE!", "HOT STUFF!"], "Balloons": ["UP, UP AND AWAY!", "PARTY TIME!", "POP GOES THE BALLOON!", "FLOATING!", "LET THEM GO!"], "Records": ["BROKEN RECORD!", "ANOTHER RECORD!", "RECORDS BROKEN!", "NEW WORLD RECORD!"], "Singers": ["ENCORE!", "BRAVO!", "HIT THE HIGH NOTE!", "SING IT!", "WHAT A VOICE!", "STANDING OVATION!"], "Fishbowls": ["JUST KEEP SWIMMING!", "SPLASH!", "FISHY BUSINESS!", "MAKING WAVES!", "BIG FISH!"], "Blueberries": ["BERRY GOOD!", "JUICY!", "SQUEEZE IT!", "BLUE-TIFUL!", "BERRY NICE!"], "Popcorn": ["POP POP POP!", "MOVIE NIGHT!", "EXTRA BUTTER!", "POPPING OFF!", "CORNY!"], "Eggs": ["EGG-CELLENT!", "CHEEP CHEEP!", "CRACKING!", "HATCHED IT!", "EGG-STRA!"], "The Beetles": ["FLY AWAY HOME!", "BUZZING!", "LUCKY SPOTS!", "CUTE AS A BUG!"], "Butterflies": ["FLUTTER BY!", "SPREAD YOUR WINGS!", "BEAUTIFUL!", "TAKE FLIGHT!"], "Flowers": ["IN FULL BLOOM!", "BLOOMING LOVELY!", "FLOWER POWER!", "SMELL THE ROSES!"], "Dandelions": ["MAKE A WISH!", "BLOW!", "WHOOSH!", "GONE WITH THE WIND!"], "Festoon Lights": ["LIGHT IT UP!", "SHINE BRIGHT!", "GLOWING!", "LIGHTS ON!", "PARTY LIGHTS!"], "Pop Drums": ["NICE GROOVE!", "KEEPING THE BEAT!", "OUT OF TIME!", "IT'S GOT A BACKBEAT!", "BA DUM TSS!", "DRUM ROLL!", "ROCK ON!"], "Cuties": ["SO CUTE!", "AWWW!", "TOO CUTE!", "CUTIE PIE!", "ADORABLE!"], "Blinky": ["EYE-CED IT!", "NO EYE-DEA!", "I'VE GOT EYES FOR YOU!", "EYE EYE CAPTAIN!", "EYE-CONIC!"], "Cupcakes": ["SWEET!", "ICING ON TOP!", "TREAT YOURSELF!", "YUM!"], "Donuts": ["DOUGH-LICIOUS!", "SPRINKLES!", "GLAZED!", "HOLE IN ONE!"], "Macarons": ["OOH LA LA!", "TRES BIEN!", "MAGNIFIQUE!", "SWEET!"], "Lollipops": ["SWEET!", "LICK IT!", "SUGAR RUSH!", "YUM!"], "Gummy Drops": ["GUMMY GOOD!", "CHEWY!", "SUGAR RUSH!", "SWEET!"], "Citrus Slices": ["JUICY!", "NICE SQUEEZE!", "SQUEEZE ME, PLEASE ME!", "OUT OF JUICE!", "YOU'RE JUICED!", "ZESTY!", "FRESH SQUEEZED!"], "Diamonds": ["BLING!", "SHINE BRIGHT!", "FLAWLESS!", "PRICELESS!"], "Gold Rush": ["STRUCK GOLD!", "GOLD RUSH!", "RICHES!", "EUREKA!"], "Planets": ["OUT OF THIS WORLD!", "BLAST OFF!", "TO THE STARS!", "COSMIC!"], "Galaxy": ["COSMIC!", "STARDUST!", "OUT OF THIS WORLD!", "SUPERNOVA!"], "Snow Globes": ["LET IT SNOW!", "WINTER WONDER!", "SHAKE IT!", "SNOWED IN!"], "Kitties": ["PURR-FECT!", "MEOW!", "CAT-TASTIC!", "PAWSOME!"], "Disco Balls": ["GROOVY!", "DANCE FLOOR!", "DISCO FEVER!", "BOOGIE!"], "Beach Balls": ["SURF UP!", "BEACH DAY!", "SUN, SAND, POP!", "SPLASH!"], "Juicy Bubbles": ["SPLASH!", "JUICY!", "MAKING A SPLASH!", "DRENCHED!"], "Soap Bubbles": ["SQUEAKY CLEAN!", "BUBBLY!", "BUBBLE TROUBLE!", "SUDS!"], "Emojis": ["LOL!", "OMG!", "NO WAY!", "LEGEND!", "MIC DROP!"], "Faces": ["BIG SMILES!", "HAPPY FACE!", "GRINNING!", "ALL SMILES!"], "Fizzy Bubbles": ["FIZZ!", "BUBBLY!", "POP THE BUBBLY!", "SPARKLING!", "CHEERS!"], "Glass Bubbles": ["CRYSTAL CLEAR!", "GLASS ACT!", "SO SHINY!", "SPARKLING!"], "Glass Marbles": ["LOST YOUR MARBLES!", "KEEPSIES!", "SHOOTER!", "MARBLE-OUS!"], "Happy Jellies": ["JIGGLY!", "WOBBLE WOBBLE!", "JELLY GOOD!", "SO SQUISHY!"], "Liquid Metal": ["SLICK!", "MOLTEN!", "METAL!", "SHINY!", "HEAVY METAL!"], "Neon Rings": ["NEON NIGHTS!", "GLOW UP!", "ELECTRIC!", "LIT!"], "Opals": ["TRUE BLUE!", "AUSSIE GEM!", "RAINBOW FIRE!", "PRECIOUS!"], "_unused": ["BERRY GOOD!", "SING IT!", "JUICY!", "ENCORE!", "BERRY NICE!", "RAZZLE DAZZLE!", "TOO JUICY!"], "Ice Hockey": ["SLAPSHOT!", "GOAL!", "TOP SHELF!", "HE SHOOTS, HE SCORES!", "ON ICE!", "WHAT A DEKE!", "POWER PLAY!"], "Pool Table": ["NICE BREAK!", "IN THE POCKET!", "RUN THE TABLE!", "CORNER POCKET!", "CLEARANCE!", "CHALK IT UP!", "BEHIND THE EIGHT BALL!"], "Dumplings": ["DUMPLING DARLING!", "DIM SUM FUN!", "STEAMY!", "JUICY!", "PLEATS PLEASE!", "SOUP'S ON!", "YUM CHA!"], "Jam Donuts": ["JAMMIN'!", "SUGAR RUSH!", "JAM-TASTIC!", "SWEET AS!", "JAM PACKED!", "HOT JAM!", "SUGAR COATED!"], "Bumblebees": ["BUZZ OFF!", "BUZZED OFF!", "BEE-UTIFUL!", "SWEET AS HONEY!", "QUEEN BEE!", "BEE HAPPY!", "BUSY BEE!"], "Guitars": ["ROCK ON!", "STRUM IT!", "NICE CHORD!", "ENCORE!", "IN TUNE!", "SWEET SOUNDS!", "PLAY IT AGAIN!"], "Clouds": ["ON CLOUD NINE!", "BLUE SKIES!", "SILVER LINING!", "HEAD IN THE CLOUDS!", "SUNSHINE!", "STORMING!", "DREAMY!"]};
+  const THEMED = {"Space": ["OUT OF THIS WORLD!", "TO THE MOON!", "STELLAR!", "ROCKET SCIENCE!", "ONE GIANT LEAP!"], "Trees": ["TREE-MENDOUS!", "BRANCHING OUT!", "LEAF IT TO ME!", "UNBE-LEAF-ABLE!", "OAK-AY!", "CAN'T SEE THE FOREST FOR THE TREES!", "WHERE ARE ALL THE TREE HUGGERS NOW?", "AN APPLE A DAY...", "CATCH THE SQUIRREL!", "IS THAT CYRIL THE SQUIRREL?", "AND JUST LIKE THAT, GRAVITY WAS INVENTED!"], "Pizza": ["GREAT SLICE!", "MEDIUM SUPREME!", "ONE SLICE OR TWO?", "EXTRA CHILLI!", "GET IT WHILE IT'S HOT!", "EXTRA CHEESE!", "HOT OUT THE OVEN!"], "Golf Balls": ["GREAT SWING!", "GREAT SHOT!", "WHACK!", "SMASHED IT!", "BEAUTIFUL SHOT!", "FORE!", "HOLE IN ONE!", "WATCH OUT, INCOMING!"], "Baseballs": ["GREAT SWING!", "CRACKED IT!", "SMASHED IT!", "OUT OF THE PARK!", "INCOMING!", "HOME RUN!", "BATTER UP!"], "Tennis Balls": ["ACE!", "GREAT RALLY!", "GAME, SET, MATCH!", "WHAT A SERVE!", "LOVE IT!", "SMASH!"], "Cricket Balls": ["SIX AND OUT!", "OUT OF THE PARK!", "SHOT!", "SMASHED IT!", "WHAT A SHOT!", "WHAT A CATCH!", "HOWZAT!"], "Basketballs": ["SWISH!", "SLAM DUNK!", "NOTHING BUT NET!", "BUZZER BEATER!", "FROM DOWNTOWN!"], "Bowling Balls": ["STRIKE!", "SPARE!", "TURKEY!", "RIGHT DOWN THE LANE!", "PINS EVERYWHERE!"], "Ping-Pong Balls": ["PING PONG!", "GREAT RALLY!", "SPIN SHOT!", "TOP SPIN!", "SMASH!"], "Pokies": ["JACKPOT!", "CHA-CHING!", "BIG WINNER!", "CASH IN!", "LUCKY SPIN!", "HIT THE BIG ONE!"], "Chocolate Wheels": ["ROUND AND ROUND!", "WINNER WINNER!", "SPIN TO WIN!", "LUCKY NUMBER!", "PRIZE TIME!"], "Candles": ["LIGHT MY FIRE!", "YOU'RE SO HOT!", "DON'T BURN THE CANDLE AT BOTH ENDS!", "MAKE A WISH!", "ON FIRE!", "HOT STUFF!"], "Balloons": ["UP, UP AND AWAY!", "PARTY TIME!", "POP GOES THE BALLOON!", "FLOATING!", "LET THEM GO!"], "Records": ["BROKEN RECORD!", "ANOTHER RECORD!", "RECORDS BROKEN!", "NEW WORLD RECORD!"], "Singers": ["ENCORE!", "BRAVO!", "HIT THE HIGH NOTE!", "SING IT!", "WHAT A VOICE!", "STANDING OVATION!", "YOU'RE THE VOICE!", "SING IT LOUD AND PROUD!", "ALMOST IN TUNE!", "HOW MANY SINGERS DOES IT TAKE TO CHANGE A LIGHT BULB?|JUST ONE. THE WORLD REVOLVES AROUND THEM!"], "Fishbowls": ["JUST KEEP SWIMMING!", "SPLASH!", "FISHY BUSINESS!", "MAKING WAVES!", "BIG FISH!"], "Blueberries": ["BERRY GOOD!", "JUICY!", "SQUEEZE IT!", "BLUE-TIFUL!", "BERRY NICE!"], "Popcorn": ["POP POP POP!", "MOVIE NIGHT!", "EXTRA BUTTER!", "POPPING OFF!", "CORNY!"], "Eggs": ["EGG-CELLENT!", "CHEEP CHEEP!", "CRACKING!", "HATCHED IT!", "EGG-STRA!"], "The Beetles": ["FLY AWAY HOME!", "BUZZING!", "LUCKY SPOTS!", "CUTE AS A BUG!"], "Butterflies": ["FLUTTER BY!", "SPREAD YOUR WINGS!", "BEAUTIFUL!", "TAKE FLIGHT!"], "Flowers": ["IN FULL BLOOM!", "BLOOMING LOVELY!", "FLOWER POWER!", "SMELL THE ROSES!"], "Dandelions": ["MAKE A WISH!", "BLOW!", "WHOOSH!", "GONE WITH THE WIND!"], "Festoon Lights": ["LIGHT IT UP!", "SHINE BRIGHT!", "GLOWING!", "LIGHTS ON!", "PARTY LIGHTS!"], "Pop Drums": ["NICE GROOVE!", "KEEPING THE BEAT!", "OUT OF TIME!", "IT'S GOT A BACKBEAT!", "BA DUM TSS!", "DRUM ROLL!", "ROCK ON!"], "Cuties": ["SO CUTE!", "AWWW!", "TOO CUTE!", "CUTIE PIE!", "ADORABLE!"], "Blinky": ["EYE-CED IT!", "NO EYE-DEA!", "I'VE GOT EYES FOR YOU!", "EYE EYE CAPTAIN!", "EYE-CONIC!"], "Cupcakes": ["SWEET!", "ICING ON TOP!", "TREAT YOURSELF!", "YUM!"], "Donuts": ["DOUGH-LICIOUS!", "SPRINKLES!", "GLAZED!", "HOLE IN ONE!"], "Macarons": ["OOH LA LA!", "TRES BIEN!", "MAGNIFIQUE!", "SWEET!"], "Lollipops": ["SWEET!", "LICK IT!", "SUGAR RUSH!", "YUM!"], "Gummy Drops": ["GUMMY GOOD!", "CHEWY!", "SUGAR RUSH!", "SWEET!"], "Citrus Slices": ["JUICY!", "NICE SQUEEZE!", "SQUEEZE ME, PLEASE ME!", "OUT OF JUICE!", "YOU'RE JUICED!", "ZESTY!", "FRESH SQUEEZED!"], "Diamonds": ["BLING!", "SHINE BRIGHT!", "FLAWLESS!", "PRICELESS!"], "Gold Rush": ["STRUCK GOLD!", "GOLD RUSH!", "RICHES!", "EUREKA!"], "Planets": ["OUT OF THIS WORLD!", "BLAST OFF!", "TO THE STARS!", "COSMIC!"], "Galaxy": ["COSMIC!", "STARDUST!", "OUT OF THIS WORLD!", "SUPERNOVA!"], "Snow Globes": ["LET IT SNOW!", "WINTER WONDER!", "SHAKE IT!", "SNOWED IN!"], "Kitties": ["PURR-FECT!", "MEOW!", "CAT-TASTIC!", "PAWSOME!"], "Disco Balls": ["GROOVY!", "DANCE FLOOR!", "DISCO FEVER!", "BOOGIE!"], "Beach Balls": ["SURF UP!", "BEACH DAY!", "SUN, SAND, POP!", "SPLASH!"], "Juicy Bubbles": ["SPLASH!", "JUICY!", "MAKING A SPLASH!", "DRENCHED!"], "Soap Bubbles": ["SQUEAKY CLEAN!", "BUBBLY!", "BUBBLE TROUBLE!", "SUDS!"], "Emojis": ["LOL!", "OMG!", "NO WAY!", "LEGEND!", "MIC DROP!"], "Faces": ["BIG SMILES!", "HAPPY FACE!", "GRINNING!", "ALL SMILES!"], "Fizzy Bubbles": ["FIZZ!", "BUBBLY!", "POP THE BUBBLY!", "SPARKLING!", "CHEERS!"], "Glass Bubbles": ["CRYSTAL CLEAR!", "GLASS ACT!", "SO SHINY!", "SPARKLING!"], "Glass Marbles": ["LOST YOUR MARBLES!", "KEEPSIES!", "SHOOTER!", "MARBLE-OUS!"], "Happy Jellies": ["JIGGLY!", "WOBBLE WOBBLE!", "JELLY GOOD!", "SO SQUISHY!"], "Liquid Metal": ["SLICK!", "MOLTEN!", "METAL!", "SHINY!", "HEAVY METAL!"], "Neon Rings": ["NEON NIGHTS!", "GLOW UP!", "ELECTRIC!", "LIT!"], "Opals": ["TRUE BLUE!", "AUSSIE GEM!", "RAINBOW FIRE!", "PRECIOUS!"], "_unused": ["BERRY GOOD!", "SING IT!", "JUICY!", "ENCORE!", "BERRY NICE!", "RAZZLE DAZZLE!", "TOO JUICY!"], "Ice Hockey": ["SLAPSHOT!", "GOAL!", "TOP SHELF!", "HE SHOOTS, HE SCORES!", "ON ICE!", "WHAT A DEKE!", "POWER PLAY!"], "Pool Table": ["NICE BREAK!", "IN THE POCKET!", "RUN THE TABLE!", "CORNER POCKET!", "CLEARANCE!", "CHALK IT UP!", "BEHIND THE EIGHT BALL!"], "Dumplings": ["DUMPLING DARLING!", "DIM SUM FUN!", "STEAMY!", "JUICY!", "PLEATS PLEASE!", "SOUP'S ON!", "YUM CHA!"], "Jam Donuts": ["JAMMIN'!", "SUGAR RUSH!", "JAM-TASTIC!", "SWEET AS!", "JAM PACKED!", "HOT JAM!", "SUGAR COATED!"], "Bumblebees": ["BUZZ OFF!", "BUZZED OFF!", "BEE-UTIFUL!", "SWEET AS HONEY!", "QUEEN BEE!", "BEE HAPPY!", "BUSY BEE!"], "Guitars": ["ROCK ON!", "STRUM IT!", "NICE CHORD!", "ENCORE!", "IN TUNE!", "SWEET SOUNDS!", "PLAY IT AGAIN!"], "Clouds": ["ON CLOUD NINE!", "BLUE SKIES!", "SILVER LINING!", "HEAD IN THE CLOUDS!", "SUNSHINE!", "STORMING!", "DREAMY!"]};
   const STREAK_AT = [4, 7, 10, 14, 18, 23, 28, 34, 40];
-  const COOLDOWN_CLEARS = 3, COOLDOWN_MS = 8000;   // at least 3 clears and 8 seconds between remarks
+  const COOLDOWN_CLEARS = 2, COOLDOWN_MS = 6000;   /* (8 Dec, Mark) more remarks (was 3 clears, 8 s) */   // at least 3 clears and 8 seconds between remarks
   // ===========================================================================================================================
   const bags = {};   // each category deals its lines like a shuffled deck: no repeat until the others have had a turn
   const draw0 = cat => { if (!bags[cat] || !bags[cat].length) { bags[cat] = LINES[cat].slice().sort(() => Math.random() - 0.5); if (bags[cat][0] === lastText && bags[cat].length > 1) bags[cat].push(bags[cat].shift()); } return bags[cat].shift(); };
   const draw = cat => { const nm = (typeof skin === 'function' && skin().name) || '', th = THEMED[nm];
-    if (cat !== 'fart' && th && Math.random() < 0.7) { const key = 'th:' + nm; if (!LINES[key]) LINES[key] = th; return draw0(key); }
+    if (cat !== 'fart' && th && Math.random() < (cat === 'nice' ? 0.9 : 0.7)) { const key = 'th:' + nm; if (!LINES[key]) LINES[key] = th; return draw0(key); }
     return draw0(cat); };
   let lastAt = -1e9, clearsSince = 99, timer = 0, lastText = '', showing = false;
   const reset = () => { clearsSince = 99; };
@@ -10146,6 +10199,7 @@ const Quip = (() => {
     if (tight || closeSave) return 'save';            // the most specific description of the move wins
     if (res.lines >= 3) return 'big';
     if (STREAK_AT.includes(res.combo)) return 'streak';
+    if (res.lines >= 2 || Math.random() < 0.3) return 'nice';   // (8 Dec, Mark) keep the chat going: a 2-line clear, or now and then an ordinary one
     return null;
   }
   function move(res, cx, cy) {
@@ -10158,7 +10212,9 @@ const Quip = (() => {
     const text = draw(cat); if (!text) return;
     // put it in the half of the board away from the clear, so it never sits on the points or the combo text
     const mid = L.by + L.B / 2, y = cy > mid ? L.by + L.B * 0.22 : L.by + L.B * 0.78;
-    setTimeout(() => show(text, L.bx + L.B / 2, y), 220);
+    const [q1, q2] = text.split('|');
+    setTimeout(() => show(q1, L.bx + L.B / 2, y), 220);
+    if (q2) setTimeout(() => { show(q2, L.bx + L.B / 2, y); }, 3300);   // a joke: the question, then the punchline
   }
   function fart() {
     if (showing || performance.now() - lastAt < COOLDOWN_MS || Math.random() > 0.4) return;
@@ -12348,7 +12404,7 @@ const UI = (() => {
     $('tVibe').classList.toggle('on', settings.vibe);
     // Apple blocked website vibration from iOS 26.5, so only show the setting where it actually works (Android).
     $('vibeNote').textContent = '';
-    $('tVibe').closest('.row').style.display = typeof navigator.vibrate === 'function' ? '' : 'none';
+    $('tVibe').closest('.row').style.display = (typeof navigator.vibrate === 'function' || (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())) ? '' : 'none';   /* shown in the iPhone app too */
   }
   const tog = (key, el) => $(el).addEventListener('click', () => { settings[key] = !settings[key]; Store.set(key, settings[key]); syncToggles(); });
   tog('vibe', 'tVibe');
