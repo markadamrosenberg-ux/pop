@@ -838,7 +838,7 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">same as live</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test build 8 Dec, 10:45pm, mystery pieces come freely</div>
       </div>
     </div>
   </div>
@@ -911,7 +911,7 @@ const CONFIG = {
     // of producing a reward; one is guaranteed by maxLines. Each reward is a Frame Bubble with
     // starChance, and the starBy-th reward in a row is always one. Measured: about 1 mystery piece
     // and 0.5 Frame Bubbles per game; a Frame Bubble in about 4 games out of 10.
-    chancePerLine: 0.05, minLines: 10, maxLines: 30, starChance: 0, starBy: 999,   // no free Frame Bubbles: win them from the golden bubble
+    chancePerLine: 0.1, minLines: 6, maxLines: 18,   /* (8 Dec, Mark) about one every 10 to 12 lines: a regular surprise (was 5% after 10, sure by 30) */ starChance: 0, starBy: 999,   // no free Frame Bubbles: win them from the golden bubble
     // Stuck on a frame? Once you've cleared this many lines in it without emptying the board, your next
     // reward is a Frame Bubble: base + perFrame x frame, growing faster after lateFrom so games still end.
     rescue: { enabled: true, base: 8, perFrame: 1.5, lateFrom: 8, latePerFrame: 4 },
@@ -5416,8 +5416,8 @@ function move(slot, gx, gy, repo = null) {
     if (tutFirst) earned = true;
     // (28 Nov) bonuses only when the player needs a hand, never more than one a frame, and never alongside a golden bubble
     const fNow = state.boardClears | 0, goldenNow = !!state.golden || !!state.goldenDue || (state.goldenFrames || []).includes(fNow);
-    if (earned && !tutFirst && (state.bonusFrame === fNow || goldenNow || !playerStuck() || !helpRoom())) earned = false;   // keep the count, so help comes quickly once they do get stuck
-    if (earned) { state.bonusFrame = fNow; helpUsed(); }
+    if (earned && !tutFirst && goldenNow) earned = false;   /* (8 Dec, Mark) the mystery piece is a surprise, not a rescue: it just turns up, stuck or not, and doesn't use up the help budget */   // keep the count, so help comes quickly once they do get stuck
+    /* (8 Dec, Mark) no bonusFrame or helpUsed for a mystery piece */
     const RS = MY.rescue, f = state.boardClears;
     const rescueAt = RS && RS.enabled ? RS.base + RS.perFrame * f + Math.max(0, f - RS.lateFrom) * RS.latePerFrame : Infinity;
     const rescue = !state.rescueGiven && state.frameLines >= rescueAt && !hasStar();
