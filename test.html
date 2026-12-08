@@ -812,7 +812,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test build 8 Dec, 2:35pm, your marble sound for rows</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test build 8 Dec, 2:45pm, glassier blue marbles</div>
       </div>
     </div>
   </div>
@@ -1667,40 +1667,43 @@ const SKINS = [
     } },
   // (8 Dec, Mark) real glass marbles: clear tinted glass you can see the board through, a twisted cat's-eye ribbon of colour inside,
   // little trapped air bubbles, a darker refracted rim, light focused into a bright crescent at the bottom, and a sharp window shine
+  // (8 Dec, Mark) like his photos: clear blue-tinted glass, a two-tone twisted swirl inside, trapped air bubbles,
+  // a bright rim where the glass bends the light, a glowing patch of focused light at the bottom, and crisp shiny highlights
   { name: 'Glass Marbles', hit: 'marble', colours: ['#e8475a', '#f29a37', '#f0cf3f', '#36b878', '#3399e3', '#5763e6', '#ac55e6'],
     draw(ctx, s, c, i) {
       const r = s * 0.44, rot = ((i * 2.399) % (Math.PI * 2)), rnd = (k => () => (k = (k * 16807) % 2147483647) / 2147483647)(977 + i * 131);
-      const tint = '#a9d6ff';
-      // the clear glass body: almost see-through in the middle, deepening towards the edge like a lens
-      let g = ctx.createRadialGradient(-r * 0.15, -r * 0.2, r * 0.1, 0, 0, r);
-      g.addColorStop(0, rgba(mixH(tint, '#ffffff', 0.3), 0.42)); g.addColorStop(0.6, rgba(tint, 0.5)); g.addColorStop(0.88, rgba(mixH(tint, '#06121c', 0.25), 0.75)); g.addColorStop(1, rgba(mixH(tint, '#06121c', 0.5), 0.95));
+      const G1 = '#6fb0ff', G2 = '#2b62c9', G3 = '#123a85', partner = ['#36b878', '#f29a37', '#36b878', '#f29a37', '#f0cf3f', '#36b878', '#f29a37'][i % 7];
+      // the blue glass: lighter where you look through the middle, deepening to a rich blue at the edge
+      let g = ctx.createRadialGradient(-r * 0.2, -r * 0.25, r * 0.05, 0, 0, r);
+      g.addColorStop(0, 'rgba(200,228,255,0.55)'); g.addColorStop(0.45, rgba(G1, 0.62)); g.addColorStop(0.82, rgba(G2, 0.85)); g.addColorStop(1, rgba(G3, 0.95));
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
-      const cgl = ctx.createRadialGradient(0, r * 0.2, 0, 0, r * 0.2, r); cgl.addColorStop(0, rgba(mixH(c, '#ffffff', 0.3), 0.35)); cgl.addColorStop(1, rgba(c, 0));   // the colour glowing through the glass
-      g = cgl;
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
-      ctx.save(); ctx.beginPath(); ctx.arc(0, 0, r * 0.97, 0, Math.PI * 2); ctx.clip(); ctx.rotate(rot);
-      // the cat's-eye: a twisted ribbon of colour through the middle, a lighter vane beside it
-      const vane = (w, col, a, off) => { ctx.globalAlpha = a; ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(-r * 0.95, r * (0.25 + off));
-        ctx.bezierCurveTo(-r * 0.35, -r * (0.55 - off), r * 0.2, r * (0.55 + off), r * 0.95, -r * (0.3 - off));
-        ctx.bezierCurveTo(r * 0.2, r * (0.55 + off) + r * w, -r * 0.35, -r * (0.55 - off) + r * w, -r * 0.95, r * (0.25 + off)); ctx.fill(); };
-      vane(0.5, dark(c, 0.1), 0.95, 0); vane(0.26, light(c, 0.3), 0.9, 0.06); vane(0.16, '#ffffff', 0.55, -0.14);
+      ctx.save(); ctx.beginPath(); ctx.arc(0, 0, r * 0.96, 0, Math.PI * 2); ctx.clip(); ctx.rotate(rot);
+      // the swirl: two coloured vanes twisting through the middle, seen through the glass (so a little soft)
+      const vane = (w, col, a, off) => { ctx.globalAlpha = a; ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(-r * 1.0, r * (0.3 + off));
+        ctx.bezierCurveTo(-r * 0.4, -r * (0.6 - off), r * 0.25, r * (0.55 + off), r * 1.0, -r * (0.35 - off));
+        ctx.bezierCurveTo(r * 0.25, r * (0.55 + off) + r * w, -r * 0.4, -r * (0.6 - off) + r * w, -r * 1.0, r * (0.3 + off)); ctx.fill(); };
+      vane(0.46, c, 0.9, 0); vane(0.26, partner, 0.85, 0.22); vane(0.1, mixH(c, '#ffffff', 0.5), 0.6, 0.08);
       ctx.globalAlpha = 1;
-      // trapped air bubbles
-      for (let k = 0; k < 2 + (i % 2); k++) { const bx = (rnd() - 0.5) * r * 1.1, by = (rnd() - 0.6) * r * 1.0, br = r * (0.05 + rnd() * 0.05);
-        ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = Math.max(0.6, br * 0.28); ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.stroke();
-        ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.beginPath(); ctx.arc(bx - br * 0.35, by - br * 0.35, br * 0.28, 0, Math.PI * 2); ctx.fill(); }
+      // trapped air bubbles: a few tiny ones and sometimes a little cluster
+      const nb = 2 + (i % 3);
+      for (let k = 0; k < nb; k++) { const bx = (rnd() - 0.5) * r * 1.0, by = (rnd() - 0.65) * r * 0.9, br = r * (0.035 + rnd() * 0.06);
+        ctx.fillStyle = 'rgba(210,235,255,0.35)'; ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = Math.max(0.6, br * 0.3); ctx.beginPath(); ctx.arc(bx, by, br, Math.PI * 0.9, Math.PI * 1.9); ctx.stroke();
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(bx - br * 0.35, by - br * 0.35, br * 0.25, 0, Math.PI * 2); ctx.fill(); }
       ctx.restore();
-      // light focused through the glass: a bright crescent low on the far side
-      const cg = ctx.createRadialGradient(r * 0.2, r * 0.55, r * 0.05, r * 0.2, r * 0.55, r * 0.6);
-      cg.addColorStop(0, 'rgba(255,255,255,0.55)'); cg.addColorStop(1, 'rgba(255,255,255,0)');
-      ctx.save(); ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.clip(); ctx.fillStyle = cg; ctx.fillRect(-r, 0, r * 2, r); ctx.restore();
-      // a crisp glass edge
-      ctx.strokeStyle = 'rgba(220,240,255,0.55)'; ctx.lineWidth = Math.max(0.8, r * 0.04); ctx.beginPath(); ctx.arc(0, 0, r * 0.98, 0, Math.PI * 2); ctx.stroke();
-      ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = Math.max(0.6, r * 0.03); ctx.beginPath(); ctx.arc(0, 0, r * 0.9, Math.PI * 0.95, Math.PI * 1.55); ctx.stroke();
-      // the shine: a sharp window reflection and a small hot spot
-      gloss(ctx, -r * 0.32, -r * 0.42, r * 0.34, r * 0.16, -0.6, 0.95);
-      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(-r * 0.46, -r * 0.3, r * 0.07, 0, Math.PI * 2); ctx.fill();
-      gloss(ctx, r * 0.42, r * 0.28, r * 0.12, r * 0.05, -0.9, 0.5);
+      // light focused through the glass: a bright glowing patch low on the far side
+      const cg = ctx.createRadialGradient(r * 0.15, r * 0.55, r * 0.02, r * 0.15, r * 0.55, r * 0.55);
+      cg.addColorStop(0, 'rgba(220,245,255,0.75)'); cg.addColorStop(0.5, 'rgba(160,215,255,0.3)'); cg.addColorStop(1, 'rgba(160,215,255,0)');
+      ctx.save(); ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.clip(); ctx.fillStyle = cg; ctx.fillRect(-r, 0, r * 2, r);
+      // the glass edge: a dark refracted band, then a thin bright rim of light
+      ctx.strokeStyle = rgba(G3, 0.55); ctx.lineWidth = r * 0.12; ctx.beginPath(); ctx.arc(0, 0, r * 0.95, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+      ctx.strokeStyle = 'rgba(190,225,255,0.9)'; ctx.lineWidth = Math.max(0.8, r * 0.035); ctx.beginPath(); ctx.arc(0, 0, r * 0.985, Math.PI * 0.15, Math.PI * 0.85); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = Math.max(0.6, r * 0.03); ctx.beginPath(); ctx.arc(0, 0, r * 0.9, Math.PI * 1.0, Math.PI * 1.5); ctx.stroke();
+      // the shine: a big soft window reflection, a hard white hot spot, and a second small sparkle
+      gloss(ctx, -r * 0.3, -r * 0.42, r * 0.4, r * 0.2, -0.6, 0.85);
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(-r * 0.44, -r * 0.34, r * 0.11, r * 0.07, -0.7, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(r * 0.36, -r * 0.5, r * 0.05, 0, Math.PI * 2); ctx.fill();
+      gloss(ctx, r * 0.4, r * 0.32, r * 0.14, r * 0.05, -0.9, 0.6);
     } },
   // Real 3D beach balls: six curved panels meeting at a white cap, lit like a wet, glossy sphere.
   { name: 'Beach Balls', colours: ['#ff3b5c', '#ff8a1f', '#ffd21f', '#18c96e', '#1ea0ff', '#4b5cff', '#b53dff'],
@@ -1905,6 +1908,7 @@ const Store = (() => {
   let data = {};
   try { data = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { data = {}; }
   // (4 Dec) test page only: ?fresh=1 starts over as a brand-new player (never touches the real game's save)
+  window.LOOK_WANT = (location.search.match(/[?&]look=([^&]+)/) || [])[1] || '';   // (8 Dec) read before the address is tidied
   if (/test/.test(KEY) && /[?&]fresh=1\b/.test(location.search)) { data = {}; try { localStorage.removeItem(KEY); } catch (e) {} try { history.replaceState(null, '', location.pathname); } catch (e) {} }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} };
   return { get: (k, d) => (k in data ? data[k] : d), set: (k, v) => { data[k] = v; save(); } };
@@ -5077,6 +5081,8 @@ function newGame() {
   if (typeof Library !== 'undefined') state.skinOrder = state.skinOrder.filter(i => !Library.has(i)).concat(state.skinOrder.filter(i => Library.has(i)));
   if (games <= 1 || navigator.webdriver) { state.skinOrder.splice(state.skinOrder.indexOf(0), 1); state.skinOrder.unshift(0); }
   for (const fl of ['tree', 'space']) { const pc = SKINS.findIndex(k => k[fl]); if (pc >= 0) { state.skinOrder = state.skinOrder.filter(i => i !== pc); state.skinOrder.unshift(pc); } }   // TEST PAGE: start on Butterflies, Chicks, Flowers, Popcorn
+  { const want = window.LOOK_WANT;   // (8 Dec, Mark) a link straight to one look: ?look=marbles
+    if (want) { const w = decodeURIComponent(want).toLowerCase().replace(/[\s+]/g, ''), pc = SKINS.findIndex(k => k.name.toLowerCase().replace(/\s/g, '').includes(w)); if (pc >= 0) { state.skinOrder = state.skinOrder.filter(i => i !== pc); state.skinOrder.unshift(pc); } } }
   state.skin = state.skinOrder[0]; if (typeof Library !== 'undefined') Library.see(state.skin); applyPalette();
   if (state.tutorial) {
     Store.set('tutNext', false);
@@ -12874,7 +12880,7 @@ window.addEventListener('pageshow', () => { refit(); setTimeout(() => { fitViewp
 // start sound on any of the taps a phone accepts (iPhone ignores the first touch-down)
 ['touchend', 'pointerup', 'click', 'keydown'].forEach(ev => window.addEventListener(ev, () => Sound.unlock(), { passive: true }));
 layout();
-if (!restoreGame()) newGame();
+if (window.LOOK_WANT || !restoreGame()) newGame();   // (8 Dec) a ?look= link always starts a fresh game on that look
 // ?tutorial=1 replays the guided first game and all the tips
 if (new URLSearchParams(location.search).get('tutorial')) { Coach.reset(); newGame(); history.replaceState(null, '', location.pathname); }
 document.getElementById('coachOk').addEventListener('click', () => Coach.hide(true));
