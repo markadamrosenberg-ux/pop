@@ -838,7 +838,7 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Version 9 Dec, 8:15am</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Version 9 Dec, 9:32am</div>
       </div>
     </div>
   </div>
@@ -3141,15 +3141,26 @@ const Sound = (() => {
 const Haptics = (() => {
   const lbl = document.getElementById('hxl');
   const canVibrate = typeof navigator.vibrate === 'function';
+  const nat = () => window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Haptics;
   return {
+    // (9 Dec, Mark) iPhone-app moments: 'open' (popping the big ball to start), 'pin' (a pin earned), 'gold' (gold ball: as big as a frame)
+    app(kind) {
+      const H = nat(); if (!H || !settings.vibe) return;
+      try {
+        if (kind === 'place') { H.impact({ style: 'MEDIUM' }); return; }
+        if (kind === 'open') { H.vibrate({ duration: 600 }); [0, 110, 230, 370, 520].forEach(t => setTimeout(() => H.impact({ style: 'HEAVY' }), t)); }   // a big exciting rumble to start
+        else if (kind === 'pin') { H.notification({ type: 'SUCCESS' }); [150, 300].forEach(t => setTimeout(() => H.impact({ style: 'HEAVY' }), t)); }
+        else if (kind === 'gold') { H.vibrate({ duration: 450 }); [0, 140, 300, 480].forEach(t => setTimeout(() => H.impact({ style: 'HEAVY' }), t)); }
+      } catch (e) {}
+    },
     supported: canVibrate || /iP(hone|ad|od)/.test(navigator.userAgent),
     pulse(pattern) {
       if (!settings.vibe || !pattern || (Array.isArray(pattern) && !pattern.length)) return;
       // (9 Dec, Mark) in the iPhone app, the real Taptic Engine: a firm thud for a row, a rolling triple thump for a board clear
       const H = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Haptics;
       if (H) { try {
-        if (Array.isArray(pattern)) { H.vibrate({ duration: 450 }); [0, 140, 300, 480].forEach(t => setTimeout(() => H.impact({ style: 'HEAVY' }), t)); }   // a frame: a full buzz with heavy thumps through it
-        else if (pattern >= 18) { H.impact({ style: 'HEAVY' }); setTimeout(() => H.impact({ style: 'HEAVY' }), 70); }   // a row: a solid double thud
+        if (Array.isArray(pattern)) { H.vibrate({ duration: 800 }); setTimeout(() => H.vibrate({ duration: 600 }), 850); [0, 120, 260, 420, 600, 800, 1000].forEach(t => setTimeout(() => H.impact({ style: 'HEAVY' }), t)); }   // a frame: a full buzz with heavy thumps through it
+        else if (pattern >= 18) { H.vibrate({ duration: 350 }); H.impact({ style: 'HEAVY' }); [90, 180].forEach(t => setTimeout(() => H.impact({ style: 'HEAVY' }), t)); }   // a row: a short buzz with a double thud, right as the piece drops
         else H.impact({ style: 'LIGHT' });   // picking a piece up: a light tick
         return; } catch (e) {} }
       if (canVibrate) { try { navigator.vibrate(pattern); return; } catch (e) {} }
@@ -4998,6 +5009,7 @@ function rewardAnnounce(title, why, col) {
 // letters, fireworks of sparkles, the jackpot sound and a buzz, then the prize itself flies down into its button, which bounces.
 function prizeParty(icon, big, why, kind) {
   if (state.over) return;
+  Haptics.app(kind === 'gold' ? 'gold' : 'pin');   // (9 Dec, Mark) feel the prize
   let el = document.getElementById('prizeBig');
   if (!el) { el = document.createElement('div'); el.id = 'prizeBig'; el.innerHTML = '<div class="pzr"></div><div class="pzi"></div><div class="pz1"></div><div class="pz2"></div>'; document.body.appendChild(el); }
   const r = cv.getBoundingClientRect(), cx = r.left + L.bx + L.B / 2, cy = r.top + L.by + L.B * 0.45;
@@ -10391,6 +10403,7 @@ function playResult(res, pointerGesture) {
   else if (skin().hit) { Sound.hit(skin().hit); if (skin().hit === 'bowling') Sound.preload(); } else Sound.place(res.piece.shape.cells.length);
   { const cs = res.piece.shape.cells, [jx, jy] = cellCentre(res.gx + cs.reduce((a, c2) => a + c2[0], 0) / cs.length, res.gy + cs.reduce((a, c2) => a + c2[1], 0) / cs.length); window._jelly = { t: performance.now(), x: jx, y: jy, amp: 1 }; }   // fried eggs ripple out from where a piece lands
   if (CONFIG.haptics.place) Haptics.pulse(CONFIG.haptics.place);
+  else if (!res.lines) Haptics.app('place');   /* (9 Dec, Mark) iPhone app: a slight pop as the piece goes down */
 
   let endAt = now;
   if (res.lines > 0) {
@@ -11998,7 +12011,6 @@ const Input = (() => {
       spawnSplash(sx, sy, '#ffffff', 1.2, 0);
     }
     drag = { slot, piece, pid: e.pointerId, type: e.pointerType || 'mouse', x, y, t0: performance.now(), sx, sy, startSize: trayCell(piece), vx: 0, vy: 0, lt: 0 };
-    if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Haptics) Haptics.pulse(4);   /* (9 Dec, Mark) a light tick as you pick a piece up, in the iPhone app */
     ret = null;
     try { cv.setPointerCapture(e.pointerId); } catch (err) {}
     if (!piece.mystery) { if (skin().hit === 'tennis') Sound.hit(skin().hit, 0.8); else if (skin().hit === 'golf') Sound.hit('golfdrive', 0.5); /* golf: a soft tee-off when you pick a piece up (Mark, 25 Nov) */ /* cricket: the normal squish on pick-up, the shot only when placed (Mark, 25 Nov) */ /* baseball: the normal pick-up sound, not the glove knock (Mark, 28 Nov) */ else Sound.pickup(); }
@@ -13267,6 +13279,7 @@ const TapStart = (() => {
   }
   function startFx() { ox = oy = vx = vy = 0; drag = null; moved = false; ballEl.classList.remove('held'); place(); size(); bubbles = Array.from({ length: 22 }, () => newBubble(rnd(0, H + 200))); parts = []; rings = []; zs = []; boom = 0; if (!run) { run = true; last = 0; requestAnimationFrame(tick); } }
   function burst() {
+    try { Haptics.app('open'); } catch (_) {}   // (9 Dec, Mark) a thump as the big ball pops open the game
     const b = el.querySelector('.tsball').getBoundingClientRect(), o = el.getBoundingClientRect(), bx = b.left - o.left + b.width / 2, by = b.top - o.top + b.height / 2;
     boom = performance.now(); popAt(bx, by, '#ff8ac8', 80, 900); rings.push({ x: bx, y: by, c: '#ffe680', t: -0.08, R: 420 }); rings.push({ x: bx, y: by, c: '#7fd8ff', t: -0.16, R: 560 });
     for (let k = 0; k < 120; k++) { const a = Math.random() * 6.28, v = rnd(250, 1300); parts.push({ big: true, x: bx, y: by, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 250, c: COLS[k % COLS.length], r: rnd(5, 20), t: 0, life: rnd(1.0, 2.0), g: rnd(-60, 200) }); }   // bubbles in every direction
