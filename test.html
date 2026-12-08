@@ -838,7 +838,7 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test build 9 Dec, 8:20am, haptics on opening pop and pins</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test build 9 Dec, 8:22am, bigger row buzz, haptics on opening pop and pins</div>
       </div>
     </div>
   </div>
@@ -3159,7 +3159,7 @@ const Haptics = (() => {
       const H = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Haptics;
       if (H) { try {
         if (Array.isArray(pattern)) { H.vibrate({ duration: 450 }); [0, 140, 300, 480].forEach(t => setTimeout(() => H.impact({ style: 'HEAVY' }), t)); }   // a frame: a full buzz with heavy thumps through it
-        else if (pattern >= 18) { H.impact({ style: 'HEAVY' }); setTimeout(() => H.impact({ style: 'HEAVY' }), 70); }   // a row: a solid double thud
+        else if (pattern >= 18) { H.vibrate({ duration: 200 }); H.impact({ style: 'HEAVY' }); setTimeout(() => H.impact({ style: 'HEAVY' }), 90); }   // a row: a short buzz with a double thud, right as the piece drops
         else H.impact({ style: 'LIGHT' });   // picking a piece up: a light tick
         return; } catch (e) {} }
       if (canVibrate) { try { navigator.vibrate(pattern); return; } catch (e) {} }
