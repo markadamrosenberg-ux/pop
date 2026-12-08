@@ -837,7 +837,7 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test build 8 Dec, 9:05pm, same as live</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test build 8 Dec, 9:15pm, pin badge counts pins</div>
       </div>
     </div>
   </div>
@@ -5163,6 +5163,7 @@ function newGame() {
   { const want = window.LOOK_WANT;   // (8 Dec, Mark) a link straight to one look: ?look=marbles
     if (want) { const w = decodeURIComponent(want).toLowerCase().replace(/[\s+]/g, ''), pc = SKINS.findIndex(k => k.name.toLowerCase().replace(/\s/g, '').includes(w)); if (pc >= 0) { state.skinOrder = state.skinOrder.filter(i => i !== pc); state.skinOrder.unshift(pc); } } }
   state.skin = state.skinOrder[0]; if (typeof Library !== 'undefined') Library.see(state.skin); applyPalette();
+  { const c = pinCounts(), n = c.pins + c.triples + (c.spare > 0 ? 1 : 0); if (!state.tutorial && n > 0) setTimeout(() => { try { UI.toast('📌 You have ' + n + (n === 1 ? ' pin' : ' pins') + ' saved from before. Tap it to pop 3 balls.'); } catch (_) {} }, 1600); }   // (8 Dec, Mark) say why there's a pin
   if (state.tutorial) {
     Store.set('tutNext', false);
     if (Store.get('pins', 0) + Store.get('pinSpare', 0) < 1) grantPin();
@@ -12173,7 +12174,7 @@ const UI = (() => {
     const pc = pinCounts(), pb = $('pinBtn'), pops = pinPops(pc);
     pb.classList.toggle('none', pops === 0 && !Input.pinMode());
     pb.classList.toggle('active', Input.pinMode());
-    const pn = Input.pinMode() ? String(Input.pinShots()) : pops > 0 ? String(pops) : '';
+    const npins = pc.pins + pc.triples + (pc.spare > 0 ? 1 : 0), pn = Input.pinMode() ? String(Input.pinShots()) : npins > 0 ? String(npins) : '';   // (8 Dec, Mark) the badge counts pins, not pops; while you're using one it counts its pops
     if ($('pinN').textContent !== pn) $('pinN').textContent = pn;
     // (2 Dec) the current look's name, quietly at the bottom
     { const ln = $('lookName'), nfl = state.grid.reduce((a, v) => a + (v ? 1 : 0), 0), nm = 'Frame ' + (state.boardClears + 1) + '  ·  ' + skin().name + (nfl > 0 && nfl <= 12 ? '  ·  ' + nfl + ' left' : ''); if (ln.textContent !== nm) ln.textContent = nm; }   // (7 Dec) which frame you're on
@@ -12181,7 +12182,7 @@ const UI = (() => {
     { const sb = $('starBtn'), kb = $('skipBtn'), sh = $('shelf'), st2 = hasStar() && state.shelfStar === (state.boardClears | 0), lk = lookTokens();
       sb.classList.toggle('none', !st2); kb.classList.toggle('none', true); const kn = lk > 1 ? String(lk) : ''; if ($('skipN').textContent !== kn) $('skipN').textContent = kn;
       const mv = $('moveBtn'), mn = state.repo | 0; mv.classList.toggle('none', mn < 1 || state.over); mv.classList.toggle('active', Input.repoMode()); if ($('moveN').textContent !== String(mn)) $('moveN').textContent = String(mn);
-      sh.classList.toggle('empty', (early() && !(Store.get('pinsWon', 0) > 0 && hasPin())) || !st2 && pb.classList.contains('none') && mn < 1); }   /* (8 Dec) a pin you've earned shows even in the first ten frames */
+      sh.classList.toggle('empty', (early() && !hasPin()) || !st2 && pb.classList.contains('none') && mn < 1); }   /* (8 Dec) a pin you've earned shows even in the first ten frames */
     // undo button shows what it costs right now
     const ub = $('undoBtn'), uc = undoSnap ? undoCost() : 0, tokens = undoTokens();
     const can = !!undoSnap && tokens > 0 && !state.over && !(FX.waterfall && performance.now() < FX.waterfall.t0 + FX.waterfall.dur);
