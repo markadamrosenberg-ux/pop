@@ -838,7 +838,7 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test build 9 Dec, 8:32am, vibration levels</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test build 9 Dec, 8:34am, vibration levels, big start rumble</div>
       </div>
     </div>
   </div>
@@ -3148,7 +3148,7 @@ const Haptics = (() => {
       const H = nat(); if (!H || !settings.vibe) return;
       try {
         if (kind === 'place') { H.impact({ style: 'MEDIUM' }); return; }
-        if (kind === 'open') { H.vibrate({ duration: 300 }); H.impact({ style: 'HEAVY' }); setTimeout(() => H.impact({ style: 'HEAVY' }), 120); }
+        if (kind === 'open') { H.vibrate({ duration: 600 }); [0, 110, 230, 370, 520].forEach(t => setTimeout(() => H.impact({ style: 'HEAVY' }), t)); }   // a big exciting rumble to start
         else if (kind === 'pin') { H.notification({ type: 'SUCCESS' }); [150, 300].forEach(t => setTimeout(() => H.impact({ style: 'HEAVY' }), t)); }
         else if (kind === 'gold') { H.vibrate({ duration: 450 }); [0, 140, 300, 480].forEach(t => setTimeout(() => H.impact({ style: 'HEAVY' }), t)); }
       } catch (e) {}
