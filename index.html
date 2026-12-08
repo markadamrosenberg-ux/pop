@@ -838,7 +838,7 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Version 8 Dec, 10:17pm</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Version 8 Dec, 10:47pm</div>
       </div>
     </div>
   </div>
@@ -911,7 +911,7 @@ const CONFIG = {
     // of producing a reward; one is guaranteed by maxLines. Each reward is a Frame Bubble with
     // starChance, and the starBy-th reward in a row is always one. Measured: about 1 mystery piece
     // and 0.5 Frame Bubbles per game; a Frame Bubble in about 4 games out of 10.
-    chancePerLine: 0.05, minLines: 10, maxLines: 30, starChance: 0, starBy: 999,   // no free Frame Bubbles: win them from the golden bubble
+    chancePerLine: 0.1, minLines: 6, maxLines: 18,   /* (8 Dec, Mark) about one every 10 to 12 lines: a regular surprise (was 5% after 10, sure by 30) */ starChance: 0, starBy: 999,   // no free Frame Bubbles: win them from the golden bubble
     // Stuck on a frame? Once you've cleared this many lines in it without emptying the board, your next
     // reward is a Frame Bubble: base + perFrame x frame, growing faster after lateFrom so games still end.
     rescue: { enabled: true, base: 8, perFrame: 1.5, lateFrom: 8, latePerFrame: 4 },
@@ -4887,7 +4887,7 @@ function serialise() {
   return { grid: state.grid, tray: state.tray.map(packPiece),
     score: state.score, combo: state.combo, sinceClear: state.sinceClear, skin: state.skin, skinOrder: state.skinOrder, boardClears: state.boardClears, frameLines: state.frameLines,
     mysteryLines: state.mysteryLines, mysteryCount: state.mysteryCount, mysteryPending: state.mysteryPending, mysterySinceFrame: state.mysterySinceFrame, rescueGiven: !!state.rescueGiven, shelfStar: state.shelfStar,
-    goldenEarned: !!state.goldenEarned, pinsGame: state.pinsGame | 0, giftDue: !!state.giftDue, gameMoves: state.gameMoves | 0, lateStart: state.lateStart, combosGame: state.combosGame | 0, eggKind: state._eggKind || null, eggFrame: state._eggFrame, flowerKind: state._flowerKind || null, pid: state.pid, nextPid: state.nextPid, golden: state.golden || null, goldenDone: !!state.goldenDone, goldenDue: !!state.goldenDue, frameMoves: state.frameMoves | 0, goldenAt: state.goldenAt | 0, goldenFrames: state.goldenFrames || [], goldenFrame: !!state.goldenFrame, bonusFrame: state.bonusFrame == null ? -1 : state.bonusFrame, helpFrames: state.helpFrames || [], gapQueue: state.gapQueue || [], puzzlePure: !!state.puzzlePure, frameStart: state.frameStart | 0, repo: state.repo, continues: state.continues | 0, tainted: !!state.tainted, bgOffset: state.bgOffset | 0, tutorial: !!state.tutorial, easyTest: !!state.easyTest, swaps: state.swaps | 0 };
+    goldenEarned: !!state.goldenEarned, pinsGame: state.pinsGame | 0, mystAt: state.mystAt || 0, giftDue: !!state.giftDue, gameMoves: state.gameMoves | 0, lateStart: state.lateStart, combosGame: state.combosGame | 0, eggKind: state._eggKind || null, eggFrame: state._eggFrame, flowerKind: state._flowerKind || null, pid: state.pid, nextPid: state.nextPid, golden: state.golden || null, goldenDone: !!state.goldenDone, goldenDue: !!state.goldenDue, frameMoves: state.frameMoves | 0, goldenAt: state.goldenAt | 0, goldenFrames: state.goldenFrames || [], goldenFrame: !!state.goldenFrame, bonusFrame: state.bonusFrame == null ? -1 : state.bonusFrame, helpFrames: state.helpFrames || [], gapQueue: state.gapQueue || [], puzzlePure: !!state.puzzlePure, frameStart: state.frameStart | 0, repo: state.repo, continues: state.continues | 0, tainted: !!state.tainted, bgOffset: state.bgOffset | 0, tutorial: !!state.tutorial, easyTest: !!state.easyTest, swaps: state.swaps | 0 };
 }
 function saveGame() { if (state.over) Store.set('game', null); else Store.set('game', serialise()); }
 function restoreGame() {
@@ -4898,7 +4898,7 @@ function restoreGame() {
   state.tray = (g.tray || [null, null, null]).map(unpackPiece);
   if (state.tray.length > 3) { const extra = state.tray.slice(3).filter(Boolean); state.tray.length = 3; for (let k = 0; k < 3; k++) if (!state.tray[k] && extra.length) state.tray[k] = extra.shift(); }   // (2 Dec) mend games saved with a 4th, hidden piece
   state.shelfStar = g.shelfStar == null ? -1 : g.shelfStar | 0;
-  state.mysteryLines = g.mysteryLines | 0; state.mysteryCount = g.mysteryCount | 0; state.mysteryPending = g.mysteryPending || false; state.mysterySinceFrame = g.mysterySinceFrame | 0; state.rescueGiven = !!g.rescueGiven;
+  state.mysteryLines = g.mysteryLines | 0; state.mysteryCount = g.mysteryCount | 0; state.mystAt = g.mystAt || 0; state.mysteryPending = g.mysteryPending || false; state.mysterySinceFrame = g.mysterySinceFrame | 0; state.rescueGiven = !!g.rescueGiven;
   state.score = g.score | 0; state.combo = g.combo | 0; state.sinceClear = g.sinceClear | 0;
   state._eggKind = g.eggKind || null; state._eggFrame = g.eggFrame; state._flowerKind = g.flowerKind || null; state._lastPaletteSkin = g.skin | 0;   // a reload keeps the same surprise
   state.skin = g.skin | 0; state.skinOrder = Array.isArray(g.skinOrder) ? g.skinOrder : null; state.bgOffset = g.bgOffset | 0; state.tutorial = !!g.tutorial; state.bgFrame = g.boardClears | 0; state.easyTest = !!g.easyTest; state.swaps = g.swaps == null ? 3 : g.swaps | 0; state.boardClears = g.boardClears | 0; state.frameLines = g.frameLines | 0; state.over = false;
@@ -5151,7 +5151,7 @@ function newGame() {
   setTimeout(() => flashLook(), 500);
   state.grid = new Array(N * N).fill(0);
   state.score = 0; state.combo = 0; state.sinceClear = 0; state.over = false; state.boardClears = 0; state.frameLines = 0; state.goldenFrames = []; state.bonusFrame = -1; state.helpFrames = []; nextGFrame(); rollGolden();
-  state.mysteryLines = 0; state.mysteryCount = 0; state.mysteryPending = false; state.mysterySinceFrame = 0; state.rescueGiven = false; state.shelfStar = -1;
+  state.mysteryLines = 0; state.mysteryCount = 0; state.mystAt = 0; state.mysteryPending = false; state.mysterySinceFrame = 0; state.rescueGiven = false; state.shelfStar = -1;
   state.golden = null; state.goldenDone = false; state.goldenDue = false; state.frameMoves = 0; rollGolden();
   state.pid = new Array(N * N).fill(0); state.nextPid = 1; state.repo = CONFIG.reposition.enabled ? Store.get('freeMoves', 0) : 0; state.gameMoves = 0; state.lateStart = null; state.combosGame = 0;   // (3 Dec) free moves are saved between games state.rescue = false; state.continues = 0; state.tainted = false;
   Input.cancelRepo(); Input.cancelPin();
@@ -5415,15 +5415,15 @@ function move(slot, gx, gy, repo = null) {
     if (tutFirst) earned = true;
     // (28 Nov) bonuses only when the player needs a hand, never more than one a frame, and never alongside a golden bubble
     const fNow = state.boardClears | 0, goldenNow = !!state.golden || !!state.goldenDue || (state.goldenFrames || []).includes(fNow);
-    if (earned && !tutFirst && (state.bonusFrame === fNow || goldenNow || !playerStuck() || !helpRoom())) earned = false;   // keep the count, so help comes quickly once they do get stuck
-    if (earned) { state.bonusFrame = fNow; helpUsed(); }
+    if (earned && !tutFirst && (goldenNow || ((state.mysteryCount | 0) >= 1 && !(playerStuck() && Date.now() - (state.mystAt || 0) >= 180000)))) earned = false;   /* (8 Dec, Mark) once a game; another only if really stuck and 3+ minutes since the last */   /* (8 Dec, Mark) the mystery piece is a surprise, not a rescue: it just turns up, stuck or not, and doesn't use up the help budget */   // keep the count, so help comes quickly once they do get stuck
+    /* (8 Dec, Mark) no bonusFrame or helpUsed for a mystery piece */
     const RS = MY.rescue, f = state.boardClears;
     const rescueAt = RS && RS.enabled ? RS.base + RS.perFrame * f + Math.max(0, f - RS.lateFrom) * RS.latePerFrame : Infinity;
     const rescue = !state.rescueGiven && state.frameLines >= rescueAt && !hasStar();
     if (rescue && state.bonusFrame !== f && !earned && helpRoom() && needHelp()) { state.rescueGiven = true; state.bonusFrame = f; helpUsed(); if (goldenAllowed()) state.goldenDue = true; else if (!hasStar()) giveStar(); }   // a frame that drags on gets a golden bubble
     if (earned) {
       state.mysteryLines = 0;
-      state.mysteryCount++; mysteryGranted = true;
+      state.mysteryCount++; state.mystAt = Date.now(); mysteryGranted = true;
       // each reward has a chance of being the golden Frame Bubble; the starBy-th in a row always is
       const isFrame = state.mysterySinceFrame + 1 >= MY.starBy || Math.random() < MY.starChance;
       if (isFrame) state.mysterySinceFrame = 0; else state.mysterySinceFrame++;
