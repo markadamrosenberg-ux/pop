@@ -812,7 +812,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test build 8 Dec, 11:00am, audit fixes</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test build 8 Dec, 2:25pm, glass clinks for marble rows</div>
       </div>
     </div>
   </div>
@@ -2105,6 +2105,10 @@ const Sound = (() => {
       if (!ok()) return; for (let n = 0; n < 4; n++) sample('scr' + n); let k; do { k = Math.floor(Math.random() * 4); } while (k === this._scr); this._scr = k;
       playSample('scr' + k, 0, 0.25, R(0.96, 1.04));
     },
+    marbleRow(lines = 1) {   // (8 Dec, Mark) a row of marbles: a little run of his glass clinks, like marbles knocking together
+      if (!ok()) return; for (let n = 0; n < 8; n++) sample('mb' + n); const n = 3 + Math.min(3, lines), order = [0, 1, 2, 3, 4, 5, 6, 7].sort(() => Math.random() - 0.5);
+      for (let k = 0; k < n; k++) playSample('mb' + order[k], k * R(0.06, 0.11), 0.34 - k * 0.03, R(0.95, 1.1));
+    },
     marble(vol = 0.4) {   // (8 Dec, Mark) his glass marbles clinking: one clink, never the same one twice running
       if (!ok()) return; for (let n = 0; n < 8; n++) sample('mb' + n); let k; do { k = Math.floor(Math.random() * 8); } while (k === this._mbk); this._mbk = k;
       playSample('mb' + k, 0, vol, R(0.94, 1.08));
@@ -2888,6 +2892,7 @@ const Sound = (() => {
       if (typeof skin === 'function' && skin().popcorn) { const t = ac.currentTime; if (t - (this._pc || 0) < 0.075) return; this._pc = t; return this.popcorn(0, pan, R(0.35, 0.5)); }   // a row of popcorn: soft, spaced-out pops (ASMR), never a pile-up
       if (typeof skin === 'function' && skin().bloom) return;
       if (typeof skin === 'function' && skin().quietClear) return;   // looks with their own clear sound (dandelions' gust of wind...)   // flowers play a whole scale when a row clears (scale below)
+      if (typeof skin === 'function' && skin().hit === 'marble') return;   // (8 Dec, Mark) a row of marbles: glass clinks instead (marbleRow)
       if (typeof skin === 'function' && skin().tree) return;   // (7 Dec) a row of trees: a quiet rustle and birdsong instead (treeRow)
       if (typeof skin === 'function' && skin().morph) return;   // the wing flaps are the clear sound for butterflies
       if (typeof skin === 'function' && skin().fw) return;   // fireworks make their own launch and bang   // popcorn pops instead of bubble pops
@@ -10239,6 +10244,7 @@ function playResult(res, pointerGesture) {
     if (skin().vinyl) Sound.recScratch();   // (8 Dec, Mark) a row of records: one of his scratches, soft
     if (skin().soap || skin().soapy) Sound.soapSquish(0, true);
     if (skin().hockey) Sound.slapshot(res.lines);
+    if (skin().hit === 'marble') Sound.marbleRow(res.lines);
     if (skin().tree) Sound.treeRow(res.lines);   // (7 Dec) a quiet rustle and a few birds
     if (skin().cloud && Math.random() < 0.65) { try { const now2 = performance.now(); for (const r of res.rows) for (let gx = 0; gx < N; gx += 2) { const [x, y] = cellCentre(gx, r); cloudWeather(x, y - L.c * 0.2, 'rain'); } for (const cc of res.cols) for (let gy = 0; gy < N; gy += 2) { const [x, y] = cellCentre(cc, gy); cloudWeather(x, y - L.c * 0.2, 'rain'); } Sound._wx = 0; Sound.weather('rain'); } catch (_) {} }   // (8 Dec, Mark) rain is pretty: most rows rain
     else if (skin().cloud) { Sound.rowThunder(); try { const now2 = performance.now(), xs = [L.bx + L.B * 0.25, L.bx + L.B * 0.6, L.bx + L.B * 0.85]; xs.forEach((x, k) => lightning(x + (Math.random() - 0.5) * L.c, L.by + L.B * (0.15 + Math.random() * 0.5), now2 + k * 140, 2)); } catch (_) {} }   // (8 Dec, Mark) a row of clouds: thunder, and lightning with it
@@ -10965,7 +10971,7 @@ function draw(now) {
   }
 
   if (SKINS[state.skin % SKINS.length].lights) drawWires(now);
-  { const dtp = Math.min(50, now - petalLast); petalLast = now; if (PETALS.length) drawPetals(now, dtp); if (TREEFALL.length) drawTreeFall(now); try { if (skin().space) ufoSign(now); if (skin().cloud) cloudIdle(now); } catch (_) {} try { if (skin().tree) { if (APPLES.length) drawApplePile(now); treeCritter(now); treeHop(now); }   /* (7 Dec, Mark) the dog's gone */ else if (APPLES.length) APPLES.length = 0; } catch (_) {} if (SPARKS.length) drawSparks(now, dtp); if (DETS.length) drawDets(now); if (FLIERS.length) drawFliers(now, dtp); if (SEEDS.length) drawSeeds(now, dtp); if (SLICES.length) drawSlices(now); if (SHARDS.length) drawShards(now, dtp); if (SMOKE.length) drawSmoke(now); if (FOUNT.length) drawFountains(now); fishJumps(now); drawStain(now); if (WINS.length) drawWins(now); if (SLOTWINS.length) drawSlotWins(now); if (DISCS.length) drawDiscs(now, dtp); if (STREAMS.length) drawStreams(now, dtp); if (SOAPS.length) drawSoaps(now, dtp); if (MONEY.length) drawMoney(now, dtp); if (NOTESP.length) drawNotesP(now, dtp); if (CRUMBS.length) drawCrumbs(now, dtp); HOOP.draw(now, 'back'); if (FLYERS2.length) drawFlyers2(now); HOOP.draw(now, 'front'); if (FOOD.length) drawFood(now, dtp2()); if (WEATHER.length) drawWeather(now); if (skin().pool || PoolBreak.active()) { PoolBreak.check(); PoolBreak.draw(now, dtp); } }
+  { const dtp = Math.min(50, now - petalLast); petalLast = now; if (PETALS.length) drawPetals(now, dtp); if (TREEFALL.length) drawTreeFall(now); try { if (skin().space) ufoSign(now); if (skin().cloud) cloudIdle(now); if (skin().hit === 'marble' && !(draw._mbp > now)) { draw._mbp = now + 2000; for (let n = 0; n < 8; n++) Sound.prime('mb' + n); } } catch (_) {}   /* (8 Dec) have the marble clinks ready before the first piece lands */ try { if (skin().tree) { if (APPLES.length) drawApplePile(now); treeCritter(now); treeHop(now); }   /* (7 Dec, Mark) the dog's gone */ else if (APPLES.length) APPLES.length = 0; } catch (_) {} if (SPARKS.length) drawSparks(now, dtp); if (DETS.length) drawDets(now); if (FLIERS.length) drawFliers(now, dtp); if (SEEDS.length) drawSeeds(now, dtp); if (SLICES.length) drawSlices(now); if (SHARDS.length) drawShards(now, dtp); if (SMOKE.length) drawSmoke(now); if (FOUNT.length) drawFountains(now); fishJumps(now); drawStain(now); if (WINS.length) drawWins(now); if (SLOTWINS.length) drawSlotWins(now); if (DISCS.length) drawDiscs(now, dtp); if (STREAMS.length) drawStreams(now, dtp); if (SOAPS.length) drawSoaps(now, dtp); if (MONEY.length) drawMoney(now, dtp); if (NOTESP.length) drawNotesP(now, dtp); if (CRUMBS.length) drawCrumbs(now, dtp); HOOP.draw(now, 'back'); if (FLYERS2.length) drawFlyers2(now); HOOP.draw(now, 'front'); if (FOOD.length) drawFood(now, dtp2()); if (WEATHER.length) drawWeather(now); if (skin().pool || PoolBreak.active()) { PoolBreak.check(); PoolBreak.draw(now, dtp); } }
   // dragged piece on top
   const d = Input.dragDraw();
   if (d) {
