@@ -812,7 +812,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test build 8 Dec, 3:40pm, Squish me reminders</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test build 8 Dec, 2:50pm, same as live</div>
       </div>
     </div>
   </div>
@@ -9936,12 +9936,12 @@ const SquishMe = (() => {
     const sk = skin(), nm = sk.name;
     if (sk.tree) { asked.add(f); setTimeout(() => demo(), 1200); return; }   // (8 Dec, Mark) every Trees frame: after the first line, a tree is hugged for you, it shakes, and it says Hug me!   // (7 Dec, Mark) Trees: "Hug me!" pops up every once in a while (the sign on the cat tree is gone)
     if (special(sk)) {   // (6 Dec, Mark) every time a look with its own squish sound comes up: show it within the first few lines of that frame (until you've squished one yourself)
-      if ((state.frameLines | 0) > 4) return;   // (8 Dec, Mark) a reminder every time a cool look comes up, even if you've squished it before
-      asked.add(f); lastF = f; setTimeout(() => demo(), 1200); return;
+      if (done.has(nm) || asked.has(nm) || (state.frameLines | 0) > 4) return;
+      asked.add(nm); asked.add(f); lastF = f; setTimeout(() => demo(), 1200); return;
     }
     if (f < 1 || f - lastF < 3) return;   // ordinary looks: never in the first frame, and spaced out
     // (6 Dec, Mark) ordinary looks: "Squish me" every once in a while: now and then, at least 5 frames apart, never in the first frame
-    if (f - lastF < 3 || Math.random() > 0.6) return;   // (8 Dec, Mark) more often: a reminder every few frames
+    if (f - lastF < 5 || Math.random() > 0.35) return;
     const firstEver = !(Store.get('squishHints', 0) | 0);
     asked.add(f); lastF = f; Store.set('squishHints', (Store.get('squishHints', 0) | 0) + 1);
     setTimeout(() => show(firstEver ? 'Squish me, just for fun!' : 'Squish me!'), 1500);
