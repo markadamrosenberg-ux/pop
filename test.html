@@ -838,7 +838,7 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test build 9 Dec, 8:22am, bigger row buzz, haptics on opening pop and pins</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test build 9 Dec, 8:32am, vibration levels</div>
       </div>
     </div>
   </div>
@@ -3147,7 +3147,8 @@ const Haptics = (() => {
     app(kind) {
       const H = nat(); if (!H || !settings.vibe) return;
       try {
-        if (kind === 'open') { H.impact({ style: 'HEAVY' }); setTimeout(() => H.notification({ type: 'SUCCESS' }), 120); }
+        if (kind === 'place') { H.impact({ style: 'MEDIUM' }); return; }
+        if (kind === 'open') { H.vibrate({ duration: 300 }); H.impact({ style: 'HEAVY' }); setTimeout(() => H.impact({ style: 'HEAVY' }), 120); }
         else if (kind === 'pin') { H.notification({ type: 'SUCCESS' }); [150, 300].forEach(t => setTimeout(() => H.impact({ style: 'HEAVY' }), t)); }
         else if (kind === 'gold') { H.vibrate({ duration: 450 }); [0, 140, 300, 480].forEach(t => setTimeout(() => H.impact({ style: 'HEAVY' }), t)); }
       } catch (e) {}
@@ -3158,8 +3159,8 @@ const Haptics = (() => {
       // (9 Dec, Mark) in the iPhone app, the real Taptic Engine: a firm thud for a row, a rolling triple thump for a board clear
       const H = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Haptics;
       if (H) { try {
-        if (Array.isArray(pattern)) { H.vibrate({ duration: 450 }); [0, 140, 300, 480].forEach(t => setTimeout(() => H.impact({ style: 'HEAVY' }), t)); }   // a frame: a full buzz with heavy thumps through it
-        else if (pattern >= 18) { H.vibrate({ duration: 200 }); H.impact({ style: 'HEAVY' }); setTimeout(() => H.impact({ style: 'HEAVY' }), 90); }   // a row: a short buzz with a double thud, right as the piece drops
+        if (Array.isArray(pattern)) { H.vibrate({ duration: 800 }); setTimeout(() => H.vibrate({ duration: 600 }), 850); [0, 120, 260, 420, 600, 800, 1000].forEach(t => setTimeout(() => H.impact({ style: 'HEAVY' }), t)); }   // a frame: a full buzz with heavy thumps through it
+        else if (pattern >= 18) { H.vibrate({ duration: 350 }); H.impact({ style: 'HEAVY' }); [90, 180].forEach(t => setTimeout(() => H.impact({ style: 'HEAVY' }), t)); }   // a row: a short buzz with a double thud, right as the piece drops
         else H.impact({ style: 'LIGHT' });   // picking a piece up: a light tick
         return; } catch (e) {} }
       if (canVibrate) { try { navigator.vibrate(pattern); return; } catch (e) {} }
@@ -10403,6 +10404,7 @@ function playResult(res, pointerGesture) {
   else if (skin().hit) { Sound.hit(skin().hit); if (skin().hit === 'bowling') Sound.preload(); } else Sound.place(res.piece.shape.cells.length);
   { const cs = res.piece.shape.cells, [jx, jy] = cellCentre(res.gx + cs.reduce((a, c2) => a + c2[0], 0) / cs.length, res.gy + cs.reduce((a, c2) => a + c2[1], 0) / cs.length); window._jelly = { t: performance.now(), x: jx, y: jy, amp: 1 }; }   // fried eggs ripple out from where a piece lands
   if (CONFIG.haptics.place) Haptics.pulse(CONFIG.haptics.place);
+  else if (!res.lines) Haptics.app('place');   /* (9 Dec, Mark) iPhone app: a slight pop as the piece goes down */
 
   let endAt = now;
   if (res.lines > 0) {
@@ -12010,7 +12012,6 @@ const Input = (() => {
       spawnSplash(sx, sy, '#ffffff', 1.2, 0);
     }
     drag = { slot, piece, pid: e.pointerId, type: e.pointerType || 'mouse', x, y, t0: performance.now(), sx, sy, startSize: trayCell(piece), vx: 0, vy: 0, lt: 0 };
-    if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Haptics) Haptics.pulse(4);   /* (9 Dec, Mark) a light tick as you pick a piece up, in the iPhone app */
     ret = null;
     try { cv.setPointerCapture(e.pointerId); } catch (err) {}
     if (!piece.mystery) { if (skin().hit === 'tennis') Sound.hit(skin().hit, 0.8); else if (skin().hit === 'golf') Sound.hit('golfdrive', 0.5); /* golf: a soft tee-off when you pick a piece up (Mark, 25 Nov) */ /* cricket: the normal squish on pick-up, the shot only when placed (Mark, 25 Nov) */ /* baseball: the normal pick-up sound, not the glove knock (Mark, 28 Nov) */ else Sound.pickup(); }
