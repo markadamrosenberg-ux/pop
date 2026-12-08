@@ -550,6 +550,27 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 #rewardAnn.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 #rewardAnn .ra1{font:900 29px Fredoka,system-ui,sans-serif;letter-spacing:.5px;text-shadow:0 3px 0 rgba(0,0,0,.45),0 0 18px rgba(255,200,40,.6)}
 #rewardAnn .ra2{margin-top:4px;font:700 17px Fredoka,system-ui,sans-serif;color:#fff;opacity:.9;text-shadow:0 2px 6px rgba(0,0,0,.6)}
+#prizeBig{position:fixed;z-index:60;pointer-events:none;transform:translate(-50%,-50%);text-align:center;opacity:0;font-family:Fredoka,system-ui,sans-serif}
+#prizeBig.on{animation:pzIn 2.7s ease forwards}
+@keyframes pzIn{0%{opacity:0;transform:translate(-50%,-50%) scale(.2) rotate(-8deg)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.15) rotate(3deg)}20%{transform:translate(-50%,-50%) scale(1) rotate(0)}85%{opacity:1;transform:translate(-50%,-50%) scale(1.04)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.3)}}
+#prizeBig .pzr{display:none;position:absolute;left:50%;top:50%;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;background:repeating-conic-gradient(rgba(255,210,63,.32) 0 10deg,rgba(255,210,63,0) 10deg 20deg);-webkit-mask:radial-gradient(circle,#000 20%,transparent 68%);mask:radial-gradient(circle,#000 20%,transparent 68%);animation:pzSpin 3s linear infinite;z-index:-1}
+@keyframes pzSpin{to{transform:rotate(360deg)}}
+#prizeBig .pzi{font-size:74px;line-height:1;animation:pzBob .45s ease-in-out infinite alternate;filter:drop-shadow(0 0 18px rgba(255,210,63,.9))}
+@keyframes pzBob{from{transform:translateY(-4px) rotate(-10deg) scale(1)}to{transform:translateY(4px) rotate(10deg) scale(1.12)}}
+#prizeBig .pz1{font-weight:700;font-size:60px;line-height:.95;color:#ffd23f;white-space:nowrap;text-shadow:0 4px 0 #b3540f,0 0 26px rgba(255,190,40,.95),0 0 60px rgba(255,120,40,.6)}
+#prizeBig .pz1 .ch{display:inline-block;animation:pzHop .42s ease-in-out var(--d) 4 alternate}
+@keyframes pzHop{to{transform:translateY(-12px) scale(1.12)}}
+#prizeBig .pz2{white-space:nowrap;margin-top:10px;font-weight:700;font-size:22px;color:#fff;letter-spacing:.5px;text-shadow:0 2px 8px rgba(0,0,0,.7),0 0 14px rgba(255,95,162,.8)}
+body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-events:none;background:radial-gradient(circle at 50% 45%,rgba(255,230,140,.55),rgba(255,200,60,0) 70%);animation:pzFlash .9s ease-out forwards}
+@keyframes pzFlash{from{opacity:1}to{opacity:0}}
+.prizeFly{position:fixed;z-index:61;font-size:56px;pointer-events:none;transform:translate(-50%,-50%) scale(1.3);transition:left .7s cubic-bezier(.5,-.3,.6,1),top .7s cubic-bezier(.5,-.3,.6,1),transform .7s ease-in,opacity .7s ease-in;filter:drop-shadow(0 0 14px rgba(255,210,63,.9))}
+.prizeBump{animation:pzBump .6s cubic-bezier(.2,1.8,.4,1)}
+@keyframes pzBump{0%{transform:scale(1)}40%{transform:scale(1.45)}100%{transform:scale(1)}}
+#prizeBig .pz1 .ch:nth-child(5n+1) i{color:#ff5fa2}#prizeBig .pz1 .ch:nth-child(5n+2) i{color:#ffd23f}#prizeBig .pz1 .ch:nth-child(5n+3) i{color:#3fc6ff}#prizeBig .pz1 .ch:nth-child(5n+4) i{color:#4fe08f}#prizeBig .pz1 .ch:nth-child(5n) i{color:#d66bff}
+#prizeBig .pz1 .ch i{font-style:normal}
+.pzStars{font-size:36px;letter-spacing:4px;margin-bottom:4px}.pzStars .off{filter:grayscale(1) brightness(1.1);opacity:.35}
+.pinGoal{margin-top:8px;font-size:26px;font-weight:700;color:#ffd23f;white-space:nowrap;text-shadow:0 2px 6px rgba(0,0,0,.8),0 0 14px rgba(255,180,40,.6)}
+.pinGoal .pgIcons{display:block;font-size:36px;letter-spacing:4px;margin-bottom:2px}.pinGoal .pgTxt{display:block}.pinGoal .off{filter:grayscale(1) brightness(1.1);opacity:.35}
 </style>
 </head>
 <body>
@@ -816,7 +837,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Version 8 Dec, 7:45pm</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Version 8 Dec, 9:05pm</div>
       </div>
     </div>
   </div>
@@ -4962,11 +4983,36 @@ function rewardAnnounce(title, why, col) {
   el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); clearTimeout(rewardAnnounce._t); rewardAnnounce._t = setTimeout(() => el.classList.remove('on'), 2600);
   try { Sound.fanfare ? Sound.fanfare() : Sound.ding && Sound.ding(); } catch (_) {} try { Haptics.pulse(20); } catch (_) {}
 }
+// (8 Dec, Mark) "I just won the lottery": winning a prize takes over the screen for a moment. A golden flash, rays, huge dancing
+// letters, fireworks of sparkles, the jackpot sound and a buzz, then the prize itself flies down into its button, which bounces.
+function prizeParty(icon, big, why, kind) {
+  if (state.over) return;
+  let el = document.getElementById('prizeBig');
+  if (!el) { el = document.createElement('div'); el.id = 'prizeBig'; el.innerHTML = '<div class="pzr"></div><div class="pzi"></div><div class="pz1"></div><div class="pz2"></div>'; document.body.appendChild(el); }
+  const r = cv.getBoundingClientRect(), cx = r.left + L.bx + L.B / 2, cy = r.top + L.by + L.B * 0.45;
+  el.style.left = cx + 'px'; el.style.top = cy + 'px';
+  el.querySelector('.pzi').textContent = icon;
+  el.querySelector('.pz1').innerHTML = [...big].map((ch, k) => ch === '\n' ? '<br>' : `<span class="ch" style="--d:${(k * 0.06).toFixed(2)}s"><i>${ch}</i></span>`).join('');
+  el.querySelector('.pz2').innerHTML = why;
+  el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+  try { Haptics.pulse(30); setTimeout(() => Haptics.pulse(20), 200); } catch (_) {}
+  const bx = L.bx + L.B / 2, by = L.by + L.B * 0.45, cols = ['#ffd23f', '#ff5fa2', '#3fc6ff', '#4fe08f', '#d66bff', '#ffffff'];
+  for (let w = 0; w < 4; w++) setTimeout(() => { for (const col of cols) spawnSparks(bx + (Math.random() - 0.5) * L.B * 0.7, by + (Math.random() - 0.5) * L.B * 0.6, 12, col); }, w * 260);
+  setTimeout(() => {   // the prize flies down into its button
+    const btn = document.getElementById(kind === 'pin' ? 'pinBtn' : 'starBtn') || document.getElementById('pinBtn'), b = btn && btn.getBoundingClientRect();
+    const f = document.createElement('div'); f.className = 'prizeFly'; f.textContent = icon; f.style.left = cx + 'px'; f.style.top = cy + 'px'; document.body.appendChild(f);
+    requestAnimationFrame(() => { if (b && b.width) { f.style.left = (b.left + b.width / 2) + 'px'; f.style.top = (b.top + b.height / 2) + 'px'; } f.style.transform = 'translate(-50%,-50%) scale(.5) rotate(360deg)'; f.style.opacity = '.2'; });
+    setTimeout(() => { f.remove(); if (btn) { btn.classList.remove('prizeBump'); void btn.offsetWidth; btn.classList.add('prizeBump'); } try { Sound.ding ? Sound.ding() : 0; } catch (_) {} }, 750);
+  }, 2100);
+  clearTimeout(prizeParty._t); prizeParty._t = setTimeout(() => el.classList.remove('on'), 2700);
+}
 function earnPin() {
   const won = Store.get('pinsWon', 0) + 1; Store.set('pinsWon', won);
   grantPin(); tally('pinsWon');
-  setTimeout(() => rewardAnnounce('📌 PIN EARNED!', '5 lines in a row', '#ffd23f'), 2400);   // after the streak party
-  if (won % 6 === 0) { state.goldenEarned = true; setTimeout(() => rewardAnnounce('🟡 GOLD BALL EARNED!', '6 pins won. Pop it for the Star!', '#ffcf33'), 5200); }
+  const k = won % 6 || 6, stars = '<div class="pzStars">' + [0, 1, 2, 3, 4, 5].map(n => `<span class="${n < k ? 'on' : 'off'}">⭐</span>`).join('') + '</div>';
+  const line = k < 6 ? `You've earned ${k}, ${6 - k} to go!` : 'All 6! Gold ball unlocked!';
+  setTimeout(() => prizeParty('📌', 'PIN\nEARNED!', stars + '<div>' + line + '</div>', 'pin'), 2300);   // (8 Dec, Mark) after the streak party: big and colourful, and where you're up to
+  if (won % 6 === 0) { state.goldenEarned = true; setTimeout(() => prizeParty('🟡', 'GOLD\nBALL!', '<div>6 pins won!</div><div>Pop it for the Star</div>', 'gold'), 5300); }
   saveGame(); try { UI.update(true); } catch (_) {}
 }
 function grantPin(triple = false) {
@@ -10088,12 +10134,13 @@ function comboParty(res, cx, cy) {
   const sub = lines >= 2 ? [streak, res.comboBoost > 1 ? `Combo #${res.comboNo}: ×${res.comboBoost}` : lines + ' lines at once!'].filter(Boolean).join(' · ') : combo + ' in a row!';
   // (8 Dec, Mark) something to aim for: 5 dots towards a pin, and once you're close, how many more
   let pinGoal = '';
-  if (combo >= 2) { const k = combo % 5 || 5, left = 5 - k; pinGoal = '●'.repeat(k) + '○'.repeat(left) + ' 📌' + (left === 2 ? '  2 more!' : left === 1 ? '  1 more!' : ''); }
+  if (combo >= 2) { const k = combo % 5 || 5, left = 5 - k;
+    pinGoal = '<span class="pgIcons">' + [0, 1, 2, 3, 4].map(n => `<span class="${n < k ? 'on' : 'off'}">📌</span>`).join('') + '</span><span class="pgTxt">' + (left ? `${k} of 5 for a pin` : 'PIN!') + '</span>'; }
   let el = document.getElementById('comboBig');
   if (!el) { el = document.createElement('div'); el.id = 'comboBig'; el.innerHTML = '<div class="cb1"></div><div class="cb2"></div><div class="cb3"></div>'; document.body.appendChild(el); }
   const r = cv.getBoundingClientRect();
   el.style.left = (r.left + L.bx + L.B / 2) + 'px'; el.style.top = (r.top + L.by + L.B * 0.42) + 'px';
-  el.querySelector('.cb1').innerHTML = [...big].map((ch, k) => ch === '\n' ? '<br>' : ch === ' ' ? ' ' : `<span class="ch" style="--d:${(k * 0.05).toFixed(2)}s"><i>${ch}</i></span>`).join(''); el.querySelector('.cb2').textContent = pinGoal && lines < 2 ? pinGoal : sub + (pinGoal ? '   ' + pinGoal : '');
+  el.querySelector('.cb1').innerHTML = [...big].map((ch, k) => ch === '\n' ? '<br>' : ch === ' ' ? ' ' : `<span class="ch" style="--d:${(k * 0.05).toFixed(2)}s"><i>${ch}</i></span>`).join(''); if (pinGoal) el.querySelector('.cb2').innerHTML = (lines >= 2 ? '<div>' + sub + '</div>' : '') + '<div class="pinGoal">' + pinGoal + '</div>'; else el.querySelector('.cb2').textContent = sub;
   const b3 = el.querySelector('.cb3'), bonus = res.comboBonus | 0; b3.textContent = '';   // (8 Dec) never flash '+0 bonus' before it counts up
   el.classList.remove('on'); void el.offsetWidth; el.classList.add('on', lines >= 3 ? 'huge' : 'n');
   if (!lines || lines < 3) el.classList.remove('huge');
