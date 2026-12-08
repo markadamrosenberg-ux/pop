@@ -838,7 +838,7 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Version 8 Dec, 10:10pm</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Version 8 Dec, 10:17pm</div>
       </div>
     </div>
   </div>
@@ -4114,7 +4114,7 @@ const NEW_SKINS = [
     draw(ctx, s, c, i) { drawMouth(ctx, s * 0.47, 0, 0, i, c); },
     anim(ctx, s, c, i, t, seed) { const o = mouthOpen(); if (o > 0.02) drawMouth(ctx, s * 0.47, o, t, seed, c); },
   },
-  { name: 'The Beetles', ladybug: true, quietClear: true, dry: true, squish: 0.6, fixedColours: true, colours: ['#ff1f2d', '#ff6a1a', '#ffc21f', '#0d0d12', '#ff2d7a'],
+  { name: 'The Beetles', ladybug: true, quietClear: true, dry: true, squish: 0.6, fixedColours: true, colours: ['#ff1f2d', '#ff6a1a', '#ffc21f', '#35d46a', '#ff2d7a'],
     // (27 Nov) glossy ladybugs from above, real markings, no cartoon faces; on a row they open their shells and fly off
     draw(ctx, s, c, i) { drawLadybug(ctx, s * 0.5, c, i, 0, 0); },
   },
