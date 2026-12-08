@@ -816,7 +816,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Version 8 Dec, 6:25pm</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Version 8 Dec, 7:45pm</div>
       </div>
     </div>
   </div>
@@ -4965,8 +4965,8 @@ function rewardAnnounce(title, why, col) {
 function earnPin() {
   const won = Store.get('pinsWon', 0) + 1; Store.set('pinsWon', won);
   grantPin(); tally('pinsWon');
-  setTimeout(() => rewardAnnounce('📌 PIN EARNED!', '5 lines in a row', '#ffd23f'), 900);
-  if (won % 6 === 0) { state.goldenEarned = true; setTimeout(() => rewardAnnounce('🟡 GOLD BALL EARNED!', '6 pins won. Pop it for the Star!', '#ffcf33'), 3700); }
+  setTimeout(() => rewardAnnounce('📌 PIN EARNED!', '5 lines in a row', '#ffd23f'), 2400);   // after the streak party
+  if (won % 6 === 0) { state.goldenEarned = true; setTimeout(() => rewardAnnounce('🟡 GOLD BALL EARNED!', '6 pins won. Pop it for the Star!', '#ffcf33'), 5200); }
   saveGame(); try { UI.update(true); } catch (_) {}
 }
 function grantPin(triple = false) {
@@ -10078,7 +10078,7 @@ function comboParty(res, cx, cy) {
   // (6 Dec, Mark) a combo is two or more lines with ONE piece, nothing else: DOUBLE COMBO, TRIPLE COMBO, then 4× COMBO, 5× COMBO...
   // ...and a STREAK is lines on moves straight after each other: STREAK x2, x3 ... with the bonus multiplying
   if (lines < 2 && combo < 2) return;
-  if (lines < 2) {   // (8 Dec, Mark and ChatGPT) a streak is routine: keep it small, right where the line went, and leave the middle of the board clear
+  if (false) {   // (8 Dec, Mark) small streaks were too easy to miss: every streak gets the full song and dance again keep it small, right where the line went, and leave the middle of the board clear
     const bonus = res.comboBonus | 0, x = cx != null ? cx : L.bx + L.B / 2, y = cy != null ? cy : L.by + L.B / 2;
     floatText('STREAK ×' + Logic.comboMultiplier(combo) + (bonus ? '  +' + bonus.toLocaleString() : ''), x, y - L.c * 0.5, L.c * 0.42, '#ffd23f', 1300);
     return;
@@ -10086,11 +10086,14 @@ function comboParty(res, cx, cy) {
   const streak = combo >= 2 ? 'Streak ×' + Logic.comboMultiplier(combo) : '';
   const big = lines >= 2 ? (lines === 2 ? 'DOUBLE' : lines === 3 ? 'TRIPLE' : lines + '×') + '\nCOMBO' : 'STREAK\n×' + Logic.comboMultiplier(combo);   // two lines, stacked, so it's big and fits
   const sub = lines >= 2 ? [streak, res.comboBoost > 1 ? `Combo #${res.comboNo}: ×${res.comboBoost}` : lines + ' lines at once!'].filter(Boolean).join(' · ') : combo + ' in a row!';
+  // (8 Dec, Mark) something to aim for: 5 dots towards a pin, and once you're close, how many more
+  let pinGoal = '';
+  if (combo >= 2) { const k = combo % 5 || 5, left = 5 - k; pinGoal = '●'.repeat(k) + '○'.repeat(left) + ' 📌' + (left === 2 ? '  2 more!' : left === 1 ? '  1 more!' : ''); }
   let el = document.getElementById('comboBig');
   if (!el) { el = document.createElement('div'); el.id = 'comboBig'; el.innerHTML = '<div class="cb1"></div><div class="cb2"></div><div class="cb3"></div>'; document.body.appendChild(el); }
   const r = cv.getBoundingClientRect();
   el.style.left = (r.left + L.bx + L.B / 2) + 'px'; el.style.top = (r.top + L.by + L.B * 0.42) + 'px';
-  el.querySelector('.cb1').innerHTML = [...big].map((ch, k) => ch === '\n' ? '<br>' : ch === ' ' ? ' ' : `<span class="ch" style="--d:${(k * 0.05).toFixed(2)}s"><i>${ch}</i></span>`).join(''); el.querySelector('.cb2').textContent = sub;
+  el.querySelector('.cb1').innerHTML = [...big].map((ch, k) => ch === '\n' ? '<br>' : ch === ' ' ? ' ' : `<span class="ch" style="--d:${(k * 0.05).toFixed(2)}s"><i>${ch}</i></span>`).join(''); el.querySelector('.cb2').textContent = pinGoal && lines < 2 ? pinGoal : sub + (pinGoal ? '   ' + pinGoal : '');
   const b3 = el.querySelector('.cb3'), bonus = res.comboBonus | 0; b3.textContent = '';   // (8 Dec) never flash '+0 bonus' before it counts up
   el.classList.remove('on'); void el.offsetWidth; el.classList.add('on', lines >= 3 ? 'huge' : 'n');
   if (!lines || lines < 3) el.classList.remove('huge');
@@ -10314,7 +10317,7 @@ function playResult(res, pointerGesture) {
     cx /= n; cy /= n;
     floatText('+' + res.linePts, cx, cy, L.c * 0.6, '#ffffff', 720, 40);
     const partied = res.lines >= 2 || res.combo >= 2; if (partied) try { comboParty(res, cx, cy); } catch (_) {}
-    try { if (!early() && res.lines > 0 && (res.combo | 0) >= 5 && res.combo % 5 === 0) earnPin(); } catch (_) {}   // (8 Dec, Mark) 5 lines in a row earns a pin
+    try { if (res.lines > 0 && (res.combo | 0) >= 5 && res.combo % 5 === 0) earnPin(); } catch (_) {}   // (8 Dec, Mark) in any frame, even the first ten   // (8 Dec, Mark) 5 lines in a row earns a pin
     if (CONFIG.haptics.lineClear) Haptics.pulse(CONFIG.haptics.lineClear);
     if (!partied) try { Quip.move(res, cx, cy); } catch (_) {}   // (6 Dec) one big word at a time
     if (res.colourMatches && res.colourMatches.length) {
@@ -12130,7 +12133,7 @@ const UI = (() => {
     { const sb = $('starBtn'), kb = $('skipBtn'), sh = $('shelf'), st2 = hasStar() && state.shelfStar === (state.boardClears | 0), lk = lookTokens();
       sb.classList.toggle('none', !st2); kb.classList.toggle('none', true); const kn = lk > 1 ? String(lk) : ''; if ($('skipN').textContent !== kn) $('skipN').textContent = kn;
       const mv = $('moveBtn'), mn = state.repo | 0; mv.classList.toggle('none', mn < 1 || state.over); mv.classList.toggle('active', Input.repoMode()); if ($('moveN').textContent !== String(mn)) $('moveN').textContent = String(mn);
-      sh.classList.toggle('empty', early() || !st2 && pb.classList.contains('none') && mn < 1); }
+      sh.classList.toggle('empty', (early() && !(Store.get('pinsWon', 0) > 0 && hasPin())) || !st2 && pb.classList.contains('none') && mn < 1); }   /* (8 Dec) a pin you've earned shows even in the first ten frames */
     // undo button shows what it costs right now
     const ub = $('undoBtn'), uc = undoSnap ? undoCost() : 0, tokens = undoTokens();
     const can = !!undoSnap && tokens > 0 && !state.over && !(FX.waterfall && performance.now() < FX.waterfall.t0 + FX.waterfall.dur);
