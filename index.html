@@ -838,7 +838,7 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Version 9 Dec, 8:10am</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Version 9 Dec, 8:15am</div>
       </div>
     </div>
   </div>
@@ -3148,8 +3148,9 @@ const Haptics = (() => {
       // (9 Dec, Mark) in the iPhone app, the real Taptic Engine: a firm thud for a row, a rolling triple thump for a board clear
       const H = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Haptics;
       if (H) { try {
-        if (Array.isArray(pattern)) { H.notification({ type: 'SUCCESS' }); [120, 260, 420].forEach((t, k) => setTimeout(() => H.impact({ style: k === 2 ? 'HEAVY' : 'MEDIUM' }), t)); }
-        else H.impact({ style: pattern >= 18 ? 'HEAVY' : 'MEDIUM' });
+        if (Array.isArray(pattern)) { H.vibrate({ duration: 450 }); [0, 140, 300, 480].forEach(t => setTimeout(() => H.impact({ style: 'HEAVY' }), t)); }   // a frame: a full buzz with heavy thumps through it
+        else if (pattern >= 18) { H.impact({ style: 'HEAVY' }); setTimeout(() => H.impact({ style: 'HEAVY' }), 70); }   // a row: a solid double thud
+        else H.impact({ style: 'LIGHT' });   // picking a piece up: a light tick
         return; } catch (e) {} }
       if (canVibrate) { try { navigator.vibrate(pattern); return; } catch (e) {} }
       // iPhone (iOS 18+): toggling a "switch" checkbox gives a haptic tap. The proven way: a fresh label with the
@@ -11997,6 +11998,7 @@ const Input = (() => {
       spawnSplash(sx, sy, '#ffffff', 1.2, 0);
     }
     drag = { slot, piece, pid: e.pointerId, type: e.pointerType || 'mouse', x, y, t0: performance.now(), sx, sy, startSize: trayCell(piece), vx: 0, vy: 0, lt: 0 };
+    if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Haptics) Haptics.pulse(4);   /* (9 Dec, Mark) a light tick as you pick a piece up, in the iPhone app */
     ret = null;
     try { cv.setPointerCapture(e.pointerId); } catch (err) {}
     if (!piece.mystery) { if (skin().hit === 'tennis') Sound.hit(skin().hit, 0.8); else if (skin().hit === 'golf') Sound.hit('golfdrive', 0.5); /* golf: a soft tee-off when you pick a piece up (Mark, 25 Nov) */ /* cricket: the normal squish on pick-up, the shot only when placed (Mark, 25 Nov) */ /* baseball: the normal pick-up sound, not the glove knock (Mark, 28 Nov) */ else Sound.pickup(); }
