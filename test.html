@@ -838,7 +838,7 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">same as live</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test build 8 Dec, 10:52pm, breather frames 13, 17, 21</div>
       </div>
     </div>
   </div>
@@ -1265,14 +1265,14 @@ const Logic = (() => {
       lv.clearChance = Math.min(1, lv.clearChance * (1 + 0.35 * ez)); lv.lineChance = Math.min(1, lv.lineChance * (1 + 0.35 * ez)); lv.bigBias *= 1 - 0.15 * ez; lv.smallBias *= 1 + 0.15 * ez; lv.k2 = k2;
       // pressure: the longer you sit in one frame without clearing it, the less help and the bigger the pieces
       const fm = typeof state !== 'undefined' ? state.frameMoves | 0 : 0, P = A.pressure;
-      if (P && !(A.plan && boardClears < A.plan.planFull)) {   // no pressure while the early frames are planned
+      if (P && !(A.plan && boardClears < A.plan.planFull) && !(typeof breatherFrame === 'function' && breatherFrame())) {   /* no pressure in a breather frame */   // no pressure while the early frames are planned
         const q = Math.max(0, Math.min(1, (fm - P.from) / (P.full - P.from)));
         // (30 Nov) a long frame shouldn't get boring: the longer you're in it, the more big pieces that clear lines you're dealt
         lv.lineChance = lv.lineChance * (1 - 0.8 * q); lv.clearChance *= 1 - q; lv.smallBias = lv.smallBias * (1 - q) + 0.6 * q; lv.bigBias = lv.bigBias * (1 - q) + 2.2 * q; lv.bigClear = q;   // (3 Dec) stalling in a frame now means LESS help, not more line pieces
       }
     }
     // (3 Dec, Mark) a long game has to come to an end: past about 150 moves the pieces keep getting bigger and the line help keeps shrinking
-    if (lv && typeof state !== 'undefined') { const g = state.lateStart == null ? 0 : Math.max(0, Math.min(1, ((state.gameMoves | 0) - state.lateStart - 100) / 250));   /* (4 Dec) counted from frame 10, once the easy start is over */ if (g > 0) { lv.bigBias *= 1 + 1.5 * g; lv.smallBias *= 1 - 0.6 * g; lv.lineChance *= 1 - 0.7 * g; lv.clearChance *= 1 - g; } }
+    if (lv && typeof state !== 'undefined') { const g = state.lateStart == null || (typeof breatherFrame === 'function' && breatherFrame()) ? 0 : Math.max(0, Math.min(1, ((state.gameMoves | 0) - state.lateStart - 100) / 250));   /* (4 Dec) counted from frame 10, once the easy start is over */ if (g > 0) { lv.bigBias *= 1 + 1.5 * g; lv.smallBias *= 1 - 0.6 * g; lv.lineChance *= 1 - 0.7 * g; lv.clearChance *= 1 - g; } }
     const roomFor = new Set(SHAPES.filter(s => s.special && anyFit(grid, s)).map(s => s.id));
     const weightOf = s => (s.special && !roomFor.has(s.id) ? 0 : s.weight) * (!lv ? 1 : s.cells.length <= 3 ? lv.smallBias : s.cells.length >= 6 ? lv.bigBias : 1);
     const help = lv ? helperShapes(grid, lv.clearChance > 0 || grid.reduce((a, v) => a + (v ? 1 : 0), 0) <= 12) : null;
@@ -4767,6 +4767,7 @@ function earnLook() { return;   // (4 Dec, Mark) the look only ever changes when
 // (4 Dec, Mark) the first 10 frames are plain Block Blast: frames move on after a few lines, no golden balls, pins, stars, mystery pieces, free moves or Keep going.
 // The extras arrive one at a time after that, as the game gets harder.
 function early() { return (state.boardClears | 0) < 10; }
+function breatherFrame() { const fr = (state.boardClears | 0) + 1; return fr >= 13 && (fr - 13) % 4 === 0; }   // (8 Dec, Mark) after frame 10 the game gets harder, so every 4th frame (13, 17, 21...) is a breather: easy pieces to win the player back
 function needHelp() { return ((state.boardClears | 0) > 0 || (state.frameMoves | 0) >= 8) && playerStuck(); }
 function playerStuck() {
   const filled = state.grid.filter(Boolean).length, N = CONFIG.gridSize; if (filled >= 34) return true;
@@ -4916,7 +4917,7 @@ function restoreGame() {
 
 function refillTray(animate = true) {
   // difficulty you've asked for: each step harder deals as if you were 2 frames further on (and vice versa)
-  const eff = Math.max(0, state.boardClears + MODES[gameMode()].level * 2);
+  const eff = breatherFrame() ? 5 : Math.max(0, state.boardClears + MODES[gameMode()].level * 2);   // a breather frame deals like frame 6
   state.tray = Logic.newTray(state.grid, skin().colours.length, eff);
   if (state.easyTest) state.tray[0] = makeMystery(true);   // test mode: a Frame Bubble every hand
   if (state.mysteryPending && (state.mysteryPending !== 'frame' || state.tutorial || needHelp())) { state.tray[Math.floor(Math.random() * 3)] = makeMystery(state.mysteryPending === 'frame'); state.mysteryPending = false; }   // (2 Dec) a waiting star waits until you're stuck
@@ -4955,7 +4956,7 @@ function lifeline() {
 // A new frame always starts with a full hand of three: keep any mystery piece, fill every empty slot
 function fillHand() {
   if (state.tray.every(Boolean)) return;
-  const eff = Math.max(0, state.boardClears + MODES[gameMode()].level * 2);
+  const eff = breatherFrame() ? 5 : Math.max(0, state.boardClears + MODES[gameMode()].level * 2);   // a breather frame deals like frame 6
   const fresh = Logic.newTray(state.grid, skin().colours.length, eff).filter(Boolean);
   state.tray = state.tray.map(p => p || fresh.shift() || null);
   const now = performance.now();
