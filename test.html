@@ -816,7 +816,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test build 8 Dec, 7:40pm, big streaks again, pin in any frame</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test build 8 Dec, 7:45pm, streak dots towards a pin</div>
       </div>
     </div>
   </div>
@@ -10087,11 +10087,14 @@ function comboParty(res, cx, cy) {
   const streak = combo >= 2 ? 'Streak ×' + Logic.comboMultiplier(combo) : '';
   const big = lines >= 2 ? (lines === 2 ? 'DOUBLE' : lines === 3 ? 'TRIPLE' : lines + '×') + '\nCOMBO' : 'STREAK\n×' + Logic.comboMultiplier(combo);   // two lines, stacked, so it's big and fits
   const sub = lines >= 2 ? [streak, res.comboBoost > 1 ? `Combo #${res.comboNo}: ×${res.comboBoost}` : lines + ' lines at once!'].filter(Boolean).join(' · ') : combo + ' in a row!';
+  // (8 Dec, Mark) something to aim for: 5 dots towards a pin, and once you're close, how many more
+  let pinGoal = '';
+  if (combo >= 2) { const k = combo % 5 || 5, left = 5 - k; pinGoal = '●'.repeat(k) + '○'.repeat(left) + ' 📌' + (left === 2 ? '  2 more!' : left === 1 ? '  1 more!' : ''); }
   let el = document.getElementById('comboBig');
   if (!el) { el = document.createElement('div'); el.id = 'comboBig'; el.innerHTML = '<div class="cb1"></div><div class="cb2"></div><div class="cb3"></div>'; document.body.appendChild(el); }
   const r = cv.getBoundingClientRect();
   el.style.left = (r.left + L.bx + L.B / 2) + 'px'; el.style.top = (r.top + L.by + L.B * 0.42) + 'px';
-  el.querySelector('.cb1').innerHTML = [...big].map((ch, k) => ch === '\n' ? '<br>' : ch === ' ' ? ' ' : `<span class="ch" style="--d:${(k * 0.05).toFixed(2)}s"><i>${ch}</i></span>`).join(''); el.querySelector('.cb2').textContent = sub;
+  el.querySelector('.cb1').innerHTML = [...big].map((ch, k) => ch === '\n' ? '<br>' : ch === ' ' ? ' ' : `<span class="ch" style="--d:${(k * 0.05).toFixed(2)}s"><i>${ch}</i></span>`).join(''); el.querySelector('.cb2').textContent = pinGoal && lines < 2 ? pinGoal : sub + (pinGoal ? '   ' + pinGoal : '');
   const b3 = el.querySelector('.cb3'), bonus = res.comboBonus | 0; b3.textContent = '';   // (8 Dec) never flash '+0 bonus' before it counts up
   el.classList.remove('on'); void el.offsetWidth; el.classList.add('on', lines >= 3 ? 'huge' : 'n');
   if (!lines || lines < 3) el.classList.remove('huge');
