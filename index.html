@@ -837,7 +837,7 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Version 8 Dec, 9:25pm</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Version 8 Dec, 9:30pm</div>
       </div>
     </div>
   </div>
@@ -12888,7 +12888,7 @@ function logGlitch(e) { const msg = String(e && e.message || e).slice(0, 120) + 
   if (msg === glitchSeen) return; glitchSeen = msg;
   try { const list = Store.get('glitches', []); list.unshift({ t: new Date().toLocaleString('en-AU', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }), look: skin().name, msg }); Store.set('glitches', list.slice(0, 3)); } catch (err) {}
   showGlitch(); }
-function showGlitch() { const el = document.getElementById('glitchTag'); if (!el || !Store.get('isAdmin', false)) return;   // (7 Dec) only the admin sees glitch notes
+function showGlitch() { const el = document.getElementById('glitchTag'); if (!el || true) return;   /* (8 Dec, Mark) never shown in Settings; glitches are still logged */   // (7 Dec) only the admin sees glitch notes
   const g = (Store.get('glitches', []) || [])[0];
   if (g) { el.style.display = ''; el.textContent = 'Last glitch ' + g.t + ' (' + g.look + '): ' + g.msg; } }
 // (1 Dec) SAFETY NET: never sit with an empty hand. Broken pieces are dropped, and an empty hand with nothing animating is dealt a fresh one
