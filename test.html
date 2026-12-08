@@ -838,7 +838,7 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test build 8 Dec, 11:02pm, singers show their singing early every Singers frame</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test build 8 Dec, 11:05pm, singers show chords until you've played one</div>
       </div>
     </div>
   </div>
@@ -10064,7 +10064,7 @@ const SquishMe = (() => {
   function placed(res) {
     const f = res.frameNo | 0; if (f !== fr) { fr = f; if (f === 0) { asked = new Set(); lastF = -99; } }
     if (testAll && res.lines > 0) { setTimeout(() => demo(), 1200); return; }   // ?test=squish: show it after every line, on any look
-    if (skin().singer && !asked.has(f) && state.grid.filter(Boolean).length >= 6) {   // (8 Dec, Mark) every Singers frame, as soon as there's a little choir on the board: show them singing (no line needed, even if you've done it before)
+    if (skin().singer && !asked.has(f) && (Store.get('chords', 0) | 0) < 2 && state.grid.filter(Boolean).length >= 6) {   /* until you've played a chord yourself twice */   // (8 Dec, Mark) every Singers frame, as soon as there's a little choir on the board: show them singing (no line needed, even if you've done it before)
       asked.add(f); lastF = f; let tries = 0;
       const go = () => { if (state.over || !skin().singer) return; if (busy() && tries++ < 6) { setTimeout(go, 1500); return; } demo(); };
       setTimeout(go, 1000); return;
@@ -10083,7 +10083,7 @@ const SquishMe = (() => {
     asked.add(f); lastF = f; Store.set('squishHints', (Store.get('squishHints', 0) | 0) + 1);
     setTimeout(() => show(firstEver ? 'Squish me, just for fun!' : 'Squish me!'), 1500);
   }
-  function squished() { if (window._demoSq) return; const nm = skin().name; Store.set('squishCount', (Store.get('squishCount', 0) | 0) + 1); if (!done.has(nm)) { done.add(nm); Store.set('squishDone2', [...done]); } hintHide(document.getElementById('squishMe')); }
+  function squished() { if (window._demoSq) return; const nm = skin().name; if (skin().singer && fingers.size >= 2) Store.set('chords', (Store.get('chords', 0) | 0) + 1);   /* (8 Dec, Mark) a chord: two or more singers held at once */ Store.set('squishCount', (Store.get('squishCount', 0) | 0) + 1); if (!done.has(nm)) { done.add(nm); Store.set('squishDone2', [...done]); } hintHide(document.getElementById('squishMe')); }
   window.addEventListener('pointerdown', () => { if (!window._demoSq) hintHide(document.getElementById('squishMe')); }, { passive: true });
   return { touch, placed, squished };
 })();
