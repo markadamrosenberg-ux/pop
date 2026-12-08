@@ -837,7 +837,7 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Version 8 Dec, 9:05pm</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Version 8 Dec, 9:25pm</div>
       </div>
     </div>
   </div>
@@ -4884,7 +4884,7 @@ function serialise() {
   return { grid: state.grid, tray: state.tray.map(packPiece),
     score: state.score, combo: state.combo, sinceClear: state.sinceClear, skin: state.skin, skinOrder: state.skinOrder, boardClears: state.boardClears, frameLines: state.frameLines,
     mysteryLines: state.mysteryLines, mysteryCount: state.mysteryCount, mysteryPending: state.mysteryPending, mysterySinceFrame: state.mysterySinceFrame, rescueGiven: !!state.rescueGiven, shelfStar: state.shelfStar,
-    goldenEarned: !!state.goldenEarned, giftDue: !!state.giftDue, gameMoves: state.gameMoves | 0, lateStart: state.lateStart, combosGame: state.combosGame | 0, eggKind: state._eggKind || null, eggFrame: state._eggFrame, flowerKind: state._flowerKind || null, pid: state.pid, nextPid: state.nextPid, golden: state.golden || null, goldenDone: !!state.goldenDone, goldenDue: !!state.goldenDue, frameMoves: state.frameMoves | 0, goldenAt: state.goldenAt | 0, goldenFrames: state.goldenFrames || [], goldenFrame: !!state.goldenFrame, bonusFrame: state.bonusFrame == null ? -1 : state.bonusFrame, helpFrames: state.helpFrames || [], gapQueue: state.gapQueue || [], puzzlePure: !!state.puzzlePure, frameStart: state.frameStart | 0, repo: state.repo, continues: state.continues | 0, tainted: !!state.tainted, bgOffset: state.bgOffset | 0, tutorial: !!state.tutorial, easyTest: !!state.easyTest, swaps: state.swaps | 0 };
+    goldenEarned: !!state.goldenEarned, pinsGame: state.pinsGame | 0, giftDue: !!state.giftDue, gameMoves: state.gameMoves | 0, lateStart: state.lateStart, combosGame: state.combosGame | 0, eggKind: state._eggKind || null, eggFrame: state._eggFrame, flowerKind: state._flowerKind || null, pid: state.pid, nextPid: state.nextPid, golden: state.golden || null, goldenDone: !!state.goldenDone, goldenDue: !!state.goldenDue, frameMoves: state.frameMoves | 0, goldenAt: state.goldenAt | 0, goldenFrames: state.goldenFrames || [], goldenFrame: !!state.goldenFrame, bonusFrame: state.bonusFrame == null ? -1 : state.bonusFrame, helpFrames: state.helpFrames || [], gapQueue: state.gapQueue || [], puzzlePure: !!state.puzzlePure, frameStart: state.frameStart | 0, repo: state.repo, continues: state.continues | 0, tainted: !!state.tainted, bgOffset: state.bgOffset | 0, tutorial: !!state.tutorial, easyTest: !!state.easyTest, swaps: state.swaps | 0 };
 }
 function saveGame() { if (state.over) Store.set('game', null); else Store.set('game', serialise()); }
 function restoreGame() {
@@ -5007,12 +5007,12 @@ function prizeParty(icon, big, why, kind) {
   clearTimeout(prizeParty._t); prizeParty._t = setTimeout(() => el.classList.remove('on'), 2700);
 }
 function earnPin() {
-  const won = Store.get('pinsWon', 0) + 1; Store.set('pinsWon', won);
+  const won = Store.get('pinsWon', 0) + 1; Store.set('pinsWon', won); state.pinsGame = (state.pinsGame | 0) + 1;   // (8 Dec, Mark) 3 pins in one game = a gold ball
   grantPin(); tally('pinsWon');
-  const k = won % 6 || 6, stars = '<div class="pzStars">' + [0, 1, 2, 3, 4, 5].map(n => `<span class="${n < k ? 'on' : 'off'}">⭐</span>`).join('') + '</div>';
-  const line = k < 6 ? `You've earned ${k}, ${6 - k} to go!` : 'All 6! Gold ball unlocked!';
-  setTimeout(() => prizeParty('📌', 'PIN\nEARNED!', stars + '<div>' + line + '</div>', 'pin'), 2300);   // (8 Dec, Mark) after the streak party: big and colourful, and where you're up to
-  if (won % 6 === 0) { state.goldenEarned = true; setTimeout(() => prizeParty('🟡', 'GOLD\nBALL!', '<div>6 pins won!</div><div>Pop it for the Star</div>', 'gold'), 5300); }
+  const k = ((state.pinsGame - 1) % 3) + 1, stars = '<div class="pzStars">' + [0, 1, 2].map(n => `<span class="${n < k ? 'on' : 'off'}">⭐</span>`).join('') + '</div>';
+  const line = k < 3 ? `${k} of 3 pins this game for a gold ball!` : '3 pins! Gold ball unlocked!';
+  setTimeout(() => prizeParty('📌', 'PIN\nEARNED!', '<div>5 in a row!</div>' + stars + '<div>' + line + '</div>', 'pin'), 2300);   // (8 Dec, Mark) after the streak party: big and colourful, and where you're up to
+  if (k === 3) { state.goldenEarned = true; setTimeout(() => prizeParty('🟡', 'GOLD\nBALL!', '<div>3 pins in one game!</div><div>Pop it for the Star</div>', 'gold'), 5300); }
   saveGame(); try { UI.update(true); } catch (_) {}
 }
 function grantPin(triple = false) {
@@ -5127,6 +5127,7 @@ function nextSkin() {
   return o[(o.indexOf(state.skin) + 1) % o.length];
 }
 function newGame() {
+  state.pinsGame = 0; state.goldenEarned = false;   // (8 Dec) the gold-ball count starts again each game
   try { APPLES.length = 0; } catch (_) {}   // (7 Dec) a fresh game starts with no apples on the ground
   try { if (typeof Quip !== 'undefined') Quip.reset(); } catch (_) {}   // no repeated lines within a run
   setTimeout(() => flashLook(), 500);
@@ -5162,6 +5163,7 @@ function newGame() {
   { const want = window.LOOK_WANT;   // (8 Dec, Mark) a link straight to one look: ?look=marbles
     if (want) { const w = decodeURIComponent(want).toLowerCase().replace(/[\s+]/g, ''), pc = SKINS.findIndex(k => k.name.toLowerCase().replace(/\s/g, '').includes(w)); if (pc >= 0) { state.skinOrder = state.skinOrder.filter(i => i !== pc); state.skinOrder.unshift(pc); } } }
   state.skin = state.skinOrder[0]; if (typeof Library !== 'undefined') Library.see(state.skin); applyPalette();
+  { const c = pinCounts(), n = c.pins + c.triples + (c.spare > 0 ? 1 : 0); if (!state.tutorial && n > 0) setTimeout(() => { try { UI.toast('📌 You have ' + n + (n === 1 ? ' pin' : ' pins') + ' saved from before. Tap it to pop 3 balls.'); } catch (_) {} }, 1600); }   // (8 Dec, Mark) say why there's a pin
   if (state.tutorial) {
     Store.set('tutNext', false);
     if (Store.get('pins', 0) + Store.get('pinSpare', 0) < 1) grantPin();
@@ -5246,7 +5248,7 @@ function undo() {
   state.grid = g.grid.slice();
   state.tray = g.tray.map(unpackPiece);
   state.mysteryLines = g.mysteryLines; state.mysteryCount = g.mysteryCount; state.mysteryPending = g.mysteryPending; state.mysterySinceFrame = g.mysterySinceFrame;
-  state.combo = g.combo; state.sinceClear = g.sinceClear; state.skin = g.skin; state.goldenEarned = !!g.goldenEarned;
+  state.combo = g.combo; state.sinceClear = g.sinceClear; state.skin = g.skin; state.goldenEarned = !!g.goldenEarned; state.pinsGame = g.pinsGame | 0;
   state.boardClears = g.boardClears; state.frameLines = g.frameLines; state.over = false;
   state.pid = g.pid.slice(); state.nextPid = g.nextPid; state.repo = g.repo;
   Input.cancelRepo();
@@ -10364,7 +10366,7 @@ function playResult(res, pointerGesture) {
     cx /= n; cy /= n;
     floatText('+' + res.linePts, cx, cy, L.c * 0.6, '#ffffff', 720, 40);
     const partied = res.lines >= 2 || res.combo >= 2; if (partied) try { comboParty(res, cx, cy); } catch (_) {}
-    try { if (res.lines > 0 && (res.combo | 0) >= 5 && res.combo % 5 === 0) earnPin(); } catch (_) {}   // (8 Dec, Mark) in any frame, even the first ten   // (8 Dec, Mark) 5 lines in a row earns a pin
+    try { if (res.lines > 0 && (res.combo | 0) >= 5 && res.combo % 5 === 0) earnPin(); /* (8 Dec, Mark) 5 in a row */ } catch (_) {}   // (8 Dec, Mark) in any frame, even the first ten   // (8 Dec, Mark) 5 lines in a row earns a pin
     if (CONFIG.haptics.lineClear) Haptics.pulse(CONFIG.haptics.lineClear);
     if (!partied) try { Quip.move(res, cx, cy); } catch (_) {}   // (6 Dec) one big word at a time
     if (res.colourMatches && res.colourMatches.length) {
@@ -12172,7 +12174,7 @@ const UI = (() => {
     const pc = pinCounts(), pb = $('pinBtn'), pops = pinPops(pc);
     pb.classList.toggle('none', pops === 0 && !Input.pinMode());
     pb.classList.toggle('active', Input.pinMode());
-    const pn = Input.pinMode() ? String(Input.pinShots()) : pops > 0 ? String(pops) : '';
+    const npins = pc.pins + pc.triples + (pc.spare > 0 ? 1 : 0), pn = Input.pinMode() ? String(Input.pinShots()) : npins > 0 ? String(npins) : '';   // (8 Dec, Mark) the badge counts pins, not pops; while you're using one it counts its pops
     if ($('pinN').textContent !== pn) $('pinN').textContent = pn;
     // (2 Dec) the current look's name, quietly at the bottom
     { const ln = $('lookName'), nfl = state.grid.reduce((a, v) => a + (v ? 1 : 0), 0), nm = 'Frame ' + (state.boardClears + 1) + '  ·  ' + skin().name + (nfl > 0 && nfl <= 12 ? '  ·  ' + nfl + ' left' : ''); if (ln.textContent !== nm) ln.textContent = nm; }   // (7 Dec) which frame you're on
@@ -12180,7 +12182,7 @@ const UI = (() => {
     { const sb = $('starBtn'), kb = $('skipBtn'), sh = $('shelf'), st2 = hasStar() && state.shelfStar === (state.boardClears | 0), lk = lookTokens();
       sb.classList.toggle('none', !st2); kb.classList.toggle('none', true); const kn = lk > 1 ? String(lk) : ''; if ($('skipN').textContent !== kn) $('skipN').textContent = kn;
       const mv = $('moveBtn'), mn = state.repo | 0; mv.classList.toggle('none', mn < 1 || state.over); mv.classList.toggle('active', Input.repoMode()); if ($('moveN').textContent !== String(mn)) $('moveN').textContent = String(mn);
-      sh.classList.toggle('empty', (early() && !(Store.get('pinsWon', 0) > 0 && hasPin())) || !st2 && pb.classList.contains('none') && mn < 1); }   /* (8 Dec) a pin you've earned shows even in the first ten frames */
+      sh.classList.toggle('empty', (early() && !hasPin()) || !st2 && pb.classList.contains('none') && mn < 1); }   /* (8 Dec) a pin you've earned shows even in the first ten frames */
     // undo button shows what it costs right now
     const ub = $('undoBtn'), uc = undoSnap ? undoCost() : 0, tokens = undoTokens();
     const can = !!undoSnap && tokens > 0 && !state.over && !(FX.waterfall && performance.now() < FX.waterfall.t0 + FX.waterfall.dur);
