@@ -812,7 +812,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test build 8 Dec, 2:50pm, same as live</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test build 8 Dec, 4:20pm, quieter streaks, piece outline, left count, assist switch</div>
       </div>
     </div>
   </div>
@@ -4893,13 +4893,23 @@ function refillTray(animate = true) {
   if (state.easyTest) state.tray[0] = makeMystery(true);   // test mode: a Frame Bubble every hand
   if (state.mysteryPending && (state.mysteryPending !== 'frame' || state.tutorial || needHelp())) { state.tray[Math.floor(Math.random() * 3)] = makeMystery(state.mysteryPending === 'frame'); state.mysteryPending = false; }   // (2 Dec) a waiting star waits until you're stuck
   dealGaps();   // pieces owed from this frame's starter board
-  try { lifeline(); } catch (_) {}
+  try { lifeline(); homeStretch(); } catch (_) {}
   const now = performance.now();
   FX.trayIn = state.tray.map((_, i) => now + i * 60);
   if (animate) Sound.trayIn();
 }
 // (7 Dec, Mark and Jacky) after frame 10, when the board is crowded and none of the three pieces could pop a line,
 // swap one of them for a piece that can (or, failing that, one that at least fits). The other two stay tough.
+// (8 Dec, test switch) home-stretch assist: when 10 or fewer bubbles are left, one piece in the new hand can clear a line
+const ASSIST = (() => { try { const m = location.search.match(/[?&]assist=([01])/); if (m) Store.set('assist', m[1] === '1'); return !!Store.get('assist', false); } catch (_) { return false; } })();
+function homeStretch() {
+  if (!ASSIST || early() || state.tutorial) return; const filled = state.grid.filter(Boolean).length; if (!filled || filled > 10) return;
+  const clears = shape => { for (let gy = 0; gy <= N - shape.h; gy++) for (let gx = 0; gx <= N - shape.w; gx++) { if (!Logic.canPlace(state.grid, shape, gx, gy)) continue; const r = Logic.apply(state.grid, shape, gx, gy, 1); if (r.rows.length + r.cols.length) return true; } return false; };
+  const live = state.tray.filter(p => p && !p.mystery); if (!live.length || live.some(p => clears(p.shape))) return;
+  const pick = SHAPES.filter(clears); if (!pick.length) return; const sh = pick[Math.floor(Math.random() * pick.length)];
+  const slots = state.tray.map((p, i) => p && !p.mystery ? i : -1).filter(i => i >= 0), at = slots[Math.floor(Math.random() * slots.length)];
+  state.tray[at] = { ...state.tray[at], shape: sh };
+}
 function lifeline() {
   if (early() || state.tutorial) return;
   const filled = state.grid.filter(Boolean).length; if (filled < N * N * 0.5) return;
@@ -10047,6 +10057,11 @@ function comboParty(res, cx, cy) {
   // (6 Dec, Mark) a combo is two or more lines with ONE piece, nothing else: DOUBLE COMBO, TRIPLE COMBO, then 4× COMBO, 5× COMBO...
   // ...and a STREAK is lines on moves straight after each other: STREAK x2, x3 ... with the bonus multiplying
   if (lines < 2 && combo < 2) return;
+  if (lines < 2) {   // (8 Dec, Mark and ChatGPT) a streak is routine: keep it small, right where the line went, and leave the middle of the board clear
+    const bonus = res.comboBonus | 0, x = cx != null ? cx : L.bx + L.B / 2, y = cy != null ? cy : L.by + L.B / 2;
+    floatText('STREAK ×' + Logic.comboMultiplier(combo) + (bonus ? '  +' + bonus.toLocaleString() : ''), x, y - L.c * 0.5, L.c * 0.42, '#ffd23f', 1300);
+    return;
+  }
   const streak = combo >= 2 ? 'Streak ×' + Logic.comboMultiplier(combo) : '';
   const big = lines >= 2 ? (lines === 2 ? 'DOUBLE' : lines === 3 ? 'TRIPLE' : lines + '×') + '\nCOMBO' : 'STREAK\n×' + Logic.comboMultiplier(combo);   // two lines, stacked, so it's big and fits
   const sub = lines >= 2 ? [streak, res.comboBoost > 1 ? `Combo #${res.comboNo}: ×${res.comboBoost}` : lines + ' lines at once!'].filter(Boolean).join(' · ') : combo + ' in a row!';
@@ -10055,7 +10070,7 @@ function comboParty(res, cx, cy) {
   const r = cv.getBoundingClientRect();
   el.style.left = (r.left + L.bx + L.B / 2) + 'px'; el.style.top = (r.top + L.by + L.B * 0.42) + 'px';
   el.querySelector('.cb1').innerHTML = [...big].map((ch, k) => ch === '\n' ? '<br>' : ch === ' ' ? ' ' : `<span class="ch" style="--d:${(k * 0.05).toFixed(2)}s"><i>${ch}</i></span>`).join(''); el.querySelector('.cb2').textContent = sub;
-  const b3 = el.querySelector('.cb3'), bonus = res.comboBonus | 0; b3.textContent = bonus ? '+0 bonus' : '';
+  const b3 = el.querySelector('.cb3'), bonus = res.comboBonus | 0; b3.textContent = '';   // (8 Dec) never flash '+0 bonus' before it counts up
   el.classList.remove('on'); void el.offsetWidth; el.classList.add('on', lines >= 3 ? 'huge' : 'n');
   if (!lines || lines < 3) el.classList.remove('huge');
   if (bonus) { const t0 = performance.now(), D = 900; const tick = () => { const k = Math.min(1, (performance.now() - t0) / D); b3.textContent = '+' + Math.round(bonus * (1 - Math.pow(1 - k, 3))).toLocaleString() + ' bonus'; if (k < 1) requestAnimationFrame(tick); }; setTimeout(tick, 350); }
@@ -10986,6 +11001,16 @@ function draw(now) {
     const k = d.lift || 0, sz = d.size, shp = d.piece.shape;
     const ox = d.x - shp.w * sz / 2, oy = d.y - shp.h * sz / 2;
     for (const [x, y] of shp.cells) drawSoftShadow(ox + (x + 0.5) * sz + c * 0.18 * k, oy + (y + 0.5) * sz + c * 0.32 * k, sz * (0.42 + 0.16 * k), 0.42 - 0.12 * k);
+    if (shp.cells.length > 1) {   // (8 Dec, ChatGPT) a faint outline round the whole shape, so busy looks still read as one piece
+      ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = Math.max(1.5, sz * 0.05); ctx.lineJoin = 'round';
+      const has = new Set(shp.cells.map(([x, y]) => x + ',' + y)), m = sz * 0.04; ctx.beginPath();
+      for (const [x, y] of shp.cells) { const X = ox + x * sz, Y = oy + y * sz;
+        if (!has.has(x + ',' + (y - 1))) { ctx.moveTo(X - m, Y - m); ctx.lineTo(X + sz + m, Y - m); }
+        if (!has.has(x + ',' + (y + 1))) { ctx.moveTo(X - m, Y + sz + m); ctx.lineTo(X + sz + m, Y + sz + m); }
+        if (!has.has((x - 1) + ',' + y)) { ctx.moveTo(X - m, Y - m); ctx.lineTo(X - m, Y + sz + m); }
+        if (!has.has((x + 1) + ',' + y)) { ctx.moveTo(X + sz + m, Y - m); ctx.lineTo(X + sz + m, Y + sz + m); } }
+      ctx.stroke(); ctx.restore();
+    }
     // (test 26 Nov) the balls stay round and wobbly in your hand, and squish into soft rounded squares only when they're over a spot they fit
     if (false) {   // square-in-hand test switched off (Mark, 26 Nov)
       if (!dragAt.on) { dragAt.on = true; dragAt.t0 = now; dragAt.sq = 0; dragAt.v = 0; dragAt.last = now; }
@@ -11562,7 +11587,7 @@ const Celebrate = (() => {
         const sk = run.newSkin, idx = SKINS.indexOf(sk);
         const rows = [{ kind: 'look' }];
         if (false && info.perfect) { const pn = Store.get('perfects', 0); rows.unshift({ kind: 'text', s: 'Not a bubble left! Perfect Pop' + (pn > 1 ? ' #' + pn : ''), col: '#ffd23f', glow: 'rgba(255,184,28,0.9)' }); }
-        if (info.multAfter > (info.multBefore || 1)) rows.push({ kind: 'text', s: '×' + info.multAfter + ' points next frame', col: '#ff8fd0', glow: 'rgba(255,45,138,0.9)' });
+        if (false && info.multAfter > (info.multBefore || 1)) rows.push({ kind: 'text', s: '×' + info.multAfter + ' points next frame', col: '#ff8fd0', glow: 'rgba(255,45,138,0.9)' });
         if (info.bonusEarned) rows.push({ kind: 'text', s: '★ Bonus piece earned!', col: '#ffd23f', glow: 'rgba(255,184,28,0.9)' });
         if (info.pinEarned) rows.push({ kind: 'text', s: '📍 Pin earned!', col: '#ffd23f', glow: 'rgba(255,184,28,0.9)' });
         if (info.undoEarned) rows.push({ kind: 'text', s: '↶ +1 undo earned', col: '#9ff7ee', glow: 'rgba(0,229,212,0.9)' });
@@ -12078,7 +12103,7 @@ const UI = (() => {
     const pn = Input.pinMode() ? String(Input.pinShots()) : pops > 0 ? String(pops) : '';
     if ($('pinN').textContent !== pn) $('pinN').textContent = pn;
     // (2 Dec) the current look's name, quietly at the bottom
-    { const ln = $('lookName'), nm = 'Frame ' + (state.boardClears + 1) + '  ·  ' + skin().name; if (ln.textContent !== nm) ln.textContent = nm; }   // (7 Dec) which frame you're on
+    { const ln = $('lookName'), nfl = state.grid.reduce((a, v) => a + (v ? 1 : 0), 0), nm = 'Frame ' + (state.boardClears + 1) + '  ·  ' + skin().name + (nfl > 0 && nfl <= 12 ? '  ·  ' + nfl + ' left' : ''); if (ln.textContent !== nm) ln.textContent = nm; }   // (7 Dec) which frame you're on
     // (2 Dec) the shelf: star (this frame only) and New Look tokens
     { const sb = $('starBtn'), kb = $('skipBtn'), sh = $('shelf'), st2 = hasStar() && state.shelfStar === (state.boardClears | 0), lk = lookTokens();
       sb.classList.toggle('none', !st2); kb.classList.toggle('none', true); const kn = lk > 1 ? String(lk) : ''; if ($('skipN').textContent !== kn) $('skipN').textContent = kn;
