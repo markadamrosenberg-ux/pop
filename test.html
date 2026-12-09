@@ -869,7 +869,7 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">10 Dec, 7:20am test</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">10 Dec, 7:25am test</div>
       </div>
     </div>
   </div>
@@ -2679,12 +2679,12 @@ const Sound = (() => {
     // a few bars when a piece lands, and a whole sweep of the bars when a row clears
     crystal(k, pan = 0, big = 1, delay = 0) { if (!ok()) return; const t = ac.currentTime + Math.max(0, delay);
       const F = [1046.5, 1174.7, 1396.9, 1568, 1760, 2093, 2349.3, 2793.8, 3136, 3520], f = F[((k % F.length) + F.length) % F.length];   // (10 Dec, Mark) a bit higher: still F pentatonic
-      tone(t, { f, type: 'sine', peak: 0.065 * big, attack: 0.003, decay: 1.8, pan });   // (10 Dec, Mark) softer again, and more treble
-      tone(t, { f: f * 1.004, type: 'sine', peak: 0.028 * big, attack: 0.005, decay: 1.4, pan: -pan });
-      tone(t, { f: f * 2.76, type: 'sine', peak: 0.038 * big, attack: 0.002, decay: 0.7, pan });   // glassier: stronger bell partials
-      tone(t, { f: f * 4.07, type: 'sine', peak: 0.026 * big, attack: 0.001, decay: 0.45, pan });
-      tone(t, { f: f * 5.4, type: 'sine', peak: 0.02 * big, attack: 0.001, decay: 0.3, pan });
-      tone(t, { f: f * 8.9, type: 'sine', peak: 0.01 * big, attack: 0.001, decay: 0.15, pan });
+      tone(t, { f, type: 'sine', peak: 0.065 * big, attack: 0.003, decay: 3.6, pan });   // (10 Dec, Mark) softer again, and more treble
+      tone(t, { f: f * 1.004, type: 'sine', peak: 0.028 * big, attack: 0.005, decay: 3.0, pan: -pan });
+      tone(t, { f: f * 2.76, type: 'sine', peak: 0.038 * big, attack: 0.002, decay: 1.4, pan });   // glassier: stronger bell partials
+      tone(t, { f: f * 4.07, type: 'sine', peak: 0.026 * big, attack: 0.001, decay: 0.9, pan });
+      tone(t, { f: f * 5.4, type: 'sine', peak: 0.02 * big, attack: 0.001, decay: 0.6, pan });
+      tone(t, { f: f * 8.9, type: 'sine', peak: 0.01 * big, attack: 0.001, decay: 0.3, pan });
       noise(t, { type: 'highpass', f: 10000, q: 0.6, peak: 0.012 * big, attack: 0.001, decay: 0.03, pan }); },
     shimmer(pan = 0, big = 1) { this.crystal(Math.floor(Math.random() * 10), pan, big); },
     crystalPlace(n = 1) { const k0 = Math.floor(Math.random() * 6); for (let k = 0; k < Math.min(n, 4); k++) this.crystal(k0 + k, -0.3 + k * 0.2, 0.75, k * 0.08); },
