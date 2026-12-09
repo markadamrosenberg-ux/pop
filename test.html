@@ -869,7 +869,7 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">10 Dec, 7:05am test</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">10 Dec, 7:10am test</div>
       </div>
     </div>
   </div>
@@ -2679,11 +2679,11 @@ const Sound = (() => {
     // a few bars when a piece lands, and a whole sweep of the bars when a row clears
     crystal(k, pan = 0, big = 1, delay = 0) { if (!ok()) return; const t = ac.currentTime + Math.max(0, delay);
       const F = [698.5, 784, 880, 1046.5, 1174.7, 1396.9, 1568, 1760, 2093, 2349.3], f = F[((k % F.length) + F.length) % F.length];
-      tone(t, { f, type: 'sine', peak: 0.085 * big, attack: 0.004, decay: 2.2, pan });
-      tone(t, { f: f * 1.003, type: 'sine', peak: 0.04 * big, attack: 0.006, decay: 1.8, pan: -pan });
-      tone(t, { f: f * 2.76, type: 'sine', peak: 0.018 * big, attack: 0.002, decay: 0.45, pan });
-      tone(t, { f: f * 5.4, type: 'sine', peak: 0.007 * big, attack: 0.001, decay: 0.18, pan });
-      noise(t, { type: 'highpass', f: 8000, q: 0.6, peak: 0.01 * big, attack: 0.001, decay: 0.03, pan }); },
+      tone(t, { f, type: 'sine', peak: 0.26 * big, attack: 0.004, decay: 2.2, pan });   // (10 Dec) louder: phone speakers
+      tone(t, { f: f * 1.003, type: 'sine', peak: 0.12 * big, attack: 0.006, decay: 1.8, pan: -pan });
+      tone(t, { f: f * 2.76, type: 'sine', peak: 0.06 * big, attack: 0.002, decay: 0.45, pan });
+      tone(t, { f: f * 5.4, type: 'sine', peak: 0.02 * big, attack: 0.001, decay: 0.18, pan });
+      noise(t, { type: 'highpass', f: 8000, q: 0.6, peak: 0.03 * big, attack: 0.001, decay: 0.03, pan }); },
     shimmer(pan = 0, big = 1) { this.crystal(Math.floor(Math.random() * 10), pan, big); },
     crystalPlace(n = 1) { const k0 = Math.floor(Math.random() * 6); for (let k = 0; k < Math.min(n, 4); k++) this.crystal(k0 + k, -0.3 + k * 0.2, 0.75, k * 0.08); },
     crystalSweep(lines = 1) { const up = Math.random() < 0.6; for (let k = 0; k < 10; k++) this.crystal(up ? k : 9 - k, -0.6 + k * 0.13, 0.7, k * 0.055);
