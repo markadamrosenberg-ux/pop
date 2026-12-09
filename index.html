@@ -660,22 +660,14 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
       <div id="pinMeter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
       <button class="iconbtn pinbtn" id="pinBtn" aria-label="Pin: pop up to 3 bubbles">
         <svg viewBox="0 0 32 32" aria-hidden="true"><defs>
-<linearGradient id="ppHandle" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffb070"/><stop offset=".45" stop-color="#ff7a1c"/><stop offset="1" stop-color="#c24a08"/></linearGradient>
-<radialGradient id="ppBell" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffb57a"/><stop offset=".5" stop-color="#ff7417"/><stop offset="1" stop-color="#b83f05"/></radialGradient>
-<linearGradient id="ppInside" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a33a06"/><stop offset="1" stop-color="#e2610f"/></linearGradient>
-<linearGradient id="ppSpike" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f4f6fa"/><stop offset=".5" stop-color="#b9c0cc"/><stop offset="1" stop-color="#6c7482"/></linearGradient><radialGradient id="ppGlowG"><stop offset="0" stop-color="#fff7c0"/><stop offset=".4" stop-color="#ffd23f" stop-opacity=".8"/><stop offset="1" stop-color="#ffb81c" stop-opacity="0"/></radialGradient></defs>
-<g transform="rotate(-38 16 16)">
-<circle class="ppGlow" cx="16" cy="30" r="6.5" fill="url(#ppGlowG)"/>
-<rect x="12.6" y="1.2" width="6.8" height="3.6" rx="1.8" fill="url(#ppHandle)"/>
-<rect x="12.9" y="4.2" width="6.2" height="3.2" rx="1.6" fill="url(#ppHandle)"/>
-<rect x="13.2" y="6.8" width="5.6" height="3" rx="1.5" fill="url(#ppHandle)"/>
-<rect x="13.4" y="9.2" width="5.2" height="3" rx="1.5" fill="url(#ppHandle)"/>
-<path d="M13.2 11.6h5.6l1.6 3.2c3.6 1 6.4 3.6 6.4 7.2H5.2c0-3.6 2.8-6.2 6.4-7.2z" fill="url(#ppBell)"/>
-<ellipse cx="16" cy="22" rx="10.8" ry="3.2" fill="#ff8a33"/>
-<ellipse cx="16" cy="22" rx="8.6" ry="2.3" fill="url(#ppInside)"/>
-<path d="M14.9 21.6h2.2L16 31.2z" fill="url(#ppSpike)"/>
-<path d="M14.2 2.2c-.6.9-.6 6.5 0 8.6" stroke="#fff" stroke-width=".9" stroke-linecap="round" fill="none" opacity=".55"/>
-<path d="M8.2 18.6c1.4-1.8 3.4-2.8 5.4-3.2" stroke="#fff" stroke-width="1.1" stroke-linecap="round" fill="none" opacity=".5"/></g></svg>
+<radialGradient id="ppHead" cx=".36" cy=".32" r=".75"><stop offset="0" stop-color="#fff8c8"/><stop offset=".35" stop-color="#ffd84a"/><stop offset=".8" stop-color="#e8b10f"/><stop offset="1" stop-color="#b8860b"/></radialGradient>
+<linearGradient id="ppSpike" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f4f6fa"/><stop offset=".5" stop-color="#aab2be"/><stop offset="1" stop-color="#5f6775"/></linearGradient><radialGradient id="ppGlowG"><stop offset="0" stop-color="#fff7c0"/><stop offset=".4" stop-color="#ffd23f" stop-opacity=".6"/><stop offset="1" stop-color="#ffd23f" stop-opacity="0"/></radialGradient></defs>
+<g transform="rotate(-30 16 16)">
+<circle class="ppGlow" cx="16" cy="30.5" r="6" fill="url(#ppGlowG)"/>
+<path d="M15.25 10.5h1.5L16 31z" fill="url(#ppSpike)"/>
+<circle cx="16" cy="8" r="6.4" fill="url(#ppHead)"/>
+<ellipse cx="13.9" cy="5.6" rx="2" ry="1.2" transform="rotate(-35 13.9 5.6)" fill="#fff" opacity=".8"/>
+</g></svg>
         <span class="pcount" id="pinN"></span><span class="slabel">Pin</span>
       </button>
       <button class="iconbtn shelfbtn" id="starBtn" aria-label="Use your star: clear this frame">
@@ -877,7 +869,7 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Version 10 Dec, 12:05am</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Version 10 Dec, 7:25am</div>
       </div>
     </div>
   </div>
@@ -1561,23 +1553,26 @@ function drawDiamondFire(cx, cy, size, sx, sy, alpha, seed, now) {
   const ph = ((t * 0.38 + seed * 0.13) % 1.6) - 0.3, bx = (ph * 2 - 1) * r * 1.4;
   if (ph > -0.2 && ph < 1.2) {
     const g = ctx.createLinearGradient(bx - r * 0.22, -r, bx + r * 0.22, r);
-    g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, `rgba(255,255,255,${0.2 * alpha})`); g.addColorStop(1, 'rgba(255,255,255,0)');
+    g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, `rgba(255,255,255,${0.38 * alpha})`); g.addColorStop(1, 'rgba(255,255,255,0)');
     ctx.fillStyle = g; ctx.fillRect(-r, -r, r * 2, r * 2);
   }
   // rainbow flashes hopping between facets
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < 7; i++) {   // (10 Dec, Mark) more sparkle
     const cyc = t * (2.2 + i * 0.7) + seed * 1.9 + i * 1.3, step = Math.floor(cyc), f = cyc - step;
     const k = Math.sin(f * Math.PI);
     if (k < 0.15) continue;
     const hh = Math.sin((step + i * 7 + seed) * 12.9898) * 43758.5453, u = hh - Math.floor(hh);
     const a = u * Math.PI * 2, d = r * (0.3 + 0.55 * ((u * 7.3) % 1));
     const col = hsl((u * 360 + t * 40) % 360, 1, 0.7);
-    const x = Math.cos(a) * d, y = Math.sin(a) * d, L = size * 0.16 * k;
+    const x = Math.cos(a) * d, y = Math.sin(a) * d, L = size * 0.2 * k;
     const g = ctx.createRadialGradient(x, y, 0, x, y, L);
-    g.addColorStop(0, `rgba(${col.map(Math.round).join(',')},${0.75 * k * alpha})`); g.addColorStop(1, 'rgba(0,0,0,0)');
+    g.addColorStop(0, `rgba(${col.map(Math.round).join(',')},${Math.min(1, 1.0 * k * alpha)})`); g.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, L, 0, Math.PI * 2); ctx.fill();
   }
   ctx.restore();
+  // (10 Dec, Mark) now and then the stone flashes: a white star whose rays reach past its edge
+  { const ph = (t * 0.6 + seed * 0.37) % 1; if (ph < 0.14) { const k = Math.sin(ph / 0.14 * Math.PI), a = seed * 2.7;
+    ctx.save(); ctx.translate(cx, cy); ctx.scale(sx, sy); starGlint(ctx, Math.cos(a) * r * 0.35, Math.sin(a) * r * 0.35, size * 0.55 * k, alpha * k); ctx.restore(); } }
   // frequent bright star glints, sometimes two at once
   for (let i = 0; i < 2; i++) {
     const q = (t * (0.9 + i * 0.35) + seed * 0.618 + i * 0.5) % 1;
@@ -1893,12 +1888,13 @@ const SKINS = [
         if (f.ring === 0) b = 0.55 + 0.35 * (-y * 0.6 - x * 0.3 + 0.5);         // table: soft gradient
         else {
           const lightDir = Math.cos(f.pc - (-2.3));                            // facing the top-left light
-          b = (f.sec % 2 ? 0.28 : 0.62) + 0.38 * Math.max(0, lightDir) + (fr - 0.5) * 0.35;
+          b = (f.sec % 2 ? 0.24 : 0.7) + 0.45 * Math.max(0, lightDir) + (fr - 0.5) * 0.45;
           if (f.ring === 2) b *= 0.9;
         }
         b = Math.max(0.05, Math.min(1.25, b));
         let out = [m[0] * (0.25 + 0.75 * b) + 60 * b, m[1] * (0.25 + 0.75 * b) + 60 * b, m[2] * (0.25 + 0.75 * b) + 60 * b];
-        if (f.ring && fr > 0.72) { const fire = hsl(fr * 900 % 360, 0.9, 0.62); out = out.map((v, j) => v * 0.45 + fire[j] * 0.65); }
+        if (f.ring && fr > 0.58) { const fire = hsl(fr * 900 % 360, 0.95, 0.64); out = out.map((v, j) => v * 0.4 + fire[j] * 0.7); }   // (10 Dec, Mark) more fire
+        else if (f.ring && fr < 0.18) out = out.map(v => v * 0.55);   // a few dark facets, so the bright ones flash against them
         if (b > 1) out = out.map(v => v + (b - 1) * 500);
         return [Math.min(255, out[0]), Math.min(255, out[1]), Math.min(255, out[2]), 255];
       });
@@ -2679,6 +2675,21 @@ const Sound = (() => {
     },
     // (9 Dec, Mark) a real kit: each colour is its own drum. 0 black kick, 1 red tom, 2 blue conga, 3 gold hi-hat, 4 cream snare
     kitPart(v) { return ['kick', 'tom1', 'conga', 'hihat', 'snare'][((v | 0) - 1 + 5) % 5]; },
+    // (10 Dec, Mark) diamonds sound like crystal chime bars in F pentatonic: one bar when you squeeze,
+    // a few bars when a piece lands, and a whole sweep of the bars when a row clears
+    crystal(k, pan = 0, big = 1, delay = 0) { if (!ok()) return; const t = ac.currentTime + Math.max(0, delay);
+      const F = [1046.5, 1174.7, 1396.9, 1568, 1760, 2093, 2349.3, 2793.8, 3136, 3520], f = F[((k % F.length) + F.length) % F.length];   // (10 Dec, Mark) a bit higher: still F pentatonic
+      tone(t, { f, type: 'sine', peak: 0.065 * big, attack: 0.003, decay: 3.6, pan });   // (10 Dec, Mark) softer again, and more treble
+      tone(t, { f: f * 1.004, type: 'sine', peak: 0.028 * big, attack: 0.005, decay: 3.0, pan: -pan });
+      tone(t, { f: f * 2.76, type: 'sine', peak: 0.038 * big, attack: 0.002, decay: 1.4, pan });   // glassier: stronger bell partials
+      tone(t, { f: f * 4.07, type: 'sine', peak: 0.026 * big, attack: 0.001, decay: 0.9, pan });
+      tone(t, { f: f * 5.4, type: 'sine', peak: 0.02 * big, attack: 0.001, decay: 0.6, pan });
+      tone(t, { f: f * 8.9, type: 'sine', peak: 0.01 * big, attack: 0.001, decay: 0.3, pan });
+      noise(t, { type: 'highpass', f: 10000, q: 0.6, peak: 0.012 * big, attack: 0.001, decay: 0.03, pan }); },
+    shimmer(pan = 0, big = 1) { this.crystal(Math.floor(Math.random() * 10), pan, big); },
+    crystalPlace(n = 1) { const k0 = Math.floor(Math.random() * 6); for (let k = 0; k < Math.min(n, 4); k++) this.crystal(k0 + k, -0.3 + k * 0.2, 0.75, k * 0.08); },
+    crystalSweep(lines = 1) { const up = Math.random() < 0.6; for (let k = 0; k < 10; k++) this.crystal(up ? k : 9 - k, -0.6 + k * 0.13, 0.7, k * 0.055);
+      if (lines > 1) for (let k = 0; k < 10; k++) this.crystal(up ? 9 - k : k, 0.6 - k * 0.13, 0.55, 0.6 + k * 0.05); },
     conga(pan = 0, big = 1, delay = 0) { if (!ok()) return; const t = ac.currentTime + Math.max(0, delay);
       tone(t, { f: 340, f2: 300, type: 'sine', peak: 0.26 * big, attack: 0.002, decay: 0.22, pan }); tone(t, { f: 520, f2: 470, type: 'triangle', peak: 0.06 * big, attack: 0.001, decay: 0.08, pan });
       noise(t, { type: 'bandpass', f: 1400, q: 1.4, peak: 0.09 * big, attack: 0.001, decay: 0.035, pan }); },
@@ -3042,6 +3053,7 @@ const Sound = (() => {
     // a soft, low squelch when you poke a bubble on the board
     squish(pan = 0) {
       if (!ok()) return; const t = ac.currentTime;
+      if (typeof skin === 'function' && skin().diamond) { this.shimmer(pan); if (this._held) this.squishUp(); return; }   // (10 Dec, Mark) diamonds: a shimmer, not water
       if (typeof skin === "function" && skin().rasp) { this.raspSing(pan); return; }
       if (typeof skin === "function" && FOOD_LOOKS.has(skin().name)) { if (this._held) this.squishUp(); this.crunch(); return; }   // (8 Dec, Mark) food: a real crunch   // (29 Nov) Juicy Berries sing when squeezed
       if (typeof skin === "function" && skin().cloud) { const ci = window._sqIdx != null && state.grid[window._sqIdx] ? (state.grid[window._sqIdx] - 1) % 4 : 0; this.weather(CLOUD_KIND[ci]); return; }   // (30 Nov) each cloud's own weather
@@ -8412,6 +8424,23 @@ function drawEgg(cx, cy, size, sx, sy, alpha, seed, colour, rot = 0, crack = 0, 
 }
 // fireworks and feathers: particles drawn over the board
 const SPARKS = [];
+// (10 Dec, Mark) diamonds: squeeze or pop one and light glows all around it, with sparkles flying outwards
+const DSPARK = [];
+function diamondSparkle(x, y, col, big = 1) {
+  if (settings.reduced) return; const t0 = performance.now(), n = Math.round(12 * big);
+  const stars = []; for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2 + Math.random() * 0.4; stars.push({ a, v: L.c * (0.9 + Math.random() * 1.1) * big, s: L.c * (0.12 + Math.random() * 0.16), d: Math.random() * 120 }); }
+  DSPARK.push({ x, y, col, t0, big, stars });
+}
+function drawDiamondSparkles(now) {
+  for (let i = DSPARK.length - 1; i >= 0; i--) { const d = DSPARK[i], t = (now - d.t0) / 900; if (t >= 1) { DSPARK.splice(i, 1); continue; }
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    const R = L.c * (0.6 + 1.2 * t) * d.big, g = ctx.createRadialGradient(d.x, d.y, 0, d.x, d.y, R);
+    g.addColorStop(0, `rgba(255,255,255,${0.55 * (1 - t)})`); g.addColorStop(0.35, rgba(d.col, 0.35 * (1 - t))); g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(d.x, d.y, R, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    for (const st of d.stars) { const q = Math.max(0, (now - d.t0 - st.d) / 900); if (q <= 0 || q >= 1) continue; const e = 1 - Math.pow(1 - q, 2);
+      starGlint(ctx, d.x + Math.cos(st.a) * st.v * e, d.y + Math.sin(st.a) * st.v * e, st.s * Math.sin(q * Math.PI) * 1.6, Math.sin(q * Math.PI)); }
+  }
+}
 const DETS = [];   // detonator plungers at the end of each cleared line
 function detonate(res) {
   const now = performance.now(), sk = SKINS.find(k => k.fw), N = 8, lines = [...res.rows.map(y => ({ row: y })), ...res.cols.map(x => ({ col: x }))];
@@ -10124,9 +10153,9 @@ setInterval(() => {
   if (on && !tx.classList.contains('on')) { if (state.pinHintDone) on = false; else state.pinHintDone = true; }   // (9 Dec, Mark) once a game
   btn.classList.toggle('pinhint', on);
   if (on) {
-    tx.textContent = n === 1 ? '↑ Pin the last one!' : `↑ Pin the last ${n}!`;
+    tx.textContent = n === 1 ? 'Pin the last one! ↓' : `Pin the last ${n}! ↓`;
     const sr = tx.parentElement.getBoundingClientRect(), b = btn.getBoundingClientRect();
-    tx.style.left = (b.left - sr.left + 2) + 'px'; tx.style.top = (b.bottom - sr.top + 8) + 'px';   // just under the Pin, clear of the score
+    tx.style.left = (b.left + b.width / 2 - sr.left - tx.offsetWidth / 2) + 'px'; tx.style.top = (b.top - sr.top - 34) + 'px';   // (10 Dec, Mark) above the Pin, so the frame name underneath stays readable
   }
   tx.classList.toggle('on', on);
 }, 300);
@@ -10478,6 +10507,7 @@ function playResult(res, pointerGesture) {
     res.piece.shape.cells.forEach(([x, y], k) => POPT.set(Logic.idx(res.gx + x, res.gy + y), now + 220 + k * 110));
     Sound.match(n);
   }
+  else if (skin().diamond) Sound.crystalPlace(res.piece.shape.cells.length);   // (10 Dec, Mark) crystal chime bars
   else if (skin().drum) {   // a single drum: a kick; a bigger piece: a quick roll that lands on the kick
     const n = res.piece.shape.cells.length;
     res.piece.shape.cells.forEach(([x, y], k) => POPT.set(Logic.idx(res.gx + x, res.gy + y), now + (n > 1 ? k * 70 : 0)));
@@ -10562,6 +10592,7 @@ function playResult(res, pointerGesture) {
     if (skin().candle) Sound.blow(res.lines);
     if (skin().sneeze) { const d = Sound.achoo() || 230; SNZ.lvl = 4; SNZ.t = performance.now(); SNZ.at = performance.now() + Math.max(0, d - 220); setTimeout(() => { SNZ.lvl = 0; }, d + 300); setTimeout(snotSplat, d); }   // (3 Dec) faces scrunch and snot flies right on the CHOO   // (2 Dec) ACHOO!
     if (skin().drum) Sound.drumRow(res.lines);
+    if (skin().diamond) Sound.crystalSweep(res.lines);
     // (29 Nov) pizza rows are eaten: munch, munch, munch along the row (drawn and heard as each pizza pops)
     if (skin().dandelion) { Sound.gust(res.lines); if (!settings.reduced) res.cleared.forEach((c2, k) => setTimeout(() => releaseSeeds(...cellCentre(c2.x, c2.y), 16, 2), 60 + k * 35)); }
     if (skin().ladybug) Sound.bugs(res.cleared.length);
@@ -10700,8 +10731,9 @@ function updateFX(now, dt) {
       else if (sk.candle) { snuffCandle(x, y, p.gx < 3.5 ? 1 : -1); Sound.snuff(((p.gx - 3.5) / 3.5) * 0.6); }
       else if (sk.drum) drumBurst(x, y, sk.colours[p.colour % sk.colours.length]);   // the tom fill says it all
       else if (sk.lights) { shatterBulb(x, y, sk.colours[p.colour % sk.colours.length]); Sound.bulbPop(((p.gx - 3.5) / 3.5) * 0.6); }
+      else if (sk.diamond) diamondSparkle(x, y, sk.colours[p.colour % sk.colours.length], 0.8);   // (10 Dec, Mark) sparkle, not water
       else if (!sk.dry) spawnSplash(x, y, sk.colours[p.colour % sk.colours.length], p.I || 1, p.dir || 0);   // dry looks (dandelions) make their own effect instead of a splash
-      if (!sk.bounce && sk.hit !== 'pingpong' && sk.hit !== 'tennis' && sk.hit !== 'golf' && !sk.fizz && !sk.pizza && !sk.chomp && !sk.sneeze && !sk.soapy && !sk.hockey && !sk.pool && !sk.bee && !sk.guitar && !sk.cloud) Sound.pop(p.rank, p.combo, ((p.gx - 3.5) / 3.5) * 0.65);   // basketballs stay quiet: the boings say it all
+      if (!sk.bounce && !sk.diamond && sk.hit !== 'pingpong' && sk.hit !== 'tennis' && sk.hit !== 'golf' && !sk.fizz && !sk.pizza && !sk.chomp && !sk.sneeze && !sk.soapy && !sk.hockey && !sk.pool && !sk.bee && !sk.guitar && !sk.cloud) Sound.pop(p.rank, p.combo, ((p.gx - 3.5) / 3.5) * 0.65);   // basketballs stay quiet: the boings say it all
       shownTarget += p.share;
     }
   }
@@ -11329,7 +11361,7 @@ function draw(now) {
   }
 
   if (SKINS[state.skin % SKINS.length].lights) drawWires(now);
-  try { lastFew(now); } catch (_) {}
+  try { lastFew(now); drawDiamondSparkles(now); } catch (_) {}
   { const dtp = Math.min(50, now - petalLast); petalLast = now; if (PETALS.length) drawPetals(now, dtp); if (TREEFALL.length) drawTreeFall(now); try { if (skin().space) ufoSign(now); if (skin().cloud) cloudIdle(now); if (skin().hit === 'marble' && !(draw._mbp > now)) { draw._mbp = now + 2000; for (let n = 0; n < 8; n++) Sound.prime('mb' + n); for (let n = 0; n < 3; n++) Sound.prime('mbr' + n); for (let n = 0; n < 5; n++) Sound.prime('mbs' + n); } } catch (_) {}   /* (8 Dec) have the marble clinks ready before the first piece lands */ try { if (skin().tree) { if (APPLES.length) drawApplePile(now); treeCritter(now); treeHop(now); }   /* (7 Dec, Mark) the dog's gone */ else if (APPLES.length) APPLES.length = 0; } catch (_) {} if (SPARKS.length) drawSparks(now, dtp); if (DETS.length) drawDets(now); if (FLIERS.length) drawFliers(now, dtp); if (SEEDS.length) drawSeeds(now, dtp); if (SLICES.length) drawSlices(now); if (SHARDS.length) drawShards(now, dtp); if (SMOKE.length) drawSmoke(now); if (FOUNT.length) drawFountains(now); fishJumps(now); drawStain(now); if (WINS.length) drawWins(now); if (SLOTWINS.length) drawSlotWins(now); if (DISCS.length) drawDiscs(now, dtp); if (STREAMS.length) drawStreams(now, dtp); if (SOAPS.length) drawSoaps(now, dtp); if (MONEY.length) drawMoney(now, dtp); if (NOTESP.length) drawNotesP(now, dtp); if (CRUMBS.length) drawCrumbs(now, dtp); HOOP.draw(now, 'back'); if (FLYERS2.length) drawFlyers2(now); HOOP.draw(now, 'front'); if (FOOD.length) drawFood(now, dtp2()); if (WEATHER.length) drawWeather(now); if (skin().pool || PoolBreak.active()) { PoolBreak.check(); PoolBreak.draw(now, dtp); } }
   // dragged piece on top
   const d = Input.dragDraw();
@@ -12096,6 +12128,7 @@ const Input = (() => {
             if (skin().hatch && eggKind() === 'fried') { state.yolks = state.yolks || {}; if (!state.yolks[Logic.idx(gx, gy)]) state.yolks[Logic.idx(gx, gy)] = performance.now(); }   // the yolk breaks and runs
             const sn = skin().name, col = cols[(v - 1) % cols.length];
             if (skin().blueberry) STAIN.last = null;   // (9 Dec, Mark) no splat or smear that stays on the board
+            if (skin().diamond) diamondSparkle(bx, by, col, 1);
             if (skin().bee) { const hc = ['#f5b21a', '#eea514', '#f7bd2c'][Math.floor(Math.random() * 3)]; jamBlob(bx, by + L.c * 0.12, hc); jamDrips(bx, by + L.c * 0.3, hc, 2 + (Math.random() < 0.5 ? 1 : 0), 0.32); }   // (2 Dec) glossy golden honey that drips slowly down the screen
             if (skin().dumpling) dumplingSquish(bx, by);   // (1 Dec) the filling spills out and broth dribbles down
             if (skin().candle || skin().sneeze) FLARE.set(Logic.idx(gx, gy), performance.now());
