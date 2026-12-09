@@ -572,6 +572,39 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
 .pzStars{font-size:36px;letter-spacing:4px;margin-bottom:4px}.pzStars .off{filter:grayscale(1) brightness(1.1);opacity:.35}
 .pinGoal{margin-top:8px;font-size:26px;font-weight:700;color:#ffd23f;white-space:nowrap;text-shadow:0 2px 6px rgba(0,0,0,.8),0 0 14px rgba(255,180,40,.6)}
 .pinGoal .pgIcons{display:block;font-size:36px;letter-spacing:4px;margin-bottom:2px}.pinGoal .pgTxt{display:block}.pinGoal .off{filter:grayscale(1) brightness(1.1);opacity:.35}
+.gobeat { font-size: 17px; opacity: 0; transition: opacity .5s; min-height: 0; margin: -4px 0 6px; }
+.gobeat.on { opacity: .9; }
+#luck{position:fixed;inset:0;z-index:58;pointer-events:none;font-family:Fredoka,ui-rounded,system-ui,sans-serif}
+#luck.show{pointer-events:auto}
+#luck .ldim{position:absolute;inset:0;background:rgba(5,3,15,.55);opacity:0;transition:opacity .3s}
+#luck.show .ldim{opacity:1}
+#luck .lbal{position:absolute;left:50%;top:22%;width:min(330px,86vw);margin-left:calc(min(330px,86vw)/-2);padding:20px 16px 18px;border-radius:44px;text-align:center;color:#fff;
+ background:radial-gradient(circle at 30% 22%,#fff8 0 7%,transparent 8%),linear-gradient(160deg,#a35bff,#ff4fa3 70%,#ff9a5c);box-shadow:0 10px 0 #7a2a8a,0 0 40px #ff4fa388;transform:scale(0);transition:opacity .3s}
+#luck .lbal:after{content:"";position:absolute;bottom:-20px;left:60px;border:14px solid transparent;border-top:22px solid #ff5f9c}
+#luck .lbal.in{animation:lkBoing .7s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes lkBoing{0%{transform:scale(0) rotate(-8deg)}100%{transform:scale(1) rotate(-2deg)}}
+#luck .lbig{font-size:29px;font-weight:700;line-height:1.12;text-shadow:0 3px 0 #0004}
+#luck .lbig span{display:inline-block;opacity:0;transform:translateY(16px) scale(.4)}
+#luck .lbig span.in{animation:lkWord .45s cubic-bezier(.2,1.8,.4,1) forwards}
+#luck .lbeat{font-size:19px;color:#ffe3f3;margin-top:6px;opacity:0;transition:opacity .5s}
+#luck .lbeat.in{opacity:1}
+@keyframes lkWord{to{opacity:1;transform:none}}
+#luck .lsub{position:absolute;left:50%;top:calc(22% + 150px);width:min(290px,78vw);margin-left:calc(min(290px,78vw)/-2);padding:10px 14px;border-radius:30px;text-align:center;font-size:19px;font-weight:700;background:#ffd23f;color:#5a2a00;box-shadow:0 5px 0 #b07a00;transform:scale(0) rotate(4deg)}
+#luck .lsub.in{animation:lkBoing2 .6s cubic-bezier(.2,1.7,.4,1) forwards}
+@keyframes lkBoing2{to{transform:scale(1) rotate(3deg)}}
+.lkb{position:absolute;left:0;top:0;width:80px;height:80px;border-radius:50%;border:0;padding:0;font:700 32px Fredoka,ui-rounded,system-ui,sans-serif;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;text-align:center;
+ background:radial-gradient(circle at 32% 26%,#fff9 0 9%,transparent 10%),radial-gradient(circle at 50% 60%,var(--a),var(--b));box-shadow:inset 0 -6px 12px #0005,0 0 18px var(--a);touch-action:none}
+.lkb.big{width:150px;height:150px;font-size:18px;left:50%;top:calc(22% + 230px);margin-left:-75px;animation:lkFloat 2.4s ease-in-out infinite}
+.lkb.big .i{font-size:34px;margin-bottom:2px}
+@keyframes lkFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.lkb.pop{animation:lkPop .35s forwards!important}
+@keyframes lkPop{40%{transform:scale(1.35);opacity:1}100%{transform:scale(1.7);opacity:0}}
+.lkdrop{position:absolute;width:10px;height:10px;border-radius:50%;pointer-events:none;animation:lkFly .7s ease-out forwards}
+@keyframes lkFly{to{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
+#cv.shudder{animation:lkShake .5s}
+@keyframes lkShake{0%,100%{transform:none}20%{transform:translateX(-8px) rotate(-1deg)}40%{transform:translateX(7px) rotate(1deg)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+.goauto{margin:18px auto 4px;width:150px;height:150px;border-radius:50%;border:0;font:700 19px Fredoka,ui-rounded,system-ui,sans-serif;color:#fff;line-height:1.15;
+ background:radial-gradient(circle at 32% 26%,#fffa 0 9%,transparent 10%),radial-gradient(circle at 50% 60%,#ff6fb5,#d61f7a);box-shadow:inset 0 -8px 16px #0005,0 0 30px #ff4fa3;animation:lkFloat 2.2s ease-in-out infinite}
 </style>
 </head>
 <body>
@@ -667,7 +700,7 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
     <button class="friendbtn" id="friendBtn" aria-label="Play with friends"><span class="ico">👯</span>Friends</button>
     <div class="overlay" id="gameover">
       <div class="card gocard">
-        <h2>Out of room!</h2>
+        <h2 id="goTitle">Out of room!</h2><div class="gobeat" id="goBeat"></div>
         <div class="unum gonum" id="goScore" data-v="0">0</div>
         <div class="gobest" id="goNew"></div>
         <div class="gorank" id="goRank"></div>
@@ -680,8 +713,8 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
           <button class="btn contbtn" id="goContinue"><span class="cbub"></span><span>Keep going</span><span class="ccost" id="goContCost">-285 pts</span></button>
           <div class="cnote" id="goContNote">Pay 285 points for a Rescue Bubble: a special piece shaped to fill your gaps and pop 3 to 5 lines at once. Once per game.</div>
         </div>
-        <button class="btn ghost" id="playAgain">Play again</button>
-        <button class="btn invitebtn" id="goInvite">Challenge a friend</button>
+        <button class="btn ghost" id="playAgain" style="display:none">Play again</button><button class="goauto" id="goAuto">Starting a new game…</button>
+        <button class="btn invitebtn" id="goInvite" style="display:none">Challenge a friend</button>
       </div>
     </div>
     <div class="colourpop" id="colourPop"><div class="cpa" id="cpA">YEAH! COLOUR MATCH</div><div class="cpb" id="cpB">Colour Pop! ×2</div><div class="cpc" id="cpC">+100 bonus</div></div>
@@ -763,6 +796,7 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
         <button class="btn ghost" id="undoNo">No, keep playing</button>
       </div>
     </div>
+    <div id="luck"><div class="ldim"></div><div class="lbal" id="lkBal"><div class="lbig" id="lkBig"></div><div class="lbeat" id="lkBeat"></div></div><div class="lsub" id="lkSub"></div><div id="lkBox"></div></div>
     <div class="overlay" id="rescue">
       <div class="card">
         <h2>No room for your pieces</h2>
@@ -838,7 +872,7 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Version 9 Dec, 9:45am</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Version 9 Dec, 7:25pm</div>
       </div>
     </div>
   </div>
@@ -4906,7 +4940,7 @@ function serialise() {
   return { grid: state.grid, tray: state.tray.map(packPiece),
     score: state.score, combo: state.combo, sinceClear: state.sinceClear, skin: state.skin, skinOrder: state.skinOrder, boardClears: state.boardClears, frameLines: state.frameLines,
     mysteryLines: state.mysteryLines, mysteryCount: state.mysteryCount, mysteryPending: state.mysteryPending, mysterySinceFrame: state.mysterySinceFrame, rescueGiven: !!state.rescueGiven, shelfStar: state.shelfStar,
-    goldenEarned: !!state.goldenEarned, pinsGame: state.pinsGame | 0, mystAt: state.mystAt || 0, giftDue: !!state.giftDue, gameMoves: state.gameMoves | 0, lateStart: state.lateStart, combosGame: state.combosGame | 0, eggKind: state._eggKind || null, eggFrame: state._eggFrame, flowerKind: state._flowerKind || null, pid: state.pid, nextPid: state.nextPid, golden: state.golden || null, goldenDone: !!state.goldenDone, goldenDue: !!state.goldenDue, frameMoves: state.frameMoves | 0, goldenAt: state.goldenAt | 0, goldenFrames: state.goldenFrames || [], goldenFrame: !!state.goldenFrame, bonusFrame: state.bonusFrame == null ? -1 : state.bonusFrame, helpFrames: state.helpFrames || [], gapQueue: state.gapQueue || [], puzzlePure: !!state.puzzlePure, frameStart: state.frameStart | 0, repo: state.repo, continues: state.continues | 0, tainted: !!state.tainted, bgOffset: state.bgOffset | 0, tutorial: !!state.tutorial, easyTest: !!state.easyTest, swaps: state.swaps | 0 };
+    goldenEarned: !!state.goldenEarned, pinsGame: state.pinsGame | 0, mystAt: state.mystAt || 0, giftDue: !!state.giftDue, gameMoves: state.gameMoves | 0, lateStart: state.lateStart, combosGame: state.combosGame | 0, eggKind: state._eggKind || null, eggFrame: state._eggFrame, flowerKind: state._flowerKind || null, pid: state.pid, nextPid: state.nextPid, golden: state.golden || null, goldenDone: !!state.goldenDone, goldenDue: !!state.goldenDue, frameMoves: state.frameMoves | 0, goldenAt: state.goldenAt | 0, goldenFrames: state.goldenFrames || [], goldenFrame: !!state.goldenFrame, bonusFrame: state.bonusFrame == null ? -1 : state.bonusFrame, helpFrames: state.helpFrames || [], gapQueue: state.gapQueue || [], puzzlePure: !!state.puzzlePure, frameStart: state.frameStart | 0, repo: state.repo, continues: state.continues | 0, tainted: !!state.tainted, bgOffset: state.bgOffset | 0, tutorial: !!state.tutorial, easyTest: !!state.easyTest, swaps: state.swaps | 0, luckUsed: !!state.luckUsed };
 }
 function saveGame() { if (state.over) Store.set('game', null); else Store.set('game', serialise()); }
 function restoreGame() {
@@ -4920,7 +4954,7 @@ function restoreGame() {
   state.mysteryLines = g.mysteryLines | 0; state.mysteryCount = g.mysteryCount | 0; state.mystAt = g.mystAt || 0; state.mysteryPending = g.mysteryPending || false; state.mysterySinceFrame = g.mysterySinceFrame | 0; state.rescueGiven = !!g.rescueGiven;
   state.score = g.score | 0; state.combo = g.combo | 0; state.sinceClear = g.sinceClear | 0;
   state._eggKind = g.eggKind || null; state._eggFrame = g.eggFrame; state._flowerKind = g.flowerKind || null; state._lastPaletteSkin = g.skin | 0;   // a reload keeps the same surprise
-  state.skin = g.skin | 0; state.skinOrder = Array.isArray(g.skinOrder) ? g.skinOrder : null; state.bgOffset = g.bgOffset | 0; state.tutorial = !!g.tutorial; state.bgFrame = g.boardClears | 0; state.easyTest = !!g.easyTest; state.swaps = g.swaps == null ? 3 : g.swaps | 0; state.boardClears = g.boardClears | 0; state.frameLines = g.frameLines | 0; state.over = false;
+  state.skin = g.skin | 0; state.skinOrder = Array.isArray(g.skinOrder) ? g.skinOrder : null; state.bgOffset = g.bgOffset | 0; state.tutorial = !!g.tutorial; state.bgFrame = g.boardClears | 0; state.easyTest = !!g.easyTest; state.swaps = g.swaps == null ? 3 : g.swaps | 0; state.luckUsed = !!g.luckUsed; state.boardClears = g.boardClears | 0; state.frameLines = g.frameLines | 0; state.over = false;
   applyPalette();
   // older saves have no piece ids: their bubbles are fixed, new placements are tracked normally
   state.pid = validPids(g.pid, state.grid) ? g.pid.slice() : fixedPids(state.grid);
@@ -5164,7 +5198,7 @@ function nextSkin() {
   return o[(o.indexOf(state.skin) + 1) % o.length];
 }
 function newGame() {
-  state.streakLines = 0;
+  state.streakLines = 0; state.luckUsed = false;
   state.pinsGame = 0; state.goldenEarned = false;   // (8 Dec) the gold-ball count starts again each game
   try { APPLES.length = 0; } catch (_) {}   // (7 Dec) a fresh game starts with no apples on the ground
   try { if (typeof Quip !== 'undefined') Quip.reset(); } catch (_) {}   // no repeated lines within a run
@@ -12373,7 +12407,19 @@ const UI = (() => {
     $('diffAsk').classList.remove('show');
   });
   function toast(msg) { toastEl.textContent = msg; toastEl.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('show'), Math.min(6000, 1800 + msg.length * 30)); }
-  function showGameOver() {
+  const GO_LINES = ["Shazbat!", "Houston, we have a problem.", "Over and out.", "Well, that escalated quickly.", "Abort mission!", "Game over, bro. Game over!", "Damn.", "That must really hurt.", "Now you know how it feels to have your bubble burst.", "Bursting with potential. Just not today.", "Better luck next game.", "Your bubble has been popped.", "That piece was never going to fit. | We both knew it.", "Better luck next bubble.", "Don't worry. | The bubbles felt nothing.", "Bubble trouble!", "Now, time for some more bubbles.", "Time to pop some bubbles.", "A bubble a day keeps the…", "Keep on poppin'.", "Maybe you're not quite as good | as you thought you were?"];
+  let goBeatT = 0;
+  function goLine() {
+    let i = Math.floor(Math.random() * GO_LINES.length);
+    if (i === Store.get('goLine', -1)) i = (i + 1) % GO_LINES.length;
+    Store.set('goLine', i);
+    const [a, b] = GO_LINES[i].split('|').map(x => x.trim());
+    $('goTitle').textContent = a;
+    const bt = $('goBeat'); bt.textContent = b || ''; bt.classList.remove('on'); clearTimeout(goBeatT);
+    if (b) goBeatT = setTimeout(() => bt.classList.add('on'), 1300);
+  }
+  function showGameOverCard() {
+    goLine();
     const sc = $('goScore'), txt = state.score.toLocaleString(); sc.textContent = txt; sc.dataset.v = txt;
     const best = Store.get('best', 0), nb = $('goNew');
     const isBest = state.score > 0 && state.score >= best && state.score > bestAtStart;
@@ -12389,11 +12435,11 @@ const UI = (() => {
     { const RP = CONFIG.reposition; if (RP.enabled && Store.get('giftSince', 0) >= 5 && Math.random() < 0.35) $('goStreak').innerHTML += '<span class="sb"></span><span>🎁 A surprise gift could be waiting in your next game…</span>'; }   // (3 Dec) a tease, not a promise
     // the game's over: no undo. A free Pin if you've got one; one paid "keep going" per game (later: watch an ad)
     const c = pinCounts(), havePin = pinPops(c) > 0;
-    $('goPinWrap').style.display = havePin ? '' : 'none';
+    $('goPinWrap').style.display = 'none';
     const gp = c.spare > 0 ? c.spare : CONFIG.pin.pops;
     $('goPinTxt').textContent = gp === 1 ? 'Pop a bubble' : `Pop up to ${gp} bubbles`;
     const can = canContinue(), cost = continueCost();
-    $('goCont').style.display = can ? '' : 'none';
+    $('goCont').style.display = 'none';
     $('goContCost').textContent = cost > 0 ? '-' + cost.toLocaleString() + ' pts' : 'free';
     $('goContNote').textContent = `${cost > 0 ? 'Pay ' + cost.toLocaleString() + ' points for' : 'Get'} a Rescue Bubble: a special piece shaped to fill your gaps and pop 3 to 5 lines at once. Once per game.`;
     $('playAgain').className = can || havePin ? 'btn ghost' : 'btn';
@@ -12411,8 +12457,108 @@ const UI = (() => {
       });
     } else if (Net.enabled() && !Net.player()) gr.textContent = '';
     go.classList.add('show');
+    clearTimeout(goAutoT); goAutoT = setTimeout(() => { if (go.classList.contains('show')) startNext(); }, 5500);
   }
-  function hideGameOver() { go.classList.remove('show'); }
+  let goAutoT = 0;
+  function startNext() { clearTimeout(goAutoT); if (!go.classList.contains('show')) return; Sound.unlock(); Sound.pickup(); newGame(); setTimeout(() => { if (!UI.modalOpen() && !showNameCard()) showHomeCard(); }, 700); }
+  /* (9 Dec, Mark) the stuck moment: a funny line bounces in, then you pop a floating bubble for your bonus. No menus, no "end game". */
+  const LK = { el: $('luck'), timers: [], raf: 0, done: false };
+  const LK_LINES = ['Houston, we have a problem.', 'Well, that escalated quickly.', 'Shazbat!', 'Abort mission!', 'Bubble trouble!', "That must really hurt.", 'Damn.', 'Over and out.'];
+  function lkT(f, ms) { LK.timers.push(setTimeout(f, ms)); }
+  function lkClear() { LK.timers.forEach(clearTimeout); LK.timers = []; cancelAnimationFrame(LK.raf); $('lkBox').innerHTML = ''; ['lkBal', 'lkSub', 'lkBeat'].forEach(id => $(id).classList.remove('in')); $('lkBal').style.opacity = ''; LK.el.classList.remove('show'); }
+  function lkBurst(b) {
+    const r = b.getBoundingClientRect(), col = b.style.getPropertyValue('--a') || '#ffd23f';
+    for (let i = 0; i < 16; i++) { const d = document.createElement('div'); d.className = 'lkdrop'; const a = Math.random() * 6.28, v = 50 + Math.random() * 70;
+      d.style.cssText = `left:${r.left + r.width / 2}px;top:${r.top + r.height / 2}px;background:${col};--x:${Math.cos(a) * v}px;--y:${Math.sin(a) * v}px`; $('lkBox').appendChild(d); }
+    try { Sound.pop(0, 2, 0); } catch (e) {} Haptics.app('place');
+  }
+  function lkIntro(line) {
+    lkClear(); LK.done = false; LK.el.classList.add('show');
+    const cv = $('cv'); cv.classList.remove('shudder'); void cv.offsetWidth; cv.classList.add('shudder');
+    const [a, b] = line.split('|').map(x => x.trim());
+    $('lkBig').innerHTML = a.split(' ').map(w => `<span>${w.replace(/[&<]/g, '')}</span>`).join(' ');
+    $('lkBeat').textContent = b || '';
+    lkT(() => $('lkBal').classList.add('in'), 200);
+    [...$('lkBig').children].forEach((sp, i) => lkT(() => sp.classList.add('in'), 450 + i * 160));
+    if (b) lkT(() => $('lkBeat').classList.add('in'), 1300);
+  }
+  function lkBig(icon, label, col, onTap) {
+    const b = document.createElement('button'); b.className = 'lkb big'; b.style.setProperty('--a', col[0]); b.style.setProperty('--b', col[1]);
+    b.innerHTML = `<span class="i">${icon}</span>${label}`; $('lkBox').appendChild(b);
+    b.addEventListener('pointerdown', e => { e.preventDefault(); if (LK.done) return; LK.done = true; lkBurst(b); b.classList.add('pop'); lkT(() => { lkClear(); onTap(); }, 380); });
+    return b;
+  }
+  function lkSub(t, at) { lkT(() => { $('lkSub').textContent = t; $('lkSub').classList.remove('in'); void $('lkSub').offsetWidth; $('lkSub').classList.add('in'); }, at); }
+  // you've a saved free move that makes room
+  function luckRescue() {
+    lkIntro(LK_LINES[Math.floor(Math.random() * LK_LINES.length)]);
+    lkSub("But wait, you've got a free move!", 1500);
+    lkT(() => lkBig('✋', 'Use your free move', ['#3fd6ff', '#1a6fd6'], () => { if (!Input.repoMode()) Input.toggleRepo(); update(true); }), 1900);
+  }
+  // you've a Pin saved: use it
+  function luckPin() {
+    lkIntro(LK_LINES[Math.floor(Math.random() * LK_LINES.length)]);
+    lkSub("But wait, you've got a Pin!", 1500);
+    lkT(() => lkBig('📌', 'Use your Pin', ['#ff8a3d', '#d63a1a'], () => {
+      state.over = false; FX.gameOverAt = 0; FX.pendingGameOver = 0;
+      if (!Input.togglePin()) { state.over = true; showGameOverCard(); }
+      update(true);
+    }), 1900);
+  }
+  // nothing saved: four bubbles float about; pop one for what's inside
+  function luckDraw() {
+    state.luckUsed = true; saveGame();
+    lkIntro(LK_LINES[Math.floor(Math.random() * LK_LINES.length)]);
+    lkSub('Pop a bubble to claim your bonus!', 1500);
+    lkT(() => {
+      $('lkBal').style.opacity = '.25';
+      const n = () => 2 + Math.floor(Math.random() * 4);
+      const prizes = [n(), n(), n(), 0].sort(() => Math.random() - .5);
+      const cols = [['#ffd23f', '#e08a00'], ['#3fd6ff', '#1a6fd6'], ['#ff6fb5', '#d61f7a'], ['#4bff9a', '#14a85a']];
+      const W = innerWidth, H = innerHeight, t0 = performance.now(), D = 5600;
+      const bs = prizes.map((pz, i) => {
+        const b = document.createElement('button'); b.className = 'lkb'; b.textContent = '?';
+        b.style.setProperty('--a', cols[i][0]); b.style.setProperty('--b', cols[i][1]); $('lkBox').appendChild(b);
+        const o = { b, pz, sx: Math.random() * 6, sy: Math.random() * 6, vx: .8 + Math.random() * 1.2, vy: .6 + Math.random() * 1.4, delay: i * .08 };
+        b.addEventListener('pointerdown', e => { e.preventDefault(); lkPick(o, bs); });
+        return o;
+      });
+      (function f(t) {
+        if (LK.done) return; const p = (t - t0) / D;
+        bs.forEach(o => { const q = Math.max(0, p - o.delay);
+          const x = W / 2 + (W / 2 - 50) * Math.sin(q * 6 * o.vx + o.sx), y = H + 40 - q * (H + 120) + 60 * Math.sin(q * 9 * o.vy + o.sy);
+          o.b.style.transform = `translate(${x - 40}px,${y - 40}px) rotate(${Math.sin(q * 18 + o.sx) * 12}deg)`; });
+        if (p < 1.15) LK.raf = requestAnimationFrame(f);
+        else { LK.done = true; $('lkBox').innerHTML = ''; $('lkBal').style.opacity = ''; lkSub('Too quick for you!', 0); lkT(() => { lkClear(); showGameOverCard(); }, 1400); }
+      })(t0);
+    }, 1900);
+  }
+  function lkPick(o, bs) {
+    if (LK.done) return; LK.done = true; cancelAnimationFrame(LK.raf); lkBurst(o.b); $('lkBal').style.opacity = '';
+    bs.forEach(x => { if (x !== o) x.b.classList.add('pop'); }); o.b.style.visibility = 'hidden';
+    const col = [o.b.style.getPropertyValue('--a'), o.b.style.getPropertyValue('--b')];
+    LK.done = false;
+    if (o.pz > 0) {
+      lkSub('Nice pick!', 0);
+      lkBig('📍', `Pop ${o.pz} bubbles!`, col, () => {
+        state.over = false; FX.gameOverAt = 0; FX.pendingGameOver = 0;
+        Input.startParty(o.pz); update(true);
+      });
+    } else {
+      lkSub('Fresh start!', 0);
+      const b = lkBig('🎉', 'Starting a new game!', col, () => showGameOverCard());
+      lkT(() => { if (!LK.done) { LK.done = true; lkBurst(b); b.classList.add('pop'); lkT(() => { lkClear(); showGameOverCard(); }, 380); } }, 2200);
+    }
+  }
+  // what happens when you're out of room
+  function showGameOver() {
+    if (LK.el.classList.contains('show') || go.classList.contains('show')) return;   // already on it
+    if (state.tutorial) return showGameOverCard();
+    if (hasPin()) return luckPin();
+    if (!state.luckUsed) { if (Math.random() < 0.6) return luckDraw(); state.luckUsed = true; saveGame(); }   // (9 Dec, Mark) most games, not every game
+    showGameOverCard();
+  }
+  function hideGameOver() { go.classList.remove('show'); clearTimeout(goAutoT); lkClear(); }
   function syncToggles() {
     $('vSfx').value = Math.round(settings.sfx * 100); $('vSfxV').textContent = Math.round(settings.sfx * 100);
     $('tVibe').classList.toggle('on', settings.vibe);
@@ -12497,6 +12643,7 @@ const UI = (() => {
     const done = () => UI.toast('Copied');
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(d).then(done, () => prompt('Copy this', d)); else prompt('Copy this', d);
   }
+  $('goAuto').addEventListener('click', startNext);
   $('playAgain').addEventListener('click', () => { Sound.unlock(); newGame(); setTimeout(() => { if (!UI.modalOpen() && !showNameCard()) showHomeCard(); }, 700); });   // the every-3-games ladder reminder
   // The first time, explain what Undo does and what it costs before taking any points
   const askEl = $('undoAsk');
@@ -12941,7 +13088,7 @@ const UI = (() => {
   });
   $('bonusBtn').addEventListener('click', () => { Sound.unlock(); Input.dropStale(); if (!useBonusPiece()) toast(state.tray.some(p => !p) ? 'Try again in a moment' : 'Place a piece first to make room in your tray'); });
   return { setNameAfter: f => { nc._after = f; }, update, placeHint, showHint, dismissHint, toast, askDifficulty, showGameOver, hideGameOver, modalOpen: () => !!(document.getElementById('giftMoves') && document.getElementById('giftMoves').classList.contains('show')) || document.getElementById('tapStart').classList.contains('show') || document.getElementById('guide').classList.contains('show') || go.classList.contains('show') || st.classList.contains('show') || inv.classList.contains('show') || rescueEl.classList.contains('show') || askEl.classList.contains('show') || mp.classList.contains('show') || pinInfoEl.classList.contains('show') || nc.classList.contains('show') || fc.classList.contains('show') || document.getElementById('diffAsk').classList.contains('show') || document.getElementById('libPick').classList.contains('show') || document.getElementById('bgPick').classList.contains('show'),
-    showRescue() { rescueEl.classList.add('show'); },
+    showRescue() { luckRescue(); },
     pinInfo: n => pinInfo(n),
     pinEarned: () => pinEarned(),
     showNameCard: (f, r) => showNameCard(f, r),
