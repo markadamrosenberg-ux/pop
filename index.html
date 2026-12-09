@@ -56,16 +56,16 @@ header,.meter{width:100%;max-width:600px;margin-left:auto;margin-right:auto}
 .best #bestRank{color:#ffd23f}
 .best .chev{width:11px!important;height:11px!important;color:#ffd23f!important;filter:none!important;margin-left:2px}
 .scorewrap{text-align:center}
-.score{font-size:clamp(30px,9vw,58px);font-weight:700;line-height:1.05;letter-spacing:1.5px;position:relative;display:inline-block;
+.score{font-size:clamp(26px,7.5vw,46px);font-weight:700;line-height:1.05;letter-spacing:1.5px;position:relative;display:inline-block;
   color:transparent;-webkit-text-fill-color:transparent;
-  background:linear-gradient(180deg,#ffe0ee 0%,#ff7ab8 26%,#ff2d8a 50%,#b5146a 74%,#ff6fb2 92%,#ffc2df 100%);
+  background:linear-gradient(180deg,#ffffff 0%,#ffe3f0 40%,#ff9fcb 75%,#ffd0e5 100%);
   -webkit-background-clip:text;background-clip:text;
-  filter:drop-shadow(0 1px 0 #a8125f) drop-shadow(0 1px 0 #860d4b) drop-shadow(0 1px 0 #620937) drop-shadow(0 5px 7px rgba(0,0,0,.55)) drop-shadow(0 0 14px rgba(255,45,138,.45));
+  filter:drop-shadow(0 1px 0 #860d4b) drop-shadow(0 3px 5px rgba(0,0,0,.5));   /* (9 Dec, Mark + ChatGPT) calmer: no neon glow */
   transform-origin:50% 90%}
 .score::after{content:attr(data-v);position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(180deg,rgba(255,255,255,.95) 0%,rgba(255,255,255,.6) 24%,rgba(255,255,255,0) 42%,rgba(255,255,255,0) 82%,rgba(0,229,212,.55) 100%);
   -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
-.score.bump{animation:jelly .5s cubic-bezier(.3,1.6,.5,1)}
+.score.bump{animation:none}
 @keyframes jelly{0%{transform:scale(1,1)}25%{transform:scale(1.14,.88)}50%{transform:scale(.95,1.08)}75%{transform:scale(1.03,.97)}100%{transform:scale(1,1)}}
 .combo{height:18px;font-size:14px;font-weight:600;color:#ffd23f;opacity:0;transition:opacity .25s;letter-spacing:.3px}
 .combo.on{opacity:1}
@@ -107,14 +107,14 @@ header,.meter{width:100%;max-width:600px;margin-left:auto;margin-right:auto}
 #starTip.on{opacity:1}
 #comboBig{position:fixed;z-index:50;pointer-events:none;transform:translate(-50%,-50%);text-align:center;opacity:0;font-family:Fredoka,system-ui,sans-serif}
 #comboBig.on{animation:cbIn 2.3s ease forwards}
-#comboBig .cb1{font-weight:700;font-size:58px;line-height:1;letter-spacing:.5px;white-space:nowrap;animation:cbDance .5s ease-in-out .7s 3}
+#comboBig .cb1{font-weight:700;font-size:44px;line-height:1;letter-spacing:.5px;white-space:nowrap;animation:cbDance .5s ease-in-out .7s 3}
 /* (6 Dec, Mark) the same fun letters as BUBBLY!: each one pops in, then they wobble */
 #comboBig .ch{display:inline-block;animation:chPop .6s cubic-bezier(.2,1.7,.4,1) both;animation-delay:var(--d)}
 #comboBig .ch i{display:inline-block;font-style:normal;color:#ffd23f;animation:chWob 1.1s ease-in-out infinite alternate;animation-delay:calc(var(--d) + .6s);
   text-shadow:3px 0 0 #2a0633,-3px 0 0 #2a0633,0 3px 0 #2a0633,0 -3px 0 #2a0633,3px 3px 0 #2a0633,-3px 3px 0 #2a0633,3px -3px 0 #2a0633,-3px -3px 0 #2a0633,0 7px 0 #2a0633,0 9px 14px rgba(0,0,0,.55),0 0 22px rgba(255,210,63,.6)}
-#comboBig.huge .cb1{font-size:66px}
+#comboBig.huge .cb1{font-size:50px}
 #comboBig .cb2{font-weight:700;font-size:22px;color:#8ff0ff;margin-top:8px;text-shadow:2px 0 0 #2a0633,-2px 0 0 #2a0633,0 2px 0 #2a0633,0 -2px 0 #2a0633,0 4px 8px rgba(0,0,0,.6)}
-#comboBig .cb3{font-weight:700;font-size:32px;color:#fff;margin-top:4px;text-shadow:2px 0 0 #ff2f8a,-2px 0 0 #ff2f8a,0 2px 0 #ff2f8a,0 -2px 0 #ff2f8a,0 5px 0 #2a0633,0 6px 12px rgba(0,0,0,.6)}
+#comboBig .cb3{font-weight:700;font-size:22px;color:#ffe9a8;margin-top:4px;text-shadow:0 2px 0 #2a0633,0 4px 10px rgba(0,0,0,.6)}
 @keyframes cbIn{0%{opacity:0;scale:.2}12%{opacity:1;scale:1.25}20%{scale:.95}26%{scale:1.05}32%{scale:1}85%{opacity:1;scale:1}100%{opacity:0;scale:1.1}}
 @keyframes cbDance{0%,100%{rotate:0deg;translate:0 0}25%{rotate:-7deg;translate:0 -6px}75%{rotate:7deg;translate:0 -6px}}
 /* (6 Dec, Mark) "put Popadop on your home screen": a little phone that shows the three taps */
@@ -605,6 +605,10 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
 @keyframes lkShake{0%,100%{transform:none}20%{transform:translateX(-8px) rotate(-1deg)}40%{transform:translateX(7px) rotate(1deg)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
 .goauto{margin:18px auto 4px;width:150px;height:150px;border-radius:50%;border:0;font:700 19px Fredoka,ui-rounded,system-ui,sans-serif;color:#fff;line-height:1.15;
  background:radial-gradient(circle at 32% 26%,#fffa 0 9%,transparent 10%),radial-gradient(circle at 50% 60%,#ff6fb5,#d61f7a);box-shadow:inset 0 -8px 16px #0005,0 0 30px #ff4fa3;animation:lkFloat 2.2s ease-in-out infinite}
+#pinMeter{display:flex;flex-direction:column-reverse;gap:3px;align-self:center;margin-right:-4px}
+#pinMeter i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.16)}
+#pinMeter i.on{background:#ffd23f;box-shadow:0 0 4px rgba(255,210,63,.8)}
+#pinMeter.none{display:none}
 </style>
 </head>
 <body>
@@ -653,6 +657,7 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
     <div id="lookName" aria-live="polite"></div>
     <div id="shelf">
       <!-- (2 Dec) the bag of tricks: your Pin, a Star you've won (gone at the end of the frame) and your look changes -->
+      <div id="pinMeter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
       <button class="iconbtn pinbtn" id="pinBtn" aria-label="Pin: pop up to 3 bubbles">
         <svg viewBox="0 0 32 32" aria-hidden="true"><defs>
 <linearGradient id="ppHandle" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffb070"/><stop offset=".45" stop-color="#ff7a1c"/><stop offset="1" stop-color="#c24a08"/></linearGradient>
@@ -872,7 +877,7 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Version 9 Dec, 7:25pm</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Version 10 Dec, 12:00am</div>
       </div>
     </div>
   </div>
@@ -2672,7 +2677,25 @@ const Sound = (() => {
       else if (part === 'openhat') { noise(t, { type: 'highpass', f: 6500, q: 0.6, peak: 0.08 * big, attack: 0.001, decay: 0.38, pan }); noise(t, { type: 'bandpass', f: 9000, q: 1, peak: 0.03 * big, attack: 0.001, decay: 0.3, pan }); }
       else if (part === 'crash') { noise(t, { type: 'highpass', f: 4500, q: 0.4, peak: 0.13 * big, attack: 0.002, decay: 1.4, pan }); noise(t, { type: 'bandpass', f: 8500, q: 0.8, peak: 0.06 * big, attack: 0.002, decay: 1.0, pan: -pan }); }
     },
-    drumPlace(n = 1) {   // (29 Nov) every drop plays a different part of the kit, dealt like a shuffled deck so it never repeats until they've all had a turn
+    // (9 Dec, Mark) a real kit: each colour is its own drum. 0 black kick, 1 red tom, 2 blue conga, 3 gold hi-hat, 4 cream snare
+    kitPart(v) { return ['kick', 'tom1', 'conga', 'hihat', 'snare'][((v | 0) - 1 + 5) % 5]; },
+    conga(pan = 0, big = 1, delay = 0) { if (!ok()) return; const t = ac.currentTime + Math.max(0, delay);
+      tone(t, { f: 340, f2: 300, type: 'sine', peak: 0.26 * big, attack: 0.002, decay: 0.22, pan }); tone(t, { f: 520, f2: 470, type: 'triangle', peak: 0.06 * big, attack: 0.001, decay: 0.08, pan });
+      noise(t, { type: 'bandpass', f: 1400, q: 1.4, peak: 0.09 * big, attack: 0.001, decay: 0.035, pan }); },
+    kit(part, pan = 0, big = 1, delay = 0) { if (part === 'conga') this.conga(pan, big, delay); else this.drum(part, pan, big, delay); },
+    // the Drums frame opens with a little groove that builds: kick and snare, then hats, then a fill into a crash
+    drumIntro() { if (!ok()) return; const e = 0.27, H = [];
+      for (let b = 0; b < 8; b++) { const at = b * e;
+        if (b % 4 === 0 || b === 3) H.push(['kick', at]); if (b % 4 === 2) H.push(['snare', at]); }
+      for (let b = 8; b < 14; b++) { const at = b * e; H.push(['hihat', at, 0.7]);
+        if (b % 4 === 0 || b === 11) H.push(['kick', at]); if (b % 4 === 2) H.push(['snare', at]); }
+      [['tom1', 14], ['tom1', 14.5], ['conga', 15], ['conga', 15.5]].forEach(([d, b]) => H.push([d, b * e, 0.85]));
+      H.push(['kick', 16 * e]); H.push(['crash', 16 * e, 0.9]);
+      H.forEach(([d, at, big = 0.8]) => this.kit(d, d === 'hihat' ? 0.3 : d === 'conga' ? -0.3 : 0, big, at)); },
+    drumPlace(n = 1, v = 0) {   // (9 Dec, Mark) a piece plays its own drum: one hit, or a quick roll on it for a bigger piece
+      if (v) { const part = this.kitPart(v); for (let k = 0; k < Math.min(n, 4); k++) this.kit(part, 0, k === Math.min(n, 4) - 1 ? 1 : 0.55, k * 0.07); return; }
+      return this.drumPlaceOld(n); },
+    drumPlaceOld(n = 1) {   // (29 Nov) every drop plays a different part of the kit, dealt like a shuffled deck so it never repeats until they've all had a turn
       if (!ok()) return;
       const FX = {
         kick: () => this.drum('kick'), snare: () => this.drum('snare'), crash: () => { this.drum('kick', 0, 0.8); this.drum('crash', 0, 0.8); },
@@ -4083,7 +4106,8 @@ const NEW_SKINS = [
     draw(ctx, s, c, i) { drawWheel(ctx, s * 0.5, c, i, 0); },   // still picture (used when motion is reduced)
     anim(ctx, s, c, i, t, seed) { if (HAND) return; drawWheel(ctx, s * 0.5, c, i, wheelAngle()); },
   },
-  { name: 'Blueberries', blueberry: true, dry: true, squish: 1.1, fixedColours: true, colours: ['#3d55b8', '#5a3c9e', '#2f78b8', '#7b5cc0', '#1f2d6e'],
+  { name: 'Blueberries', blueberry: true, dry: true, fountain: true,   // (9 Dec, Mark) juice shoots up like the Faces fountain, no mess left behind
+    squish: 1.1, fixedColours: true, colours: ['#3d55b8', '#5a3c9e', '#2f78b8', '#7b5cc0', '#1f2d6e'],
     // (28 Nov) plump, ripe, dusty blueberries: squeeze one and blue juice squirts out; slide your finger and it smears a trail that stays until you clear a row
     draw(ctx, s, c, i) { drawBlueberry(ctx, s * 0.5, c, i); },
   },
@@ -4179,7 +4203,7 @@ const NEW_SKINS = [
       if (g > 1.05) { ctx.save(); ctx.scale(Math.max(0.45, 1.8 / g), 1); candleFlame(ctx, s * 0.5, t, seed, g, 0); ctx.restore(); } else candleFlame(ctx, s * 0.5, t, seed, g, 0); },
   },
   { name: 'Pop Drums', drum: true, quietClear: true, dry: true, squish: 1.1, fixedColours: true, colours: ['#1a1a22', '#c41e3a', '#1e5bd6', '#d4a017', '#f3efe6'],
-    // (27 Nov) shiny vintage bass drums on their two little legs, with a retro POP logo on the front head (our own lettering, no band or brand)
+    // (27 Nov) shiny vintage bass drums on their two little legs, with a retro POP logo on the front head (9 Dec: a playable kit was tried and parked)
     draw(ctx, s, c, i) { drawDrum(ctx, s * 0.5, c, i, 0); },
   },
   { name: 'Festoon Lights', lights: true, quietClear: true, dry: true, squish: 1.05, fixedColours: true, colours: ['#ffd98a', '#ffd98a', '#ffd98a', '#ffd98a', '#ffd98a'],   /* (28 Nov) all one warm yellow-white, like real festoon bulbs */
@@ -5020,7 +5044,7 @@ function isStuck() {
   state.rescue = false;
   if (!stuck) return false;
   // a saved Reposition that clears a line or makes room keeps the game alive
-  if (rescueMove()) { state.rescue = true; return false; }
+  if ((!state.luckUsed || (typeof Input !== 'undefined' && Input.repoMode && Input.repoMode())) && rescueMove()) { state.rescue = true; return false; }   // (9 Dec, Mark) one rescue a game, then it ends
   return true;
 }
 
@@ -5198,7 +5222,7 @@ function nextSkin() {
   return o[(o.indexOf(state.skin) + 1) % o.length];
 }
 function newGame() {
-  state.streakLines = 0; state.luckUsed = false;
+  state.streakLines = 0; state.luckUsed = false; state.pinHintDone = false;
   state.pinsGame = 0; state.goldenEarned = false;   // (8 Dec) the gold-ball count starts again each game
   try { APPLES.length = 0; } catch (_) {}   // (7 Dec) a fresh game starts with no apples on the ground
   try { if (typeof Quip !== 'undefined') Quip.reset(); } catch (_) {}   // no repeated lines within a run
@@ -7815,6 +7839,7 @@ function drawSmoke(now) {
 }
 // (27 Nov) Pop Drums: wraps are black oyster, red sparkle, blue sparkle, gold sparkle and white marine pearl
 function drawDrum(x, r, col, seed, vib = 0) {
+  if (false && col !== '#1a1a22') return drawKitPiece(x, r, col, seed, vib);   // (9 Dec, Mark) the playable kit: tried, parked for now
   const R0 = r * 0.86, cy = -r * 0.06;
   // the two spurs: little legs angled out to the floor
   x.strokeStyle = '#d9dde4'; x.lineWidth = Math.max(1, r * 0.06); x.lineCap = 'round';
@@ -7844,6 +7869,46 @@ function drawDrum(x, r, col, seed, vib = 0) {
   x.fillStyle = 'rgba(0,0,0,0.55)'; x.font = `700 ${Math.round(hr * 0.12)}px "Helvetica Neue", Arial, sans-serif`; x.fillText('★ DRUMS ★', 0, hr * 0.38);
   x.restore();
   x.fillStyle = 'rgba(255,255,255,0.6)'; x.beginPath(); x.ellipse(-R0 * 0.45, cy - R0 * 0.55, R0 * 0.28, R0 * 0.09, -0.7, 0, Math.PI * 2); x.fill();   // the gloss
+}
+// (9 Dec, Mark) the rest of the kit, seen from above so they fill the round cells: cream snare, red tom, blue conga, gold hi-hat
+function drawKitPiece(x, r, col, seed, vib) {
+  const R0 = r * 0.9, sc = 1 + vib * 0.05;
+  const lugs = (n, rad, size) => { for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2 + Math.PI / n; const lg = x.createRadialGradient(Math.cos(a) * rad - size * 0.3, Math.sin(a) * rad - size * 0.3, 0, Math.cos(a) * rad, Math.sin(a) * rad, size);
+    lg.addColorStop(0, '#ffffff'); lg.addColorStop(1, '#8e97a6'); x.fillStyle = lg; x.beginPath(); x.arc(Math.cos(a) * rad, Math.sin(a) * rad, size, 0, Math.PI * 2); x.fill(); } };
+  const ripple = (hr, c) => { if (vib > 0) { x.strokeStyle = c; x.lineWidth = Math.max(0.6, r * 0.02); for (let k = 1; k <= 3; k++) { x.globalAlpha = 0.5 * vib; x.beginPath(); x.arc(0, 0, hr * (0.2 + k * 0.22 + (1 - vib) * 0.1), 0, Math.PI * 2); x.stroke(); } x.globalAlpha = 1; } };
+  x.save(); x.scale(sc, sc);
+  if (col === '#d4a017') {   // hi-hat: a brass cymbal with fine lathe grooves, a raised bell and a little nut
+    const g = x.createRadialGradient(-R0 * 0.3, -R0 * 0.35, R0 * 0.05, 0, 0, R0); g.addColorStop(0, '#fff2b8'); g.addColorStop(0.45, '#e2b440'); g.addColorStop(0.85, '#b9861c'); g.addColorStop(1, '#7d5a12');
+    x.fillStyle = g; x.beginPath(); x.arc(0, 0, R0, 0, Math.PI * 2); x.fill();
+    x.lineWidth = Math.max(0.4, r * 0.008); for (let k = 0; k < 14; k++) { x.strokeStyle = k % 2 ? 'rgba(120,80,10,0.35)' : 'rgba(255,240,190,0.35)'; x.beginPath(); x.arc(0, 0, R0 * (0.32 + k * 0.047), 0, Math.PI * 2); x.stroke(); }
+    const bg = x.createRadialGradient(-R0 * 0.08, -R0 * 0.1, 0, 0, 0, R0 * 0.3); bg.addColorStop(0, '#fff6cf'); bg.addColorStop(1, '#b8861e'); x.fillStyle = bg; x.beginPath(); x.arc(0, 0, R0 * 0.28, 0, Math.PI * 2); x.fill();
+    x.fillStyle = '#3a3a40'; x.beginPath(); x.arc(0, 0, R0 * 0.08, 0, Math.PI * 2); x.fill(); x.fillStyle = '#c9ced8'; x.beginPath(); x.arc(0, 0, R0 * 0.04, 0, Math.PI * 2); x.fill();
+    if (vib > 0) { x.fillStyle = `rgba(255,250,220,${0.45 * vib})`; x.beginPath(); x.arc(0, 0, R0, 0, Math.PI * 2); x.fill(); }
+  } else if (col === '#1e5bd6') {   // conga: a blue-painted shell, a metal hoop with four lugs, a mottled rawhide head
+    const sg = x.createRadialGradient(-R0 * 0.3, -R0 * 0.3, R0 * 0.3, 0, 0, R0); sg.addColorStop(0, '#5b8ff0'); sg.addColorStop(0.8, '#1e5bd6'); sg.addColorStop(1, '#0f2f78');
+    x.fillStyle = sg; x.beginPath(); x.arc(0, 0, R0, 0, Math.PI * 2); x.fill();
+    x.strokeStyle = '#d9dee8'; x.lineWidth = Math.max(1, r * 0.07); x.beginPath(); x.arc(0, 0, R0 * 0.8, 0, Math.PI * 2); x.stroke();
+    lugs(4, R0 * 0.9, r * 0.07);
+    const hr = R0 * 0.74, hg = x.createRadialGradient(-hr * 0.3, -hr * 0.35, hr * 0.05, 0, 0, hr); hg.addColorStop(0, '#f6e4c2'); hg.addColorStop(0.7, '#e2c494'); hg.addColorStop(1, '#b8915c');
+    x.fillStyle = hg; x.beginPath(); x.arc(0, 0, hr, 0, Math.PI * 2); x.fill();
+    const rnd = seeded(90 + seed * 7); for (let k = 0; k < 7; k++) { x.fillStyle = 'rgba(150,105,55,0.18)'; x.beginPath(); x.arc((rnd() - 0.5) * hr, (rnd() - 0.5) * hr, hr * (0.08 + rnd() * 0.12), 0, Math.PI * 2); x.fill(); }
+    ripple(hr, 'rgba(140,100,50,0.6)');
+  } else {   // snare (cream) or tom (red): a shell rim, chrome hoop, lugs and a drum head
+    const snare = col === '#f3efe6', shell = snare ? '#c9ced8' : col;
+    const sg = x.createRadialGradient(-R0 * 0.3, -R0 * 0.3, R0 * 0.3, 0, 0, R0); sg.addColorStop(0, mix(shell, '#ffffff', 0.4)); sg.addColorStop(0.8, shell); sg.addColorStop(1, shade(shell, -45));
+    x.fillStyle = sg; x.beginPath(); x.arc(0, 0, R0, 0, Math.PI * 2); x.fill();
+    lugs(snare ? 10 : 6, R0 * 0.9, r * 0.05);
+    x.strokeStyle = '#eef2f8'; x.lineWidth = Math.max(1, r * 0.045); x.beginPath(); x.arc(0, 0, R0 * 0.8, 0, Math.PI * 2); x.stroke();
+    const hr = R0 * 0.76, hg = x.createRadialGradient(-hr * 0.3, -hr * 0.35, hr * 0.05, 0, 0, hr);
+    if (snare) { hg.addColorStop(0, '#ffffff'); hg.addColorStop(0.75, '#f3efe6'); hg.addColorStop(1, '#d9d2c2'); }
+    else { hg.addColorStop(0, 'rgba(255,255,255,0.75)'); hg.addColorStop(0.6, 'rgba(230,236,245,0.45)'); hg.addColorStop(1, 'rgba(180,190,205,0.55)'); }
+    x.fillStyle = hg; x.beginPath(); x.arc(0, 0, hr, 0, Math.PI * 2); x.fill();
+    if (!snare) { x.strokeStyle = 'rgba(255,255,255,0.35)'; x.lineWidth = Math.max(0.6, r * 0.015); x.beginPath(); x.arc(0, 0, hr * 0.55, 0, Math.PI * 2); x.stroke(); }
+    else { x.fillStyle = 'rgba(0,0,0,0.08)'; x.beginPath(); x.arc(0, 0, hr * 0.22, 0, Math.PI * 2); x.fill(); }
+    ripple(hr, snare ? 'rgba(150,140,120,0.6)' : 'rgba(255,255,255,0.7)');
+  }
+  x.fillStyle = 'rgba(255,255,255,0.5)'; x.beginPath(); x.ellipse(-R0 * 0.42, -R0 * 0.5, R0 * 0.25, R0 * 0.08, -0.7, 0, Math.PI * 2); x.fill();   // the gloss
+  x.restore();
 }
 function drawBulb(x, r, col, lit, seed) {
   const gy = r * 0.12, gr = r * 0.72;
@@ -9896,7 +9961,7 @@ const hoverAt = { key: '', t0: 0 };
 const PETALS = [];
 function spawnPetals(x, y, colour) {
   const sk = SKINS.find(k => k.bloom), col = isSun() ? SUN_COLS[colour % SUN_COLS.length] : sk.colours[colour % sk.colours.length], now = performance.now();
-  for (let k = 0; k < 6; k++) {
+  for (let k = 0; k < 3; k++) {   // (9 Dec) fewer, so they never cover the board
     const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.2, sp = L.c * (6 + Math.random() * 6);   // a bigger burst upward
     PETALS.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 10, sz: L.c * (0.2 + Math.random() * 0.1),
       col, t0: now + Math.random() * 60, life: 1800 + Math.random() * 900, ph: Math.random() * 6.28 });
@@ -10054,7 +10119,8 @@ setInterval(() => {
   const btn = document.getElementById('pinBtn'), tx = document.getElementById('pinHintTxt'); if (!btn || !tx || typeof state === 'undefined') return;
   const n = state.grid.filter(Boolean).length, pops = pinPops();
   const busy = state.over || Celebrate.active() || FX.waterfall || Input.pinShots() > 0 || (Input.partyMode && Input.partyMode()) || btn.offsetParent === null;
-  const on = !busy && n >= 1 && n <= pops;
+  let on = !busy && n >= 1 && n <= pops;
+  if (on && !tx.classList.contains('on')) { if (state.pinHintDone) on = false; else state.pinHintDone = true; }   // (9 Dec, Mark) once a game
   btn.classList.toggle('pinhint', on);
   if (on) {
     tx.textContent = n === 1 ? '↑ Pin the last one!' : `↑ Pin the last ${n}!`;
@@ -10095,7 +10161,7 @@ const SPECIAL_HINT = {
   'Ping-Pong Balls': 'Tap a ball. Ping!', 'Bowling Balls': 'Tap a ball. Strike!', 'Baseballs': 'Tap a ball. Home run!', 'Golf Balls': 'Tap a ball. Fore!',
   'Blinky': 'Poke an eyeball. Ew!', 'Fishbowls': 'Tap a fishbowl and say hi to the fish!', 'Butterflies': 'Tap one and watch what happens!',
   'Eggs': 'Tap an egg. Something hatches!', 'Pokies': 'Tap a pokie. Ka-ching!', 'Chocolate Wheels': 'Squish a chocolate wheel. Crunch!',
-  'Blueberries': 'Squish a blueberry. So juicy!', 'Soap Bubbles': 'Pop a soap bubble!', 'Balloons': 'Pop a balloon!', 'Records': 'Tap a record and hear it!',
+  'Blueberries': 'Press and hold a blueberry. The longer you hold, the higher the juice squirts!', 'Soap Bubbles': 'Pop a soap bubble!', 'Balloons': 'Pop a balloon!', 'Records': 'Tap a record and hear it!',
   'Guitars': 'Strum a guitar!', 'Dumplings': 'Squish a dumpling!', 'Bumblebees': 'Tap a bee. Bzzz!', 'Ice Hockey': 'Tap a puck. Slap shot!',
   'Pool Table': 'Tap a ball. Clack!', 'Singers': 'Tap a singer. They sing!', 'Candles': 'Squish a candle. Whoosh, big flame!', 'Pop Drums': 'Play the drums! Tap them.',
   'Pizza': 'Tap a pizza. Yum!', 'Dandelions': 'Tap a dandelion and blow it away!', 'Fizzy Bubbles': 'Squish a bubble. Fizz!',
@@ -10223,7 +10289,7 @@ const Quip = (() => {
     });
     // fit inside the board: at most two lines, shrinking the letters until it fits
     const maxW = L.B * 0.88; el.style.width = maxW + 'px'; el.style.whiteSpace = 'normal'; w.style.display = 'block'; w.style.whiteSpace = 'normal'; w.style.maxWidth = 'none'; w.style.textAlign = 'center';
-    let qs = Math.round(Math.min(64, Math.max(40, L.c * 0.95)));   // (28 Nov) big and bold
+    let qs = Math.round(Math.min(38, Math.max(24, L.c * 0.6)));   // (9 Dec) smaller   // (28 Nov) big and bold
     el.style.setProperty('--qs', qs + 'px');
     for (let n = 0; n < 12; n++) { const lineH = qs * 1.05, tooTall = w.scrollHeight > lineH * 2.3, tooWide = w.scrollWidth > maxW + 1; if (!tooTall && !tooWide) break; qs = Math.max(16, qs - 3); el.style.setProperty('--qs', qs + 'px'); }
     el.style.left = x + 'px'; el.style.top = y + 'px';
@@ -10246,7 +10312,7 @@ const Quip = (() => {
     if (tight || closeSave) return 'save';            // the most specific description of the move wins
     if (res.lines >= 3) return 'big';
     if (STREAK_AT.includes(res.combo)) return 'streak';
-    if (res.lines >= 2 || Math.random() < 0.3) return 'nice';   // (8 Dec, Mark) keep the chat going: a 2-line clear, or now and then an ordinary one
+    if (res.lines >= 2 || Math.random() < 0.15) return 'nice';   // (8 Dec, Mark) keep the chat going: a 2-line clear, or now and then an ordinary one
     return null;
   }
   function move(res, cx, cy) {
@@ -10255,6 +10321,7 @@ const Quip = (() => {
     // golden ball and frame moments take priority; a busy screen gets no remark
     if (res.waterfall || res.golden || res.frameBubble || res.mysteryGranted || showing) return;
     if (clearsSince < COOLDOWN_CLEARS || performance.now() - lastAt < COOLDOWN_MS) return;
+    if (move._frame === state.boardClears) return; move._frame = state.boardClears;   // (9 Dec, Mark + ChatGPT) at most one remark a frame
     const cat = decide(res); if (!cat) return;
     const text = draw(cat); if (!text) return;
     // put it in the half of the board away from the clear, so it never sits on the points or the combo text
@@ -10281,18 +10348,20 @@ function comboParty(res, cx, cy) {
   // (6 Dec, Mark) a combo is two or more lines with ONE piece, nothing else: DOUBLE COMBO, TRIPLE COMBO, then 4× COMBO, 5× COMBO...
   // ...and a STREAK is lines on moves straight after each other: STREAK x2, x3 ... with the bonus multiplying
   if (lines < 2 && combo < 2) return;
-  if (false) {   // (8 Dec, Mark) small streaks were too easy to miss: every streak gets the full song and dance again keep it small, right where the line went, and leave the middle of the board clear
+  if (!state.grid.some(Boolean)) return;   // (9 Dec, Mark) this move clears the frame: let PERFECT! have the stage
+  if (lines < 3) {   // (9 Dec, Mark + ChatGPT) a hierarchy: streaks and doubles are a small float, triples and up get the big show   // (8 Dec, Mark) small streaks were too easy to miss: every streak gets the full song and dance again keep it small, right where the line went, and leave the middle of the board clear
     const bonus = res.comboBonus | 0, x = cx != null ? cx : L.bx + L.B / 2, y = cy != null ? cy : L.by + L.B / 2;
-    floatText('STREAK ×' + Logic.comboMultiplier(combo) + (bonus ? '  +' + bonus.toLocaleString() : ''), x, y - L.c * 0.5, L.c * 0.42, '#ffd23f', 1300);
+    floatText((lines >= 2 ? 'Double!' : 'Streak ×' + Logic.comboMultiplier(combo)) + (bonus ? '  +' + bonus.toLocaleString() : ''), x, y - L.c * 0.5, L.c * 0.42, '#ffd23f', 1300);
+    Haptics.pulse([20, 40, 20]);
     return;
   }
   const streak = combo >= 2 ? 'Streak ×' + Logic.comboMultiplier(combo) : '';
   const big = lines >= 2 ? (lines === 2 ? 'DOUBLE' : lines === 3 ? 'TRIPLE' : lines + '×') + '\nCOMBO' : 'STREAK\n×' + Logic.comboMultiplier(combo);   // two lines, stacked, so it's big and fits
-  const sub = lines >= 2 ? [streak, res.comboBoost > 1 ? `Combo #${res.comboNo}: ×${res.comboBoost}` : lines + ' lines at once!'].filter(Boolean).join(' · ') : combo + ' in a row!';
+  const sub = '';   // (9 Dec, Mark + ChatGPT) no multiplier maths on screen: just the words and the bonus
   // (8 Dec, Mark) something to aim for: 5 dots towards a pin, and once you're close, how many more
   let pinGoal = '';
   const sl = res.streakLines | 0;
-  if (sl >= 1 && (combo >= 2 || lines >= 2)) { const k = Math.min(5, sl), left = 5 - k;
+  if (false) { const k = Math.min(5, sl), left = 5 - k;   // (9 Dec, Mark) too busy in the middle: progress now sits small beside the Pin button
     pinGoal = '<span class="pgIcons">' + [0, 1, 2, 3, 4].map(n => `<span class="${n < k ? 'on' : 'off'}">📌</span>`).join('') + '</span><span class="pgTxt">' + (left ? `${k} of 5 lines for a pin` : 'PIN!') + '</span>'; }
   let el = document.getElementById('comboBig');
   if (!el) { el = document.createElement('div'); el.id = 'comboBig'; el.innerHTML = '<div class="cb1"></div><div class="cb2"></div><div class="cb3"></div>'; document.body.appendChild(el); }
@@ -10302,7 +10371,7 @@ function comboParty(res, cx, cy) {
   const b3 = el.querySelector('.cb3'), bonus = res.comboBonus | 0; b3.textContent = '';   // (8 Dec) never flash '+0 bonus' before it counts up
   el.classList.remove('on'); void el.offsetWidth; el.classList.add('on', lines >= 3 ? 'huge' : 'n');
   if (!lines || lines < 3) el.classList.remove('huge');
-  if (bonus) { const t0 = performance.now(), D = 900; const tick = () => { const k = Math.min(1, (performance.now() - t0) / D); b3.textContent = '+' + Math.round(bonus * (1 - Math.pow(1 - k, 3))).toLocaleString() + ' bonus'; if (k < 1) requestAnimationFrame(tick); }; setTimeout(tick, 350); }
+  if (bonus) b3.textContent = '+' + bonus.toLocaleString();   // (9 Dec) shown, not counted up
   clearTimeout(comboParty._t); comboParty._t = setTimeout(() => el.classList.remove('on'), 2300);
   const cols = ['#ffd23f', '#ff5fa2', '#3fc6ff', '#4fe08f', '#d66bff'];
   for (let k = 0; k < (lines >= 3 ? 5 : 3); k++) setTimeout(() => { try { spawnSparks(L.bx + L.B * (0.2 + Math.random() * 0.6), L.by + L.B * (0.25 + Math.random() * 0.4), 22, cols[k % cols.length]); } catch (_) {} }, k * 160);
@@ -10315,6 +10384,7 @@ function floatText(text, x, y, size, colour = '#ffffff', dur = 900, delay = 0) {
 // the start of a frame: the look's name flashes up over the board for a moment, then gets out of the way
 let lastLookFlash = 0;
 function flashLook(delay = 0) {
+  try { if (false && skin().drum && !settings.reduced && performance.now() - (flashLook._dr || -1e9) > 20000) { flashLook._dr = performance.now(); setTimeout(() => Sound.drumIntro(), delay + 200); } } catch (_) {}
   const now = performance.now(); if (now - lastLookFlash < 1500 || !L.B) return; lastLookFlash = now;
   floatText(skin().name, L.bx + L.B / 2, L.by + L.B / 2, L.c * 0.62, '#ffffff', 1100, delay);
 }
@@ -10524,7 +10594,7 @@ function playResult(res, pointerGesture) {
     floatText('+' + res.linePts, cx, cy, L.c * 0.6, '#ffffff', 720, 40);
     if (res.lines > 0) { if ((res.combo | 0) <= 1) state.streakLines = 0; state.streakLines = (state.streakLines | 0) + res.lines; res.streakLines = state.streakLines; }   // (8 Dec, Mark) lines count, not moves: a 5× combo is 5 lines
     const partied = res.lines >= 2 || res.combo >= 2; if (partied) try { comboParty(res, cx, cy); } catch (_) {}
-    try { if (res.lines > 0) { let n = 0; while ((state.streakLines | 0) >= 5) { state.streakLines -= 5; n++; } const big = res.lines >= 5; if (big) n = Math.max(3, n); if (n) earnPin(n, big);   /* (8 Dec, Mark) 5 lines at once: 3 pins */ } /* (8 Dec, Mark) every 5 lines in a row, however they come, earns a pin */ } catch (_) {}   // (8 Dec, Mark) in any frame, even the first ten   // (8 Dec, Mark) 5 lines in a row earns a pin
+    try { if (res.lines > 0) { let n = 0; while ((state.streakLines | 0) >= 5) { state.streakLines -= 5; n++; } const big = res.lines >= 5; if (big) n = Math.max(3, n); n = Math.min(n, Math.max(0, 3 - (state.pinsGame | 0))); if (n) earnPin(n, big);   /* (9 Dec, Mark) games ran too long: at most 3 pins a game */   /* (8 Dec, Mark) 5 lines at once: 3 pins */ } /* (8 Dec, Mark) every 5 lines in a row, however they come, earns a pin */ } catch (_) {}   // (8 Dec, Mark) in any frame, even the first ten   // (8 Dec, Mark) 5 lines in a row earns a pin
     if (CONFIG.haptics.lineClear) Haptics.pulse(CONFIG.haptics.lineClear);
     if (!partied) try { Quip.move(res, cx, cy); } catch (_) {}   // (6 Dec) one big word at a time
     if (res.colourMatches && res.colourMatches.length) {
@@ -10577,6 +10647,19 @@ function playResult(res, pointerGesture) {
   UI.dismissHint();
 }
 
+// (9 Dec, Mark + ChatGPT) the last few bubbles: the board's edge breathes softly; the very last bubble pulses
+function lastFew(now) {
+  if (state.over || FX.waterfall || state.tutorial || settings.reduced || !L.B) return;
+  let n = 0, last = -1; for (let i = 0; i < state.grid.length; i++) if (state.grid[i]) { n++; last = i; }
+  if (n < 1 || n > 5) return;
+  const br = 0.5 + 0.5 * Math.sin(now / 650);
+  ctx.save(); ctx.lineWidth = L.c * 0.06; ctx.strokeStyle = 'rgba(255,214,90,' + (0.12 + 0.16 * br).toFixed(3) + ')';
+  ctx.shadowColor = 'rgba(255,214,90,0.5)'; ctx.shadowBlur = L.c * 0.3 * br;
+  rr(ctx, L.bx + 0.75, L.by + 0.75, L.B - 1.5, L.B - 1.5, L.c * 0.32); ctx.stroke(); ctx.restore();
+  if (n === 1) { const [x, y] = cellCentre(last % N, Math.floor(last / N));
+    ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,' + (0.15 + 0.25 * br).toFixed(3) + ')'; ctx.lineWidth = L.c * 0.05;
+    ctx.beginPath(); ctx.arc(x, y, L.c * (0.5 + 0.08 * br), 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }
+}
 function updateFX(now, dt) {
   // Pin pops: swell and wobble, then burst in a big gooey splash
   for (const g of FX.goo) {
@@ -10584,12 +10667,12 @@ function updateFX(now, dt) {
       g.burst = true;
       const [x, y] = cellCentre(g.gx, g.gy), sk = SKINS[g.skin % SKINS.length], col = sk.colours[g.colour % sk.colours.length];
       if (SKINS[g.skin % SKINS.length].pizza || SKINS[g.skin % SKINS.length].chomp) { for (let k = 0; k < 3; k++) crumbBurst(x + (Math.random() - 0.5) * L.c, y + (Math.random() - 0.5) * L.c); Sound.munch(0); }   // (2 Dec) pizza: crumbs and a chomp, no watery splash
-      else if (SKINS[g.skin % SKINS.length].face) { fireworkBurst(x, y, 2.2); if (SKINS[g.skin % SKINS.length].emoji) laughFaces(60); } else if (SKINS[g.skin % SKINS.length].fizz) { fizzBurst(x, y, col, 2.4, 0); } else {
-      spawnSplash(x, y, col, 2.8, 0); spawnSplash(x, y, '#ffffff', 1.2, 0);
+      else if (SKINS[g.skin % SKINS.length].face) { fireworkBurst(x, y, 1.2); if (SKINS[g.skin % SKINS.length].emoji) laughFaces(20); } else if (SKINS[g.skin % SKINS.length].fizz) { fizzBurst(x, y, col, 1.3, 0); } else {   // (9 Dec, Mark) half the size: the lead-in, not the main event
+      spawnSplash(x, y, col, 1.4, 0); spawnSplash(x, y, '#ffffff', 0.6, 0);
       spawnGoo(x, y, col);
       }
       Sound.goo(((g.gx - 3.5) / 3.5) * 0.6); Haptics.pulse([18, 30, 12]);
-      BG.pulse(col, 0.5);
+      BG.pulse(col, 0.25);
     }
   }
   FX.goo = FX.goo.filter(g => !g.burst);
@@ -11245,6 +11328,7 @@ function draw(now) {
   }
 
   if (SKINS[state.skin % SKINS.length].lights) drawWires(now);
+  try { lastFew(now); } catch (_) {}
   { const dtp = Math.min(50, now - petalLast); petalLast = now; if (PETALS.length) drawPetals(now, dtp); if (TREEFALL.length) drawTreeFall(now); try { if (skin().space) ufoSign(now); if (skin().cloud) cloudIdle(now); if (skin().hit === 'marble' && !(draw._mbp > now)) { draw._mbp = now + 2000; for (let n = 0; n < 8; n++) Sound.prime('mb' + n); for (let n = 0; n < 3; n++) Sound.prime('mbr' + n); for (let n = 0; n < 5; n++) Sound.prime('mbs' + n); } } catch (_) {}   /* (8 Dec) have the marble clinks ready before the first piece lands */ try { if (skin().tree) { if (APPLES.length) drawApplePile(now); treeCritter(now); treeHop(now); }   /* (7 Dec, Mark) the dog's gone */ else if (APPLES.length) APPLES.length = 0; } catch (_) {} if (SPARKS.length) drawSparks(now, dtp); if (DETS.length) drawDets(now); if (FLIERS.length) drawFliers(now, dtp); if (SEEDS.length) drawSeeds(now, dtp); if (SLICES.length) drawSlices(now); if (SHARDS.length) drawShards(now, dtp); if (SMOKE.length) drawSmoke(now); if (FOUNT.length) drawFountains(now); fishJumps(now); drawStain(now); if (WINS.length) drawWins(now); if (SLOTWINS.length) drawSlotWins(now); if (DISCS.length) drawDiscs(now, dtp); if (STREAMS.length) drawStreams(now, dtp); if (SOAPS.length) drawSoaps(now, dtp); if (MONEY.length) drawMoney(now, dtp); if (NOTESP.length) drawNotesP(now, dtp); if (CRUMBS.length) drawCrumbs(now, dtp); HOOP.draw(now, 'back'); if (FLYERS2.length) drawFlyers2(now); HOOP.draw(now, 'front'); if (FOOD.length) drawFood(now, dtp2()); if (WEATHER.length) drawWeather(now); if (skin().pool || PoolBreak.active()) { PoolBreak.check(); PoolBreak.draw(now, dtp); } }
   // dragged piece on top
   const d = Input.dragDraw();
@@ -11680,7 +11764,7 @@ const Celebrate = (() => {
       return;
     }
     Sound.celebrate(word.length);
-    BG.pulse('#ff2d8a', 1);
+    BG.pulse('#ffd23f', 0.4);
     if (settings.reduced) return;
     // the burst: water and bubbles flung across the whole screen
     for (let i = 0; i < 150; i++) {
@@ -11795,7 +11879,7 @@ const Celebrate = (() => {
     const T0 = red ? 100 : run.burst ? 1620 : 650;
     if (t >= T0) {
       const q = t - T0, ty = cy - c * 0.6;
-      if (!red) { x.save(); x.globalCompositeOperation = 'lighter'; x.translate(cx, ty); x.rotate(q / 1000 * 0.5);
+      if (false && !red) { x.save(); x.globalCompositeOperation = 'lighter'; x.translate(cx, ty); x.rotate(q / 1000 * 0.5);   // (9 Dec, Mark + ChatGPT) no spinning rays: classy, not casino
         const k = Math.min(1, q / 300) * fadeAll;
         for (let i = 0; i < 14; i++) { x.rotate(Math.PI / 7); const g = x.createLinearGradient(0, 0, Math.max(W, H) * 0.7, 0);
           g.addColorStop(0, `rgba(255,255,255,${0.14 * k})`); g.addColorStop(1, 'rgba(255,255,255,0)');
@@ -11804,11 +11888,11 @@ const Celebrate = (() => {
       x.save(); x.globalAlpha = fadeAll; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round';
       const txt = (s, px, py, size, fill, glow) => {
         x.font = `700 ${size}px Fredoka, ui-rounded, system-ui, sans-serif`;
-        x.shadowColor = glow; x.shadowBlur = size * 0.5; x.lineWidth = size * 0.16; x.strokeStyle = 'rgba(7,8,13,0.8)';
+        x.shadowColor = glow; x.shadowBlur = size * 0.22; x.lineWidth = size * 0.16; x.strokeStyle = 'rgba(7,8,13,0.8)';
         x.strokeText(s, px, py); x.fillStyle = fill; x.fillText(s, px, py); x.shadowBlur = 0;
       };
       const k1 = red ? 1 : easeOutBack(Math.min(1, q / 320));
-      x.save(); x.translate(cx, ty - c * 1.25); x.scale(k1, k1); txt('FRAME ' + info.frameNo, 0, 0, c * 0.55, '#00e5d4', 'rgba(0,229,212,0.9)'); x.restore();
+      x.save(); x.translate(cx, ty - c * 1.25); x.scale(k1, k1); txt('Frame ' + info.frameNo, 0, 0, c * 0.5, 'rgba(255,255,255,0.85)', 'rgba(255,255,255,0.4)'); x.restore();
       // letters drop in one by one with a pop each
       const big = c * 1.35, word = run.word;
       x.font = `700 ${big}px Fredoka, ui-rounded, system-ui, sans-serif`;
@@ -11820,7 +11904,7 @@ const Celebrate = (() => {
         if (run.letterSounded <= i) { run.letterSounded = i + 1; Sound.letter(i, word.length); }
         const k = red ? 1 : easeOutBack(Math.min(1, lq / 260)), dy = red ? 0 : (1 - Math.min(1, lq / 200)) * -c * 1.6;
         x.save(); x.translate(lx + widths[i] / 2, ty + dy); x.scale(k, k);
-        txt(ch, 0, 0, big, PAL[i % 5], rgba(PAL[i % 5], 0.95)); x.restore();
+        txt(ch, 0, 0, big, '#ffd23f', 'rgba(255,184,28,0.6)'); x.restore();
         lx += widths[i];
       });
       // bonus count-up
@@ -12010,7 +12094,7 @@ const Input = (() => {
             window._jelly = { t: performance.now(), x: bx, y: by, amp: 1 };
             if (skin().hatch && eggKind() === 'fried') { state.yolks = state.yolks || {}; if (!state.yolks[Logic.idx(gx, gy)]) state.yolks[Logic.idx(gx, gy)] = performance.now(); }   // the yolk breaks and runs
             const sn = skin().name, col = cols[(v - 1) % cols.length];
-            if (skin().blueberry) { blueSplat(bx, by); STAIN.last = [bx, by]; }
+            if (skin().blueberry) STAIN.last = null;   // (9 Dec, Mark) no splat or smear that stays on the board
             if (skin().bee) { const hc = ['#f5b21a', '#eea514', '#f7bd2c'][Math.floor(Math.random() * 3)]; jamBlob(bx, by + L.c * 0.12, hc); jamDrips(bx, by + L.c * 0.3, hc, 2 + (Math.random() < 0.5 ? 1 : 0), 0.32); }   // (2 Dec) glossy golden honey that drips slowly down the screen
             if (skin().dumpling) dumplingSquish(bx, by);   // (1 Dec) the filling spills out and broth dribbles down
             if (skin().candle || skin().sneeze) FLARE.set(Logic.idx(gx, gy), performance.now());
@@ -12351,6 +12435,7 @@ const UI = (() => {
     // Pin: how many pops you've got saved
     const pc = pinCounts(), pb = $('pinBtn'), pops = pinPops(pc);
     pb.classList.toggle('none', pops === 0 && !Input.pinMode());
+    { const pm = $('pinMeter'), k = Math.min(5, state.streakLines | 0); pm.classList.toggle('none', (state.pinsGame | 0) >= 3 || !!state.tutorial); [...pm.children].forEach((d, j) => d.classList.toggle('on', j < k)); }
     pb.classList.toggle('active', Input.pinMode());
     const npins = pc.pins + pc.triples + (pc.spare > 0 ? 1 : 0), pn = Input.pinMode() ? String(Input.pinShots()) : npins > 0 ? String(npins) : '';   // (8 Dec, Mark) the badge counts pins, not pops; while you're using one it counts its pops
     if ($('pinN').textContent !== pn) $('pinN').textContent = pn;
@@ -12493,7 +12578,7 @@ const UI = (() => {
   function luckRescue() {
     lkIntro(LK_LINES[Math.floor(Math.random() * LK_LINES.length)]);
     lkSub("But wait, you've got a free move!", 1500);
-    lkT(() => lkBig('✋', 'Use your free move', ['#3fd6ff', '#1a6fd6'], () => { if (!Input.repoMode()) Input.toggleRepo(); update(true); }), 1900);
+    lkT(() => lkBig('✋', 'Use your free move', ['#3fd6ff', '#1a6fd6'], () => { state.luckUsed = true; saveGame(); if (!Input.repoMode()) Input.toggleRepo(); update(true); }), 1900);
   }
   // you've a Pin saved: use it
   function luckPin() {
@@ -12554,8 +12639,11 @@ const UI = (() => {
   function showGameOver() {
     if (LK.el.classList.contains('show') || go.classList.contains('show')) return;   // already on it
     if (state.tutorial) return showGameOverCard();
-    if (hasPin()) return luckPin();
-    if (!state.luckUsed) { if (Math.random() < 0.6) return luckDraw(); state.luckUsed = true; saveGame(); }   // (9 Dec, Mark) most games, not every game
+    if (!state.luckUsed) {   // (9 Dec, Mark) one rescue a game: your Pin if you've got one, otherwise the lucky bubbles 6 games in 10
+      state.luckUsed = true; saveGame();
+      if (hasPin()) return luckPin();
+      if (Math.random() < 0.6) return luckDraw();
+    }
     showGameOverCard();
   }
   function hideGameOver() { go.classList.remove('show'); clearTimeout(goAutoT); lkClear(); }
@@ -13087,7 +13175,7 @@ const UI = (() => {
     Input.armSwap(!Input.swapArmed()); if (Input.swapArmed()) toast('Tap the piece you want to swap'); UI.update(true);
   });
   $('bonusBtn').addEventListener('click', () => { Sound.unlock(); Input.dropStale(); if (!useBonusPiece()) toast(state.tray.some(p => !p) ? 'Try again in a moment' : 'Place a piece first to make room in your tray'); });
-  return { setNameAfter: f => { nc._after = f; }, update, placeHint, showHint, dismissHint, toast, askDifficulty, showGameOver, hideGameOver, modalOpen: () => !!(document.getElementById('giftMoves') && document.getElementById('giftMoves').classList.contains('show')) || document.getElementById('tapStart').classList.contains('show') || document.getElementById('guide').classList.contains('show') || go.classList.contains('show') || st.classList.contains('show') || inv.classList.contains('show') || rescueEl.classList.contains('show') || askEl.classList.contains('show') || mp.classList.contains('show') || pinInfoEl.classList.contains('show') || nc.classList.contains('show') || fc.classList.contains('show') || document.getElementById('diffAsk').classList.contains('show') || document.getElementById('libPick').classList.contains('show') || document.getElementById('bgPick').classList.contains('show'),
+  return { setNameAfter: f => { nc._after = f; }, update, placeHint, showHint, dismissHint, toast, askDifficulty, showGameOver, hideGameOver, modalOpen: () => document.getElementById('luck').classList.contains('show') || !!(document.getElementById('giftMoves') && document.getElementById('giftMoves').classList.contains('show')) || document.getElementById('tapStart').classList.contains('show') || document.getElementById('guide').classList.contains('show') || go.classList.contains('show') || st.classList.contains('show') || inv.classList.contains('show') || rescueEl.classList.contains('show') || askEl.classList.contains('show') || mp.classList.contains('show') || pinInfoEl.classList.contains('show') || nc.classList.contains('show') || fc.classList.contains('show') || document.getElementById('diffAsk').classList.contains('show') || document.getElementById('libPick').classList.contains('show') || document.getElementById('bgPick').classList.contains('show'),
     showRescue() { luckRescue(); },
     pinInfo: n => pinInfo(n),
     pinEarned: () => pinEarned(),
