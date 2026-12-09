@@ -869,7 +869,7 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Version 10 Dec, 7:25am</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Version 10 Dec, 7:55am</div>
       </div>
     </div>
   </div>
@@ -1856,7 +1856,8 @@ const SKINS = [
       ctx.beginPath(); ctx.arc(0, 0, r * 0.97, Math.PI * 1.05, Math.PI * 1.45); ctx.stroke();
     },
   },
-  { name: 'Gold Rush', sparkle: true, colours: ['#ffc83d', '#ff9d7e', '#e6ecf5', '#ff9f1c', '#c7e05a', '#8cb4ff', '#d39bff'],
+  { name: 'Gold Rush', sparkle: true, gold: true, colours:   // (10 Dec, Mark) solid metal: it clinks, it doesn't squelch
+    ['#ffc83d', '#ff9d7e', '#e6ecf5', '#ff9f1c', '#c7e05a', '#8cb4ff', '#d39bff'],
     draw(ctx, s, c) {
       const r = s * 0.45, m = hexToRgb(c);
       renderSphere(ctx, r, (x, y, z) => {
@@ -2686,6 +2687,13 @@ const Sound = (() => {
       tone(t, { f: f * 5.4, type: 'sine', peak: 0.02 * big, attack: 0.001, decay: 0.6, pan });
       tone(t, { f: f * 8.9, type: 'sine', peak: 0.01 * big, attack: 0.001, decay: 0.3, pan });
       noise(t, { type: 'highpass', f: 10000, q: 0.6, peak: 0.012 * big, attack: 0.001, decay: 0.03, pan }); },
+    // (10 Dec, Mark) Gold Rush: solid metal balls. A ting when squeezed, a clack when they land, a cascade of coins for a row
+    ting(pan = 0, big = 1, delay = 0, f0 = 0) { if (!ok()) return; const t = ac.currentTime + Math.max(0, delay), f = f0 || 2500 + Math.random() * 600;   // (10 Dec, Mark) brighter
+      [[1, 0.08, 1.1], [2.76, 0.05, 0.7], [5.4, 0.032, 0.4], [8.93, 0.018, 0.22], [13.3, 0.008, 0.12]].forEach(([m, pk, d]) => tone(t, { f: f * m, type: 'sine', peak: pk * big, attack: 0.001, decay: d, pan }));
+      noise(t, { type: 'bandpass', f: 8500, q: 2, peak: 0.04 * big, attack: 0.001, decay: 0.012, pan }); },
+    clack(n = 1) { const k = Math.min(n, 4); for (let i = 0; i < k; i++) { const t = i * 0.06; this.ting(-0.3 + i * 0.2, i === k - 1 ? 0.9 : 0.55, t, 3000 + Math.random() * 800);
+      if (ok()) noise(ac.currentTime + t, { type: 'bandpass', f: 3200, q: 1.5, peak: 0.06, attack: 0.001, decay: 0.02, pan: 0 }); } },
+    coins(lines = 1) { const n = 10 + lines * 5; for (let i = 0; i < n; i++) this.ting(Math.random() * 1.2 - 0.6, 0.35 + Math.random() * 0.35, i * 0.045 + Math.random() * 0.03, 3200 + Math.random() * 1800); },
     shimmer(pan = 0, big = 1) { this.crystal(Math.floor(Math.random() * 10), pan, big); },
     crystalPlace(n = 1) { const k0 = Math.floor(Math.random() * 6); for (let k = 0; k < Math.min(n, 4); k++) this.crystal(k0 + k, -0.3 + k * 0.2, 0.75, k * 0.08); },
     crystalSweep(lines = 1) { const up = Math.random() < 0.6; for (let k = 0; k < 10; k++) this.crystal(up ? k : 9 - k, -0.6 + k * 0.13, 0.7, k * 0.055);
@@ -3053,7 +3061,8 @@ const Sound = (() => {
     // a soft, low squelch when you poke a bubble on the board
     squish(pan = 0) {
       if (!ok()) return; const t = ac.currentTime;
-      if (typeof skin === 'function' && skin().diamond) { this.shimmer(pan); if (this._held) this.squishUp(); return; }   // (10 Dec, Mark) diamonds: a shimmer, not water
+      if (typeof skin === 'function' && skin().diamond) { this.shimmer(pan); if (this._held) this.squishUp(); return; }
+      if (typeof skin === 'function' && skin().gold) { this.ting(pan, 0.6); return; }   // (10 Dec, Mark) metal, not water   // (10 Dec, Mark) diamonds: a shimmer, not water
       if (typeof skin === "function" && skin().rasp) { this.raspSing(pan); return; }
       if (typeof skin === "function" && FOOD_LOOKS.has(skin().name)) { if (this._held) this.squishUp(); this.crunch(); return; }   // (8 Dec, Mark) food: a real crunch   // (29 Nov) Juicy Berries sing when squeezed
       if (typeof skin === "function" && skin().cloud) { const ci = window._sqIdx != null && state.grid[window._sqIdx] ? (state.grid[window._sqIdx] - 1) % 4 : 0; this.weather(CLOUD_KIND[ci]); return; }   // (30 Nov) each cloud's own weather
@@ -10507,7 +10516,8 @@ function playResult(res, pointerGesture) {
     res.piece.shape.cells.forEach(([x, y], k) => POPT.set(Logic.idx(res.gx + x, res.gy + y), now + 220 + k * 110));
     Sound.match(n);
   }
-  else if (skin().diamond) Sound.crystalPlace(res.piece.shape.cells.length);   // (10 Dec, Mark) crystal chime bars
+  else if (skin().diamond) Sound.crystalPlace(res.piece.shape.cells.length);
+  else if (skin().gold) Sound.clack(res.piece.shape.cells.length);   // (10 Dec, Mark) crystal chime bars
   else if (skin().drum) {   // a single drum: a kick; a bigger piece: a quick roll that lands on the kick
     const n = res.piece.shape.cells.length;
     res.piece.shape.cells.forEach(([x, y], k) => POPT.set(Logic.idx(res.gx + x, res.gy + y), now + (n > 1 ? k * 70 : 0)));
@@ -10593,6 +10603,7 @@ function playResult(res, pointerGesture) {
     if (skin().sneeze) { const d = Sound.achoo() || 230; SNZ.lvl = 4; SNZ.t = performance.now(); SNZ.at = performance.now() + Math.max(0, d - 220); setTimeout(() => { SNZ.lvl = 0; }, d + 300); setTimeout(snotSplat, d); }   // (3 Dec) faces scrunch and snot flies right on the CHOO   // (2 Dec) ACHOO!
     if (skin().drum) Sound.drumRow(res.lines);
     if (skin().diamond) Sound.crystalSweep(res.lines);
+    if (skin().gold) Sound.coins(res.lines);
     // (29 Nov) pizza rows are eaten: munch, munch, munch along the row (drawn and heard as each pizza pops)
     if (skin().dandelion) { Sound.gust(res.lines); if (!settings.reduced) res.cleared.forEach((c2, k) => setTimeout(() => releaseSeeds(...cellCentre(c2.x, c2.y), 16, 2), 60 + k * 35)); }
     if (skin().ladybug) Sound.bugs(res.cleared.length);
@@ -10731,9 +10742,10 @@ function updateFX(now, dt) {
       else if (sk.candle) { snuffCandle(x, y, p.gx < 3.5 ? 1 : -1); Sound.snuff(((p.gx - 3.5) / 3.5) * 0.6); }
       else if (sk.drum) drumBurst(x, y, sk.colours[p.colour % sk.colours.length]);   // the tom fill says it all
       else if (sk.lights) { shatterBulb(x, y, sk.colours[p.colour % sk.colours.length]); Sound.bulbPop(((p.gx - 3.5) / 3.5) * 0.6); }
-      else if (sk.diamond) diamondSparkle(x, y, sk.colours[p.colour % sk.colours.length], 0.8);   // (10 Dec, Mark) sparkle, not water
+      else if (sk.diamond) diamondSparkle(x, y, sk.colours[p.colour % sk.colours.length], 0.8);
+      else if (sk.gold) diamondSparkle(x, y, '#ffd23f', 0.6);   // gold glints, not water   // (10 Dec, Mark) sparkle, not water
       else if (!sk.dry) spawnSplash(x, y, sk.colours[p.colour % sk.colours.length], p.I || 1, p.dir || 0);   // dry looks (dandelions) make their own effect instead of a splash
-      if (!sk.bounce && !sk.diamond && sk.hit !== 'pingpong' && sk.hit !== 'tennis' && sk.hit !== 'golf' && !sk.fizz && !sk.pizza && !sk.chomp && !sk.sneeze && !sk.soapy && !sk.hockey && !sk.pool && !sk.bee && !sk.guitar && !sk.cloud) Sound.pop(p.rank, p.combo, ((p.gx - 3.5) / 3.5) * 0.65);   // basketballs stay quiet: the boings say it all
+      if (!sk.bounce && !sk.diamond && !sk.gold && sk.hit !== 'pingpong' && sk.hit !== 'tennis' && sk.hit !== 'golf' && !sk.fizz && !sk.pizza && !sk.chomp && !sk.sneeze && !sk.soapy && !sk.hockey && !sk.pool && !sk.bee && !sk.guitar && !sk.cloud) Sound.pop(p.rank, p.combo, ((p.gx - 3.5) / 3.5) * 0.65);   // basketballs stay quiet: the boings say it all
       shownTarget += p.share;
     }
   }
@@ -12193,7 +12205,7 @@ const Input = (() => {
     if (poke.spin) { const sp = BSPIN.get(poke.i); if (sp) { if (now - sp.lt > 90) sp.w = 0; sp.rel = now; sp.t = now; } }
     try { cv.releasePointerCapture(poke.pid); } catch (err) {}
     Sound.squishUp();
-    if (sh.q > 0.25) Sound.unstick(sh.q);
+    if (sh.q > 0.25 && !skin().gold && !skin().diamond) Sound.unstick(sh.q);   // (10 Dec) metal and crystal don't unstick wetly
   }
   function gooFor(now) {
     if (!poke || settings.reduced) return null;
