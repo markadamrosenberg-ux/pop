@@ -899,7 +899,7 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">10 Dec, 10:45am test</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">10 Dec, 10:50am test</div>
       </div>
     </div>
   </div>
@@ -2724,8 +2724,8 @@ const Sound = (() => {
       noise(t, { type: 'highpass', f: 10000, q: 0.6, peak: 0.012 * big, attack: 0.001, decay: 0.03, pan }); },
     // (10 Dec, Mark) Gold Rush: solid metal balls. A ting when squeezed, a clack when they land, a cascade of coins for a row
     ting(pan = 0, big = 1, delay = 0, f0 = 0) { if (!ok()) return; const t = ac.currentTime + Math.max(0, delay), f = f0 || 2500 + Math.random() * 600;   // (10 Dec, Mark) brighter
-      { const nm = 'gold' + (1 + Math.floor(Math.random() * 4)), rate = f0 ? Math.min(1.6, Math.max(0.8, f0 / 2800)) : 0.92 + Math.random() * 0.2;   // (10 Dec, Mark) his own recorded taps, with a crystal bar under them
-        if (playSample(nm, Math.max(0, delay), 0.32 * big, rate)) { this.crystal(Math.floor(Math.random() * 10), pan, 0.45 * big, delay); return; } }
+      { const nm = 'gold' + (1 + Math.floor(Math.random() * 4)), rate = f0 ? Math.min(1.15, Math.max(0.85, f0 / 3200)) : 0.9 + Math.random() * 0.15;   // (10 Dec) less harsh: not pitched up so far   // (10 Dec, Mark) his own recorded taps, with a crystal bar under them
+        if (playSample(nm, Math.max(0, delay), 0.16 * big, rate)) { this.crystal(Math.floor(Math.random() * 10), pan, 0.09 * big, delay); return; } }   // (10 Dec, Mark) taps 50% down, crystal 80% down
       [[1, 0.08, 1.1], [2.76, 0.05, 0.7], [5.4, 0.032, 0.4], [8.93, 0.018, 0.22], [13.3, 0.008, 0.12]].forEach(([m, pk, d]) => tone(t, { f: f * m, type: 'sine', peak: pk * big, attack: 0.001, decay: d, pan }));
       noise(t, { type: 'bandpass', f: 8500, q: 2, peak: 0.04 * big, attack: 0.001, decay: 0.012, pan }); },
     warmGold() { if (ac) ['gold1', 'gold2', 'gold3', 'gold4'].forEach(sample); },
