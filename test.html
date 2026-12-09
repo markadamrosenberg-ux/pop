@@ -872,7 +872,7 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">9 Dec, 6:10pm test</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">9 Dec, 7:25pm test</div>
       </div>
     </div>
   </div>
@@ -12556,7 +12556,7 @@ const UI = (() => {
     if (LK.el.classList.contains('show') || go.classList.contains('show')) return;   // already on it
     if (state.tutorial) return showGameOverCard();
     if (hasPin()) return luckPin();
-    if (!state.luckUsed) return luckDraw();
+    if (!state.luckUsed) { if (Math.random() < 0.7) return luckDraw(); state.luckUsed = true; saveGame(); }   // (9 Dec, Mark) most games, not every game
     showGameOverCard();
   }
   function hideGameOver() { go.classList.remove('show'); clearTimeout(goAutoT); lkClear(); }
