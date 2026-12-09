@@ -5026,7 +5026,7 @@ function isStuck() {
   state.rescue = false;
   if (!stuck) return false;
   // a saved Reposition that clears a line or makes room keeps the game alive
-  if (!state.luckUsed && rescueMove()) { state.rescue = true; return false; }   // (9 Dec, Mark) one rescue a game, then it ends
+  if ((!state.luckUsed || (typeof Input !== 'undefined' && Input.repoMode && Input.repoMode())) && rescueMove()) { state.rescue = true; return false; }   // (9 Dec, Mark) one rescue a game, then it ends
   return true;
 }
 
@@ -12516,10 +12516,9 @@ const UI = (() => {
   function lkSub(t, at) { lkT(() => { $('lkSub').textContent = t; $('lkSub').classList.remove('in'); void $('lkSub').offsetWidth; $('lkSub').classList.add('in'); }, at); }
   // you've a saved free move that makes room
   function luckRescue() {
-    state.luckUsed = true; saveGame();
     lkIntro(LK_LINES[Math.floor(Math.random() * LK_LINES.length)]);
     lkSub("But wait, you've got a free move!", 1500);
-    lkT(() => lkBig('✋', 'Use your free move', ['#3fd6ff', '#1a6fd6'], () => { if (!Input.repoMode()) Input.toggleRepo(); update(true); }), 1900);
+    lkT(() => lkBig('✋', 'Use your free move', ['#3fd6ff', '#1a6fd6'], () => { state.luckUsed = true; saveGame(); if (!Input.repoMode()) Input.toggleRepo(); update(true); }), 1900);
   }
   // you've a Pin saved: use it
   function luckPin() {
@@ -13116,7 +13115,7 @@ const UI = (() => {
     Input.armSwap(!Input.swapArmed()); if (Input.swapArmed()) toast('Tap the piece you want to swap'); UI.update(true);
   });
   $('bonusBtn').addEventListener('click', () => { Sound.unlock(); Input.dropStale(); if (!useBonusPiece()) toast(state.tray.some(p => !p) ? 'Try again in a moment' : 'Place a piece first to make room in your tray'); });
-  return { setNameAfter: f => { nc._after = f; }, update, placeHint, showHint, dismissHint, toast, askDifficulty, showGameOver, hideGameOver, modalOpen: () => !!(document.getElementById('giftMoves') && document.getElementById('giftMoves').classList.contains('show')) || document.getElementById('tapStart').classList.contains('show') || document.getElementById('guide').classList.contains('show') || go.classList.contains('show') || st.classList.contains('show') || inv.classList.contains('show') || rescueEl.classList.contains('show') || askEl.classList.contains('show') || mp.classList.contains('show') || pinInfoEl.classList.contains('show') || nc.classList.contains('show') || fc.classList.contains('show') || document.getElementById('diffAsk').classList.contains('show') || document.getElementById('libPick').classList.contains('show') || document.getElementById('bgPick').classList.contains('show'),
+  return { setNameAfter: f => { nc._after = f; }, update, placeHint, showHint, dismissHint, toast, askDifficulty, showGameOver, hideGameOver, modalOpen: () => document.getElementById('luck').classList.contains('show') || !!(document.getElementById('giftMoves') && document.getElementById('giftMoves').classList.contains('show')) || document.getElementById('tapStart').classList.contains('show') || document.getElementById('guide').classList.contains('show') || go.classList.contains('show') || st.classList.contains('show') || inv.classList.contains('show') || rescueEl.classList.contains('show') || askEl.classList.contains('show') || mp.classList.contains('show') || pinInfoEl.classList.contains('show') || nc.classList.contains('show') || fc.classList.contains('show') || document.getElementById('diffAsk').classList.contains('show') || document.getElementById('libPick').classList.contains('show') || document.getElementById('bgPick').classList.contains('show'),
     showRescue() { luckRescue(); },
     pinInfo: n => pinInfo(n),
     pinEarned: () => pinEarned(),
