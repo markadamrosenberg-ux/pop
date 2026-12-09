@@ -604,8 +604,9 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
 @keyframes lkFly{to{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
 #cv.shudder{animation:lkShake .5s}
 @keyframes lkShake{0%,100%{transform:none}20%{transform:translateX(-8px) rotate(-1deg)}40%{transform:translateX(7px) rotate(1deg)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
-.goauto{margin:18px auto 4px;width:150px;height:150px;border-radius:50%;border:0;font:700 19px Fredoka,ui-rounded,system-ui,sans-serif;color:#fff;line-height:1.15;
- background:radial-gradient(circle at 32% 26%,#fffa 0 9%,transparent 10%),radial-gradient(circle at 50% 60%,#ff6fb5,#d61f7a);box-shadow:inset 0 -8px 16px #0005,0 0 30px #ff4fa3;animation:lkFloat 2.2s ease-in-out infinite}
+.goauto{margin:18px auto 4px;width:150px;height:150px;border-radius:50%;border:0;font:700 40px Fredoka,ui-rounded,system-ui,sans-serif;color:#fff;line-height:.95;text-shadow:0 3px 0 rgba(120,0,60,.5);
+ background:radial-gradient(circle at 34% 28%,#fff 0,#ffd0e6 9%,#ff5aa8 34%,#d8186f 70%,#7a0a3d 100%);box-shadow:0 0 50px rgba(255,45,138,.55),inset -10px -14px 30px rgba(80,0,40,.45);animation:tsWob 1.6s ease-in-out infinite}
+.goauto.pop{animation:tsBurst .35s ease-in forwards}   /* (10 Dec, Mark) the same Pop ball as the opening screen */
 #pinMeter{display:flex;flex-direction:column-reverse;gap:3px;align-self:center;margin-right:-4px}
 #pinMeter i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.16)}
 #pinMeter i.on{background:#ffd23f;box-shadow:0 0 4px rgba(255,210,63,.8)}
@@ -739,7 +740,7 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
           <button class="btn contbtn" id="goContinue"><span class="cbub"></span><span>Keep going</span><span class="ccost" id="goContCost">-285 pts</span></button>
           <div class="cnote" id="goContNote">Pay 285 points for a Rescue Bubble: a special piece shaped to fill your gaps and pop 3 to 5 lines at once. Once per game.</div>
         </div>
-        <button class="btn ghost" id="playAgain" style="display:none">Play again</button><button class="goauto" id="goAuto">Starting a new game…</button>
+        <button class="btn ghost" id="playAgain" style="display:none">Play again</button><button class="goauto" id="goAuto">More<br>pop</button>
         <button class="btn invitebtn" id="goInvite" style="display:none">Challenge a friend</button>
       </div>
     </div>
@@ -898,7 +899,7 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">10 Dec, 8:05am test</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">10 Dec, 9:35am test</div>
       </div>
     </div>
   </div>
@@ -12623,7 +12624,7 @@ const UI = (() => {
     clearTimeout(goAutoT); goAutoT = setTimeout(() => { if (go.classList.contains('show')) startNext(); }, 5500);
   }
   let goAutoT = 0;
-  function startNext() { clearTimeout(goAutoT); if (!go.classList.contains('show')) return; Sound.unlock(); Sound.pickup(); newGame(); setTimeout(() => { if (!UI.modalOpen() && !showNameCard()) showHomeCard(); }, 700); }
+  function startNext() { clearTimeout(goAutoT); if (!go.classList.contains('show')) return; const ga = $('goAuto'); if (!ga.classList.contains('pop')) { Sound.unlock(); try { Sound.openPop(0, 0, 1, 'pop'); } catch (_) {} Haptics.app('open'); ga.classList.add('pop'); setTimeout(() => { go.classList.add('show'); startNext(); }, 380); return; } ga.classList.remove('pop'); newGame(); setTimeout(() => { if (!UI.modalOpen() && !showNameCard()) showHomeCard(); }, 700); }
   /* (9 Dec, Mark) the stuck moment: a funny line bounces in, then you pop a floating bubble for your bonus. No menus, no "end game". */
   const LK = { el: $('luck'), timers: [], raf: 0, done: false };
   const LK_LINES = ['Houston, we have a problem.', 'Well, that escalated quickly.', 'Shazbat!', 'Abort mission!', 'Bubble trouble!', "That must really hurt.", 'Damn.', 'Over and out.'];
