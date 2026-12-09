@@ -572,6 +572,8 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
 .pzStars{font-size:36px;letter-spacing:4px;margin-bottom:4px}.pzStars .off{filter:grayscale(1) brightness(1.1);opacity:.35}
 .pinGoal{margin-top:8px;font-size:26px;font-weight:700;color:#ffd23f;white-space:nowrap;text-shadow:0 2px 6px rgba(0,0,0,.8),0 0 14px rgba(255,180,40,.6)}
 .pinGoal .pgIcons{display:block;font-size:36px;letter-spacing:4px;margin-bottom:2px}.pinGoal .pgTxt{display:block}.pinGoal .off{filter:grayscale(1) brightness(1.1);opacity:.35}
+.gobeat { font-size: 17px; opacity: 0; transition: opacity .5s; min-height: 0; margin: -4px 0 6px; }
+.gobeat.on { opacity: .9; }
 </style>
 </head>
 <body>
@@ -667,7 +669,7 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
     <button class="friendbtn" id="friendBtn" aria-label="Play with friends"><span class="ico">👯</span>Friends</button>
     <div class="overlay" id="gameover">
       <div class="card gocard">
-        <h2>Out of room!</h2>
+        <h2 id="goTitle">Out of room!</h2><div class="gobeat" id="goBeat"></div>
         <div class="unum gonum" id="goScore" data-v="0">0</div>
         <div class="gobest" id="goNew"></div>
         <div class="gorank" id="goRank"></div>
@@ -838,7 +840,7 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">same as live</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">9 Dec, 5:30pm test</div>
       </div>
     </div>
   </div>
@@ -12374,7 +12376,19 @@ const UI = (() => {
     $('diffAsk').classList.remove('show');
   });
   function toast(msg) { toastEl.textContent = msg; toastEl.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('show'), Math.min(6000, 1800 + msg.length * 30)); }
+  const GO_LINES = ["Shazbat!", "Houston, we have a problem.", "Over and out.", "Well, that escalated quickly.", "Abort mission!", "Game over, bro. Game over!", "Damn.", "That must really hurt.", "Now you know how it feels to have your bubble burst.", "Bursting with potential. Just not today.", "Better luck next game.", "Your bubble has been popped.", "That piece was never going to fit. | We both knew it.", "Better luck next bubble.", "Don't worry. | The bubbles felt nothing.", "Bubble trouble!", "Now, time for some more bubbles.", "Time to pop some bubbles.", "A bubble a day keeps the…", "Keep on poppin'.", "Maybe you're not quite as good | as you thought you were?"];
+  let goBeatT = 0;
+  function goLine() {
+    let i = Math.floor(Math.random() * GO_LINES.length);
+    if (i === Store.get('goLine', -1)) i = (i + 1) % GO_LINES.length;
+    Store.set('goLine', i);
+    const [a, b] = GO_LINES[i].split('|').map(x => x.trim());
+    $('goTitle').textContent = a;
+    const bt = $('goBeat'); bt.textContent = b || ''; bt.classList.remove('on'); clearTimeout(goBeatT);
+    if (b) goBeatT = setTimeout(() => bt.classList.add('on'), 1300);
+  }
   function showGameOver() {
+    goLine();
     const sc = $('goScore'), txt = state.score.toLocaleString(); sc.textContent = txt; sc.dataset.v = txt;
     const best = Store.get('best', 0), nb = $('goNew');
     const isBest = state.score > 0 && state.score >= best && state.score > bestAtStart;
