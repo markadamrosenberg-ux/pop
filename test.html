@@ -877,7 +877,7 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">9 Dec, 11:45pm test</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">9 Dec, 11:59pm test</div>
       </div>
     </div>
   </div>
@@ -2677,7 +2677,25 @@ const Sound = (() => {
       else if (part === 'openhat') { noise(t, { type: 'highpass', f: 6500, q: 0.6, peak: 0.08 * big, attack: 0.001, decay: 0.38, pan }); noise(t, { type: 'bandpass', f: 9000, q: 1, peak: 0.03 * big, attack: 0.001, decay: 0.3, pan }); }
       else if (part === 'crash') { noise(t, { type: 'highpass', f: 4500, q: 0.4, peak: 0.13 * big, attack: 0.002, decay: 1.4, pan }); noise(t, { type: 'bandpass', f: 8500, q: 0.8, peak: 0.06 * big, attack: 0.002, decay: 1.0, pan: -pan }); }
     },
-    drumPlace(n = 1) {   // (29 Nov) every drop plays a different part of the kit, dealt like a shuffled deck so it never repeats until they've all had a turn
+    // (9 Dec, Mark) a real kit: each colour is its own drum. 0 black kick, 1 red tom, 2 blue conga, 3 gold hi-hat, 4 cream snare
+    kitPart(v) { return ['kick', 'tom1', 'conga', 'hihat', 'snare'][((v | 0) - 1 + 5) % 5]; },
+    conga(pan = 0, big = 1, delay = 0) { if (!ok()) return; const t = ac.currentTime + Math.max(0, delay);
+      tone(t, { f: 340, f2: 300, type: 'sine', peak: 0.26 * big, attack: 0.002, decay: 0.22, pan }); tone(t, { f: 520, f2: 470, type: 'triangle', peak: 0.06 * big, attack: 0.001, decay: 0.08, pan });
+      noise(t, { type: 'bandpass', f: 1400, q: 1.4, peak: 0.09 * big, attack: 0.001, decay: 0.035, pan }); },
+    kit(part, pan = 0, big = 1, delay = 0) { if (part === 'conga') this.conga(pan, big, delay); else this.drum(part, pan, big, delay); },
+    // the Drums frame opens with a little groove that builds: kick and snare, then hats, then a fill into a crash
+    drumIntro() { if (!ok()) return; const e = 0.27, H = [];
+      for (let b = 0; b < 8; b++) { const at = b * e;
+        if (b % 4 === 0 || b === 3) H.push(['kick', at]); if (b % 4 === 2) H.push(['snare', at]); }
+      for (let b = 8; b < 14; b++) { const at = b * e; H.push(['hihat', at, 0.7]);
+        if (b % 4 === 0 || b === 11) H.push(['kick', at]); if (b % 4 === 2) H.push(['snare', at]); }
+      [['tom1', 14], ['tom1', 14.5], ['conga', 15], ['conga', 15.5]].forEach(([d, b]) => H.push([d, b * e, 0.85]));
+      H.push(['kick', 16 * e]); H.push(['crash', 16 * e, 0.9]);
+      H.forEach(([d, at, big = 0.8]) => this.kit(d, d === 'hihat' ? 0.3 : d === 'conga' ? -0.3 : 0, big, at)); },
+    drumPlace(n = 1, v = 0) {   // (9 Dec, Mark) a piece plays its own drum: one hit, or a quick roll on it for a bigger piece
+      if (v) { const part = this.kitPart(v); for (let k = 0; k < Math.min(n, 4); k++) this.kit(part, 0, k === Math.min(n, 4) - 1 ? 1 : 0.55, k * 0.07); return; }
+      return this.drumPlaceOld(n); },
+    drumPlaceOld(n = 1) {   // (29 Nov) every drop plays a different part of the kit, dealt like a shuffled deck so it never repeats until they've all had a turn
       if (!ok()) return;
       const FX = {
         kick: () => this.drum('kick'), snare: () => this.drum('snare'), crash: () => { this.drum('kick', 0, 0.8); this.drum('crash', 0, 0.8); },
@@ -3054,7 +3072,7 @@ const Sound = (() => {
       if (typeof skin === 'function' && skin().balloon) { this.balloonStretch(pan); if (this._held) this.squishUp(); return; }   // (28 Nov) balloons: a rubbery stretch and squeak
       if (typeof skin === 'function' && skin().vinyl) { this.djScratch(pan); if (this._held) this.squishUp(); return; }   // (28 Nov) records: a squeeze is a proper DJ scratch
       if (typeof skin === 'function' && skin().singer) { this.sing(window._sqCol | 0, pan, window._sqIdx); return; }   // singers: press one and it sings its note (no squish, no farts)
-      if (typeof skin === 'function' && skin().drum) { this.drum(['kick', 'tom1', 'tom2', 'floor', 'snare', 'hihat', 'ride', 'crash'][Math.floor(Math.random() * 8)], pan, 0.9); if (this._held) this.squishUp(); return; }   // drums: squeeze to play the kit
+      if (typeof skin === 'function' && skin().drum) { this.kit(this.kitPart(window._sqV), pan, 0.95); if (this._held) this.squishUp(); return; }   // drums: squeeze to play the kit
       if (typeof skin === 'function' && skin().hatch && eggKind() === 'chick' && playSample('squeak' + (1 + Math.floor(Math.random() * 5)), 0, 0.4, R(0.95, 1.12))) { if (this._held) this.squishUp(); return; }   // chicks: a cute squeaky-toy squeak, no splash
       let si; do { si = Math.floor(Math.random() * 13); } while (si === this._lastSponge); this._lastSponge = si;
       // touch-sensitive: the squish starts soft and slow and keeps getting deeper and slower the longer you hold; let go early and it stops short
@@ -4185,7 +4203,7 @@ const NEW_SKINS = [
       if (g > 1.05) { ctx.save(); ctx.scale(Math.max(0.45, 1.8 / g), 1); candleFlame(ctx, s * 0.5, t, seed, g, 0); ctx.restore(); } else candleFlame(ctx, s * 0.5, t, seed, g, 0); },
   },
   { name: 'Pop Drums', drum: true, quietClear: true, dry: true, squish: 1.1, fixedColours: true, colours: ['#1a1a22', '#c41e3a', '#1e5bd6', '#d4a017', '#f3efe6'],
-    // (27 Nov) shiny vintage bass drums on their two little legs, with a retro POP logo on the front head (our own lettering, no band or brand)
+    // (9 Dec, Mark) a kit you can play: black kick (front head, POP logo), red tom, blue conga, gold hi-hat, cream snare
     draw(ctx, s, c, i) { drawDrum(ctx, s * 0.5, c, i, 0); },
   },
   { name: 'Festoon Lights', lights: true, quietClear: true, dry: true, squish: 1.05, fixedColours: true, colours: ['#ffd98a', '#ffd98a', '#ffd98a', '#ffd98a', '#ffd98a'],   /* (28 Nov) all one warm yellow-white, like real festoon bulbs */
@@ -7822,6 +7840,7 @@ function drawSmoke(now) {
 }
 // (27 Nov) Pop Drums: wraps are black oyster, red sparkle, blue sparkle, gold sparkle and white marine pearl
 function drawDrum(x, r, col, seed, vib = 0) {
+  if (col !== '#1a1a22') return drawKitPiece(x, r, col, seed, vib);   // (9 Dec, Mark) only black is the kick; the rest are seen from above
   const R0 = r * 0.86, cy = -r * 0.06;
   // the two spurs: little legs angled out to the floor
   x.strokeStyle = '#d9dde4'; x.lineWidth = Math.max(1, r * 0.06); x.lineCap = 'round';
@@ -7851,6 +7870,46 @@ function drawDrum(x, r, col, seed, vib = 0) {
   x.fillStyle = 'rgba(0,0,0,0.55)'; x.font = `700 ${Math.round(hr * 0.12)}px "Helvetica Neue", Arial, sans-serif`; x.fillText('★ DRUMS ★', 0, hr * 0.38);
   x.restore();
   x.fillStyle = 'rgba(255,255,255,0.6)'; x.beginPath(); x.ellipse(-R0 * 0.45, cy - R0 * 0.55, R0 * 0.28, R0 * 0.09, -0.7, 0, Math.PI * 2); x.fill();   // the gloss
+}
+// (9 Dec, Mark) the rest of the kit, seen from above so they fill the round cells: cream snare, red tom, blue conga, gold hi-hat
+function drawKitPiece(x, r, col, seed, vib) {
+  const R0 = r * 0.9, sc = 1 + vib * 0.05;
+  const lugs = (n, rad, size) => { for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2 + Math.PI / n; const lg = x.createRadialGradient(Math.cos(a) * rad - size * 0.3, Math.sin(a) * rad - size * 0.3, 0, Math.cos(a) * rad, Math.sin(a) * rad, size);
+    lg.addColorStop(0, '#ffffff'); lg.addColorStop(1, '#8e97a6'); x.fillStyle = lg; x.beginPath(); x.arc(Math.cos(a) * rad, Math.sin(a) * rad, size, 0, Math.PI * 2); x.fill(); } };
+  const ripple = (hr, c) => { if (vib > 0) { x.strokeStyle = c; x.lineWidth = Math.max(0.6, r * 0.02); for (let k = 1; k <= 3; k++) { x.globalAlpha = 0.5 * vib; x.beginPath(); x.arc(0, 0, hr * (0.2 + k * 0.22 + (1 - vib) * 0.1), 0, Math.PI * 2); x.stroke(); } x.globalAlpha = 1; } };
+  x.save(); x.scale(sc, sc);
+  if (col === '#d4a017') {   // hi-hat: a brass cymbal with fine lathe grooves, a raised bell and a little nut
+    const g = x.createRadialGradient(-R0 * 0.3, -R0 * 0.35, R0 * 0.05, 0, 0, R0); g.addColorStop(0, '#fff2b8'); g.addColorStop(0.45, '#e2b440'); g.addColorStop(0.85, '#b9861c'); g.addColorStop(1, '#7d5a12');
+    x.fillStyle = g; x.beginPath(); x.arc(0, 0, R0, 0, Math.PI * 2); x.fill();
+    x.lineWidth = Math.max(0.4, r * 0.008); for (let k = 0; k < 14; k++) { x.strokeStyle = k % 2 ? 'rgba(120,80,10,0.35)' : 'rgba(255,240,190,0.35)'; x.beginPath(); x.arc(0, 0, R0 * (0.32 + k * 0.047), 0, Math.PI * 2); x.stroke(); }
+    const bg = x.createRadialGradient(-R0 * 0.08, -R0 * 0.1, 0, 0, 0, R0 * 0.3); bg.addColorStop(0, '#fff6cf'); bg.addColorStop(1, '#b8861e'); x.fillStyle = bg; x.beginPath(); x.arc(0, 0, R0 * 0.28, 0, Math.PI * 2); x.fill();
+    x.fillStyle = '#3a3a40'; x.beginPath(); x.arc(0, 0, R0 * 0.08, 0, Math.PI * 2); x.fill(); x.fillStyle = '#c9ced8'; x.beginPath(); x.arc(0, 0, R0 * 0.04, 0, Math.PI * 2); x.fill();
+    if (vib > 0) { x.fillStyle = `rgba(255,250,220,${0.45 * vib})`; x.beginPath(); x.arc(0, 0, R0, 0, Math.PI * 2); x.fill(); }
+  } else if (col === '#1e5bd6') {   // conga: a blue-painted shell, a metal hoop with four lugs, a mottled rawhide head
+    const sg = x.createRadialGradient(-R0 * 0.3, -R0 * 0.3, R0 * 0.3, 0, 0, R0); sg.addColorStop(0, '#5b8ff0'); sg.addColorStop(0.8, '#1e5bd6'); sg.addColorStop(1, '#0f2f78');
+    x.fillStyle = sg; x.beginPath(); x.arc(0, 0, R0, 0, Math.PI * 2); x.fill();
+    x.strokeStyle = '#d9dee8'; x.lineWidth = Math.max(1, r * 0.07); x.beginPath(); x.arc(0, 0, R0 * 0.8, 0, Math.PI * 2); x.stroke();
+    lugs(4, R0 * 0.9, r * 0.07);
+    const hr = R0 * 0.74, hg = x.createRadialGradient(-hr * 0.3, -hr * 0.35, hr * 0.05, 0, 0, hr); hg.addColorStop(0, '#f6e4c2'); hg.addColorStop(0.7, '#e2c494'); hg.addColorStop(1, '#b8915c');
+    x.fillStyle = hg; x.beginPath(); x.arc(0, 0, hr, 0, Math.PI * 2); x.fill();
+    const rnd = seeded(90 + seed * 7); for (let k = 0; k < 7; k++) { x.fillStyle = 'rgba(150,105,55,0.18)'; x.beginPath(); x.arc((rnd() - 0.5) * hr, (rnd() - 0.5) * hr, hr * (0.08 + rnd() * 0.12), 0, Math.PI * 2); x.fill(); }
+    ripple(hr, 'rgba(140,100,50,0.6)');
+  } else {   // snare (cream) or tom (red): a shell rim, chrome hoop, lugs and a drum head
+    const snare = col === '#f3efe6', shell = snare ? '#c9ced8' : col;
+    const sg = x.createRadialGradient(-R0 * 0.3, -R0 * 0.3, R0 * 0.3, 0, 0, R0); sg.addColorStop(0, mix(shell, '#ffffff', 0.4)); sg.addColorStop(0.8, shell); sg.addColorStop(1, shade(shell, -45));
+    x.fillStyle = sg; x.beginPath(); x.arc(0, 0, R0, 0, Math.PI * 2); x.fill();
+    lugs(snare ? 10 : 6, R0 * 0.9, r * 0.05);
+    x.strokeStyle = '#eef2f8'; x.lineWidth = Math.max(1, r * 0.045); x.beginPath(); x.arc(0, 0, R0 * 0.8, 0, Math.PI * 2); x.stroke();
+    const hr = R0 * 0.76, hg = x.createRadialGradient(-hr * 0.3, -hr * 0.35, hr * 0.05, 0, 0, hr);
+    if (snare) { hg.addColorStop(0, '#ffffff'); hg.addColorStop(0.75, '#f3efe6'); hg.addColorStop(1, '#d9d2c2'); }
+    else { hg.addColorStop(0, 'rgba(255,255,255,0.75)'); hg.addColorStop(0.6, 'rgba(230,236,245,0.45)'); hg.addColorStop(1, 'rgba(180,190,205,0.55)'); }
+    x.fillStyle = hg; x.beginPath(); x.arc(0, 0, hr, 0, Math.PI * 2); x.fill();
+    if (!snare) { x.strokeStyle = 'rgba(255,255,255,0.35)'; x.lineWidth = Math.max(0.6, r * 0.015); x.beginPath(); x.arc(0, 0, hr * 0.55, 0, Math.PI * 2); x.stroke(); }
+    else { x.fillStyle = 'rgba(0,0,0,0.08)'; x.beginPath(); x.arc(0, 0, hr * 0.22, 0, Math.PI * 2); x.fill(); }
+    ripple(hr, snare ? 'rgba(150,140,120,0.6)' : 'rgba(255,255,255,0.7)');
+  }
+  x.fillStyle = 'rgba(255,255,255,0.5)'; x.beginPath(); x.ellipse(-R0 * 0.42, -R0 * 0.5, R0 * 0.25, R0 * 0.08, -0.7, 0, Math.PI * 2); x.fill();   // the gloss
+  x.restore();
 }
 function drawBulb(x, r, col, lit, seed) {
   const gy = r * 0.12, gr = r * 0.72;
@@ -10326,6 +10385,7 @@ function floatText(text, x, y, size, colour = '#ffffff', dur = 900, delay = 0) {
 // the start of a frame: the look's name flashes up over the board for a moment, then gets out of the way
 let lastLookFlash = 0;
 function flashLook(delay = 0) {
+  try { if (skin().drum && !settings.reduced && performance.now() - (flashLook._dr || -1e9) > 20000) { flashLook._dr = performance.now(); setTimeout(() => Sound.drumIntro(), delay + 200); } } catch (_) {}
   const now = performance.now(); if (now - lastLookFlash < 1500 || !L.B) return; lastLookFlash = now;
   floatText(skin().name, L.bx + L.B / 2, L.by + L.B / 2, L.c * 0.62, '#ffffff', 1100, delay);
 }
@@ -10421,7 +10481,7 @@ function playResult(res, pointerGesture) {
   else if (skin().drum) {   // a single drum: a kick; a bigger piece: a quick roll that lands on the kick
     const n = res.piece.shape.cells.length;
     res.piece.shape.cells.forEach(([x, y], k) => POPT.set(Logic.idx(res.gx + x, res.gy + y), now + (n > 1 ? k * 70 : 0)));
-    Sound.drumPlace(n);
+    Sound.drumPlace(n, res.piece.color != null ? res.piece.color + 1 : 0);
   }
   else if (skin().lights) {   // the bulbs flicker on, one after another, with a click
     res.piece.shape.cells.forEach(([x, y], k) => { const at = now + 60 + k * 90; POPT.set(Logic.idx(res.gx + x, res.gy + y), at); Sound.bulbOn((at - now) / 1000, (res.gx + x - 3.5) / 5); });
