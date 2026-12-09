@@ -877,7 +877,7 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">9 Dec, 10:45pm test</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">9 Dec, 11:00pm test</div>
       </div>
     </div>
   </div>
@@ -4088,7 +4088,8 @@ const NEW_SKINS = [
     draw(ctx, s, c, i) { drawWheel(ctx, s * 0.5, c, i, 0); },   // still picture (used when motion is reduced)
     anim(ctx, s, c, i, t, seed) { if (HAND) return; drawWheel(ctx, s * 0.5, c, i, wheelAngle()); },
   },
-  { name: 'Blueberries', blueberry: true, dry: true, squish: 1.1, fixedColours: true, colours: ['#3d55b8', '#5a3c9e', '#2f78b8', '#7b5cc0', '#1f2d6e'],
+  { name: 'Blueberries', blueberry: true, dry: true, fountain: true,   // (9 Dec, Mark) juice shoots up like the Faces fountain, no mess left behind
+    squish: 1.1, fixedColours: true, colours: ['#3d55b8', '#5a3c9e', '#2f78b8', '#7b5cc0', '#1f2d6e'],
     // (28 Nov) plump, ripe, dusty blueberries: squeeze one and blue juice squirts out; slide your finger and it smears a trail that stays until you clear a row
     draw(ctx, s, c, i) { drawBlueberry(ctx, s * 0.5, c, i); },
   },
@@ -10101,7 +10102,7 @@ const SPECIAL_HINT = {
   'Ping-Pong Balls': 'Tap a ball. Ping!', 'Bowling Balls': 'Tap a ball. Strike!', 'Baseballs': 'Tap a ball. Home run!', 'Golf Balls': 'Tap a ball. Fore!',
   'Blinky': 'Poke an eyeball. Ew!', 'Fishbowls': 'Tap a fishbowl and say hi to the fish!', 'Butterflies': 'Tap one and watch what happens!',
   'Eggs': 'Tap an egg. Something hatches!', 'Pokies': 'Tap a pokie. Ka-ching!', 'Chocolate Wheels': 'Squish a chocolate wheel. Crunch!',
-  'Blueberries': 'Squish a blueberry. So juicy!', 'Soap Bubbles': 'Pop a soap bubble!', 'Balloons': 'Pop a balloon!', 'Records': 'Tap a record and hear it!',
+  'Blueberries': 'Press and hold a blueberry. The longer you hold, the higher the juice squirts!', 'Soap Bubbles': 'Pop a soap bubble!', 'Balloons': 'Pop a balloon!', 'Records': 'Tap a record and hear it!',
   'Guitars': 'Strum a guitar!', 'Dumplings': 'Squish a dumpling!', 'Bumblebees': 'Tap a bee. Bzzz!', 'Ice Hockey': 'Tap a puck. Slap shot!',
   'Pool Table': 'Tap a ball. Clack!', 'Singers': 'Tap a singer. They sing!', 'Candles': 'Squish a candle. Whoosh, big flame!', 'Pop Drums': 'Play the drums! Tap them.',
   'Pizza': 'Tap a pizza. Yum!', 'Dandelions': 'Tap a dandelion and blow it away!', 'Fizzy Bubbles': 'Squish a bubble. Fizz!',
@@ -12016,7 +12017,7 @@ const Input = (() => {
             window._jelly = { t: performance.now(), x: bx, y: by, amp: 1 };
             if (skin().hatch && eggKind() === 'fried') { state.yolks = state.yolks || {}; if (!state.yolks[Logic.idx(gx, gy)]) state.yolks[Logic.idx(gx, gy)] = performance.now(); }   // the yolk breaks and runs
             const sn = skin().name, col = cols[(v - 1) % cols.length];
-            if (skin().blueberry) { blueSplat(bx, by); STAIN.last = [bx, by]; }
+            if (skin().blueberry) STAIN.last = null;   // (9 Dec, Mark) no splat or smear that stays on the board
             if (skin().bee) { const hc = ['#f5b21a', '#eea514', '#f7bd2c'][Math.floor(Math.random() * 3)]; jamBlob(bx, by + L.c * 0.12, hc); jamDrips(bx, by + L.c * 0.3, hc, 2 + (Math.random() < 0.5 ? 1 : 0), 0.32); }   // (2 Dec) glossy golden honey that drips slowly down the screen
             if (skin().dumpling) dumplingSquish(bx, by);   // (1 Dec) the filling spills out and broth dribbles down
             if (skin().candle || skin().sneeze) FLARE.set(Logic.idx(gx, gy), performance.now());
