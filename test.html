@@ -529,11 +529,11 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 @keyframes quipPop{0%{opacity:1;transform:translate(-50%,-50%)}88%{opacity:1;transform:translate(-50%,-56%)}100%{opacity:0;transform:translate(-50%,-60%)}}
 /* Combo glow: a shimmering ring round the board while a combo is alive */
 #comboRing{position:absolute;pointer-events:none;z-index:2;border-radius:18px;padding:3px;opacity:0;transition:opacity .35s;
-  background:linear-gradient(120deg,#ff5fb8,#4de8d6,#a98bff,#ffd23f,#ff5fb8);background-size:300% 300%;
+  background:linear-gradient(120deg,#ffd98a,#ffc24a,#ffe7a8,#ffc24a);background-size:300% 300%;   /* (10 Dec, Mark + ChatGPT) soft warm gold, not a rainbow */
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
   animation:ringFlow 2.4s linear infinite}
 #comboRing.on{opacity:var(--ro,.75)}
-#comboRingGlow{position:absolute;pointer-events:none;z-index:1;border-radius:18px;opacity:0;transition:opacity .35s;box-shadow:0 0 22px 4px rgba(255,95,184,.45),0 0 40px 10px rgba(77,232,214,.22);animation:ringPulse 1.6s ease-in-out infinite}
+#comboRingGlow{position:absolute;pointer-events:none;z-index:1;border-radius:18px;opacity:0;transition:opacity .35s;box-shadow:0 0 14px 2px rgba(255,200,80,.22);animation:ringPulse 1.6s ease-in-out infinite}
 #comboRingGlow.on{opacity:var(--ro,.75)}
 @keyframes ringFlow{0%{background-position:0% 50%}100%{background-position:300% 50%}}
 @keyframes ringPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.5)}}
@@ -552,7 +552,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 #rewardAnn .ra2{margin-top:4px;font:700 17px Fredoka,system-ui,sans-serif;color:#fff;opacity:.9;text-shadow:0 2px 6px rgba(0,0,0,.6)}
 #pinTip{position:fixed;z-index:62;transform:translate(-50%,-100%);background:#fff;color:#2a1b4a;font:700 17px Fredoka,ui-rounded,system-ui,sans-serif;padding:12px 16px;border-radius:16px;box-shadow:0 6px 24px rgba(0,0,0,.35);text-align:center;max-width:240px;line-height:1.25;animation:pinTipIn .45s cubic-bezier(.2,1.6,.4,1) both}#pinTip:after{content:"";position:absolute;left:var(--ax,50%);bottom:-10px;transform:translateX(-50%);border:11px solid transparent;border-bottom:0;border-top-color:#fff}#pinTip .hand{display:block;font-size:30px;animation:pinTipBob .8s ease-in-out infinite}@keyframes pinTipIn{from{opacity:0;transform:translate(-50%,-80%) scale(.6)}}@keyframes pinTipBob{50%{transform:translateY(6px)}}
 #prizeBig{position:fixed;z-index:60;pointer-events:none;transform:translate(-50%,-50%);text-align:center;opacity:0;font-family:Fredoka,system-ui,sans-serif}
-#prizeBig.on{animation:pzIn 2.7s ease forwards}
+#prizeBig.on{animation:pzIn 1.5s ease forwards}   /* (10 Dec) a little gift: under 1.5s */
 @keyframes pzIn{0%{opacity:0;transform:translate(-50%,-50%) scale(.2) rotate(-8deg)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.15) rotate(3deg)}20%{transform:translate(-50%,-50%) scale(1) rotate(0)}85%{opacity:1;transform:translate(-50%,-50%) scale(1.04)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.3)}}
 #prizeBig .pzr{display:none;position:absolute;left:50%;top:50%;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;background:repeating-conic-gradient(rgba(255,210,63,.32) 0 10deg,rgba(255,210,63,0) 10deg 20deg);-webkit-mask:radial-gradient(circle,#000 20%,transparent 68%);mask:radial-gradient(circle,#000 20%,transparent 68%);animation:pzSpin 3s linear infinite;z-index:-1}
 @keyframes pzSpin{to{transform:rotate(360deg)}}
@@ -870,7 +870,7 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">10 Dec, 7:40am test</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">10 Dec, 7:45am test</div>
       </div>
     </div>
   </div>
@@ -5090,6 +5090,7 @@ function rewardAnnounce(title, why, col) {
 // letters, fireworks of sparkles, the jackpot sound and a buzz, then the prize itself flies down into its button, which bounces.
 function prizeParty(icon, big, why, kind) {
   if (state.over) return;
+  if (Celebrate.active() || FX.waterfall) { setTimeout(() => prizeParty(icon, big, why, kind), 400); return; }   // (10 Dec) never on top of PERFECT!
   Haptics.app(kind === 'gold' ? 'gold' : 'pin');   // (9 Dec, Mark) feel the prize
   let el = document.getElementById('prizeBig');
   if (!el) { el = document.createElement('div'); el.id = 'prizeBig'; el.innerHTML = '<div class="pzr"></div><div class="pzi"></div><div class="pz1"></div><div class="pz2"></div>'; document.body.appendChild(el); }
@@ -5102,15 +5103,15 @@ function prizeParty(icon, big, why, kind) {
   el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
   try { Haptics.pulse(30); setTimeout(() => Haptics.pulse(20), 200); } catch (_) {}
   const bx = L.bx + L.B / 2, by = L.by + L.B * 0.45, cols = ['#ffd23f', '#ffffff'];   // (10 Dec, Mark) gold and white, not rainbow
-  for (let w = 0; w < 2; w++) setTimeout(() => { for (const col of cols) spawnSparks(bx + (Math.random() - 0.5) * L.B * 0.7, by + (Math.random() - 0.5) * L.B * 0.6, 12, col); }, w * 260);
+  for (const col of cols) spawnSparks(bx + (Math.random() - 0.5) * L.B * 0.4, by + (Math.random() - 0.5) * L.B * 0.3, 10, col);
   setTimeout(() => {   // the prize flies down into its button
     const btn = document.getElementById(kind === 'pin' ? 'pinBtn' : 'starBtn') || document.getElementById('pinBtn'), b = btn && btn.getBoundingClientRect();
     const f = document.createElement('div'); f.className = 'prizeFly'; if (/📌/.test(icon)) f.innerHTML = pinPic(); else f.textContent = icon; f.style.left = cx + 'px'; f.style.top = cy + 'px'; document.body.appendChild(f);
     requestAnimationFrame(() => { if (b && b.width) { f.style.left = (b.left + b.width / 2) + 'px'; f.style.top = (b.top + b.height / 2) + 'px'; } f.style.transform = 'translate(-50%,-50%) scale(.5) rotate(360deg)'; f.style.opacity = '.2'; });
     setTimeout(() => { f.remove(); if (btn) { btn.classList.remove('prizeBump'); void btn.offsetWidth; btn.classList.add('prizeBump'); } try { Sound.ding ? Sound.ding() : 0; } catch (_) {} }, 750);
     if (kind === 'pin') setTimeout(pinTip, 800);   /* (8 Dec, Mark) point at the pin so they know it's there */
-  }, 2100);
-  clearTimeout(prizeParty._t); prizeParty._t = setTimeout(() => el.classList.remove('on'), 2700);
+  }, 1000);
+  clearTimeout(prizeParty._t); prizeParty._t = setTimeout(() => el.classList.remove('on'), 1500);
 }
 function pinTip() {   // (8 Dec, Mark) "Here's your pin": a bubble pointing at the pin button, gone after a few seconds or a tap
   const btn = document.getElementById('pinBtn'), b = btn && btn.getBoundingClientRect();
@@ -10379,7 +10380,7 @@ const Quip = (() => {
   // the ring: on while a combo is alive, a little brighter the longer it runs
   setInterval(() => {
     const on = typeof state !== 'undefined' && !state.over && (state.combo | 0) >= 2;
-    for (const id of ['comboRing', 'comboRingGlow']) { const e = document.getElementById(id); if (!e) continue; e.classList.toggle('on', on); if (on) e.style.setProperty('--ro', Math.min(1, 0.55 + state.combo * 0.06).toFixed(2)); }
+    for (const id of ['comboRing', 'comboRingGlow']) { const e = document.getElementById(id); if (!e) continue; e.classList.toggle('on', on); if (on) e.style.setProperty('--ro', Math.min(0.55, 0.3 + state.combo * 0.04).toFixed(2)); }
   }, 150);
   return { move, fart, reset, show, hide };
 })();
