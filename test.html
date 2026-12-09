@@ -877,7 +877,7 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">same as live</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">10 Dec, 6:30am test</div>
       </div>
     </div>
   </div>
@@ -10125,9 +10125,9 @@ setInterval(() => {
   if (on && !tx.classList.contains('on')) { if (state.pinHintDone) on = false; else state.pinHintDone = true; }   // (9 Dec, Mark) once a game
   btn.classList.toggle('pinhint', on);
   if (on) {
-    tx.textContent = n === 1 ? '↑ Pin the last one!' : `↑ Pin the last ${n}!`;
+    tx.textContent = n === 1 ? 'Pin the last one! ↓' : `Pin the last ${n}! ↓`;
     const sr = tx.parentElement.getBoundingClientRect(), b = btn.getBoundingClientRect();
-    tx.style.left = (b.left - sr.left + 2) + 'px'; tx.style.top = (b.bottom - sr.top + 8) + 'px';   // just under the Pin, clear of the score
+    tx.style.left = (b.left + b.width / 2 - sr.left - tx.offsetWidth / 2) + 'px'; tx.style.top = (b.top - sr.top - 34) + 'px';   // (10 Dec, Mark) above the Pin, so the frame name underneath stays readable
   }
   tx.classList.toggle('on', on);
 }, 300);
