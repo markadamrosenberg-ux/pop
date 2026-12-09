@@ -610,6 +610,15 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
 #pinMeter i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.16)}
 #pinMeter i.on{background:#ffd23f;box-shadow:0 0 4px rgba(255,210,63,.8)}
 #pinMeter.none{display:none}
+#luck .lhead{font-size:14px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#fff3fa;opacity:.85;margin-bottom:4px}
+.lkpill{position:absolute;left:50%;top:calc(22% + 218px);transform:translateX(-50%) scale(0);display:flex;align-items:center;gap:10px;padding:12px 24px 12px 16px;border:0;border-radius:40px;
+ font:700 20px Fredoka,ui-rounded,system-ui,sans-serif;color:#3a2200;white-space:nowrap;background:linear-gradient(180deg,#ffe58a,#ffc93d);box-shadow:0 5px 0 #b07a00,0 8px 18px rgba(0,0,0,.4)}
+.lkpill.in{animation:lkPill .5s cubic-bezier(.2,1.7,.4,1) forwards,lkNudge 1.6s ease-in-out .6s infinite}
+.lkpill .i{display:flex;width:30px;height:30px;align-items:center;justify-content:center;font-size:24px}.lkpill .i svg{width:30px;height:30px}
+@keyframes lkPill{to{transform:translateX(-50%) scale(1)}}
+@keyframes lkNudge{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.05)}}
+.lkpill.pop{animation:lkPillPop .3s forwards!important}
+@keyframes lkPillPop{to{transform:translateX(-50%) scale(1.25);opacity:0}}
 </style>
 </head>
 <body>
@@ -794,7 +803,7 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
         <button class="btn ghost" id="undoNo">No, keep playing</button>
       </div>
     </div>
-    <div id="luck"><div class="ldim"></div><div class="lbal" id="lkBal"><div class="lbig" id="lkBig"></div><div class="lbeat" id="lkBeat"></div></div><div class="lsub" id="lkSub"></div><div id="lkBox"></div></div>
+    <div id="luck"><div class="ldim"></div><div class="lbal" id="lkBal"><div class="lhead">Out of room</div><div class="lbig" id="lkBig"></div><div class="lbeat" id="lkBeat"></div></div><div class="lsub" id="lkSub"></div><div id="lkBox"></div></div>
     <div class="overlay" id="rescue">
       <div class="card">
         <h2>No room for your pieces</h2>
@@ -870,7 +879,7 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">10 Dec, 7:45am test</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">10 Dec, 7:50am test</div>
       </div>
     </div>
   </div>
@@ -12617,10 +12626,11 @@ const UI = (() => {
     [...$('lkBig').children].forEach((sp, i) => lkT(() => sp.classList.add('in'), 450 + i * 160));
     if (b) lkT(() => $('lkBeat').classList.add('in'), 1300);
   }
-  function lkBig(icon, label, col, onTap) {
-    const b = document.createElement('button'); b.className = 'lkb big'; b.style.setProperty('--a', col[0]); b.style.setProperty('--b', col[1]);
-    b.innerHTML = `<span class="i">${icon}</span>${label}`; $('lkBox').appendChild(b);
-    b.addEventListener('pointerdown', e => { e.preventDefault(); if (LK.done) return; LK.done = true; lkBurst(b); b.classList.add('pop'); lkT(() => { lkClear(); onTap(); }, 380); });
+  function lkBig(icon, label, col, onTap) {   // (10 Dec, Mark) a clear gold button, not a big floating circle
+    const b = document.createElement('button'); b.className = 'lkpill';
+    const ic = icon === '📌' ? ((document.querySelector('#pinBtn svg') || {}).outerHTML || icon) : icon;
+    b.innerHTML = `<span class="i">${ic}</span>${label}`; $('lkBox').appendChild(b); requestAnimationFrame(() => b.classList.add('in'));
+    b.addEventListener('pointerdown', e => { e.preventDefault(); if (LK.done) return; LK.done = true; lkBurst(b); b.classList.add('pop'); lkT(() => { lkClear(); onTap(); }, 320); });
     return b;
   }
   function lkSub(t, at) { lkT(() => { $('lkSub').textContent = t; $('lkSub').classList.remove('in'); void $('lkSub').offsetWidth; $('lkSub').classList.add('in'); }, at); }
@@ -12673,16 +12683,12 @@ const UI = (() => {
     bs.forEach(x => { if (x !== o) x.b.classList.add('pop'); }); o.b.style.visibility = 'hidden';
     const col = [o.b.style.getPropertyValue('--a'), o.b.style.getPropertyValue('--b')];
     LK.done = false;
-    if (o.pz > 0) {
-      lkSub('Nice pick!', 0);
-      lkBig('📍', `Pop ${o.pz} bubbles!`, col, () => {
-        state.over = false; FX.gameOverAt = 0; FX.pendingGameOver = 0;
-        Input.startParty(o.pz); update(true);
-      });
+    if (o.pz > 0) {   // (10 Dec, Mark) say what you won, then straight into it: no second button
+      lkSub(`Nice! Pop ${o.pz} bubbles`, 0); LK.done = true;
+      lkT(() => { lkClear(); state.over = false; FX.gameOverAt = 0; FX.pendingGameOver = 0; Input.startParty(o.pz); update(true); }, 1300);
     } else {
-      lkSub('Fresh start!', 0);
-      const b = lkBig('🎉', 'Starting a new game!', col, () => showGameOverCard());
-      lkT(() => { if (!LK.done) { LK.done = true; lkBurst(b); b.classList.add('pop'); lkT(() => { lkClear(); showGameOverCard(); }, 380); } }, 2200);
+      lkSub('Fresh start! New game coming…', 0); LK.done = true;
+      lkT(() => { lkClear(); showGameOverCard(); }, 1500);
     }
   }
   // what happens when you're out of room
