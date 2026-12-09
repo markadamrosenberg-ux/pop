@@ -877,7 +877,7 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">same as live</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">10 Dec, 12:05am test</div>
       </div>
     </div>
   </div>
@@ -4614,6 +4614,7 @@ const Backdrops = (() => {
   const unlocked = () => LIST.filter(b => !b.need).map(b => b.id).concat(Store.get('backdrops', []).filter(id => LIST.some(b => b.id === id && b.need)));
   const best = () => Math.max(Store.get('best', 0), Store.get('bestBefore', 0));
   if (!Store.get('bgAuto', false)) { Store.set('bgAuto', true); Store.set('backdrop', 'auto'); }   // everyone starts on "changes every frame"
+  if (!Store.get('bgBlack10Dec', false)) { Store.set('bgBlack10Dec', true); Store.set('backdrop', 'auto'); }   // (10 Dec, Mark) back to the plain black journey: a picked scene (Aurora) was showing behind every look
   return {
     LIST,
     unlocked,
