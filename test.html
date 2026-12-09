@@ -605,6 +605,10 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
 @keyframes lkShake{0%,100%{transform:none}20%{transform:translateX(-8px) rotate(-1deg)}40%{transform:translateX(7px) rotate(1deg)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
 .goauto{margin:18px auto 4px;width:150px;height:150px;border-radius:50%;border:0;font:700 19px Fredoka,ui-rounded,system-ui,sans-serif;color:#fff;line-height:1.15;
  background:radial-gradient(circle at 32% 26%,#fffa 0 9%,transparent 10%),radial-gradient(circle at 50% 60%,#ff6fb5,#d61f7a);box-shadow:inset 0 -8px 16px #0005,0 0 30px #ff4fa3;animation:lkFloat 2.2s ease-in-out infinite}
+#pinMeter{display:flex;flex-direction:column-reverse;gap:3px;align-self:center;margin-right:-4px}
+#pinMeter i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.16)}
+#pinMeter i.on{background:#ffd23f;box-shadow:0 0 4px rgba(255,210,63,.8)}
+#pinMeter.none{display:none}
 </style>
 </head>
 <body>
@@ -653,6 +657,7 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
     <div id="lookName" aria-live="polite"></div>
     <div id="shelf">
       <!-- (2 Dec) the bag of tricks: your Pin, a Star you've won (gone at the end of the frame) and your look changes -->
+      <div id="pinMeter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
       <button class="iconbtn pinbtn" id="pinBtn" aria-label="Pin: pop up to 3 bubbles">
         <svg viewBox="0 0 32 32" aria-hidden="true"><defs>
 <linearGradient id="ppHandle" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffb070"/><stop offset=".45" stop-color="#ff7a1c"/><stop offset="1" stop-color="#c24a08"/></linearGradient>
@@ -872,7 +877,7 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">same as live</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">9 Dec, 10:45pm test</div>
       </div>
     </div>
   </div>
@@ -5020,7 +5025,7 @@ function isStuck() {
   state.rescue = false;
   if (!stuck) return false;
   // a saved Reposition that clears a line or makes room keeps the game alive
-  if (rescueMove()) { state.rescue = true; return false; }
+  if (!state.luckUsed && rescueMove()) { state.rescue = true; return false; }   // (9 Dec, Mark) one rescue a game, then it ends
   return true;
 }
 
@@ -10293,7 +10298,7 @@ function comboParty(res, cx, cy) {
   // (8 Dec, Mark) something to aim for: 5 dots towards a pin, and once you're close, how many more
   let pinGoal = '';
   const sl = res.streakLines | 0;
-  if (sl >= 1 && (combo >= 2 || lines >= 2)) { const k = Math.min(5, sl), left = 5 - k;
+  if (false) { const k = Math.min(5, sl), left = 5 - k;   // (9 Dec, Mark) too busy in the middle: progress now sits small beside the Pin button
     pinGoal = '<span class="pgIcons">' + [0, 1, 2, 3, 4].map(n => `<span class="${n < k ? 'on' : 'off'}">📌</span>`).join('') + '</span><span class="pgTxt">' + (left ? `${k} of 5 lines for a pin` : 'PIN!') + '</span>'; }
   let el = document.getElementById('comboBig');
   if (!el) { el = document.createElement('div'); el.id = 'comboBig'; el.innerHTML = '<div class="cb1"></div><div class="cb2"></div><div class="cb3"></div>'; document.body.appendChild(el); }
@@ -10525,7 +10530,7 @@ function playResult(res, pointerGesture) {
     floatText('+' + res.linePts, cx, cy, L.c * 0.6, '#ffffff', 720, 40);
     if (res.lines > 0) { if ((res.combo | 0) <= 1) state.streakLines = 0; state.streakLines = (state.streakLines | 0) + res.lines; res.streakLines = state.streakLines; }   // (8 Dec, Mark) lines count, not moves: a 5× combo is 5 lines
     const partied = res.lines >= 2 || res.combo >= 2; if (partied) try { comboParty(res, cx, cy); } catch (_) {}
-    try { if (res.lines > 0) { let n = 0; while ((state.streakLines | 0) >= 5) { state.streakLines -= 5; n++; } const big = res.lines >= 5; if (big) n = Math.max(3, n); if (n) earnPin(n, big);   /* (8 Dec, Mark) 5 lines at once: 3 pins */ } /* (8 Dec, Mark) every 5 lines in a row, however they come, earns a pin */ } catch (_) {}   // (8 Dec, Mark) in any frame, even the first ten   // (8 Dec, Mark) 5 lines in a row earns a pin
+    try { if (res.lines > 0) { let n = 0; while ((state.streakLines | 0) >= 5) { state.streakLines -= 5; n++; } const big = res.lines >= 5; if (big) n = Math.max(3, n); n = Math.min(n, Math.max(0, 3 - (state.pinsGame | 0))); if (n) earnPin(n, big);   /* (9 Dec, Mark) games ran too long: at most 3 pins a game */   /* (8 Dec, Mark) 5 lines at once: 3 pins */ } /* (8 Dec, Mark) every 5 lines in a row, however they come, earns a pin */ } catch (_) {}   // (8 Dec, Mark) in any frame, even the first ten   // (8 Dec, Mark) 5 lines in a row earns a pin
     if (CONFIG.haptics.lineClear) Haptics.pulse(CONFIG.haptics.lineClear);
     if (!partied) try { Quip.move(res, cx, cy); } catch (_) {}   // (6 Dec) one big word at a time
     if (res.colourMatches && res.colourMatches.length) {
@@ -12352,6 +12357,7 @@ const UI = (() => {
     // Pin: how many pops you've got saved
     const pc = pinCounts(), pb = $('pinBtn'), pops = pinPops(pc);
     pb.classList.toggle('none', pops === 0 && !Input.pinMode());
+    { const pm = $('pinMeter'), k = Math.min(5, state.streakLines | 0); pm.classList.toggle('none', (state.pinsGame | 0) >= 3 || !!state.tutorial); [...pm.children].forEach((d, j) => d.classList.toggle('on', j < k)); }
     pb.classList.toggle('active', Input.pinMode());
     const npins = pc.pins + pc.triples + (pc.spare > 0 ? 1 : 0), pn = Input.pinMode() ? String(Input.pinShots()) : npins > 0 ? String(npins) : '';   // (8 Dec, Mark) the badge counts pins, not pops; while you're using one it counts its pops
     if ($('pinN').textContent !== pn) $('pinN').textContent = pn;
@@ -12492,6 +12498,7 @@ const UI = (() => {
   function lkSub(t, at) { lkT(() => { $('lkSub').textContent = t; $('lkSub').classList.remove('in'); void $('lkSub').offsetWidth; $('lkSub').classList.add('in'); }, at); }
   // you've a saved free move that makes room
   function luckRescue() {
+    state.luckUsed = true; saveGame();
     lkIntro(LK_LINES[Math.floor(Math.random() * LK_LINES.length)]);
     lkSub("But wait, you've got a free move!", 1500);
     lkT(() => lkBig('✋', 'Use your free move', ['#3fd6ff', '#1a6fd6'], () => { if (!Input.repoMode()) Input.toggleRepo(); update(true); }), 1900);
@@ -12555,8 +12562,11 @@ const UI = (() => {
   function showGameOver() {
     if (LK.el.classList.contains('show') || go.classList.contains('show')) return;   // already on it
     if (state.tutorial) return showGameOverCard();
-    if (hasPin()) return luckPin();
-    if (!state.luckUsed) { if (Math.random() < 0.6) return luckDraw(); state.luckUsed = true; saveGame(); }   // (9 Dec, Mark) most games, not every game
+    if (!state.luckUsed) {   // (9 Dec, Mark) one rescue a game: your Pin if you've got one, otherwise the lucky bubbles 6 games in 10
+      state.luckUsed = true; saveGame();
+      if (hasPin()) return luckPin();
+      if (Math.random() < 0.6) return luckDraw();
+    }
     showGameOverCard();
   }
   function hideGameOver() { go.classList.remove('show'); clearTimeout(goAutoT); lkClear(); }
