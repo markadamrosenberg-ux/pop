@@ -918,7 +918,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">11 Dec, 9:45am test</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">11 Dec, 9:55am test</div>
       </div>
     </div>
   </div>
@@ -5481,7 +5481,7 @@ function undo() {
    Both share one physics engine (positions in table units, 0..1 across the board) with different friction, walls and pockets.
    No fail state. Marbles 50 a marble; Pool 100 a ball plus 100 for clearing (about 700 either way). One replay, no points. */
 const MG_CFG = { knockPts: 50, winLines: 4, fromFrame: 10 };
-const PL_CFG = { R: 0.034, PR: 0.064, ballPts: 100, clearPts: 100, maxV: 3.4 };
+const PL_CFG = { R: 0.039, PR: 0.064, ballPts: 100, clearPts: 100, maxV: 3.4 };
 const MB_CFG = { R: 0.052, maxV: 4.6 };
 const PL_POCKETS = [[0.035, 0.035], [0.965, 0.035], [0.02, 0.5], [0.98, 0.5], [0.035, 0.965], [0.965, 0.965]];
 let PL = null, MGA = null, MGG = null, MGR = null;   // PL: the live table (marbles or pool); MGA/MGG kept for older hooks
@@ -5625,11 +5625,11 @@ function plAimInfo(dx, dy) {   // where the white ball goes, the first ball it m
 function mgDone() {
   PL.phase = 'done';
   if (PL.kind === 'pool') { if (!state.mg.replay) { state.score += PL_CFG.clearPts; shownTarget += PL_CFG.clearPts; } state.mg.pts = (state.mg.pts | 0) + PL_CFG.clearPts;
-    const T = plTable(); floatText('Table cleared! +' + PL_CFG.clearPts, T.x + T.s / 2, T.y + T.s * 0.5, L.c * 0.42, '#ffe9a8', 1200);
-    try { [0, 2, 4, 7].forEach((k, j) => Sound.crystal(k + 7, 0, 0.9, j * 0.09)); } catch (_) {} Haptics.app('gold'); }
+    const T = plTable(); setTimeout(() => { floatText('Table cleared! +' + PL_CFG.clearPts, T.x + T.s / 2, T.y + T.s * 0.5, L.c * 0.42, '#ffe9a8', 1300);
+    try { [0, 2, 4, 7].forEach((k, j) => Sound.crystal(k + 7, 0, 0.9, j * 0.09)); } catch (_) {} Haptics.app('gold'); }, 700); }
   else { try { Sound.marbleRow(3); } catch (_) {} }
   const kind = PL.kind, again = !state.mg.replay; if (again) tally(kind === 'pool' ? 'poolOffered' : 'mgOffered');
-  setTimeout(() => { if (!state.mg) return; try { window.mgDoneCard(state.mg.pts | 0, again, () => { tally(kind === 'pool' ? 'poolAgain' : 'mgAgain'); kind === 'pool' ? plStart(true) : mbStart(true); }, mgContinue, kind); } catch (e) { logGlitch(e); mgContinue(); } }, kind === 'pool' ? 1200 : 800);
+  setTimeout(() => { if (!state.mg) return; try { window.mgDoneCard(state.mg.pts | 0, again, () => { tally(kind === 'pool' ? 'poolAgain' : 'mgAgain'); kind === 'pool' ? plStart(true) : mbStart(true); }, mgContinue, kind); } catch (e) { logGlitch(e); mgContinue(); } }, kind === 'pool' ? 2300 : 1100);
   UI.update(true);
 }
 function mgContinue() {   // back to Popadop: the cleared board ends the frame as normal
@@ -5651,8 +5651,12 @@ function mgDraw(now) {
     ctx.fillStyle = felt; ctx.fillRect(T.x - c * 0.04, T.y - c * 0.04, s + c * 0.08, s + c * 0.08);
     ctx.strokeStyle = 'rgba(0,0,0,0.25)'; ctx.lineWidth = c * 0.08; ctx.strokeRect(T.x - c * 0.02, T.y - c * 0.02, s + c * 0.04, s + c * 0.04);
     ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.beginPath(); ctx.arc(X(0.5), Y(0.78), c * 0.05, 0, Math.PI * 2); ctx.fill();
-    for (const [px, py] of PL_POCKETS) { const g = ctx.createRadialGradient(X(px), Y(py), 0, X(px), Y(py), s * PL_CFG.PR * 1.05); g.addColorStop(0, '#000'); g.addColorStop(0.75, '#050505'); g.addColorStop(1, 'rgba(0,0,0,0.4)');
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(X(px), Y(py), s * PL_CFG.PR * 0.95, 0, Math.PI * 2); ctx.fill(); }
+    for (const [px, py] of PL_POCKETS) { const r0 = s * PL_CFG.PR * 0.95, x0 = X(px), y0 = Y(py);   // (11 Dec) recessed: a leather rim, a soft shadow on the felt, and a hole that falls away into the dark
+      const sh = ctx.createRadialGradient(x0, y0, r0 * 0.8, x0, y0, r0 * 1.45); sh.addColorStop(0, 'rgba(0,0,0,0.55)'); sh.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = sh; ctx.beginPath(); ctx.arc(x0, y0, r0 * 1.45, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#2a1a10'; ctx.beginPath(); ctx.arc(x0, y0, r0 * 1.06, 0, Math.PI * 2); ctx.fill();
+      const g = ctx.createRadialGradient(x0 - r0 * 0.2, y0 - r0 * 0.25, r0 * 0.1, x0, y0, r0); g.addColorStop(0, '#000'); g.addColorStop(0.6, '#030303'); g.addColorStop(0.92, '#151515'); g.addColorStop(1, '#2b2b2b');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x0, y0, r0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.10)'; ctx.lineWidth = r0 * 0.08; ctx.beginPath(); ctx.arc(x0, y0, r0 * 1.02, Math.PI * 0.9, Math.PI * 1.6); ctx.stroke(); }
     ctx.restore();
     if (reveal < 1) return;
   }
@@ -5667,8 +5671,13 @@ function mgDraw(now) {
       if (b.y0 != null) { const e = 1 - Math.pow(1 - Math.max(0, intro), 3); by = -0.3 + (b.y0 + 0.3) * e; if (intro >= 1) { b.y = b.y0; delete b.y0; } }
       if (b.in) { const u = (now - b.in) / 260; if (u >= 1) continue; bx = b.x + (b.px - b.x) * u; by = b.y + (b.py - b.y) * u; sz = 1 - 0.6 * u; }
       if (by < -0.06) continue;
+      if (!b.cue && !b.in && plLeft() === 1) { const p = 0.5 + 0.5 * Math.sin(now / 280); ctx.save(); ctx.strokeStyle = `rgba(255,236,170,${0.18 + 0.22 * p})`; ctx.lineWidth = c * 0.05; ctx.beginPath(); ctx.arc(X(bx), Y(by), s * PL_CFG.R * (1.35 + 0.1 * p), 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }   // the last ball shimmers
       ctx.save(); ctx.translate(X(bx), Y(by)); drawPoolBall(ctx, s * PL_CFG.R * sz, b.n, b.roll); ctx.restore(); }
     const cue = PL.balls.find(b => b.cue);
+    if (PL.phase === 'aim' && !cue.in && !PL.aim) { const lx = PL.lastDir ? PL.lastDir[0] : 0, ly = PL.lastDir ? PL.lastDir[1] : -1, back = s * (PL_CFG.R * 1.4 + 0.02), len = s * 0.55, ax = X(cue.x) - lx * back, ay = Y(cue.y) - ly * back;   // (11 Dec, Mark) the cue resting, ready
+      ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = '#d9b382'; ctx.lineWidth = c * 0.11; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(ax - lx * len, ay - ly * len); ctx.stroke();
+      ctx.strokeStyle = '#3a2210'; ctx.lineWidth = c * 0.13; ctx.beginPath(); ctx.moveTo(ax - lx * len * 0.6, ay - ly * len * 0.6); ctx.lineTo(ax - lx * len, ay - ly * len); ctx.stroke();
+      ctx.strokeStyle = '#eef'; ctx.lineWidth = c * 0.11; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(ax - lx * c * 0.06, ay - ly * c * 0.06); ctx.stroke(); ctx.restore(); }
     if (PL.phase === 'aim' && PL.aim && PL.aim.power > 0.04 && !cue.in) {   // the aim line, a ghost ball, where the struck ball heads, and the cue drawn back with the power
       const { dx, dy, power } = PL.aim, A = plAimInfo(dx, dy);
       ctx.save(); ctx.setLineDash([c * 0.12, c * 0.1]); ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = c * 0.04;
@@ -5681,10 +5690,9 @@ function mgDraw(now) {
       ctx.strokeStyle = '#eef'; ctx.lineWidth = c * 0.11; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(ax - dx * c * 0.06, ay - dy * c * 0.06); ctx.stroke();
       ctx.restore(); }
     if (PL.phase === 'aim' && PL.guide && !PL.aim && intro >= 1) {   // first time: "Break!" and a finger pulling back
-      const t = (now / 1000) % 1.8, e = Math.min(1, t / 1.1), x = X(cue.x), y = Y(cue.y);
+      const x = X(cue.x), pulse = 0.75 + 0.25 * Math.sin(now / 300);
       ctx.save(); ctx.font = `700 ${Math.round(c * 0.42)}px Fredoka, ui-rounded, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.shadowColor = '#000a'; ctx.shadowBlur = 8;
-      ctx.fillText('Break!', x, Y(0.56)); ctx.font = `600 ${Math.round(c * 0.28)}px Fredoka, ui-rounded, system-ui, sans-serif`; ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.fillText('Pull back and let go', x, Y(0.56) + c * 0.42);
-      if (t < 1.4) { ctx.globalAlpha = t > 1.1 ? (1.4 - t) / 0.3 : 1; ctx.font = `${Math.round(c * 0.6)}px system-ui`; ctx.fillText('👆', x + c * 0.1, y + c * 0.5 + e * c * 1.3); }
+      ctx.globalAlpha = pulse; ctx.fillText('Break!', x, Y(0.56)); ctx.font = `600 ${Math.round(c * 0.28)}px Fredoka, ui-rounded, system-ui, sans-serif`; ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.fillText('Pull the cue back, then let go', x, Y(0.56) + c * 0.42);
       ctx.restore(); }
   } else {
     const mi = mgIdx();
@@ -5730,7 +5738,7 @@ setTimeout(function mgInput() {   // set up once the page has finished loading (
     if (PL.kind === 'marbles') { drag.pts.push([(x - T.x) / T.s, (y - T.y) / T.s, performance.now()]); if (drag.pts.length > 12) drag.pts.shift(); return; }
     const cue = PL.balls.find(b => b.cue), cx = T.x + cue.x * T.s, cy = T.y + cue.y * T.s, ddx = x - drag.x0, ddy = y - drag.y0, pull = Math.hypot(ddx, ddy);
     let vx = -ddx, vy = -ddy; if (pull < L.c * 0.2) { vx = cx - x; vy = cy - y; }   // pull back: the shot goes the other way
-    const m = Math.hypot(vx, vy) || 1; PL.aim = { dx: vx / m, dy: vy / m, power: Math.min(1, pull / (L.c * 2.6)) };
+    const m = Math.hypot(vx, vy) || 1; PL.aim = { dx: vx / m, dy: vy / m, power: Math.min(1, pull / (L.c * 2.6)) }; PL.lastDir = [vx / m, vy / m];
   });
   const end = e => {
     if (!drag || e.pointerId !== drag.id) return; const d = drag; drag = null; if (!PL) return;
@@ -13044,7 +13052,7 @@ const UI = (() => {
     else { const was = state.skin; try { state.skin = mgIdx(); lkObject($('lkObj'), 4); } finally { state.skin = was; } }
     if (again) lkSub('Fancy another round?', 1300);
     const back = () => { $('lkEye').textContent = 'Out of room'; $('lkCount').innerHTML = ''; };
-    if (again) { lkT(() => lkBig('', pool ? 'Play Pool again' : 'Play Marbles again', null, () => { back(); onAgain(); }).classList.add('mgw'), 600); lkT(() => lkBig('', 'Continue Popadop', null, () => { back(); onContinue(); }).classList.add('two'), 650); }
+    if (again) { lkT(() => lkBig('', 'Continue Popadop', null, () => { back(); onContinue(); }).classList.add('mgw'), 600); lkT(() => lkBig('', pool ? 'Play Pool again' : 'Play Marbles again', null, () => { back(); onAgain(); }).classList.add('two'), 650); }
     else lkT(() => lkBig('', 'Continue Popadop', null, () => { back(); onContinue(); }), 600);
   };
   function luckRescue() {
