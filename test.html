@@ -914,7 +914,7 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">10 Dec, 11:55pm test</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">11 Dec, 12:00am test</div>
       </div>
     </div>
   </div>
@@ -1118,6 +1118,8 @@ const SHAPE_DEFS = [
   // specials: only dealt when there's room for them somewhere on the board
   // triangles (1, 2, 3) in all four corners: two of them lock together into a solid 4 x 3 block
   ['tri1',['#..','##.','###'],0.55,1],['tri2',['..#','.##','###'],0.55,1],['tri3',['###','##.','#..'],0.55,1],['tri4',['###','.##','..#'],0.55,1],
+  // (10 Dec, Mark) diagonals 3, 4 and 5 long, leaning both ways: specials, so only dealt when there's room for them
+  ['dg3r',['#..', '.#.', '..#'],0.35,1],['dg3l',['..#', '.#.', '#..'],0.35,1],['dg4r',['#...', '.#..', '..#.', '...#'],0.25,1],['dg4l',['...#', '..#.', '.#..', '#...'],0.25,1],['dg5r',['#....', '.#...', '..#..', '...#.', '....#'],0.18,1],['dg5l',['....#', '...#.', '..#..', '.#...', '#....'],0.18,1],
   ['star',['..#..','#####','.###.','.#.#.'],0.25,1],
   ['circ',['.##.','####','####','.##.'],0.25,1],
   ['8h',['########'],0.1,1],['8v',['#','#','#','#','#','#','#','#'],0.1,1],
