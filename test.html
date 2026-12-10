@@ -575,6 +575,7 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
 .pinGoal .pgIcons{display:block;font-size:36px;letter-spacing:4px;margin-bottom:2px}.pinGoal .pgTxt{display:block}.pinGoal .off{filter:grayscale(1) brightness(1.1);opacity:.35}
 .gobeat { font-size: 17px; opacity: 0; transition: opacity .5s; min-height: 0; margin: -4px 0 6px; }
 .gobeat.on { opacity: .9; }
+body.mgOn #shelf,body.mgOn #pinHintTxt,body.mgOn #repoBtn,body.mgOn #undoBtn{visibility:hidden}
 #luck{position:fixed;inset:0;z-index:58;pointer-events:none;font-family:Fredoka,ui-rounded,system-ui,sans-serif}
 #luck.show{pointer-events:auto}
 #luck .ldim{position:absolute;inset:0;background:rgba(5,3,15,.55);opacity:0;transition:opacity .3s}
@@ -914,7 +915,7 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">11 Dec, 8:30am test</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">11 Dec, 8:40am test</div>
       </div>
     </div>
   </div>
@@ -5516,7 +5517,7 @@ function mgCommit(plan) {
   for (const m of plan) { if (m === main) continue; const v = g[m.from]; g[m.from] = 0; pid[m.from] = 0;
     if (m.off) knocked++; else { const j = m.ty * N + m.tx; g[j] = v; pid[j] = j === m.from ? state.pid[j] : -1; } }
   state.grid = g; state.pid = pid;
-  if (knocked) { const pts = state.mg && state.mg.replay ? 0 : MG_CFG.knockPts * knocked; state.score += pts; shownTarget += pts; if (state.mg) state.mg.pts = (state.mg.pts | 0) + pts;
+  if (knocked) { const pts = MG_CFG.knockPts * knocked; if (!(state.mg && state.mg.replay)) { state.score += pts; shownTarget += pts; } if (state.mg) state.mg.pts = (state.mg.pts | 0) + pts;
     const o = plan[plan.length - 1], [x, y] = cellCentre(o.ex, o.ey); if (pts) floatText('+' + pts, x, y, L.c * 0.5, '#ffe9a8', 900); }
   MGA = null;
   let res = null;
@@ -5584,8 +5585,9 @@ function mgEnd() {
 function mgDraw(now) {
   const c = L.c;
   if (state.mg && state.mg.left > 0) {   // (11 Dec) the counter, right above the board
-    ctx.save(); ctx.font = `700 ${Math.round(c * 0.4)}px Fredoka, ui-rounded, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.fillStyle = '#ffe9a8'; ctx.shadowColor = '#000c'; ctx.shadowBlur = 8;
-    const n = state.mg.left; ctx.fillText(n + (n === 1 ? ' marble left' : ' marbles left'), L.bx + L.B / 2, L.by - c * 0.22); ctx.restore();
+    ctx.save(); ctx.font = `700 ${Math.round(c * 0.36)}px Fredoka, ui-rounded, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.fillStyle = '#ffe9a8'; ctx.shadowColor = '#000c'; ctx.shadowBlur = 8;
+    const n = state.mg.left, pts = state.mg.pts | 0;
+    ctx.fillText('Glass Marbles  ·  ' + n + (n === 1 ? ' marble left' : ' marbles left') + (pts ? '  ·  ' + pts + ' pts' : ''), L.bx + L.B / 2, L.by - c * 0.22); ctx.restore();
   }
   if (MGA) for (const st of MGA.steps) {
     const [fx, fy] = cellCentre(st.fx, st.fy), [tx, ty] = cellCentre(st.tx, st.ty);
@@ -10393,7 +10395,7 @@ function spawnSparks(x, y, n, colourHex) {
 setInterval(() => {
   const btn = document.getElementById('pinBtn'), tx = document.getElementById('pinHintTxt'); if (!btn || !tx || typeof state === 'undefined') return;
   const n = state.grid.filter(Boolean).length, pops = pinPops();
-  const busy = state.over || Celebrate.active() || FX.waterfall || Input.pinShots() > 0 || (Input.partyMode && Input.partyMode()) || btn.offsetParent === null;
+  const busy = state.over || !!state.mg || Celebrate.active() || FX.waterfall || Input.pinShots() > 0 || (Input.partyMode && Input.partyMode()) || btn.offsetParent === null;
   let on = !busy && n >= 1 && n <= pops;
   if (on && !tx.classList.contains('on')) { if (state.pinHintDone) on = false; else state.pinHintDone = true; }   // (9 Dec, Mark) once a game
   btn.classList.toggle('pinhint', on);
@@ -12700,6 +12702,7 @@ const UI = (() => {
       meterEl.classList.toggle('ready', !!ready);
     }
     if (meterFill._p !== pct) { meterFill.style.width = pct + '%'; meterFill._p = pct; }
+    document.body.classList.toggle('mgOn', !!state.mg);   // (11 Dec) Marbles mini-game: its own clean screen
     if (meterL.textContent !== lt) meterL.textContent = lt;
     if (meterR.textContent !== rt) meterR.textContent = rt;
     // bonus piece button: shown while you have one saved up
@@ -12899,7 +12902,7 @@ const UI = (() => {
     lkT(() => lkBig('', "Let's play", null, () => { $('lkEye').textContent = 'Out of room'; onPlay(); }), 650);
   };
   window.mgDoneCard = function (pts, again, onAgain, onContinue) {   // (11 Dec, Mark + ChatGPT)
-    lkIntro('Beautifully cleared!|' + (again ? '+' + pts.toLocaleString() + ' points' : 'Just for fun'));
+    lkIntro('Beautifully cleared!|' + (again ? '+' + pts.toLocaleString() + ' points' : 'You scored ' + pts.toLocaleString() + ' just for fun'));
     $('lkEye').textContent = 'Glass Marbles';
     if (again) lkSub('Fancy another round?', 1300);
     const back = () => { $('lkEye').textContent = 'Out of room'; $('lkCount').innerHTML = ''; };
