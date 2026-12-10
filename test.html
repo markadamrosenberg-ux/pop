@@ -918,7 +918,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">11 Dec, 9:20am test</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">same as live</div>
       </div>
     </div>
   </div>
@@ -5477,7 +5477,7 @@ function undo() {
 /* (11 Dec, Mark + ChatGPT) MINI-GAME: Glass Marbles. Clear 4 lines in one move and you win it: the board turns into marbles
    and you flick them all off, as many flicks as it takes, no pieces to place. Clearing them all clears the frame. Swipe a marble: it rolls until it hits another, stops just before it,
    and the one it hit rolls on. The last one in the chain flies off the board (20 points). Lines a flick completes clear as normal. */
-const MG_CFG = { flicks: 5, knockPts: 50, winLines: 4 };   // (11 Dec, Mark) 50 a marble: people like to see the score climb (was 20)
+const MG_CFG = { flicks: 5, knockPts: 50, winLines: 4, fromFrame: 10 };   // (11 Dec, Mark) 50 a marble: people like to see the score climb (was 20)
 let MGA = null, MGG = null, MGX = 0, MGR = null;   // the roll in progress; the "Flick me!" guide; when the board turned into marbles
 const mgIdx = () => SKINS.findIndex(k => k.name === 'Glass Marbles');
 function mgPlan(i, dx, dy) {
@@ -10718,7 +10718,7 @@ function maybeGiftMoves() {
   setTimeout(go, 900);
 }
 function playResult(res, pointerGesture) {
-  if (res.lines >= MG_CFG.winLines && !res.repo && !res.waterfall && !state.mg && !state.tutorial) setTimeout(() => mgWon(), 1400);   // (11 Dec, Mark) 4 lines in one move wins the Marbles mini-game
+  if (res.lines >= MG_CFG.winLines && !res.repo && !res.waterfall && !state.mg && !state.tutorial && (state.boardClears | 0) >= MG_CFG.fromFrame) setTimeout(() => mgWon(), 1400);   // (11 Dec, Mark) not in the first 10 frames: it arrives as relief once things get harder   // (11 Dec, Mark) 4 lines in one move wins the Marbles mini-game
   try { state.gameMoves = (state.gameMoves | 0) + 1; if (state.lateStart == null && !early()) state.lateStart = state.gameMoves; maybeGiftMoves(); } catch (e) { logGlitch(e); }
   const now = performance.now();
   const T = CONFIG.timing;
