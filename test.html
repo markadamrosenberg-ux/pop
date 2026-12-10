@@ -914,7 +914,7 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">10 Dec, 12:55pm test</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">10 Dec, 1:05pm test</div>
       </div>
     </div>
   </div>
@@ -2701,7 +2701,7 @@ const Sound = (() => {
     gooSquish(pan = 0) {   // (3 Dec) Mark's squishy sounds for Jam Donuts and Blueberries
       if (!ok()) return; if (this._gs && ac.currentTime - this._gs < 0.08) return; this._gs = ac.currentTime;
       let k; do { k = 1 + Math.floor(Math.random() * 5); } while (k === this._gk); this._gk = k;
-      playSample('goo' + k, 0, 0.9, R(0.94, 1.06)); },
+      playSample('goo' + k, 0, skin().jamdonut ? 0.63 : 0.9, R(0.94, 1.06)); },   // (10 Dec, Mark) Jam Donuts 30% quieter
     honk(pan = 0) {   // (2 Dec) Mark's honks: squeeze a Sneezer's big nose
       if (!ok()) return; if (this._hk && ac.currentTime - this._hk < 0.12) return; this._hk = ac.currentTime;
       playSample('honk' + (1 + Math.floor(Math.random() * 2)), 0, 0.9, R(0.94, 1.08)); },
