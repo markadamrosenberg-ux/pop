@@ -914,7 +914,7 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">10 Dec, 1:05pm test</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">10 Dec, 1:15pm test</div>
       </div>
     </div>
   </div>
@@ -5152,7 +5152,8 @@ function prizeParty(icon, big, why, kind) {
   el.style.left = cx + 'px'; el.style.top = cy + 'px';
   const pinPic = () => { const sv = document.querySelector('#pinBtn svg'); return sv ? sv.outerHTML : '📌'; };
   if (/📌/.test(icon)) el.querySelector('.pzi').innerHTML = pinPic().repeat((icon.match(/📌/g) || []).length); else el.querySelector('.pzi').textContent = icon;
-  el.querySelector('.pz1').innerHTML = [...big].map((ch, k) => ch === '\n' ? '<br>' : `<span class="ch" style="--d:${(k * 0.06).toFixed(2)}s"><i>${ch}</i></span>`).join('');
+  el.querySelector('.pz1').style.fontSize = Math.max(...big.split('\n').map(w => w.length)) > 10 ? '34px' : '';   // (10 Dec) long titles a touch smaller
+  el.querySelector('.pz1').innerHTML = [...big].map((ch, k) => ch === '\n' ? '<br>' : ch === ' ' ? '<span class="ch" style="width:.3em"> </span>' : `<span class="ch" style="--d:${(k * 0.06).toFixed(2)}s"><i>${ch}</i></span>`).join('');
   el.querySelector('.pz2').innerHTML = why;
   el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
   try { Haptics.pulse(30); setTimeout(() => Haptics.pulse(20), 200); } catch (_) {}
@@ -5184,7 +5185,7 @@ function earnPin(n = 1, bonanza = false) {   // (8 Dec, Mark) n pins at once; 5 
   for (let q = 0; q < n; q++) { Store.set('pinsWon', Store.get('pinsWon', 0) + 1); state.pinsGame = (state.pinsGame | 0) + 1; grantPin(); tally('pinsWon'); if (state.pinsGame % 3 === 0) gold = true; }
   const k = ((state.pinsGame - 1) % 3) + 1, stars = '<div class="pzStars">' + [0, 1, 2].map(m => `<span class="${m < k ? 'on' : 'off'}">⭐</span>`).join('') + '</div>';
   const line = gold ? 'Gold ball unlocked!' : `${k} of 3 this game for a gold ball!`;
-  const title = bonanza ? 'SUPER\nBONANZA!' : 'POPS\nEARNED!', why = bonanza ? '<div>5 lines at once! ' + n * CONFIG.pin.pops + ' Pops!</div>' : '<div>5 lines in a row!</div>';
+  const title = bonanza ? 'SUPER\nBONANZA!' : "YOU'VE GOT A\nPOPADOP!", why = bonanza ? '<div>5 lines at once! ' + n * CONFIG.pin.pops + ' Pops!</div>' : `<div>Save it for when you're stuck.</div><div>${pinPops()} Pops available</div>`;   // (10 Dec, Mark) Popadop is the expression, Pop is the currency
   setTimeout(() => prizeParty(bonanza ? '📌📌📌' : '📌', title, why + stars + '<div>' + line + '</div>', 'pin'), 2300);
   if (gold) { state.goldenEarned = true; setTimeout(() => prizeParty('🟡', 'GOLD\nBALL!', '<div>3 Pop rewards in one game!</div><div>Pop it for the Star</div>', 'gold'), 5300); }
   saveGame(); try { UI.update(true); } catch (_) {}
@@ -12693,14 +12694,14 @@ const UI = (() => {
   function lkSub(t, at) { lkT(() => { const m = $('lkSub'); m.classList.remove('in'); setTimeout(() => { m.textContent = t; m.classList.add('in'); }, m.textContent ? 180 : 0); }, at); }
   // you've a saved free move that makes room
   // (10 Dec, Mark + ChatGPT) a second chance: "Not done yet!", what you have and how many, one clear button
-  function lkChance(tool, n, unit, msg, btn, onUse) {
-    lkIntro('Not done yet!'); $('lkBal').classList.add('chance');
+  function lkChance(tool, n, unit, msg, btn, onUse, title = 'Not done yet!', left = 'available') {
+    lkIntro(title); $('lkBal').classList.add('chance');
     const pin = (document.querySelector('#pinBtn svg') || {}).outerHTML || '';
     $('lkTool').innerHTML = (tool === 'pin' ? pin : '<span class="hand">✋</span>');
-    $('lkCount').innerHTML = `<div class="bigN">${n}</div><div>${unit}${n === 1 ? '' : 's'} available</div>`;
+    $('lkCount').innerHTML = `<div class="bigN">${n}</div><div>${unit}${n === 1 ? '' : 's'} ${left}</div>`;
     lkSub(msg, 350);
     lkT(() => lkBig('', btn, null, onUse), 600);
-    lkT(() => lkAlt('Start a new game', () => { state.over = true; showGameOverCard(); }), 650);
+    lkT(() => lkAlt('End game', () => { state.over = true; showGameOverCard(); }), 650);
   }
   function luckRescue() {
     lkChance('move', Math.max(1, state.repo | 0), 'free move', 'Slide a bubble to make room and keep playing.', 'Move a bubble',
@@ -12709,12 +12710,12 @@ const UI = (() => {
   // you've a Pin saved: use it
   function luckPin() {
     const n = pinPops();   // (10 Dec, Mark) call them pops: "3 Pops available"
-    lkChance('pin', Math.max(1, n), 'Pop', 'Pop any bubble and keep playing.', 'Use a Pop', () => {
+    lkChance('pin', Math.max(1, n), 'Pop', 'Pop a bubble and keep playing.', 'Popadop!', () => {
       state.over = false; FX.gameOverAt = 0; FX.pendingGameOver = 0;
       if (!Input.togglePin()) { state.over = true; showGameOverCard(); }
       const pb = $('pinBtn'); pb.classList.remove('lkHi'); void pb.offsetWidth; pb.classList.add('lkHi');   // point at the Pin tool
       update(true);
-    });
+    }, 'Time to Popadop!', 'left');
   }
   // nothing saved: four bubbles float about; pop one for what's inside
   function luckDraw() {
