@@ -918,7 +918,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">11 Dec, 9:05am test</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">11 Dec, 9:10am test</div>
       </div>
     </div>
   </div>
@@ -12464,10 +12464,11 @@ const Input = (() => {
     if (poke.spin) { const sp = BSPIN.get(poke.i); if (sp) { if (now - sp.lt > 90) sp.w = 0; sp.rel = now; sp.t = now; } }
     try { cv.releasePointerCapture(poke.pid); } catch (err) {}
     if (!state.mg) Sound.squishUp();
-    if (sh.q > 0.25 && !skin().gold && !skin().diamond) Sound.unstick(sh.q);   // (10 Dec) metal and crystal don't unstick wetly
+    if (sh.q > 0.25 && !skin().gold && !skin().diamond && !state.mg) Sound.unstick(sh.q);   // (11 Dec) no wet unstick on a flicked marble   // (10 Dec) metal and crystal don't unstick wetly
   }
   function gooFor(now) {
     if (!poke || settings.reduced) return null;
+    if (state.mg) return null;   // (11 Dec, Mark) glass marbles don't squash or stretch in the mini-game
     if (!state.grid[poke.i]) { poke = null; return null; }
     if (!poke.rel) return { i: poke.i, ...pokeShape(poke, now) };
     const t = (now - poke.rel.t0) / 1000;
