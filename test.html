@@ -918,7 +918,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">11 Dec, 10:00am test</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">11 Dec, 10:05am test</div>
       </div>
     </div>
   </div>
@@ -5330,7 +5330,7 @@ function nextSkin() {
   return o[(o.indexOf(state.skin) + 1) % o.length];
 }
 function newGame() {
-  state.streakLines = 0; state.luckUsed = false; state.pinHintDone = false; state.mg = null; MGA = null; MGG = null; PL = null;
+  state.streakLines = 0; state.luckUsed = false; state.pinHintDone = false; state.mg = null; MGA = null; MGG = null; PL = null; state.mgGot = false;
   state.pinsGame = 0; state.goldenEarned = false;   // (8 Dec) the gold-ball count starts again each game
   try { APPLES.length = 0; } catch (_) {}   // (7 Dec) a fresh game starts with no apples on the ground
   try { if (typeof Quip !== 'undefined') Quip.reset(); } catch (_) {}   // no repeated lines within a run
@@ -5541,7 +5541,7 @@ function mbStart(replay = false) {
     cells = [...set].map(i => [i, 1 + Math.floor(Math.random() * nC)]);
   } else cells = state.grid.map((v, i) => [i, v]).filter(([, v]) => v);
   cells.forEach(([i, v], k) => balls.push({ x: (i % N + 0.5) / N, y: (Math.floor(i / N) + 0.5) / N, vx: 0, vy: 0, v, roll: 0, ang: 0, appear: performance.now() + (replay ? 150 + k * 45 : 0) }));
-  if (!replay) { state.grid = state.grid.map(() => 0); state.pid = state.pid.map(() => 0); state.mg = { kind: 'marbles', prev: state.skin, left: balls.length, pts: 0 }; Store.set('miniGames', Store.get('miniGames', 0) + 1); }
+  if (!replay) { state.grid = state.grid.map(() => 0); state.pid = state.pid.map(() => 0); state.mg = { kind: 'marbles', prev: state.skin, left: balls.length, pts: 0 }; state.mgGot = true; Store.set('miniGames', Store.get('miniGames', 0) + 1); }
   else { Object.assign(state.mg, { replay: true, pts: 0, left: balls.length }); balls.forEach((b, k) => setTimeout(() => { try { Sound.marble(0.18); } catch (_) {} }, 150 + k * 45)); }
   undoSnap = null;
   PL = { kind: 'marbles', balls, phase: 'aim', intro: performance.now(), guide: !replay, lastT: 0, hitT: 0 };
@@ -5571,7 +5571,7 @@ function plStart(replay = false) {
   const R = PL_CFG.R, nums = [1, 2, 3, 4, 5, 6].sort(() => Math.random() - 0.5), balls = [];
   let k = 0; for (let row = 0; row < 3; row++) for (let j = 0; j <= row; j++) balls.push({ x: 0.5 + (j - row / 2) * R * 2.04, y: 0.32 - row * R * 1.78, vx: 0, vy: 0, n: nums[k++], roll: 0, in: 0 });
   balls.push({ x: 0.5, y: 0.78, vx: 0, vy: 0, n: 0, roll: 0, in: 0, cue: true });
-  if (!replay) { state.grid = state.grid.map(() => 0); state.pid = state.pid.map(() => 0); state.mg = { kind: 'pool', prev: state.skin, left: 6, pts: 0 }; Store.set('miniGames', Store.get('miniGames', 0) + 1); }
+  if (!replay) { state.grid = state.grid.map(() => 0); state.pid = state.pid.map(() => 0); state.mg = { kind: 'pool', prev: state.skin, left: 6, pts: 0 }; state.mgGot = true; Store.set('miniGames', Store.get('miniGames', 0) + 1); }
   else Object.assign(state.mg, { replay: true, pts: 0, left: 6 });
   undoSnap = null;
   PL = { kind: 'pool', balls, phase: 'aim', intro: performance.now(), shots: 0, misses: 0, sunkThis: 0, aim: null, guide: true, lastT: 0 };
@@ -10840,7 +10840,8 @@ function maybeGiftMoves() {
   setTimeout(go, 900);
 }
 function playResult(res, pointerGesture) {
-  if (res.lines >= MG_CFG.winLines && !res.repo && !res.waterfall && !state.mg && !state.tutorial && (state.boardClears | 0) >= MG_CFG.fromFrame) setTimeout(() => mgWon(), 1400);   // (11 Dec, Mark) not in the first 10 frames: it arrives as relief once things get harder   // (11 Dec, Mark) 4 lines in one move wins the Marbles mini-game
+  { const need = !Store.get('miniGames', 0) || ((state.boardClears | 0) >= 14 && !state.mgGot) ? 3 : MG_CFG.winLines;   /* (11 Dec, Mark) easier the first time (3 lines at once), and from frame 15 if you haven't had one this game; never before frame 11 */
+    if (res.lines >= need && !res.repo && !res.waterfall && !state.mg && !state.tutorial && (state.boardClears | 0) >= MG_CFG.fromFrame) setTimeout(() => mgWon(), 1400); }   // (11 Dec, Mark) not in the first 10 frames: it arrives as relief once things get harder   // (11 Dec, Mark) 4 lines in one move wins the Marbles mini-game
   try { state.gameMoves = (state.gameMoves | 0) + 1; if (state.lateStart == null && !early()) state.lateStart = state.gameMoves; maybeGiftMoves(); } catch (e) { logGlitch(e); }
   const now = performance.now();
   const T = CONFIG.timing;
