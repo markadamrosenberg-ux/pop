@@ -262,6 +262,8 @@ body:has(.overlay.show) #shelf,body:has(.overlay.show) #lookName{visibility:hidd
 .gocard{max-height:92%;overflow:auto;padding:22px 20px 18px}
 .gocard h2{font-size:32px;margin-bottom:4px}
 .gonum{font-size:60px;display:inline-block;margin:2px 0 2px}
+#goInvite{display:block;margin:14px auto 2px;width:auto;min-height:0;height:auto;padding:10px 22px;border-radius:24px;border:1px solid rgba(255,233,168,.55)!important;background:rgba(255,233,168,.08)!important;color:#ffe9a8!important;font:600 16px Fredoka,ui-rounded,system-ui,sans-serif;box-shadow:none!important}   /* (11 Dec) quiet, so More pop stays the main thing */
+#goScore{background:linear-gradient(180deg,#fffdf6 0%,#f8ecd2 30%,#e6c98f 60%,#b8924f 82%,#f4e2bb 100%);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 1px 0 #8c6a2e) drop-shadow(0 1px 0 #6e521f) drop-shadow(0 5px 7px rgba(0,0,0,.55))}   /* (11 Dec) champagne, like the score at the top */
 .gobest{font-size:17px;font-weight:600;color:var(--muted);margin-bottom:10px;min-height:22px}
 .gobest.win{color:#ffd23f;text-shadow:0 0 12px rgba(255,184,28,.6)}
 .gostreak{display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;margin:0 0 14px;padding:8px 12px;border-radius:14px;background:rgba(0,229,212,.1);color:#9ff5ec}
@@ -395,6 +397,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 #tapStart .tsball span{font-size:56px;font-weight:700;color:#fff;text-shadow:0 3px 0 rgba(120,0,60,.5)}
 #tapStart .tsgo{font-size:26px;font-weight:700;color:#fff;animation:tsPulse 1.2s ease-in-out infinite}
 #tapStart .tssnd{font-size:14px;color:var(--muted)}
+#tapStart .tsshare{position:absolute;z-index:6;left:50%;bottom:calc(env(safe-area-inset-bottom, 0px) + 34px);transform:translateX(-50%);border:1px solid rgba(255,233,168,.5);background:rgba(255,233,168,.08);color:#ffe9a8;font:600 16px Fredoka,ui-rounded,system-ui,sans-serif;padding:11px 20px;border-radius:24px;white-space:nowrap}
+#tapStart.pop .tsshare{opacity:0;transition:opacity .2s}
 #tapStart.pop .tsball{animation:tsBurst .35s ease-in forwards}
 #tapStart.pop .tsgo,#tapStart.pop .tssnd{animation:none;transition:opacity .2s;opacity:0}
 #tapStart.pop{pointer-events:none}   /* (26 Nov) the background stays dark through the explosion, so the board isn't seen until it fades */
@@ -761,7 +765,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
           <div class="cnote" id="goContNote">Pay 285 points for a Rescue Bubble: a special piece shaped to fill your gaps and pop 3 to 5 lines at once. Once per game.</div>
         </div>
         <button class="btn ghost" id="playAgain" style="display:none">Play again</button><button class="goauto" id="goAuto">More<br>pop</button>
-        <button class="btn invitebtn" id="goInvite" style="display:none">Challenge a friend</button>
+        <button class="btn invitebtn" id="goInvite">Challenge a friend</button>
       </div>
     </div>
     <div class="colourpop" id="colourPop"><div class="cpa" id="cpA">YEAH! COLOUR MATCH</div><div class="cpb" id="cpB">Colour Pop! ×2</div><div class="cpc" id="cpC">+100 bonus</div></div>
@@ -784,7 +788,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         <button class="btn ghost" id="mpDone" hidden>Done</button>
       </div>
     </div>
-    <div id="tapStart"><div class="tsball"><span class="tsplain"><i>P</i><i>o</i><i>p</i></span></div><div class="tsgo">Tap Pop to play</div><div class="tssnd">🔊 Sound on</div></div>
+    <div id="tapStart"><div class="tsball"><span class="tsplain"><i>P</i><i>o</i><i>p</i></span></div><div class="tsgo">Tap Pop to play</div><div class="tssnd">🔊 Sound on</div><button class="tsshare" id="tsShare">Share Popadop with a friend</button></div>
     <div class="overlay" id="guide">
       <div class="card gcard" id="guideCard"></div>
     </div>
@@ -919,7 +923,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">11 Dec, 10:20am test</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">11 Dec, 10:35am test</div>
       </div>
     </div>
   </div>
@@ -5758,6 +5762,18 @@ setTimeout(function mgInput() {   // set up once the page has finished loading (
   window.addEventListener('pointerup', end); window.addEventListener('pointercancel', e => { if (drag && e.pointerId === drag.id) { drag = null; if (PL) { PL.aim = null; PL.drag = null; } } });
 }, 0);
 
+/* (11 Dec, Mark) sharing: one tap opens the phone's own share menu with a ready-made message and the links */
+const SHARE = { app: 'https://testflight.apple.com/join/gBH67kf5', web: 'https://markadamrosenberg-ux.github.io/pop/' };
+async function shareGame(score) {
+  const text = (score > 0 ? `I just scored ${score.toLocaleString()} on Popadop. Can you beat it? 🫧` : "I'm hooked on Popadop, a bubble puzzle game. Give it a go! 🫧")
+    + `\n\niPhone app: ${SHARE.app}\nOr play now in your browser: ${SHARE.web}`;
+  tally('shares');
+  try { const S = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Share; if (S) { await S.share({ title: 'Popadop', text, dialogTitle: 'Share Popadop' }); return; } } catch (e) { if (/cancel/i.test(String(e && e.message))) return; }
+  try { if (navigator.share) { await navigator.share({ title: 'Popadop', text }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  let done = false; try { await navigator.clipboard.writeText(text); done = true; } catch (_) {}
+  if (!done) { try { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); done = document.execCommand('copy'); ta.remove(); } catch (_) {} }
+  try { UI.toast(done ? 'Copied! Paste it into WhatsApp or a message' : 'Share this link: ' + SHARE.web); } catch (_) {}
+}
 /* Place piece from tray slot at grid gx,gy, or (with repo) move an intact placed piece there.
    Both go through the same pop, scoring, combo, reward and save logic. Returns the result or null. */
 function move(slot, gx, gy, repo = null) {
@@ -13620,7 +13636,7 @@ const UI = (() => {
   if (/[?&]test=stats\b/.test(location.search)) Store.set('isAdmin', true);   // shows the button only: the database still says no to anyone but the admin
   { const showStats = () => { $('setStats').hidden = !Store.get('isAdmin', false); }; showStats(); setTimeout(() => Net.checkAdmin().then(showStats), 4000); }
   $('setGuide').addEventListener('click', () => { st.classList.remove('show'); Store.set('tipsSeen', []); Guide.open(); });   // replay the guide, and the one-off tips come back too
-  $('goInvite').addEventListener('click', openInvite);
+  $('goInvite').addEventListener('click', () => { clearTimeout(goAutoT); shareGame(state.score | 0); });   // (11 Dec, Mark) challenge a friend with your score
   $('closeInvite').addEventListener('click', closeInv);
   $('invX').addEventListener('click', closeInv);
   $('closeInvite').addEventListener('pointerup', closeInv);   // (2 Dec) answer the finger lifting too, in case the phone never sends the click
@@ -14037,6 +14053,8 @@ const TapStart = (() => {
     drag = null;
   };
   ballEl.addEventListener('pointerup', letGo); ballEl.addEventListener('pointercancel', letGo);
+  document.getElementById('tsShare').addEventListener('click', e => { e.stopPropagation(); Sound.unlock(); shareGame(0); });   // (11 Dec, Mark) share from the very first screen
+  document.getElementById('tsShare').addEventListener('pointerdown', e => e.stopPropagation());
   el.addEventListener('click', (e) => {
     if (el.classList.contains('pop')) return;
     if (moved) { moved = false; return; }   // that was a drag or a flick, not a tap
