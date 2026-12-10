@@ -644,6 +644,15 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
 @keyframes lkBreath{0%,100%{box-shadow:0 0 0 0 rgba(233,196,106,0)}50%{box-shadow:0 0 18px 2px rgba(233,196,106,.45)}}
 .lkalt{display:block;margin:12px auto 0;border:0;background:none;font:500 14px Fredoka,ui-rounded,system-ui,sans-serif;color:rgba(240,236,250,.55);text-decoration:underline;text-underline-offset:3px;opacity:0;transition:opacity .4s .5s}
 .lkalt.in{opacity:1}
+/* (10 Dec, Mark + ChatGPT) a second chance, not a game over: the tool you have, how many, and one clear action */
+#lkTool{display:none;position:relative;width:76px;height:76px;margin:0 auto 6px}#lkTool svg{width:76px;height:76px}
+#lkTool .n{position:absolute;right:-6px;top:-2px;min-width:26px;height:26px;border-radius:13px;background:#d6336c;color:#fff;font:700 15px/26px Fredoka,ui-rounded,system-ui,sans-serif;text-align:center;padding:0 6px}
+#lkTool .hand{font-size:52px;line-height:76px}
+#luck .lcard.chance #lkObj,#luck .lcard.chance #lkEye{display:none}#luck .lcard.chance #lkTool{display:block}
+#luck .lkCount{display:none;font-size:22px;font-weight:600;color:#e9c46a;margin-top:6px}#luck .lcard.chance .lkCount{display:block}
+#luck .lcard.chance .lmsg{margin-top:8px}
+#luck .lcard.chance .lkbtn{width:100%;justify-content:center}
+#pinBtn.lkHi{animation:lkToolHi 1.6s ease-in-out 3}@keyframes lkToolHi{0%,100%{box-shadow:0 0 0 0 rgba(233,196,106,0)}50%{box-shadow:0 0 0 4px rgba(233,196,106,.55),0 0 22px rgba(233,196,106,.5)}}
 </style>
 </head>
 <body>
@@ -828,7 +837,7 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
         <button class="btn ghost" id="undoNo">No, keep playing</button>
       </div>
     </div>
-    <div id="luck"><div class="ldim"></div><div class="lcard" id="lkBal"><canvas id="lkObj" width="128" height="128"></canvas><div class="leye">Out of room</div><div class="ltitle" id="lkBig"></div><div class="lbeat" id="lkBeat"></div><div class="lmsg" id="lkSub"></div><div id="lkAct"></div></div><div id="lkBox"></div></div>
+    <div id="luck"><div class="ldim"></div><div class="lcard" id="lkBal"><canvas id="lkObj" width="128" height="128"></canvas><div class="lkTool" id="lkTool"></div><div class="leye" id="lkEye">Out of room</div><div class="ltitle" id="lkBig"></div><div class="lkCount" id="lkCount"></div><div class="lbeat" id="lkBeat"></div><div class="lmsg" id="lkSub"></div><div id="lkAct"></div></div><div id="lkBox"></div></div>
     <div class="overlay" id="rescue">
       <div class="card">
         <h2>No room for your pieces</h2>
@@ -904,7 +913,7 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">10 Dec, 12:40pm test</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">10 Dec, 12:45pm test</div>
       </div>
     </div>
   </div>
@@ -12655,7 +12664,7 @@ const UI = (() => {
   function lkIntro(line) {
     lkClear(); LK.done = false; LK.el.classList.add('show');
     const [a, b] = line.split('|').map(x => x.trim());
-    $('lkBig').textContent = a; $('lkBeat').textContent = b || ''; $('lkSub').textContent = ''; $('lkAct').innerHTML = '';
+    $('lkBal').classList.remove('chance'); $('lkBig').textContent = a; $('lkBeat').textContent = b || ''; $('lkSub').textContent = ''; $('lkAct').innerHTML = '';
     lkObject($('lkObj'), 0);
     lkT(() => $('lkBal').classList.add('in'), 120);
     if (b) lkT(() => $('lkBeat').classList.add('in'), 1100);
@@ -12682,22 +12691,29 @@ const UI = (() => {
   }
   function lkSub(t, at) { lkT(() => { const m = $('lkSub'); m.classList.remove('in'); setTimeout(() => { m.textContent = t; m.classList.add('in'); }, m.textContent ? 180 : 0); }, at); }
   // you've a saved free move that makes room
+  // (10 Dec, Mark + ChatGPT) a second chance: "Not done yet!", what you have and how many, one clear button
+  function lkChance(tool, n, unit, msg, btn, onUse) {
+    lkIntro('Not done yet!'); $('lkBal').classList.add('chance');
+    const pin = (document.querySelector('#pinBtn svg') || {}).outerHTML || '';
+    $('lkTool').innerHTML = (tool === 'pin' ? pin : '<span class="hand">✋</span>') + `<span class="n">${n}</span>`;
+    $('lkCount').textContent = `${n} ${unit}${n === 1 ? '' : 's'} available`;
+    lkSub(msg, 350);
+    lkT(() => lkBig('', btn, null, onUse), 600);
+    lkT(() => lkAlt('Start a new game', () => { state.over = true; showGameOverCard(); }), 650);
+  }
   function luckRescue() {
-    lkIntro(LK_LINES[Math.floor(Math.random() * LK_LINES.length)]);
-    lkSub('Slide one bubble to make room.', 900);   // (10 Dec, Mark) plain words, no "Use"
-    lkT(() => lkAlt('Start a new game', () => { state.over = true; showGameOverCard(); }), 1250);
-    lkT(() => lkBig('', 'Move a bubble', null, () => { state.luckUsed = true; saveGame(); if (!Input.repoMode()) Input.toggleRepo(); update(true); }), 1200);
+    lkChance('move', Math.max(1, state.repo | 0), 'free move', 'Slide a bubble to make room and keep playing.', 'Move a bubble',
+      () => { state.luckUsed = true; saveGame(); if (!Input.repoMode()) Input.toggleRepo(); update(true); });
   }
   // you've a Pin saved: use it
   function luckPin() {
-    lkIntro(LK_LINES[Math.floor(Math.random() * LK_LINES.length)]);
-    lkSub('Your pin can pop your way out.', 900);   // (10 Dec, Mark) "Use Pin" read like a PIN number
-    lkT(() => lkAlt('Start a new game', () => { state.over = true; showGameOverCard(); }), 1250);
-    lkT(() => lkBig('pin', `Pop ${CONFIG.pin.pops} bubbles`, null, () => {
+    const n = pinPops();   // (10 Dec, Mark) call them pops: "3 Pops available"
+    lkChance('pin', Math.max(1, n), 'Pop', 'Pop bubbles to make room and keep playing.', 'Start popping', () => {
       state.over = false; FX.gameOverAt = 0; FX.pendingGameOver = 0;
       if (!Input.togglePin()) { state.over = true; showGameOverCard(); }
+      const pb = $('pinBtn'); pb.classList.remove('lkHi'); void pb.offsetWidth; pb.classList.add('lkHi');   // point at the Pin tool
       update(true);
-    }), 1200);
+    });
   }
   // nothing saved: four bubbles float about; pop one for what's inside
   function luckDraw() {
