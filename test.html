@@ -914,7 +914,7 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">11 Dec, 8:00am test</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">11 Dec, 8:30am test</div>
       </div>
     </div>
   </div>
@@ -1779,7 +1779,7 @@ const SKINS = [
   { name: 'Glass Marbles', hit: 'marble', quietClear: true, colours: ['#e8475a', '#f29a37', '#f0cf3f', '#36b878', '#3399e3', '#5763e6', '#ac55e6'],
     draw(ctx, s, c, i) {
       const r = s * 0.44, rot = ((i * 2.399) % (Math.PI * 2)), rnd = (k => () => (k = (k * 16807) % 2147483647) / 2147483647)(977 + i * 131);
-      const G1 = '#6fb0ff', G2 = '#2b62c9', G3 = '#123a85', partner = ['#36b878', '#f29a37', '#36b878', '#f29a37', '#f0cf3f', '#36b878', '#f29a37'][i % 7];
+      const G1 = mixH(c, '#ffffff', 0.4), G2 = c, G3 = mixH(c, '#000000', 0.55), partner =   /* (11 Dec, Mark + ChatGPT) coloured glass: red, amber, green, blue, purple (was all blue) */ ['#36b878', '#f29a37', '#36b878', '#f29a37', '#f0cf3f', '#36b878', '#f29a37'][i % 7];
       // the blue glass: lighter where you look through the middle, deepening to a rich blue at the edge
       let g = ctx.createRadialGradient(-r * 0.2, -r * 0.25, r * 0.05, 0, 0, r);
       g.addColorStop(0, 'rgba(200,228,255,0.55)'); g.addColorStop(0.45, rgba(G1, 0.62)); g.addColorStop(0.82, rgba(G2, 0.85)); g.addColorStop(1, rgba(G3, 0.95));
@@ -1789,7 +1789,7 @@ const SKINS = [
       const vane = (w, col, a, off) => { ctx.globalAlpha = a; ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(-r * 1.0, r * (0.3 + off));
         ctx.bezierCurveTo(-r * 0.4, -r * (0.6 - off), r * 0.25, r * (0.55 + off), r * 1.0, -r * (0.35 - off));
         ctx.bezierCurveTo(r * 0.25, r * (0.55 + off) + r * w, -r * 0.4, -r * (0.6 - off) + r * w, -r * 1.0, r * (0.3 + off)); ctx.fill(); };
-      vane(0.46, c, 0.9, 0); vane(0.26, partner, 0.85, 0.22); vane(0.1, mixH(c, '#ffffff', 0.5), 0.6, 0.08);
+      vane(0.46, mixH(c, '#ffffff', 0.55), 0.85, 0); vane(0.26, partner, 0.85, 0.22); vane(0.1, '#ffffff', 0.6, 0.08);
       ctx.globalAlpha = 1;
       // trapped air bubbles: a few tiny ones and sometimes a little cluster
       const nb = 2 + (i % 3);
@@ -5077,7 +5077,7 @@ function restoreGame() {
   state.mysteryLines = g.mysteryLines | 0; state.mysteryCount = g.mysteryCount | 0; state.mystAt = g.mystAt || 0; state.mysteryPending = g.mysteryPending || false; state.mysterySinceFrame = g.mysterySinceFrame | 0; state.rescueGiven = !!g.rescueGiven;
   state.score = g.score | 0; state.combo = g.combo | 0; state.sinceClear = g.sinceClear | 0;
   state._eggKind = g.eggKind || null; state._eggFrame = g.eggFrame; state._flowerKind = g.flowerKind || null; state._lastPaletteSkin = g.skin | 0;   // a reload keeps the same surprise
-  state.skin = g.skin | 0; state.skinOrder = Array.isArray(g.skinOrder) ? g.skinOrder : null; state.bgOffset = g.bgOffset | 0; state.tutorial = !!g.tutorial; state.bgFrame = g.boardClears | 0; state.easyTest = !!g.easyTest; state.swaps = g.swaps == null ? 3 : g.swaps | 0; state.luckUsed = !!g.luckUsed; state.mg = g.mg && g.mg.left > 0 ? g.mg : null; if (g.mg && !state.mg) state.skin = g.mg.prev | 0; state.boardClears = g.boardClears | 0; state.frameLines = g.frameLines | 0; state.over = false;
+  state.skin = g.skin | 0; state.skinOrder = Array.isArray(g.skinOrder) ? g.skinOrder : null; state.bgOffset = g.bgOffset | 0; state.tutorial = !!g.tutorial; state.bgFrame = g.boardClears | 0; state.easyTest = !!g.easyTest; state.swaps = g.swaps == null ? 3 : g.swaps | 0; state.luckUsed = !!g.luckUsed; state.mg = g.mg && (g.grid || []).some(Boolean) ? g.mg : null; if (g.mg && !state.mg) state.skin = g.mg.prev | 0; state.boardClears = g.boardClears | 0; state.frameLines = g.frameLines | 0; state.over = false;
   applyPalette();
   // older saves have no piece ids: their bubbles are fixed, new placements are tracked normally
   state.pid = validPids(g.pid, state.grid) ? g.pid.slice() : fixedPids(state.grid);
@@ -5142,7 +5142,7 @@ function isStuck() {
   const stuck = left.length > 0 && !left.some(p => p.mystery || Logic.anyFit(state.grid, p.shape));
   state.rescue = false;
   if (!stuck) return false;
-  if (state.mg && mgCanFlick()) { try { UI.toast('Flick a marble to make room'); } catch (_) {} return false; }   // (11 Dec) Marbles mini-game: flicks first
+  if (state.mg) return false;   // (11 Dec) Marbles mini-game: no pieces to place, so never stuck
   // a saved Reposition that clears a line or makes room keeps the game alive
   if ((!state.luckUsed || (typeof Input !== 'undefined' && Input.repoMode && Input.repoMode())) && rescueMove()) { state.rescue = true; return false; }   // (9 Dec, Mark) one rescue a game, then it ends
   return true;
@@ -5470,7 +5470,7 @@ function undo() {
 
 
 /* (11 Dec, Mark + ChatGPT) MINI-GAME: Glass Marbles. Clear 4 lines in one move and you win it: the board turns into marbles
-   and you get 5 flicks (the first, guided one is free). Swipe a marble: it rolls until it hits another, stops just before it,
+   and you flick them all off, as many flicks as it takes, no pieces to place. Clearing them all clears the frame. Swipe a marble: it rolls until it hits another, stops just before it,
    and the one it hit rolls on. The last one in the chain flies off the board (20 points). Lines a flick completes clear as normal. */
 const MG_CFG = { flicks: 5, knockPts: 20, winLines: 4 };
 let MGA = null, MGG = null, MGX = 0;   // the roll in progress; the "Flick me!" guide; when the board turned into marbles
@@ -5483,8 +5483,7 @@ function mgPlan(i, dx, dy) {
     while (true) { const nx = cx + dx, ny = cy + dy; if (nx < 0 || ny < 0 || nx >= N || ny >= N) break; if (g[ny * N + nx]) { hit = ny * N + nx; break; } cx = nx; cy = ny; }
     const from = y * N + x, v = g[from];
     if (hit < 0) {
-      if (first) { if (cx === x && cy === y) return null; movers.push({ from, tx: cx, ty: cy, v }); }   // nothing to hit: it rolls into the gap and stops at the rim
-      else movers.push({ from, tx: x + dx * (N + 1), ty: y + dy * (N + 1), v, off: true, ex: cx, ey: cy });   // knocked clean off the board
+      movers.push({ from, tx: x + dx * (N + 1), ty: y + dy * (N + 1), v, off: true, ex: cx, ey: cy });   // (11 Dec) nothing in the way: it rolls clean off the board
       break;
     }
     movers.push({ from, tx: cx, ty: cy, v, hits: true });
@@ -5492,20 +5491,20 @@ function mgPlan(i, dx, dy) {
   }
   return movers;
 }
-function mgCanFlick() { if (!state.mg || state.mg.left < 1) return false; const N = CONFIG.gridSize;
+function mgCanFlick() { if (!state.mg) return false; const N = CONFIG.gridSize;
   for (let i = 0; i < N * N; i++) if (state.grid[i]) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (mgPlan(i, dx, dy)) return true; return false; }
 function mgFlick(i, dx, dy) {
-  if (!state.mg || MGA || state.over || !(state.mg.left > 0)) return false;
+  if (!state.mg || MGA || state.over) return false;
   const plan = mgPlan(i, dx, dy); if (!plan) { Sound.invalid(); return false; }
   const now = performance.now(), N = CONFIG.gridSize, steps = []; let t = now;
   plan.forEach((m, k) => {
     const fx = m.from % N, fy = Math.floor(m.from / N), dist = Math.abs(m.tx - fx) + Math.abs(m.ty - fy);
-    const D = m.off ? 220 + 45 * Math.max(0, Math.abs(m.ex - fx) + Math.abs(m.ey - fy)) : 110 + 55 * dist;
+    const D = m.off ? (k === 0 ? 260 : 200) + 40 * Math.max(0, Math.abs(m.ex - fx) + Math.abs(m.ey - fy)) : (k === 0 ? 90 + 42 * dist : 60 + 34 * dist);
     steps.push({ ...m, fx, fy, t0: t, D, first: k === 0 }); t += D;
   });
   MGA = { steps, end: t, hide: new Set(plan.map(m => m.from)), clinked: new Set() };
   MGG = null;
-  if (state.mg.free) state.mg.free = false; else state.mg.left -= 1;
+  state.mg.free = false;
   Haptics.app('place'); try { Sound.marble(0.3); } catch (_) {}
   setTimeout(() => mgCommit(plan), t - now + 20);
   return true;
@@ -5517,15 +5516,38 @@ function mgCommit(plan) {
   for (const m of plan) { if (m === main) continue; const v = g[m.from]; g[m.from] = 0; pid[m.from] = 0;
     if (m.off) knocked++; else { const j = m.ty * N + m.tx; g[j] = v; pid[j] = j === m.from ? state.pid[j] : -1; } }
   state.grid = g; state.pid = pid;
-  if (knocked) { const pts = MG_CFG.knockPts * knocked; state.score += pts; shownTarget += pts;
-    const o = plan[plan.length - 1], [x, y] = cellCentre(o.ex, o.ey); floatText('+' + pts, x, y, L.c * 0.5, '#ffe9a8', 900); }
+  if (knocked) { const pts = state.mg && state.mg.replay ? 0 : MG_CFG.knockPts * knocked; state.score += pts; shownTarget += pts; if (state.mg) state.mg.pts = (state.mg.pts | 0) + pts;
+    const o = plan[plan.length - 1], [x, y] = cellCentre(o.ex, o.ey); if (pts) floatText('+' + pts, x, y, L.c * 0.5, '#ffe9a8', 900); }
   MGA = null;
   let res = null;
   if (main) { const P = singleP(main.from); if (P) { P.flick = true; res = move(-1, main.tx, main.ty, P); } }
   if (res) { if (res.lines) Haptics.pulse(CONFIG.haptics.lineClear); playResult(res, false); } else saveGame();
   UI.update(true);
-  if (state.mg && state.mg.left < 1) setTimeout(() => { if (!MGA) mgEnd(); }, 1100);
-  else if (state.mg && !mgCanFlick()) setTimeout(() => mgEnd(), 900);
+  if (state.mg) { state.mg.left = state.grid.filter(Boolean).length; if (!state.mg.left) mgFinish(); else saveGame(); }
+}
+function mgFinish() {   // (11 Dec, Mark + ChatGPT) every marble gone: "Beautifully cleared!", with one more round on offer
+  const pts = state.mg.pts | 0, again = !state.mg.replay;
+  try { Sound.marbleRow(3); } catch (_) {} Haptics.app('pin');
+  if (again) tally('mgOffered');
+  setTimeout(() => {
+    if (!state.mg || state.over) return;
+    try { window.mgDoneCard(pts, again, mgAgain, mgContinue); } catch (e) { logGlitch(e); mgContinue(); }
+  }, 700);
+}
+function mgAgain() {   // a fresh, random set of marbles: just for fun, no leaderboard points
+  if (!state.mg) return; tally('mgAgain');
+  const N = CONFIG.gridSize, nC = SKINS[mgIdx()].colours.length, cells = [...Array(N * N).keys()].sort(() => Math.random() - 0.5).slice(0, 12 + Math.floor(Math.random() * 5));
+  const now = performance.now();
+  cells.forEach((i, k) => { state.grid[i] = 1 + Math.floor(Math.random() * nC); state.pid[i] = -1; FX.appear.set(i, now + 150 + k * 45); FX.settle.set(i, { t0: now + 150 + k * 45, amp: CONFIG.feel.landAmp * 1.6 }); try { setTimeout(() => Sound.marble(0.18), 150 + k * 45); } catch (_) {} });
+  Object.assign(state.mg, { replay: true, pts: 0, left: cells.length });
+  saveGame(); UI.update(true);
+}
+function mgContinue() {   // back to Popadop: the theme comes back and the cleared board ends the frame as normal
+  if (!state.mg) return;
+  const prev = state.mg.prev; state.mg = null; MGG = null; undoSnap = null;
+  state.skin = prev; try { applyPalette(); } catch (_) {}
+  saveGame(); UI.update(true);
+  setTimeout(() => { if (!state.grid.some(Boolean)) popClearedFrame(3, 3); }, 250);
 }
 function mgWon(tries = 0) {   // after the 4-line celebration settles, the "You've won a mini-game!" card
   if (state.mg || state.over || mgIdx() < 0) return;
@@ -5535,7 +5557,7 @@ function mgWon(tries = 0) {   // after the 4-line celebration settles, the "You'
 function mgStart() {
   if (state.mg || mgIdx() < 0) return;
   undoSnap = null;
-  state.mg = { prev: state.skin, left: MG_CFG.flicks, free: true };
+  state.mg = { prev: state.skin, left: state.grid.filter(Boolean).length, free: true, pts: 0 };
   state.skin = mgIdx(); try { applyPalette(); } catch (_) {}
   MGX = performance.now(); const N = CONFIG.gridSize;
   state.grid.forEach((v, i) => { if (v) FX.settle.set(i, { t0: MGX + ((i % N) + Math.floor(i / N)) * 45, amp: CONFIG.feel.landAmp * 1.6 }); });
@@ -5561,16 +5583,22 @@ function mgEnd() {
 }
 function mgDraw(now) {
   const c = L.c;
+  if (state.mg && state.mg.left > 0) {   // (11 Dec) the counter, right above the board
+    ctx.save(); ctx.font = `700 ${Math.round(c * 0.4)}px Fredoka, ui-rounded, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.fillStyle = '#ffe9a8'; ctx.shadowColor = '#000c'; ctx.shadowBlur = 8;
+    const n = state.mg.left; ctx.fillText(n + (n === 1 ? ' marble left' : ' marbles left'), L.bx + L.B / 2, L.by - c * 0.22); ctx.restore();
+  }
   if (MGA) for (const st of MGA.steps) {
     const [fx, fy] = cellCentre(st.fx, st.fy), [tx, ty] = cellCentre(st.tx, st.ty);
     const u = Math.max(0, Math.min(1, (now - st.t0) / st.D));
-    if (st.hits && !MGA.clinked.has(st.from) && u >= 1) { MGA.clinked.add(st.from); try { Sound.marble(0.4); } catch (_) {} Haptics.app('place'); }
+    if (st.hits && !MGA.clinked.has(st.from) && u >= 1) { MGA.clinked.add(st.from); try { Sound.marble(0.45); } catch (_) {} Haptics.app('place');
+      const [hx, hy] = cellCentre(st.tx + Math.sign(st.tx - st.fx) * 0.5, st.ty + Math.sign(st.ty - st.fy) * 0.5); try { spawnSparks(hx, hy, 7, '#e6f6ff'); } catch (_) {} }
     let x, y, a = 1, sz = c * 0.96;
     if (st.off) { const e = u < 0.5 ? u * 1.2 : 0.6 + (u - 0.5) * 0.8; x = fx + (tx - fx) * e; y = fy + (ty - fy) * e;
       const [ex, ey] = cellCentre(st.ex, st.ey), past = Math.max(0, (Math.abs(x - fx) + Math.abs(y - fy) - Math.abs(ex - fx) - Math.abs(ey - fy)) / c);
       a = Math.max(0, 1 - past * 0.9); sz *= Math.max(0.3, 1 - past * 0.4);
       if (past > 0.4 && !MGA.clinked.has(-st.from - 1)) { MGA.clinked.add(-st.from - 1); try { Sound.marble(0.16); } catch (_) {} }
-    } else { const e = st.first ? u * u * 0.55 + u * 0.45 : 1 - Math.pow(1 - u, 1.6); x = fx + (tx - fx) * e; y = fy + (ty - fy) * e; }
+    } else { const e = st.first ? u * u * 0.55 + u * 0.45 : 1 - Math.pow(1 - u, 1.6); x = fx + (tx - fx) * e; y = fy + (ty - fy) * e;
+      if (u >= 1 && st.hits) { const k2 = Math.min(1, (now - st.t0 - st.D) / 200), back = Math.sin(k2 * Math.PI) * c * 0.12; x -= Math.sign(tx - fx) * back; y -= Math.sign(ty - fy) * back; } }   // a little recoil off the hit
     if (a > 0.02) drawBubble(state.skin, st.v - 1, x, y, sz, 1, 1, a, st.fx * 3 + st.fy * 5, now);
   }
   if (MGG && state.mg && state.mg.free && !MGA) {   // "Flick me!": the marble pulses and a finger shows the swipe
@@ -11014,6 +11042,7 @@ function updateFX(now, dt) {
 // Each piece is drawn separately: if one can't be drawn, it's swapped for a fresh piece and the rest still show.
 let trayDrawnAt = performance.now();
 function drawTrayPieces(now) {
+  if (state.mg) return;   // (11 Dec) no pieces during the Marbles mini-game
   for (let i = 0; i < 3; i++) {
     const p = state.tray[i];
     if (!p || Input.dragSlot() === i) continue;
@@ -11585,7 +11614,7 @@ function draw(now) {
 
   if (SKINS[state.skin % SKINS.length].lights) drawWires(now);
   try { lastFew(now); drawDiamondSparkles(now); } catch (_) {}
-  try { if (MGA || MGG) mgDraw(now); } catch (e) { logGlitch(e); }
+  try { if (MGA || MGG || state.mg) mgDraw(now); } catch (e) { logGlitch(e); }
   { const dtp = Math.min(50, now - petalLast); petalLast = now; if (PETALS.length) drawPetals(now, dtp); if (TREEFALL.length) drawTreeFall(now); try { if (skin().space) ufoSign(now); if (skin().cloud) cloudIdle(now); if (skin().hit === 'marble' && !(draw._mbp > now)) { draw._mbp = now + 2000; for (let n = 0; n < 8; n++) Sound.prime('mb' + n); for (let n = 0; n < 3; n++) Sound.prime('mbr' + n); for (let n = 0; n < 5; n++) Sound.prime('mbs' + n); } } catch (_) {}   /* (8 Dec) have the marble clinks ready before the first piece lands */ try { if (skin().tree) { if (APPLES.length) drawApplePile(now); treeCritter(now); treeHop(now); }   /* (7 Dec, Mark) the dog's gone */ else if (APPLES.length) APPLES.length = 0; } catch (_) {} if (SPARKS.length) drawSparks(now, dtp); if (DETS.length) drawDets(now); if (FLIERS.length) drawFliers(now, dtp); if (SEEDS.length) drawSeeds(now, dtp); if (SLICES.length) drawSlices(now); if (SHARDS.length) drawShards(now, dtp); if (SMOKE.length) drawSmoke(now); if (FOUNT.length) drawFountains(now); fishJumps(now); drawStain(now); if (WINS.length) drawWins(now); if (SLOTWINS.length) drawSlotWins(now); if (DISCS.length) drawDiscs(now, dtp); if (STREAMS.length) drawStreams(now, dtp); if (SOAPS.length) drawSoaps(now, dtp); if (MONEY.length) drawMoney(now, dtp); if (NOTESP.length) drawNotesP(now, dtp); if (CRUMBS.length) drawCrumbs(now, dtp); HOOP.draw(now, 'back'); if (FLYERS2.length) drawFlyers2(now); HOOP.draw(now, 'front'); if (FOOD.length) drawFood(now, dtp2()); if (WEATHER.length) drawWeather(now); if (skin().pool || PoolBreak.active()) { PoolBreak.check(); PoolBreak.draw(now, dtp); } }
   // dragged piece on top
   const d = Input.dragDraw();
@@ -12369,6 +12398,7 @@ const Input = (() => {
         return;
       }
     }
+    if (state.mg) return;   // (11 Dec) no pieces during the Marbles mini-game
     if (y < L.ty - L.c * 0.3 || y > L.ty + L.T + L.c * 0.5) return;
     const slot = Math.max(0, Math.min(2, Math.floor((x - L.bx) / L.slotW)));
     if (x < L.bx - L.c || x > L.bx + L.B + L.c) return;
@@ -12701,7 +12731,7 @@ const UI = (() => {
     const npins = pc.pins + pc.triples + (pc.spare > 0 ? 1 : 0), pn = Input.pinMode() ? String(Input.pinShots()) : pops > 0 ? String(pops) : '';   /* (10 Dec, Mark) call them Pops: the badge counts pops */   // (8 Dec, Mark) the badge counts pins, not pops; while you're using one it counts its pops
     if ($('pinN').textContent !== pn) $('pinN').textContent = pn;
     // (2 Dec) the current look's name, quietly at the bottom
-    { const ln = $('lookName'), nfl = state.grid.reduce((a, v) => a + (v ? 1 : 0), 0), nm = state.mg ? 'Marbles  ·  ' + state.mg.left + (state.mg.left === 1 ? ' flick left' : ' flicks left') : 'Frame ' + (state.boardClears + 1) + '  ·  ' + skin().name + (nfl > 0 && nfl <= 12 ? '  ·  ' + nfl + ' left' : '');   /* (11 Dec) mini-game counter */ if (ln.textContent !== nm) ln.textContent = nm; }   // (7 Dec) which frame you're on
+    { const ln = $('lookName'), nfl = state.grid.reduce((a, v) => a + (v ? 1 : 0), 0), nm = state.mg ? 'Mini-game  ·  Glass Marbles' : 'Frame ' + (state.boardClears + 1) + '  ·  ' + skin().name + (nfl > 0 && nfl <= 12 ? '  ·  ' + nfl + ' left' : '');   /* (11 Dec) mini-game counter */ if (ln.textContent !== nm) ln.textContent = nm; }   // (7 Dec) which frame you're on
     // (2 Dec) the shelf: star (this frame only) and New Look tokens
     { const sb = $('starBtn'), kb = $('skipBtn'), sh = $('shelf'), st2 = hasStar() && state.shelfStar === (state.boardClears | 0), lk = lookTokens();
       sb.classList.toggle('none', !st2); kb.classList.toggle('none', true); const kn = lk > 1 ? String(lk) : ''; if ($('skipN').textContent !== kn) $('skipN').textContent = kn;
@@ -12842,9 +12872,9 @@ const UI = (() => {
     b.addEventListener('pointerdown', e => { e.preventDefault(); if (LK.done) return; LK.done = true; try { Sound.pop(0, 1, 0); } catch (_) {} Haptics.app('place'); $('lkBal').classList.remove('in'); lkT(() => { lkClear(); onTap(); }, 260); });
     return b;
   }
-  function lkAlt(label, onTap) {   // (10 Dec, Mark) a quiet way out: start a new game
+  function lkAlt(label, onTap, keepLuck) {   // (10 Dec, Mark) a quiet way out: start a new game
     const a = document.createElement('button'); a.className = 'lkalt'; a.textContent = label; $('lkAct').appendChild(a); requestAnimationFrame(() => a.classList.add('in'));
-    a.addEventListener('pointerdown', e => { e.preventDefault(); if (LK.done) return; LK.done = true; state.luckUsed = true; saveGame(); $('lkBal').classList.remove('in'); lkT(() => { lkClear(); onTap(); }, 260); });
+    a.addEventListener('pointerdown', e => { e.preventDefault(); if (LK.done) return; LK.done = true; if (!keepLuck) state.luckUsed = true; saveGame(); $('lkBal').classList.remove('in'); lkT(() => { lkClear(); onTap(); }, 260); });
   }
   function lkSub(t, at) { lkT(() => { const m = $('lkSub'); m.classList.remove('in'); setTimeout(() => { m.textContent = t; m.classList.add('in'); }, m.textContent ? 180 : 0); }, at); }
   // you've a saved free move that makes room
@@ -12864,9 +12894,17 @@ const UI = (() => {
     $('lkEye').textContent = "You've won a mini-game!";
     const was = state.skin; try { state.skin = mgIdx(); lkObject($('lkObj'), 4); } finally { state.skin = was; }
     $('lkCount').innerHTML = '';
-    lkSub('Flick marbles into each other. Knock them off to earn points and make room!', 350);
+    lkSub('Flick the marbles off the board. Clear them all!', 350);
     try { Sound.marble(0.35); setTimeout(() => Sound.marble(0.25), 160); } catch (_) {}
     lkT(() => lkBig('', "Let's play", null, () => { $('lkEye').textContent = 'Out of room'; onPlay(); }), 650);
+  };
+  window.mgDoneCard = function (pts, again, onAgain, onContinue) {   // (11 Dec, Mark + ChatGPT)
+    lkIntro('Beautifully cleared!|' + (again ? '+' + pts.toLocaleString() + ' points' : 'Just for fun'));
+    $('lkEye').textContent = 'Glass Marbles';
+    if (again) lkSub('Fancy another round?', 1300);
+    const back = () => { $('lkEye').textContent = 'Out of room'; $('lkCount').innerHTML = ''; };
+    if (again) { lkT(() => lkBig('', 'Play Marbles again', null, () => { back(); onAgain(); }), 600); lkT(() => lkAlt('Continue Popadop', () => { back(); onContinue(); }, true), 650); }
+    else lkT(() => lkBig('', 'Continue Popadop', null, () => { back(); onContinue(); }), 600);
   };
   function luckRescue() {
     lkChance('move', Math.max(1, state.repo | 0), 'free move', 'Slide a bubble to make room and keep playing.', 'Move a bubble',
@@ -13584,7 +13622,7 @@ function checkEmptyBoard(now) {
   if (state.yolks) for (const k in state.yolks) if (!state.grid[k] || !skin().hatch) delete state.yolks[k];   // a broken yolk goes with its egg
   if (state.bites) for (const k in state.bites) if (!state.grid[k] || skin().name !== 'Donuts') delete state.bites[k];   // bites go with the donut
   const quiet = !state.over && (state.frameMoves | 0) > 0 && !FX.waterfall && !FX.pops.length && !FX.goo.length && !Celebrate.active()
-    && !(Input.partyMode && Input.partyMode()) && state.grid.every(v => !v);
+    && !(Input.partyMode && Input.partyMode()) && !state.mg && state.grid.every(v => !v);   /* (11 Dec) the Marbles mini-game decides for itself */
   if (!quiet) { emptySince = 0; return; }
   if (!emptySince) emptySince = now;
   if (now - emptySince > 700) { emptySince = 0; popClearedFrame(3, 3); }
