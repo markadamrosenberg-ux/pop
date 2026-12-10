@@ -914,7 +914,7 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">11 Dec, 12:00am test</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">11 Dec, 7:55am test</div>
       </div>
     </div>
   </div>
@@ -3282,7 +3282,8 @@ const Haptics = (() => {
     app(kind) {
       const H = nat(); if (!H || !settings.vibe) return;
       try {
-        if (kind === 'place') { H.impact({ style: 'LIGHT' }); return; }   // a single small click
+        if (kind === 'grab') { H.impact({ style: 'LIGHT' }); return; }   // (11 Dec, Mark) a small tick as you pick a piece up
+        if (kind === 'place') { H.impact({ style: 'MEDIUM' }); return; }   // (11 Dec, Mark) a slightly firmer click as it goes down (was LIGHT)
         if (kind === 'open') { H.vibrate({ duration: 600 }); [0, 110, 230, 370, 520].forEach(t => setTimeout(() => H.impact({ style: 'HEAVY' }), t)); }   // a big exciting rumble to start
         else if (kind === 'pin') { H.notification({ type: 'SUCCESS' }); [150, 300].forEach(t => setTimeout(() => H.impact({ style: 'HEAVY' }), t)); }
         else if (kind === 'gold') { H.vibrate({ duration: 450 }); [0, 140, 300, 480].forEach(t => setTimeout(() => H.impact({ style: 'HEAVY' }), t)); }
@@ -5061,7 +5062,7 @@ function serialise() {
   return { grid: state.grid, tray: state.tray.map(packPiece),
     score: state.score, combo: state.combo, sinceClear: state.sinceClear, skin: state.skin, skinOrder: state.skinOrder, boardClears: state.boardClears, frameLines: state.frameLines,
     mysteryLines: state.mysteryLines, mysteryCount: state.mysteryCount, mysteryPending: state.mysteryPending, mysterySinceFrame: state.mysterySinceFrame, rescueGiven: !!state.rescueGiven, shelfStar: state.shelfStar,
-    goldenEarned: !!state.goldenEarned, pinsGame: state.pinsGame | 0, mystAt: state.mystAt || 0, giftDue: !!state.giftDue, gameMoves: state.gameMoves | 0, lateStart: state.lateStart, combosGame: state.combosGame | 0, eggKind: state._eggKind || null, eggFrame: state._eggFrame, flowerKind: state._flowerKind || null, pid: state.pid, nextPid: state.nextPid, golden: state.golden || null, goldenDone: !!state.goldenDone, goldenDue: !!state.goldenDue, frameMoves: state.frameMoves | 0, goldenAt: state.goldenAt | 0, goldenFrames: state.goldenFrames || [], goldenFrame: !!state.goldenFrame, bonusFrame: state.bonusFrame == null ? -1 : state.bonusFrame, helpFrames: state.helpFrames || [], gapQueue: state.gapQueue || [], puzzlePure: !!state.puzzlePure, frameStart: state.frameStart | 0, repo: state.repo, continues: state.continues | 0, tainted: !!state.tainted, bgOffset: state.bgOffset | 0, tutorial: !!state.tutorial, easyTest: !!state.easyTest, swaps: state.swaps | 0, luckUsed: !!state.luckUsed };
+    goldenEarned: !!state.goldenEarned, pinsGame: state.pinsGame | 0, mystAt: state.mystAt || 0, giftDue: !!state.giftDue, gameMoves: state.gameMoves | 0, lateStart: state.lateStart, combosGame: state.combosGame | 0, eggKind: state._eggKind || null, eggFrame: state._eggFrame, flowerKind: state._flowerKind || null, pid: state.pid, nextPid: state.nextPid, golden: state.golden || null, goldenDone: !!state.goldenDone, goldenDue: !!state.goldenDue, frameMoves: state.frameMoves | 0, goldenAt: state.goldenAt | 0, goldenFrames: state.goldenFrames || [], goldenFrame: !!state.goldenFrame, bonusFrame: state.bonusFrame == null ? -1 : state.bonusFrame, helpFrames: state.helpFrames || [], gapQueue: state.gapQueue || [], puzzlePure: !!state.puzzlePure, frameStart: state.frameStart | 0, repo: state.repo, continues: state.continues | 0, tainted: !!state.tainted, bgOffset: state.bgOffset | 0, tutorial: !!state.tutorial, easyTest: !!state.easyTest, swaps: state.swaps | 0, luckUsed: !!state.luckUsed, mg: state.mg || null };
 }
 function saveGame() { if (state.over) Store.set('game', null); else Store.set('game', serialise()); }
 function restoreGame() {
@@ -5075,7 +5076,7 @@ function restoreGame() {
   state.mysteryLines = g.mysteryLines | 0; state.mysteryCount = g.mysteryCount | 0; state.mystAt = g.mystAt || 0; state.mysteryPending = g.mysteryPending || false; state.mysterySinceFrame = g.mysterySinceFrame | 0; state.rescueGiven = !!g.rescueGiven;
   state.score = g.score | 0; state.combo = g.combo | 0; state.sinceClear = g.sinceClear | 0;
   state._eggKind = g.eggKind || null; state._eggFrame = g.eggFrame; state._flowerKind = g.flowerKind || null; state._lastPaletteSkin = g.skin | 0;   // a reload keeps the same surprise
-  state.skin = g.skin | 0; state.skinOrder = Array.isArray(g.skinOrder) ? g.skinOrder : null; state.bgOffset = g.bgOffset | 0; state.tutorial = !!g.tutorial; state.bgFrame = g.boardClears | 0; state.easyTest = !!g.easyTest; state.swaps = g.swaps == null ? 3 : g.swaps | 0; state.luckUsed = !!g.luckUsed; state.boardClears = g.boardClears | 0; state.frameLines = g.frameLines | 0; state.over = false;
+  state.skin = g.skin | 0; state.skinOrder = Array.isArray(g.skinOrder) ? g.skinOrder : null; state.bgOffset = g.bgOffset | 0; state.tutorial = !!g.tutorial; state.bgFrame = g.boardClears | 0; state.easyTest = !!g.easyTest; state.swaps = g.swaps == null ? 3 : g.swaps | 0; state.luckUsed = !!g.luckUsed; state.mg = g.mg && g.mg.left > 0 ? g.mg : null; if (g.mg && !state.mg) state.skin = g.mg.prev | 0; state.boardClears = g.boardClears | 0; state.frameLines = g.frameLines | 0; state.over = false;
   applyPalette();
   // older saves have no piece ids: their bubbles are fixed, new placements are tracked normally
   state.pid = validPids(g.pid, state.grid) ? g.pid.slice() : fixedPids(state.grid);
@@ -5140,6 +5141,7 @@ function isStuck() {
   const stuck = left.length > 0 && !left.some(p => p.mystery || Logic.anyFit(state.grid, p.shape));
   state.rescue = false;
   if (!stuck) return false;
+  if (state.mg && mgCanFlick()) { try { UI.toast('Flick a marble to make room'); } catch (_) {} return false; }   // (11 Dec) Marbles mini-game: flicks first
   // a saved Reposition that clears a line or makes room keeps the game alive
   if ((!state.luckUsed || (typeof Input !== 'undefined' && Input.repoMode && Input.repoMode())) && rescueMove()) { state.rescue = true; return false; }   // (9 Dec, Mark) one rescue a game, then it ends
   return true;
@@ -5322,7 +5324,7 @@ function nextSkin() {
   return o[(o.indexOf(state.skin) + 1) % o.length];
 }
 function newGame() {
-  state.streakLines = 0; state.luckUsed = false; state.pinHintDone = false;
+  state.streakLines = 0; state.luckUsed = false; state.pinHintDone = false; state.mg = null; MGA = null; MGG = null;
   state.pinsGame = 0; state.goldenEarned = false;   // (8 Dec) the gold-ball count starts again each game
   try { APPLES.length = 0; } catch (_) {}   // (7 Dec) a fresh game starts with no apples on the ground
   try { if (typeof Quip !== 'undefined') Quip.reset(); } catch (_) {}   // no repeated lines within a run
@@ -5357,6 +5359,7 @@ function newGame() {
   if (typeof Library !== 'undefined') state.skinOrder = state.skinOrder.filter(i => !Library.has(i)).concat(state.skinOrder.filter(i => Library.has(i)));
   if (games <= 1 || navigator.webdriver) { state.skinOrder.splice(state.skinOrder.indexOf(0), 1); state.skinOrder.unshift(0); }
   for (const fl of ['tree', 'space']) { const pc = SKINS.findIndex(k => k[fl]); if (pc >= 0) { state.skinOrder = state.skinOrder.filter(i => i !== pc); state.skinOrder.unshift(pc); } }   // TEST PAGE: start on Butterflies, Chicks, Flowers, Popcorn
+  if (/[?&]mini=1/.test(location.search)) setTimeout(() => { try { mgWon(); } catch (_) {} }, 2500);   // (11 Dec) TEST: ?mini=1 starts the Marbles mini-game
   { const want = window.LOOK_WANT;   // (8 Dec, Mark) a link straight to one look: ?look=marbles
     if (want) { const w = decodeURIComponent(want).toLowerCase().replace(/[\s+]/g, ''), pc = SKINS.findIndex(k => k.name.toLowerCase().replace(/\s/g, '').includes(w)); if (pc >= 0) { state.skinOrder = state.skinOrder.filter(i => i !== pc); state.skinOrder.unshift(pc); } } }
   state.skin = state.skinOrder[0]; if (typeof Library !== 'undefined') Library.see(state.skin); applyPalette();
@@ -5460,13 +5463,130 @@ function undo() {
   return true;
 }
 
+
+/* (11 Dec, Mark + ChatGPT) MINI-GAME: Glass Marbles. Clear 4 lines in one move and you win it: the board turns into marbles
+   and you get 5 flicks (the first, guided one is free). Swipe a marble: it rolls until it hits another, stops just before it,
+   and the one it hit rolls on. The last one in the chain flies off the board (20 points). Lines a flick completes clear as normal. */
+const MG_CFG = { flicks: 5, knockPts: 20, winLines: 4 };
+let MGA = null, MGG = null, MGX = 0;   // the roll in progress; the "Flick me!" guide; when the board turned into marbles
+const mgIdx = () => SKINS.findIndex(k => k.name === 'Glass Marbles');
+function mgPlan(i, dx, dy) {
+  const g = state.grid, N = CONFIG.gridSize; if (!g[i]) return null;
+  const movers = []; let x = i % N, y = Math.floor(i / N), first = true;
+  for (let guard = 0; guard < 20; guard++) {
+    let cx = x, cy = y, hit = -1;
+    while (true) { const nx = cx + dx, ny = cy + dy; if (nx < 0 || ny < 0 || nx >= N || ny >= N) break; if (g[ny * N + nx]) { hit = ny * N + nx; break; } cx = nx; cy = ny; }
+    const from = y * N + x, v = g[from];
+    if (hit < 0) {
+      if (first) { if (cx === x && cy === y) return null; movers.push({ from, tx: cx, ty: cy, v }); }   // nothing to hit: it rolls into the gap and stops at the rim
+      else movers.push({ from, tx: x + dx * (N + 1), ty: y + dy * (N + 1), v, off: true, ex: cx, ey: cy });   // knocked clean off the board
+      break;
+    }
+    movers.push({ from, tx: cx, ty: cy, v, hits: true });
+    x = hit % N; y = Math.floor(hit / N); first = false;
+  }
+  return movers;
+}
+function mgCanFlick() { if (!state.mg || state.mg.left < 1) return false; const N = CONFIG.gridSize;
+  for (let i = 0; i < N * N; i++) if (state.grid[i]) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (mgPlan(i, dx, dy)) return true; return false; }
+function mgFlick(i, dx, dy) {
+  if (!state.mg || MGA || state.over || !(state.mg.left > 0)) return false;
+  const plan = mgPlan(i, dx, dy); if (!plan) { Sound.invalid(); return false; }
+  const now = performance.now(), N = CONFIG.gridSize, steps = []; let t = now;
+  plan.forEach((m, k) => {
+    const fx = m.from % N, fy = Math.floor(m.from / N), dist = Math.abs(m.tx - fx) + Math.abs(m.ty - fy);
+    const D = m.off ? 220 + 45 * Math.max(0, Math.abs(m.ex - fx) + Math.abs(m.ey - fy)) : 110 + 55 * dist;
+    steps.push({ ...m, fx, fy, t0: t, D, first: k === 0 }); t += D;
+  });
+  MGA = { steps, end: t, hide: new Set(plan.map(m => m.from)), clinked: new Set() };
+  MGG = null;
+  if (state.mg.free) state.mg.free = false; else state.mg.left -= 1;
+  Haptics.app('place'); try { Sound.marble(0.3); } catch (_) {}
+  setTimeout(() => mgCommit(plan), t - now + 20);
+  return true;
+}
+function mgCommit(plan) {
+  const N = CONFIG.gridSize, g = state.grid.slice(), pid = state.pid.slice();
+  const main = plan.find(m => !m.off && (m.tx !== m.from % N || m.ty !== Math.floor(m.from / N)));
+  let knocked = 0;
+  for (const m of plan) { if (m === main) continue; const v = g[m.from]; g[m.from] = 0; pid[m.from] = 0;
+    if (m.off) knocked++; else { const j = m.ty * N + m.tx; g[j] = v; pid[j] = j === m.from ? state.pid[j] : -1; } }
+  state.grid = g; state.pid = pid;
+  if (knocked) { const pts = MG_CFG.knockPts * knocked; state.score += pts; shownTarget += pts;
+    const o = plan[plan.length - 1], [x, y] = cellCentre(o.ex, o.ey); floatText('+' + pts, x, y, L.c * 0.5, '#ffe9a8', 900); }
+  MGA = null;
+  let res = null;
+  if (main) { const P = singleP(main.from); if (P) { P.flick = true; res = move(-1, main.tx, main.ty, P); } }
+  if (res) { if (res.lines) Haptics.pulse(CONFIG.haptics.lineClear); playResult(res, false); } else saveGame();
+  UI.update(true);
+  if (state.mg && state.mg.left < 1) setTimeout(() => { if (!MGA) mgEnd(); }, 1100);
+  else if (state.mg && !mgCanFlick()) setTimeout(() => mgEnd(), 900);
+}
+function mgWon(tries = 0) {   // after the 4-line celebration settles, the "You've won a mini-game!" card
+  if (state.mg || state.over || mgIdx() < 0) return;
+  if ((FX.waterfall || Celebrate.active() || UI.modalOpen()) && tries < 20) return setTimeout(() => mgWon(tries + 1), 400);
+  try { window.mgWinCard(mgStart); } catch (e) { logGlitch(e); }
+}
+function mgStart() {
+  if (state.mg || mgIdx() < 0) return;
+  undoSnap = null;
+  state.mg = { prev: state.skin, left: MG_CFG.flicks, free: true };
+  state.skin = mgIdx(); try { applyPalette(); } catch (_) {}
+  MGX = performance.now(); const N = CONFIG.gridSize;
+  state.grid.forEach((v, i) => { if (v) FX.settle.set(i, { t0: MGX + ((i % N) + Math.floor(i / N)) * 45, amp: CONFIG.feel.landAmp * 1.6 }); });
+  for (let k = 0; k < 4; k++) setTimeout(() => { try { Sound.marble(0.22); } catch (_) {} }, 120 + k * 140);
+  Store.set('miniGames', Store.get('miniGames', 0) + 1);
+  saveGame(); UI.update(true);
+  setTimeout(mgGuide, 900);
+}
+function mgGuide() {   // the guide: a marble whose flick hits another one
+  if (!state.mg || !state.mg.free) return; const N = CONFIG.gridSize, cand = [];
+  for (let i = 0; i < N * N; i++) if (state.grid[i]) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const pl = mgPlan(i, dx, dy); if (pl) cand.push({ i, dx, dy, n: pl.length }); }
+  cand.sort((a, b) => b.n - a.n); const best = cand.filter(c2 => c2.n === (cand[0] || {}).n);
+  MGG = best.length ? { ...best[Math.floor(Math.random() * best.length)], t0: performance.now() } : null;
+}
+function mgEnd() {
+  if (!state.mg) return;
+  const prev = state.mg.prev; state.mg = null; MGG = null; undoSnap = null;
+  state.skin = prev; try { applyPalette(); } catch (_) {}
+  const now = performance.now(), N = CONFIG.gridSize;
+  state.grid.forEach((v, i) => { if (v) FX.settle.set(i, { t0: now + ((i % N) + Math.floor(i / N)) * 45, amp: CONFIG.feel.landAmp * 1.6 }); });
+  try { floatText(skin().name, L.bx + L.B / 2, L.by + L.B / 2, L.c * 0.6, '#ffffff', 1400); } catch (_) {}
+  saveGame(); UI.update(true);
+}
+function mgDraw(now) {
+  const c = L.c;
+  if (MGA) for (const st of MGA.steps) {
+    const [fx, fy] = cellCentre(st.fx, st.fy), [tx, ty] = cellCentre(st.tx, st.ty);
+    const u = Math.max(0, Math.min(1, (now - st.t0) / st.D));
+    if (st.hits && !MGA.clinked.has(st.from) && u >= 1) { MGA.clinked.add(st.from); try { Sound.marble(0.4); } catch (_) {} Haptics.app('place'); }
+    let x, y, a = 1, sz = c * 0.96;
+    if (st.off) { const e = u < 0.5 ? u * 1.2 : 0.6 + (u - 0.5) * 0.8; x = fx + (tx - fx) * e; y = fy + (ty - fy) * e;
+      const [ex, ey] = cellCentre(st.ex, st.ey), past = Math.max(0, (Math.abs(x - fx) + Math.abs(y - fy) - Math.abs(ex - fx) - Math.abs(ey - fy)) / c);
+      a = Math.max(0, 1 - past * 0.9); sz *= Math.max(0.3, 1 - past * 0.4);
+      if (past > 0.4 && !MGA.clinked.has(-st.from - 1)) { MGA.clinked.add(-st.from - 1); try { Sound.marble(0.16); } catch (_) {} }
+    } else { const e = st.first ? u * u * 0.55 + u * 0.45 : 1 - Math.pow(1 - u, 1.6); x = fx + (tx - fx) * e; y = fy + (ty - fy) * e; }
+    if (a > 0.02) drawBubble(state.skin, st.v - 1, x, y, sz, 1, 1, a, st.fx * 3 + st.fy * 5, now);
+  }
+  if (MGG && state.mg && state.mg.free && !MGA) {   // "Flick me!": the marble pulses and a finger shows the swipe
+    const N = CONFIG.gridSize, [x, y] = cellCentre(MGG.i % N, Math.floor(MGG.i / N)), t = (now - MGG.t0) / 1000, pulse = 0.5 + 0.5 * Math.sin(t * 5);
+    ctx.save(); ctx.strokeStyle = `rgba(255,236,170,${0.35 + 0.45 * pulse})`; ctx.lineWidth = c * 0.06; ctx.beginPath(); ctx.arc(x, y, c * (0.52 + 0.05 * pulse), 0, Math.PI * 2); ctx.stroke();
+    ctx.font = `600 ${Math.round(c * 0.34)}px Fredoka, ui-rounded, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.shadowColor = '#000a'; ctx.shadowBlur = 6;
+    ctx.fillText('Flick me!', Math.max(L.ix + c * 0.9, Math.min(L.ix + N * c - c * 0.9, x)), y + (Math.floor(MGG.i / N) === 0 || MGG.dy === -1 ? c * 0.95 : -c * 0.72));
+    const ph = (t % 1.6) / 1.2;
+    if (ph < 1) { const e = 1 - Math.pow(1 - ph, 2), hx = x + MGG.dx * c * 1.6 * e + c * 0.15, hy = y + MGG.dy * c * 1.6 * e + c * 0.25;
+      ctx.globalAlpha = ph < 0.15 ? ph / 0.15 : ph > 0.8 ? (1 - ph) / 0.2 : 1; ctx.font = `${Math.round(c * 0.6)}px system-ui`; ctx.fillText('👆', hx, hy + c * 0.2); }
+    ctx.restore();
+  }
+}
+
 /* Place piece from tray slot at grid gx,gy, or (with repo) move an intact placed piece there.
    Both go through the same pop, scoring, combo, reward and save logic. Returns the result or null. */
 function move(slot, gx, gy, repo = null) {
   const piece = repo ? repo.piece : state.tray[slot];
   const base = repo ? repo.base : state.grid;
   if (!piece || !piece.shape || state.over || !Logic.canPlace(base, piece.shape, gx, gy)) return null;
-  if (repo && (state.repo < 1 || (gx === repo.gx && gy === repo.gy))) return null;   // same spot: nothing spent
+  if (repo && !repo.flick && (state.repo < 1 || (gx === repo.gx && gy === repo.gy))) return null;   // same spot: nothing spent
   undoSnap = JSON.parse(JSON.stringify(serialise()));
   const S = CONFIG.scoring;
   const value = repo ? (x, y) => repo.values[x + ',' + y] : piece.mystery ? (x, y) => mysteryColour(gx + x, gy + y) + 1 : piece.color + 1;
@@ -5474,7 +5594,7 @@ function move(slot, gx, gy, repo = null) {
   const placed = piece.shape.cells.map(([x, y]) => Logic.idx(gx + x, gy + y));
   state.pid = updatePids(repo ? repo.basePid : state.pid, placed, repo ? repo.id : state.nextPid++, res.cleared);
   state.grid = res.grid;
-  if (repo) { state.repo -= 1; tally('moves'); } else state.tray[slot] = null;
+  if (repo) { if (!repo.flick) { state.repo -= 1; tally('moves'); } } else state.tray[slot] = null;
 
   const placePts = repo ? 0 : Math.round(piece.shape.cells.length * S.pointsPerCellPlaced * diffMult());
   const lines = res.rows.length + res.cols.length;
@@ -5518,6 +5638,7 @@ function move(slot, gx, gy, repo = null) {
   const bonus = waterfall ? Math.round(((S.boardClearBonus + S.boardClearPerFrame * (state.boardClears + 1)) + (boardEmpty && F.enabled ? F.perfectBonus : 0) + (frameBubble ? filledNow * S.poppedBubblePoints : 0)) * diffMult()) : 0;
   const multBefore = frameMult();
   let washed = [], starterShapes = false, starterCells = [];
+  if (waterfall && state.mg) { state.skin = state.mg.prev; state.mg = null; MGG = null; }   // (11 Dec) a frame clear ends the Marbles mini-game
   if (waterfall) {
     // the waterfall washes whatever is left off the board
     for (let gy = 0; gy < N; gy++) for (let gx = 0; gx < N; gx++) { const v = state.grid[Logic.idx(gx, gy)]; if (v) washed.push({ gx, gy, v }); }
@@ -10544,6 +10665,7 @@ function maybeGiftMoves() {
   setTimeout(go, 900);
 }
 function playResult(res, pointerGesture) {
+  if (res.lines >= MG_CFG.winLines && !res.repo && !res.waterfall && !state.mg && !state.tutorial) setTimeout(() => mgWon(), 1400);   // (11 Dec, Mark) 4 lines in one move wins the Marbles mini-game
   try { state.gameMoves = (state.gameMoves | 0) + 1; if (state.lateStart == null && !early()) state.lateStart = state.gameMoves; maybeGiftMoves(); } catch (e) { logGlitch(e); }
   const now = performance.now();
   const T = CONFIG.timing;
@@ -10953,7 +11075,8 @@ function draw(now) {
       const [x, y] = cellCentre(gx, gy); gooDraw = { v, x, y, seed: gx * 3 + gy * 5, dim: 1 }; continue;
     }
     if (!v) continue;
-    if (FX.demoHide && FX.demoHide.has(Logic.idx(gx, gy))) continue;   // (4 Dec) a show-me demo has popped this one for a moment
+    if (FX.demoHide && FX.demoHide.has(Logic.idx(gx, gy))) continue;
+    if (MGA && MGA.hide.has(Logic.idx(gx, gy))) continue;   // (11 Dec) a marble rolling in the mini-game   // (4 Dec) a show-me demo has popped this one for a moment
     const ap = FX.appear.get(Logic.idx(gx, gy));
     if (ap !== undefined) { if (now < ap) continue; FX.appear.delete(Logic.idx(gx, gy)); }
     let [x, y] = cellCentre(gx, gy);
@@ -11457,6 +11580,7 @@ function draw(now) {
 
   if (SKINS[state.skin % SKINS.length].lights) drawWires(now);
   try { lastFew(now); drawDiamondSparkles(now); } catch (_) {}
+  try { if (MGA || MGG) mgDraw(now); } catch (e) { logGlitch(e); }
   { const dtp = Math.min(50, now - petalLast); petalLast = now; if (PETALS.length) drawPetals(now, dtp); if (TREEFALL.length) drawTreeFall(now); try { if (skin().space) ufoSign(now); if (skin().cloud) cloudIdle(now); if (skin().hit === 'marble' && !(draw._mbp > now)) { draw._mbp = now + 2000; for (let n = 0; n < 8; n++) Sound.prime('mb' + n); for (let n = 0; n < 3; n++) Sound.prime('mbr' + n); for (let n = 0; n < 5; n++) Sound.prime('mbs' + n); } } catch (_) {}   /* (8 Dec) have the marble clinks ready before the first piece lands */ try { if (skin().tree) { if (APPLES.length) drawApplePile(now); treeCritter(now); treeHop(now); }   /* (7 Dec, Mark) the dog's gone */ else if (APPLES.length) APPLES.length = 0; } catch (_) {} if (SPARKS.length) drawSparks(now, dtp); if (DETS.length) drawDets(now); if (FLIERS.length) drawFliers(now, dtp); if (SEEDS.length) drawSeeds(now, dtp); if (SLICES.length) drawSlices(now); if (SHARDS.length) drawShards(now, dtp); if (SMOKE.length) drawSmoke(now); if (FOUNT.length) drawFountains(now); fishJumps(now); drawStain(now); if (WINS.length) drawWins(now); if (SLOTWINS.length) drawSlotWins(now); if (DISCS.length) drawDiscs(now, dtp); if (STREAMS.length) drawStreams(now, dtp); if (SOAPS.length) drawSoaps(now, dtp); if (MONEY.length) drawMoney(now, dtp); if (NOTESP.length) drawNotesP(now, dtp); if (CRUMBS.length) drawCrumbs(now, dtp); HOOP.draw(now, 'back'); if (FLYERS2.length) drawFlyers2(now); HOOP.draw(now, 'front'); if (FOOD.length) drawFood(now, dtp2()); if (WEATHER.length) drawWeather(now); if (skin().pool || PoolBreak.active()) { PoolBreak.check(); PoolBreak.draw(now, dtp); } }
   // dragged piece on top
   const d = Input.dragDraw();
@@ -12189,7 +12313,7 @@ const Input = (() => {
         if (id > 0) {
           const P = liftBubble(Logic.idx(gx, gy));
           const sx = L.ix + (P.gx + P.shape.w / 2) * L.c, sy = L.iy + (P.gy + P.shape.h / 2) * L.c;
-          drag = { slot: -1, repo: P, piece: P.piece, pid: e.pointerId, type: e.pointerType || 'mouse', x, y, t0: performance.now(), sx, sy, startSize: L.c, vx: 0, vy: 0, lt: 0 };
+          Haptics.app('grab'); drag = { slot: -1, repo: P, piece: P.piece, pid: e.pointerId, type: e.pointerType || 'mouse', x, y, t0: performance.now(), sx, sy, startSize: L.c, vx: 0, vy: 0, lt: 0 };
           // the mouse keeps hold of the piece where it was grabbed; a finger lifts it above itself as usual
           drag.grab = drag.type === 'mouse' ? { dx: sx - x, dy: sy - y } : null;
           ret = null;
@@ -12258,7 +12382,7 @@ const Input = (() => {
       spawnSparks(sx, sy, 14);
       spawnSplash(sx, sy, '#ffffff', 1.2, 0);
     }
-    drag = { slot, piece, pid: e.pointerId, type: e.pointerType || 'mouse', x, y, t0: performance.now(), sx, sy, startSize: trayCell(piece), vx: 0, vy: 0, lt: 0 };
+    Haptics.app('grab'); drag = { slot, piece, pid: e.pointerId, type: e.pointerType || 'mouse', x, y, t0: performance.now(), sx, sy, startSize: trayCell(piece), vx: 0, vy: 0, lt: 0 };
     ret = null;
     try { cv.setPointerCapture(e.pointerId); } catch (err) {}
     if (!piece.mystery) { if (skin().hit === 'tennis') Sound.hit(skin().hit, 0.8); else if (skin().hit === 'golf') Sound.hit('golfdrive', 0.5); /* golf: a soft tee-off when you pick a piece up (Mark, 25 Nov) */ /* cricket: the normal squish on pick-up, the shot only when placed (Mark, 25 Nov) */ /* baseball: the normal pick-up sound, not the glove knock (Mark, 28 Nov) */ else Sound.pickup(); }
@@ -12322,7 +12446,9 @@ const Input = (() => {
   // (8 Dec) TEST PAGE ONLY: say why a held piece went back, so we can catch the "falls out of my hand" bug on video
   const dropWhy = why => { try { if (/test\.html/.test(location.pathname)) UI.toast('🔍 Piece went back: ' + why); logGlitch({ message: 'piece went back: ' + why, stack: '' }); } catch (_) {} };
   function up(e) {
-    if (poke && !poke.rel && e.pointerId === poke.pid) { releasePoke(performance.now()); return; }
+    if (poke && !poke.rel && e.pointerId === poke.pid) {
+      if (state.mg && !state.over) { const dx = poke.x - poke.x0, dy = poke.y - poke.y0; if (Math.hypot(dx, dy) > L.c * 0.45) { const i0 = poke.i; releasePoke(performance.now()); if (Math.abs(dx) > Math.abs(dy)) mgFlick(i0, Math.sign(dx), 0); else mgFlick(i0, 0, Math.sign(dy)); return; } }   // (11 Dec) Marbles mini-game: a swipe flicks
+      releasePoke(performance.now()); return; }
     if (!drag || e.pointerId !== drag.pid) return;
     const [x, y] = pos(e); drag.x = x; drag.y = y;
     const now = performance.now();
@@ -12570,7 +12696,7 @@ const UI = (() => {
     const npins = pc.pins + pc.triples + (pc.spare > 0 ? 1 : 0), pn = Input.pinMode() ? String(Input.pinShots()) : pops > 0 ? String(pops) : '';   /* (10 Dec, Mark) call them Pops: the badge counts pops */   // (8 Dec, Mark) the badge counts pins, not pops; while you're using one it counts its pops
     if ($('pinN').textContent !== pn) $('pinN').textContent = pn;
     // (2 Dec) the current look's name, quietly at the bottom
-    { const ln = $('lookName'), nfl = state.grid.reduce((a, v) => a + (v ? 1 : 0), 0), nm = 'Frame ' + (state.boardClears + 1) + '  ·  ' + skin().name + (nfl > 0 && nfl <= 12 ? '  ·  ' + nfl + ' left' : ''); if (ln.textContent !== nm) ln.textContent = nm; }   // (7 Dec) which frame you're on
+    { const ln = $('lookName'), nfl = state.grid.reduce((a, v) => a + (v ? 1 : 0), 0), nm = state.mg ? 'Marbles  ·  ' + state.mg.left + (state.mg.left === 1 ? ' flick left' : ' flicks left') : 'Frame ' + (state.boardClears + 1) + '  ·  ' + skin().name + (nfl > 0 && nfl <= 12 ? '  ·  ' + nfl + ' left' : '');   /* (11 Dec) mini-game counter */ if (ln.textContent !== nm) ln.textContent = nm; }   // (7 Dec) which frame you're on
     // (2 Dec) the shelf: star (this frame only) and New Look tokens
     { const sb = $('starBtn'), kb = $('skipBtn'), sh = $('shelf'), st2 = hasStar() && state.shelfStar === (state.boardClears | 0), lk = lookTokens();
       sb.classList.toggle('none', !st2); kb.classList.toggle('none', true); const kn = lk > 1 ? String(lk) : ''; if ($('skipN').textContent !== kn) $('skipN').textContent = kn;
@@ -12727,6 +12853,16 @@ const UI = (() => {
     lkT(() => lkBig('', btn, null, onUse), 600);
     lkT(() => lkAlt('End game', () => { state.over = true; showGameOverCard(); }), 650);
   }
+  // (11 Dec, Mark + ChatGPT) "You've won a mini-game!"
+  window.mgWinCard = function (onPlay) {
+    lkIntro("Glass Marbles");
+    $('lkEye').textContent = "You've won a mini-game!";
+    const was = state.skin; try { state.skin = mgIdx(); lkObject($('lkObj'), 4); } finally { state.skin = was; }
+    $('lkCount').innerHTML = '';
+    lkSub('Flick marbles into each other. Knock them off to earn points and make room!', 350);
+    try { Sound.marble(0.35); setTimeout(() => Sound.marble(0.25), 160); } catch (_) {}
+    lkT(() => lkBig('', "Let's play", null, () => { $('lkEye').textContent = 'Out of room'; onPlay(); }), 650);
+  };
   function luckRescue() {
     lkChance('move', Math.max(1, state.repo | 0), 'free move', 'Slide a bubble to make room and keep playing.', 'Move a bubble',
       () => { state.luckUsed = true; saveGame(); if (!Input.repoMode()) Input.toggleRepo(); update(true); });
