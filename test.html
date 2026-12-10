@@ -914,7 +914,7 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">10 Dec, 11:20pm test</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">10 Dec, 11:55pm test</div>
       </div>
     </div>
   </div>
@@ -8635,6 +8635,7 @@ function drawBud(cx, cy, size, sx, sy, alpha, seed, colour) {
   ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.beginPath(); ctx.ellipse(-r * 0.25, -r * 0.35, r * 0.08, r * 0.24, 0.3, 0, Math.PI * 2); ctx.fill();
   ctx.restore();
 }
+const LOLLY = new Map();   // lollipops spinning from a squeeze: cell -> start time
 function drawBubble(skinIdx, colour, cx, cy, size, sx = 1, sy = 1, alpha = 1, seed = 0, now = performance.now()) {
   if (HAND && SKINS[skinIdx % SKINS.length].lights) { const sk = SKINS[skinIdx % SKINS.length]; ctx.save(); ctx.translate(cx, cy); ctx.scale(sx, sy); if (alpha !== 1) ctx.globalAlpha = alpha; drawBulb(ctx, size * 0.5, sk.colours[colour % sk.colours.length], 0, seed); ctx.restore(); return; }
   if (HAND && SKINS[skinIdx % SKINS.length].pizza) { ctx.save(); ctx.translate(cx, cy); ctx.scale(sx, sy); if (alpha !== 1) ctx.globalAlpha = alpha; drawPizza(ctx, size * 0.5, colour, 0, seed); ctx.restore(); return; }
@@ -8660,7 +8661,9 @@ function drawBubble(skinIdx, colour, cx, cy, size, sx = 1, sy = 1, alpha = 1, se
     ctx.save(); ctx.translate(cx, cy + size * 0.4); ctx.rotate(Math.sin(tt * 0.9 + seed * 2.7) * 0.06); ctx.translate(-cx, -cy - size * 0.4);
     drawBall(skinIdx, colour, cx, cy, size, sx, sy, alpha); ctx.restore();
   } else if (sk.spin && !settings.reduced) {
-    ctx.save(); ctx.translate(cx, cy); ctx.rotate(now / 1000 * sk.spin + seed); ctx.translate(-cx, -cy);
+    let whirl = 0;   // (10 Dec, Mark) squeeze a lollipop and it spins really fast, then slows back to its lazy turn
+    if (!HAND && LOLLY.size) { const k = dandeCell(cx, cy), t0 = LOLLY.get(k); if (t0 != null) { const u = (now - t0) / 1600; if (u >= 1) LOLLY.delete(k); else whirl = 7 * Math.PI * 2 * (1 - Math.pow(1 - u, 3)); } }
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(now / 1000 * sk.spin + seed + whirl); ctx.translate(-cx, -cy);
     drawBall(skinIdx, colour, cx, cy, size, sx, sy, alpha); ctx.restore();
   } else if (sk.pool && !HAND && POOL_CELL.size && POOL_CELL.has(dandeCell(cx, cy))) {   // a ball from the break keeps its own number
     ctx.save(); ctx.translate(cx, cy); ctx.scale(sx, sy); ctx.globalAlpha = alpha; drawPoolBall(ctx, size * 0.46, POOL_CELL.get(dandeCell(cx, cy)), 0); ctx.restore();
@@ -12226,6 +12229,7 @@ const Input = (() => {
             if (skin().fizz) fizzSquish(bx, by, col);
             if (skin().jamdonut) jamSquish(bx, by, col);   // (1 Dec) the jam oozes out   // (30 Nov) squeeze a bee: a drop of honey
             if (skin().slot) { const si = Logic.idx(gx, gy); SLOT_NUM.set(si, Math.floor(Math.random() * FRUITS)); SLOT_SPIN.set(si, { t0: performance.now(), D: 700 }); Sound.slotCoins(); }   // (28 Nov) touch a reel and it spins
+            if (skin().spin) LOLLY.set(Logic.idx(gx, gy), performance.now());   // (10 Dec, Mark) lollipops whizz round
             if (skin().wheel) { const wi = Logic.idx(gx, gy); WHEEL_ANG.set(wi, Math.random() * Math.PI * 2); POPT.set(wi, performance.now()); }   // (28 Nov) touch a wheel and it spins   // (28 Nov) juice squirts out, and the finger smears it from here
             if (sn === 'Tennis Balls') spawnFluff(bx, by, col); else if (sn === 'Donuts') spawnSprinkles(bx, by, 8); else if (skin().hatch && eggKind() === 'chick') spawnFeathers(bx, by - L.c * 0.15, 9, 0.75); else if (skin().hatch && eggKind() === 'easter') spawnSprinkles(bx, by, 8); else if (skin().hatch) yolkSquirt(bx, by); else if (skin().slot) moneySquirt(bx, by); else if (skin().soapy) bubbleSquirt(bx, by); else if (skin().dandelion) dandeSquish(bx, by); else if (skin().rasp) noteBurst(bx, by, col); else if (skin().cloud) { const ci = window._sqIdx != null && state.grid[window._sqIdx] ? (state.grid[window._sqIdx] - 1) % 4 : 0; cloudWeather(bx, by, CLOUD_KIND[ci]); } else if (skin().space) { const si = Logic.idx(gx, gy); spaceSquish(bx, by, state.grid[si] ? (state.grid[si] - 1) % 4 : 0, si); } else if (skin().tree) { const ti = Logic.idx(gx, gy); treeShake(bx, by, state.grid[ti] ? state.grid[ti] - 1 : 0); } else if (skin().fish) fishHop(gx, gy, performance.now()); else squishDrops(bx, by, col); }   // chicks: a puff of feathers; Easter eggs: sprinkles; fried eggs: yolk
           try { SquishMe.squished(); } catch (_) {}
