@@ -655,6 +655,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
 #luck .lkCount{display:none;font-size:22px;font-weight:600;color:#e9c46a;margin-top:6px}#luck .lcard.chance .lkCount{display:block}
 #luck .lcard.chance .lmsg{margin-top:8px}
 #luck .lcard.chance .lkbtn{width:100%;justify-content:center}
+.lkbtn.two{display:flex;width:100%;justify-content:center;margin-top:10px;background:transparent;color:#ffe9a8;box-shadow:inset 0 0 0 1.5px rgba(233,196,106,.7)}#luck .lkbtn.mgw{display:flex;width:100%;justify-content:center}
 #pinBtn.lkHi{animation:lkToolHi 1.6s ease-in-out 3}@keyframes lkToolHi{0%,100%{box-shadow:0 0 0 0 rgba(233,196,106,0)}50%{box-shadow:0 0 0 4px rgba(233,196,106,.55),0 0 22px rgba(233,196,106,.5)}}
 #luck .lkCount .bigN{font-size:56px;font-weight:700;line-height:1;color:#e9c46a;margin:6px 0 0}#luck .lkCount{font-size:17px;color:#e9c46a}
 </style>
@@ -917,7 +918,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">11 Dec, 8:50am test</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">11 Dec, 9:00am test</div>
       </div>
     </div>
   </div>
@@ -5475,8 +5476,8 @@ function undo() {
 /* (11 Dec, Mark + ChatGPT) MINI-GAME: Glass Marbles. Clear 4 lines in one move and you win it: the board turns into marbles
    and you flick them all off, as many flicks as it takes, no pieces to place. Clearing them all clears the frame. Swipe a marble: it rolls until it hits another, stops just before it,
    and the one it hit rolls on. The last one in the chain flies off the board (20 points). Lines a flick completes clear as normal. */
-const MG_CFG = { flicks: 5, knockPts: 20, winLines: 4 };
-let MGA = null, MGG = null, MGX = 0;   // the roll in progress; the "Flick me!" guide; when the board turned into marbles
+const MG_CFG = { flicks: 5, knockPts: 50, winLines: 4 };   // (11 Dec, Mark) 50 a marble: people like to see the score climb (was 20)
+let MGA = null, MGG = null, MGX = 0, MGR = null;   // the roll in progress; the "Flick me!" guide; when the board turned into marbles
 const mgIdx = () => SKINS.findIndex(k => k.name === 'Glass Marbles');
 function mgPlan(i, dx, dy) {
   const g = state.grid, N = CONFIG.gridSize; if (!g[i]) return null;
@@ -5526,7 +5527,9 @@ function mgCommit(plan) {
   if (main) { const P = singleP(main.from); if (P) { P.flick = true; res = move(-1, main.tx, main.ty, P); } }
   if (res) { if (res.lines) Haptics.pulse(CONFIG.haptics.lineClear); playResult(res, false); } else saveGame();
   UI.update(true);
-  if (state.mg) { state.mg.left = state.grid.filter(Boolean).length; if (!state.mg.left) mgFinish(); else saveGame(); }
+  if (state.mg) { state.mg.left = state.grid.filter(Boolean).length;
+    if (!state.mg.left) { const o = plan[plan.length - 1], q = cellCentre(o.ex, o.ey); MGR = { t0: performance.now(), x: q[0], y: q[1] };   // (11 Dec) the very last marble: a ripple and a rising chime
+      try { [0, 2, 4, 7].forEach((k, j) => Sound.crystal(k + 7, 0, 0.9, j * 0.09)); } catch (_) {} Haptics.app('gold'); mgFinish(); } else saveGame(); }
 }
 function mgFinish() {   // (11 Dec, Mark + ChatGPT) every marble gone: "Beautifully cleared!", with one more round on offer
   const pts = state.mg.pts | 0, again = !state.mg.replay;
@@ -5539,7 +5542,11 @@ function mgFinish() {   // (11 Dec, Mark + ChatGPT) every marble gone: "Beautifu
 }
 function mgAgain() {   // a fresh, random set of marbles: just for fun, no leaderboard points
   if (!state.mg) return; tally('mgAgain');
-  const N = CONFIG.gridSize, nC = SKINS[mgIdx()].colours.length, cells = [...Array(N * N).keys()].sort(() => Math.random() - 0.5).slice(0, 12 + Math.floor(Math.random() * 5));
+  const N = CONFIG.gridSize, nC = SKINS[mgIdx()].colours.length, want = 13 + Math.floor(Math.random() * 4), set = new Set();
+  for (let tries = 0; set.size < want && tries < 60; tries++) {   // short runs with a gap or two: lots of chain reactions waiting to happen
+    const horiz = Math.random() < 0.5, len = 3 + Math.floor(Math.random() * 3), a = Math.floor(Math.random() * N), b = Math.floor(Math.random() * (N - len - 1)), gap = Math.random() < 0.6 ? 1 + Math.floor(Math.random() * (len - 1)) : -1;
+    for (let k = 0; k <= len; k++) { if (k === gap) continue; const i = horiz ? a * N + b + k : (b + k) * N + a; if (set.size < want) set.add(i); } }
+  const cells = [...set];
   const now = performance.now();
   cells.forEach((i, k) => { state.grid[i] = 1 + Math.floor(Math.random() * nC); state.pid[i] = -1; FX.appear.set(i, now + 150 + k * 45); FX.settle.set(i, { t0: now + 150 + k * 45, amp: CONFIG.feel.landAmp * 1.6 }); try { setTimeout(() => Sound.marble(0.18), 150 + k * 45); } catch (_) {} });
   Object.assign(state.mg, { replay: true, pts: 0, left: cells.length });
@@ -5586,6 +5593,11 @@ function mgEnd() {
 }
 function mgDraw(now) {
   const c = L.c;
+  if (MGR) { const u = (now - MGR.t0) / 1300; if (u >= 1) MGR = null; else {   // three soft rings spreading over the empty board
+    ctx.save(); ctx.beginPath(); ctx.rect(L.ix, L.iy, c * CONFIG.gridSize, c * CONFIG.gridSize); ctx.clip();
+    for (let k = 0; k < 3; k++) { const v = u * 1.25 - k * 0.14; if (v <= 0 || v >= 1) continue;
+      ctx.strokeStyle = `rgba(255,236,170,${0.55 * (1 - v)})`; ctx.lineWidth = c * 0.09 * (1 - v); ctx.beginPath(); ctx.arc(MGR.x, MGR.y, c * 12 * v, 0, Math.PI * 2); ctx.stroke(); }
+    ctx.restore(); } }
   if (false) {   // (11 Dec) counter moved into the page, where the best score sits
     ctx.save(); ctx.font = `700 ${Math.round(c * 0.36)}px Fredoka, ui-rounded, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.fillStyle = '#ffe9a8'; ctx.shadowColor = '#000c'; ctx.shadowBlur = 8;
     const n = state.mg.left, pts = state.mg.pts | 0;
@@ -11618,7 +11630,7 @@ function draw(now) {
 
   if (SKINS[state.skin % SKINS.length].lights) drawWires(now);
   try { lastFew(now); drawDiamondSparkles(now); } catch (_) {}
-  try { if (MGA || MGG || state.mg) mgDraw(now); } catch (e) { logGlitch(e); }
+  try { if (MGA || MGG || MGR || state.mg) mgDraw(now); } catch (e) { logGlitch(e); }
   { const dtp = Math.min(50, now - petalLast); petalLast = now; if (PETALS.length) drawPetals(now, dtp); if (TREEFALL.length) drawTreeFall(now); try { if (skin().space) ufoSign(now); if (skin().cloud) cloudIdle(now); if (skin().hit === 'marble' && !(draw._mbp > now)) { draw._mbp = now + 2000; for (let n = 0; n < 8; n++) Sound.prime('mb' + n); for (let n = 0; n < 3; n++) Sound.prime('mbr' + n); for (let n = 0; n < 5; n++) Sound.prime('mbs' + n); } } catch (_) {}   /* (8 Dec) have the marble clinks ready before the first piece lands */ try { if (skin().tree) { if (APPLES.length) drawApplePile(now); treeCritter(now); treeHop(now); }   /* (7 Dec, Mark) the dog's gone */ else if (APPLES.length) APPLES.length = 0; } catch (_) {} if (SPARKS.length) drawSparks(now, dtp); if (DETS.length) drawDets(now); if (FLIERS.length) drawFliers(now, dtp); if (SEEDS.length) drawSeeds(now, dtp); if (SLICES.length) drawSlices(now); if (SHARDS.length) drawShards(now, dtp); if (SMOKE.length) drawSmoke(now); if (FOUNT.length) drawFountains(now); fishJumps(now); drawStain(now); if (WINS.length) drawWins(now); if (SLOTWINS.length) drawSlotWins(now); if (DISCS.length) drawDiscs(now, dtp); if (STREAMS.length) drawStreams(now, dtp); if (SOAPS.length) drawSoaps(now, dtp); if (MONEY.length) drawMoney(now, dtp); if (NOTESP.length) drawNotesP(now, dtp); if (CRUMBS.length) drawCrumbs(now, dtp); HOOP.draw(now, 'back'); if (FLYERS2.length) drawFlyers2(now); HOOP.draw(now, 'front'); if (FOOD.length) drawFood(now, dtp2()); if (WEATHER.length) drawWeather(now); if (skin().pool || PoolBreak.active()) { PoolBreak.check(); PoolBreak.draw(now, dtp); } }
   // dragged piece on top
   const d = Input.dragDraw();
@@ -12911,7 +12923,7 @@ const UI = (() => {
     $('lkEye').textContent = 'Glass Marbles';
     if (again) lkSub('Fancy another round?', 1300);
     const back = () => { $('lkEye').textContent = 'Out of room'; $('lkCount').innerHTML = ''; };
-    if (again) { lkT(() => lkBig('', 'Play Marbles again', null, () => { back(); onAgain(); }), 600); lkT(() => lkAlt('Continue Popadop', () => { back(); onContinue(); }, true), 650); }
+    if (again) { lkT(() => lkBig('', 'Play Marbles again', null, () => { back(); onAgain(); }).classList.add('mgw'), 600); lkT(() => lkBig('', 'Continue Popadop', null, () => { back(); onContinue(); }).classList.add('two'), 650); }
     else lkT(() => lkBig('', 'Continue Popadop', null, () => { back(); onContinue(); }), 600);
   };
   function luckRescue() {
