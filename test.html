@@ -918,7 +918,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">11 Dec, 9:10am test</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">11 Dec, 9:20am test</div>
       </div>
     </div>
   </div>
@@ -3287,7 +3287,8 @@ const Haptics = (() => {
     app(kind) {
       const H = nat(); if (!H || !settings.vibe) return;
       try {
-        if (kind === 'grab') { H.impact({ style: 'LIGHT' }); return; }   // (11 Dec, Mark) a small tick as you pick a piece up
+        if (kind === 'grab') { H.impact({ style: 'LIGHT' }); return; }
+        if (kind === 'hit') { H.impact({ style: 'HEAVY' }); return; }   // (11 Dec, Mark) a marble striking another   // (11 Dec, Mark) a small tick as you pick a piece up
         if (kind === 'place') { H.impact({ style: 'MEDIUM' }); return; }   // (11 Dec, Mark) a slightly firmer click as it goes down (was LIGHT)
         if (kind === 'open') { H.vibrate({ duration: 600 }); [0, 110, 230, 370, 520].forEach(t => setTimeout(() => H.impact({ style: 'HEAVY' }), t)); }   // a big exciting rumble to start
         else if (kind === 'pin') { H.notification({ type: 'SUCCESS' }); [150, 300].forEach(t => setTimeout(() => H.impact({ style: 'HEAVY' }), t)); }
@@ -5509,7 +5510,7 @@ function mgFlick(i, dx, dy) {
   MGA = { steps, end: t, hide: new Set(plan.map(m => m.from)), clinked: new Set() };
   MGG = null;
   state.mg.free = false;
-  Haptics.app('place'); try { Sound.marble(0.3); } catch (_) {}
+  Haptics.app('grab');   // (11 Dec, Mark) a flick is silent: just a small tick under your finger
   setTimeout(() => mgCommit(plan), t - now + 20);
   return true;
 }
@@ -5548,7 +5549,7 @@ function mgAgain() {   // a fresh, random set of marbles: just for fun, no leade
     for (let k = 0; k <= len; k++) { if (k === gap) continue; const i = horiz ? a * N + b + k : (b + k) * N + a; if (set.size < want) set.add(i); } }
   const cells = [...set];
   const now = performance.now();
-  cells.forEach((i, k) => { state.grid[i] = 1 + Math.floor(Math.random() * nC); state.pid[i] = -1; FX.appear.set(i, now + 150 + k * 45); FX.settle.set(i, { t0: now + 150 + k * 45, amp: CONFIG.feel.landAmp * 1.6 }); try { setTimeout(() => Sound.marble(0.18), 150 + k * 45); } catch (_) {} });
+  cells.forEach((i, k) => { state.grid[i] = 1 + Math.floor(Math.random() * nC); state.pid[i] = -1; FX.appear.set(i, now + 150 + k * 45); FX.settle.set(i, { t0: now + 150 + k * 45, amp: CONFIG.feel.landAmp * 0.6 }); try { setTimeout(() => Sound.marble(0.18), 150 + k * 45); } catch (_) {} });
   Object.assign(state.mg, { replay: true, pts: 0, left: cells.length });
   saveGame(); UI.update(true);
 }
@@ -5606,7 +5607,7 @@ function mgDraw(now) {
   if (MGA) for (const st of MGA.steps) {
     const [fx, fy] = cellCentre(st.fx, st.fy), [tx, ty] = cellCentre(st.tx, st.ty);
     const u = Math.max(0, Math.min(1, (now - st.t0) / st.D));
-    if (st.hits && !MGA.clinked.has(st.from) && u >= 1) { MGA.clinked.add(st.from); try { Sound.marble(0.45); } catch (_) {} Haptics.app('place');
+    if (st.hits && !MGA.clinked.has(st.from) && u >= 1) { MGA.clinked.add(st.from); try { Sound.marble(0.45); } catch (_) {} Haptics.app('hit');
       const [hx, hy] = cellCentre(st.tx + Math.sign(st.tx - st.fx) * 0.5, st.ty + Math.sign(st.ty - st.fy) * 0.5); try { spawnSparks(hx, hy, 7, '#e6f6ff'); } catch (_) {} }
     let x, y, a = 1, sz = c * 0.96;
     if (st.off) { const e = u < 0.5 ? u * 1.2 : 0.6 + (u - 0.5) * 0.8; x = fx + (tx - fx) * e; y = fy + (ty - fy) * e;
@@ -5615,7 +5616,10 @@ function mgDraw(now) {
       if (past > 0.4 && !MGA.clinked.has(-st.from - 1)) { MGA.clinked.add(-st.from - 1); try { Sound.marble(0.16); } catch (_) {} }
     } else { const e = st.first ? u * u * 0.55 + u * 0.45 : 1 - Math.pow(1 - u, 1.6); x = fx + (tx - fx) * e; y = fy + (ty - fy) * e;
       if (u >= 1 && st.hits) { const k2 = Math.min(1, (now - st.t0 - st.D) / 200), back = Math.sin(k2 * Math.PI) * c * 0.12; x -= Math.sign(tx - fx) * back; y -= Math.sign(ty - fy) * back; } }   // a little recoil off the hit
-    if (a > 0.02) drawBubble(state.skin, st.v - 1, x, y, sz, 1, 1, a, st.fx * 3 + st.fy * 5, now);
+    if (a > 0.02) {   // (11 Dec, Mark) it rolls: the marble turns as it travels, one turn per circumference
+      const dir = Math.sign(tx - fx) || Math.sign(ty - fy), total = Math.hypot(tx - fx, ty - fy), done = Math.hypot(x - fx, y - fy);
+      const turns = st.off ? total / (c * 0.44) / (Math.PI * 2) : Math.max(1, Math.round(total / (c * 0.44) / (Math.PI * 2))), ang = total ? dir * turns * Math.PI * 2 * (done / total) : 0;   // whole turns, so it lands as it sits
+      ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.translate(-x, -y); drawBubble(state.skin, st.v - 1, x, y, sz, 1, 1, a, st.fx * 3 + st.fy * 5, now); ctx.restore(); }
   }
   if (MGG && state.mg && state.mg.free && !MGA) {   // "Flick me!": the marble pulses and a finger shows the swipe
     const N = CONFIG.gridSize, [x, y] = cellCentre(MGG.i % N, Math.floor(MGG.i / N)), t = (now - MGG.t0) / 1000, pulse = 0.5 + 0.5 * Math.sin(t * 5);
