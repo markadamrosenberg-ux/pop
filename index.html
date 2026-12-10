@@ -639,6 +639,21 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
 .lkbtn.in{opacity:1;transform:none}.lkbtn:active{background:#d8b257}
 .lkb.theme{width:68px;height:68px;padding:0;background:none;box-shadow:none;border-radius:50%}
 .lkb.theme canvas{width:68px;height:68px;pointer-events:none;filter:drop-shadow(0 0 10px rgba(255,255,255,.18))}
+.lkbtn{display:inline-flex;align-items:center;gap:8px}.lkbtn .i{display:flex;width:24px;height:24px}.lkbtn .i svg{width:24px;height:24px}
+.lkbtn.in{animation:lkBreath 2.2s ease-in-out .5s infinite}
+@keyframes lkBreath{0%,100%{box-shadow:0 0 0 0 rgba(233,196,106,0)}50%{box-shadow:0 0 18px 2px rgba(233,196,106,.45)}}
+.lkalt{display:block;margin:12px auto 0;border:0;background:none;font:500 14px Fredoka,ui-rounded,system-ui,sans-serif;color:rgba(240,236,250,.55);text-decoration:underline;text-underline-offset:3px;opacity:0;transition:opacity .4s .5s}
+.lkalt.in{opacity:1}
+/* (10 Dec, Mark + ChatGPT) a second chance, not a game over: the tool you have, how many, and one clear action */
+#lkTool{display:none;position:relative;width:76px;height:76px;margin:0 auto 6px}#lkTool svg{width:76px;height:76px}
+#lkTool .n{position:absolute;right:-6px;top:-2px;min-width:26px;height:26px;border-radius:13px;background:#d6336c;color:#fff;font:700 15px/26px Fredoka,ui-rounded,system-ui,sans-serif;text-align:center;padding:0 6px}
+#lkTool .hand{font-size:52px;line-height:76px}
+#luck .lcard.chance #lkObj,#luck .lcard.chance #lkEye{display:none}#luck .lcard.chance #lkTool{display:block}
+#luck .lkCount{display:none;font-size:22px;font-weight:600;color:#e9c46a;margin-top:6px}#luck .lcard.chance .lkCount{display:block}
+#luck .lcard.chance .lmsg{margin-top:8px}
+#luck .lcard.chance .lkbtn{width:100%;justify-content:center}
+#pinBtn.lkHi{animation:lkToolHi 1.6s ease-in-out 3}@keyframes lkToolHi{0%,100%{box-shadow:0 0 0 0 rgba(233,196,106,0)}50%{box-shadow:0 0 0 4px rgba(233,196,106,.55),0 0 22px rgba(233,196,106,.5)}}
+#luck .lkCount .bigN{font-size:56px;font-weight:700;line-height:1;color:#e9c46a;margin:6px 0 0}#luck .lkCount{font-size:17px;color:#e9c46a}
 </style>
 </head>
 <body>
@@ -688,7 +703,7 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
     <div id="shelf">
       <!-- (2 Dec) the bag of tricks: your Pin, a Star you've won (gone at the end of the frame) and your look changes -->
       <div id="pinMeter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-      <button class="iconbtn pinbtn" id="pinBtn" aria-label="Pin: pop up to 3 bubbles">
+      <button class="iconbtn pinbtn" id="pinBtn" aria-label="Pops: pop any bubble">
         <svg viewBox="0 0 32 32" aria-hidden="true"><defs>
 <radialGradient id="ppHead" cx=".36" cy=".32" r=".75"><stop offset="0" stop-color="#fff8c8"/><stop offset=".35" stop-color="#ffd84a"/><stop offset=".8" stop-color="#e8b10f"/><stop offset="1" stop-color="#b8860b"/></radialGradient>
 <linearGradient id="ppSpike" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f4f6fa"/><stop offset=".5" stop-color="#aab2be"/><stop offset="1" stop-color="#5f6775"/></linearGradient><radialGradient id="ppGlowG"><stop offset="0" stop-color="#fff7c0"/><stop offset=".4" stop-color="#ffd23f" stop-opacity=".6"/><stop offset="1" stop-color="#ffd23f" stop-opacity="0"/></radialGradient></defs>
@@ -698,7 +713,7 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
 <circle cx="16" cy="8" r="6.4" fill="url(#ppHead)"/>
 <ellipse cx="13.9" cy="5.6" rx="2" ry="1.2" transform="rotate(-35 13.9 5.6)" fill="#fff" opacity=".8"/>
 </g></svg>
-        <span class="pcount" id="pinN"></span><span class="slabel">Pin</span>
+        <span class="pcount" id="pinN"></span><span class="slabel">Pops</span>
       </button>
       <button class="iconbtn shelfbtn" id="starBtn" aria-label="Use your star: clear this frame">
         <svg viewBox="0 0 32 32" aria-hidden="true"><defs><radialGradient id="sbBall" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff6c4"/><stop offset=".45" stop-color="#ffd23f"/><stop offset="1" stop-color="#c98a08"/></radialGradient></defs>
@@ -734,7 +749,7 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
         <div class="gostreak" id="goStreak"></div>
         <div class="goopt" id="goPinWrap">
           <button class="btn pinuse" id="goPin"><span class="pinicon"></span><span id="goPinTxt">Pop a bubble</span><span class="ccost">free</span></button>
-          <div class="cnote">Use your Pin to burst up to 3 bubbles that are in the way, then keep playing.</div>
+          <div class="cnote">Use your Pops to burst bubbles that are in the way, then keep playing.</div>
         </div>
         <div class="goopt" id="goCont">
           <button class="btn contbtn" id="goContinue"><span class="cbub"></span><span>Keep going</span><span class="ccost" id="goContCost">-285 pts</span></button>
@@ -801,7 +816,7 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
     <div class="overlay" id="pinInfo">
       <div class="card undocard">
         <div class="ubub pinbub"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 20.5 L13.2 29.5 L16 30.5 L18.8 29.5 Z" fill="#cfd6e4" stroke="#7d8596" stroke-width=".8"/><circle cx="16" cy="12" r="9" fill="#fff3c4"/><ellipse cx="12.6" cy="8.6" rx="3" ry="1.7" fill="#fff" transform="rotate(-30 12.6 8.6)"/></svg></div>
-        <h2 id="pinTitle">The Pin</h2>
+        <h2 id="pinTitle">Pops</h2>
         <div class="ulead" id="pinLead">Pop up to 3 bubbles that are in your way. Perfect when you're stuck.</div>
         <div class="pinhow" id="pinHave"></div>
         <div class="pinways" id="pinWays">
@@ -823,7 +838,7 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
         <button class="btn ghost" id="undoNo">No, keep playing</button>
       </div>
     </div>
-    <div id="luck"><div class="ldim"></div><div class="lcard" id="lkBal"><canvas id="lkObj" width="128" height="128"></canvas><div class="leye">Out of room</div><div class="ltitle" id="lkBig"></div><div class="lbeat" id="lkBeat"></div><div class="lmsg" id="lkSub"></div><div id="lkAct"></div></div><div id="lkBox"></div></div>
+    <div id="luck"><div class="ldim"></div><div class="lcard" id="lkBal"><canvas id="lkObj" width="128" height="128"></canvas><div class="lkTool" id="lkTool"></div><div class="leye" id="lkEye">Out of room</div><div class="ltitle" id="lkBig"></div><div class="lkCount" id="lkCount"></div><div class="lbeat" id="lkBeat"></div><div class="lmsg" id="lkSub"></div><div id="lkAct"></div></div><div id="lkBox"></div></div>
     <div class="overlay" id="rescue">
       <div class="card">
         <h2>No room for your pieces</h2>
@@ -899,7 +914,7 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Version 10 Dec, 12:30pm</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Version 10 Dec, 7:30pm</div>
       </div>
     </div>
   </div>
@@ -2686,7 +2701,7 @@ const Sound = (() => {
     gooSquish(pan = 0) {   // (3 Dec) Mark's squishy sounds for Jam Donuts and Blueberries
       if (!ok()) return; if (this._gs && ac.currentTime - this._gs < 0.08) return; this._gs = ac.currentTime;
       let k; do { k = 1 + Math.floor(Math.random() * 5); } while (k === this._gk); this._gk = k;
-      playSample('goo' + k, 0, 0.9, R(0.94, 1.06)); },
+      playSample('goo' + k, 0, skin().jamdonut ? 0.63 : 0.9, R(0.94, 1.06)); },   // (10 Dec, Mark) Jam Donuts 30% quieter
     honk(pan = 0) {   // (2 Dec) Mark's honks: squeeze a Sneezer's big nose
       if (!ok()) return; if (this._hk && ac.currentTime - this._hk < 0.12) return; this._hk = ac.currentTime;
       playSample('honk' + (1 + Math.floor(Math.random() * 2)), 0, 0.9, R(0.94, 1.08)); },
@@ -3910,7 +3925,7 @@ const NEW_SKINS = [
       ctx.fillStyle = sh; ctx.fillRect(-r, -r, r * 2, r * 2);
       ctx.restore(); nlGloss(ctx, r);
     } },
-  { name: 'Citrus Slices', colours: NEW_COLS, citrus: true,
+  { name: 'Citrus Slices', fixedColours: true, colours: ['#ff8a1f', '#e0263a', '#ff9a2e', '#d81f35', '#ff7f12', '#e8303f', '#ff8a1f'], citrus: true,   // (10 Dec, Mark) oranges and blood oranges only: the green, yellow and purple were hard to see
     squish: 1.4, anim: animGlisten,
     // a juicy fruit slice: rind, pith and glistening segments (26 Nov: no drips; it glistens instead, so it stays round)
     draw(ctx, s, c, i) {
@@ -4573,11 +4588,11 @@ const Coach = (() => {
     { id: 'mystery', when: () => state.tray.some(p => p && p.mystery && !p.frame), at: () => traySlot(p => p.mystery && !p.frame), point: 'down',
       text: () => `❓ <b>A mystery piece.</b> Pick it up and it turns into a special shape. Then place it like any other piece.` },
     { id: 'pinFinish', always: true, when: () => !early() && pinsLeft() > 0 && !Input.pinShots() && fewLeft(), at: () => elRect('pinBtn'), point: 'down', extra: leftCells,
-      text: () => `📍 Only <b>${state.grid.filter(Boolean).length} left!</b> Tap the <b>Pin</b> down here, then tap the last balls to pop them and finish the board.` },
+      text: () => `📍 Only <b>${state.grid.filter(Boolean).length} left!</b> Tap <b>Pops</b> down here, then tap the last balls to pop them and finish the board.` },
     { id: 'pinFinishTap', always: true, when: () => Input.pinShots() > 0 && fewLeft(), at: () => null, card: 'tray', extra: leftCells,
       text: () => `👇 Now <b>tap each ball</b> to pop it.` },
     { id: 'pin', demo: demoPin, when: () => !early() && (Store.get('pins', 0) + Store.get('pinSpare', 0)) > 0 && !Input.pinShots() && (state.frameMoves | 0) >= 3 && state.grid.filter(Boolean).length >= 5, at: () => elRect('pinBtn'),
-      point: 'down', text: () => `📍 <b>This is a Pin.</b> It pops any ball you choose. Use it when a ball is in your way: tap the Pin, then tap the ball.` },
+      point: 'down', text: () => `📍 <b>These are your Pops.</b> Each one pops any ball you choose. Use them when a ball is in your way: tap Pops, then tap the ball.` },
     { id: 'pinTap', when: () => Input.pinShots() > 0 && !(Input.partyMode && Input.partyMode()) && state.grid.some(Boolean), at: () => cellRect(pinTarget()),
       point: 'down', text: () => `👇 Now <b>tap a ball</b> to pop it.` },
   ];
@@ -4820,7 +4835,7 @@ function openStats() {
     let h = `<div class="stsub">This week, Monday to Sunday (Sydney)</div><div class="sttiles">${tile('Players', T.players, P.players, fmtN)}${tile('Games', T.games, P.games, fmtN)}${tile('Time', T.seconds, P.seconds, hrs)}</div>`;
     if (W.length) { const mx = Math.max(1, ...W.map(w => +w.games || 0)), bw = 100 / Math.max(8, W.length);
       h += `<div class="stchart"><div class="stl">Games each week</div><svg viewBox="0 0 100 34" preserveAspectRatio="none">${W.map((w, i) => { const v = +w.games || 0, hgt = v / mx * 28; return `<rect x="${(i * bw + bw * 0.15).toFixed(2)}" y="${(30 - hgt).toFixed(2)}" width="${(bw * 0.7).toFixed(2)}" height="${Math.max(0.6, hgt).toFixed(2)}" rx="0.8" fill="${w.w === wk ? '#ff5fa2' : 'rgba(255,255,255,.28)'}"/>`; }).join('')}</svg></div>`; }
-    const C = S.counts || {}, CL = S.countsLast || {}, NAMES = [['frames', 'Frames cleared'], ['lines', 'Lines cleared'], ['perfects', 'Perfect Pops'], ['golds', 'Golden balls won'], ['stars', 'Stars used'], ['pins', 'Pins used'], ['moves', 'Free moves used'], ['rescues', 'Keep goings']];
+    const C = S.counts || {}, CL = S.countsLast || {}, NAMES = [['frames', 'Frames cleared'], ['lines', 'Lines cleared'], ['perfects', 'Perfect Pops'], ['golds', 'Golden balls won'], ['stars', 'Stars used'], ['pins', 'Pops used'], ['moves', 'Free moves used'], ['rescues', 'Keep goings']];
     if (Object.keys(C).length || Object.keys(CL).length) { h += `<div class="sthead">Everyone this week</div><div class="sttable"><div class="strow sth st3"><span></span><span>This wk</span><span>vs last</span></div>`;
       for (const [k, lab] of NAMES) h += `<div class="strow st3"><span>${lab}</span><span>${fmtN(C[k])}</span><span>${delta(C[k], CL[k])}</span></div>`;
       h += '</div>'; }
@@ -4860,7 +4875,7 @@ function pinTipShow(tries = 0) {
   const b = document.getElementById('pinBtn'); if (!b || b.classList.contains('none')) return;
   if (Store.get('pinTold', false)) return;   // (6 Dec, Mark) only the first time
   Store.set('pinTold', true);
-  shelfTip('pinBtn', "You've got a Pin! Tap it, then tap any ball to pop it");
+  shelfTip('pinBtn', "You've got Pops! Tap here, then tap any ball to pop it");
 }
 function starTipShow() {   // (2 Dec) a glove pointing at the star: 'Use this to clear the frame'
   const b = document.getElementById('starBtn'); if (!b || b.classList.contains('none')) return;   // (7 Dec, Mark) every time the Star arrives
@@ -5137,7 +5152,8 @@ function prizeParty(icon, big, why, kind) {
   el.style.left = cx + 'px'; el.style.top = cy + 'px';
   const pinPic = () => { const sv = document.querySelector('#pinBtn svg'); return sv ? sv.outerHTML : '📌'; };
   if (/📌/.test(icon)) el.querySelector('.pzi').innerHTML = pinPic().repeat((icon.match(/📌/g) || []).length); else el.querySelector('.pzi').textContent = icon;
-  el.querySelector('.pz1').innerHTML = [...big].map((ch, k) => ch === '\n' ? '<br>' : `<span class="ch" style="--d:${(k * 0.06).toFixed(2)}s"><i>${ch}</i></span>`).join('');
+  el.querySelector('.pz1').style.fontSize = Math.max(...big.split('\n').map(w => w.length)) > 10 ? '34px' : '';   // (10 Dec) long titles a touch smaller
+  el.querySelector('.pz1').innerHTML = [...big].map((ch, k) => ch === '\n' ? '<br>' : ch === ' ' ? '<span class="ch" style="width:.3em"> </span>' : `<span class="ch" style="--d:${(k * 0.06).toFixed(2)}s"><i>${ch}</i></span>`).join('');
   el.querySelector('.pz2').innerHTML = why;
   el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
   try { Haptics.pulse(30); setTimeout(() => Haptics.pulse(20), 200); } catch (_) {}
@@ -5157,7 +5173,7 @@ function pinTip() {   // (8 Dec, Mark) "Here's your pin": a bubble pointing at t
   if (!b || !b.width || state.over) return;
   let el = document.getElementById('pinTip'); if (el) el.remove();
   el = document.createElement('div'); el.id = 'pinTip';
-  el.innerHTML = "Here's your pin!<br>Tap it any time to pop 3 balls.<span class=\"hand\">👇</span>";
+  el.innerHTML = "3 Pops for you!<br>Tap here any time to pop a bubble.<span class=\"hand\">👇</span>";
   const cx = b.left + b.width / 2, half = 125, x = Math.max(half + 8, Math.min(innerWidth - half - 8, cx));
   el.style.left = x + 'px'; el.style.top = (b.top - 14) + 'px'; el.style.setProperty('--ax', (50 + (cx - x) / 2.4) + '%');
   document.body.appendChild(el);
@@ -5168,10 +5184,10 @@ function earnPin(n = 1, bonanza = false) {   // (8 Dec, Mark) n pins at once; 5 
   let gold = false;
   for (let q = 0; q < n; q++) { Store.set('pinsWon', Store.get('pinsWon', 0) + 1); state.pinsGame = (state.pinsGame | 0) + 1; grantPin(); tally('pinsWon'); if (state.pinsGame % 3 === 0) gold = true; }
   const k = ((state.pinsGame - 1) % 3) + 1, stars = '<div class="pzStars">' + [0, 1, 2].map(m => `<span class="${m < k ? 'on' : 'off'}">⭐</span>`).join('') + '</div>';
-  const line = gold ? '3 pins! Gold ball unlocked!' : `${k} of 3 pins this game for a gold ball!`;
-  const title = bonanza ? 'SUPER\nBONANZA!' : 'PIN\nEARNED!', why = bonanza ? '<div>5 lines at once! ' + n + ' pins!</div>' : '<div>5 lines in a row!</div>';
+  const line = gold ? 'Gold ball unlocked!' : `${k} of 3 this game for a gold ball!`;
+  const title = bonanza ? 'SUPER\nBONANZA!' : "YOU'VE GOT A\nPOPADOP!", why = bonanza ? '<div>5 lines at once! ' + n * CONFIG.pin.pops + ' Pops!</div>' : `<div>Save it for when you're stuck.</div><div>${pinPops()} Pops available</div>`;   // (10 Dec, Mark) Popadop is the expression, Pop is the currency
   setTimeout(() => prizeParty(bonanza ? '📌📌📌' : '📌', title, why + stars + '<div>' + line + '</div>', 'pin'), 2300);
-  if (gold) { state.goldenEarned = true; setTimeout(() => prizeParty('🟡', 'GOLD\nBALL!', '<div>3 pins in one game!</div><div>Pop it for the Star</div>', 'gold'), 5300); }
+  if (gold) { state.goldenEarned = true; setTimeout(() => prizeParty('🟡', 'GOLD\nBALL!', '<div>3 Pop rewards in one game!</div><div>Pop it for the Star</div>', 'gold'), 5300); }
   saveGame(); try { UI.update(true); } catch (_) {}
 }
 function grantPin(triple = false) {
@@ -5323,7 +5339,7 @@ function newGame() {
   { const want = window.LOOK_WANT;   // (8 Dec, Mark) a link straight to one look: ?look=marbles
     if (want) { const w = decodeURIComponent(want).toLowerCase().replace(/[\s+]/g, ''), pc = SKINS.findIndex(k => k.name.toLowerCase().replace(/\s/g, '').includes(w)); if (pc >= 0) { state.skinOrder = state.skinOrder.filter(i => i !== pc); state.skinOrder.unshift(pc); } } }
   state.skin = state.skinOrder[0]; if (typeof Library !== 'undefined') Library.see(state.skin); applyPalette();
-  { const c = pinCounts(), n = c.pins + c.triples + (c.spare > 0 ? 1 : 0); if (!state.tutorial && n > 0) setTimeout(() => { try { UI.toast('📌 You have ' + n + (n === 1 ? ' pin' : ' pins') + ' saved from before. Tap it to pop 3 balls.'); } catch (_) {} }, 1600); }   // (8 Dec, Mark) say why there's a pin
+  { const c = pinCounts(), n = c.pins + c.triples + (c.spare > 0 ? 1 : 0); if (!state.tutorial && n > 0) setTimeout(() => { try { UI.toast('📌 You have ' + pinPops(c) + ' Pops saved from before. Tap Pops to pop bubbles.'); } catch (_) {} }, 1600); }   // (8 Dec, Mark) say why there's a pin
   if (state.tutorial) {
     Store.set('tutNext', false);
     if (Store.get('pins', 0) + Store.get('pinSpare', 0) < 1) grantPin();
@@ -10204,7 +10220,7 @@ setInterval(() => {
   if (on && !tx.classList.contains('on')) { if (state.pinHintDone) on = false; else state.pinHintDone = true; }   // (9 Dec, Mark) once a game
   btn.classList.toggle('pinhint', on);
   if (on) {
-    tx.textContent = n === 1 ? 'Pin the last one! ↓' : `Pin the last ${n}! ↓`;
+    tx.textContent = n === 1 ? 'Pop the last one! ↓' : `Pop the last ${n}! ↓`;
     const sr = tx.parentElement.getBoundingClientRect(), b = btn.getBoundingClientRect();
     tx.style.left = (b.left + b.width / 2 - sr.left - tx.offsetWidth / 2) + 'px'; tx.style.top = (b.top - sr.top - 34) + 'px';   // (10 Dec, Mark) above the Pin, so the frame name underneath stays readable
   }
@@ -10443,7 +10459,7 @@ function comboParty(res, cx, cy) {
   let pinGoal = '';
   const sl = res.streakLines | 0;
   if (false) { const k = Math.min(5, sl), left = 5 - k;   // (9 Dec, Mark) too busy in the middle: progress now sits small beside the Pin button
-    pinGoal = '<span class="pgIcons">' + [0, 1, 2, 3, 4].map(n => `<span class="${n < k ? 'on' : 'off'}">📌</span>`).join('') + '</span><span class="pgTxt">' + (left ? `${k} of 5 lines for a pin` : 'PIN!') + '</span>'; }
+    pinGoal = '<span class="pgIcons">' + [0, 1, 2, 3, 4].map(n => `<span class="${n < k ? 'on' : 'off'}">📌</span>`).join('') + '</span><span class="pgTxt">' + (left ? `${k} of 5 lines for 3 Pops` : 'POPS!') + '</span>'; }
   let el = document.getElementById('comboBig');
   if (!el) { el = document.createElement('div'); el.id = 'comboBig'; el.innerHTML = '<div class="cb1"></div><div class="cb2"></div><div class="cb3"></div>'; document.body.appendChild(el); }
   const r = cv.getBoundingClientRect();
@@ -10724,7 +10740,7 @@ function playResult(res, pointerGesture) {
   if (res.waterfall) endAt = startWaterfall(res, endAt);
   FX.busyUntil = Math.max(FX.busyUntil, endAt);
   if (res.streakNews && res.streakNews.count > 1) {
-    const sn = res.streakNews, extra = sn.reward === 'triple' ? ' · Triple Pin earned!' : sn.reward === 'pin' ? ' · Pin earned!' : '';
+    const sn = res.streakNews, extra = sn.reward === 'triple' ? ' · Triple Pop earned!' : sn.reward === 'pin' ? ' · 3 Pops earned!' : '';
     setTimeout(() => { UI.streakToast(sn.count, extra); if (sn.reward) { Sound.mysteryAppear(0); UI.pinEarned(); } }, Math.max(600, endAt - now + 200));
   }
   if (state.over) FX.pendingGameOver = endAt + T.gameOverDelayMs;
@@ -12012,7 +12028,7 @@ const Celebrate = (() => {
         if (false && info.perfect) { const pn = Store.get('perfects', 0); rows.unshift({ kind: 'text', s: 'Not a bubble left! Perfect Pop' + (pn > 1 ? ' #' + pn : ''), col: '#ffd23f', glow: 'rgba(255,184,28,0.9)' }); }
         if (false && info.multAfter > (info.multBefore || 1)) rows.push({ kind: 'text', s: '×' + info.multAfter + ' points next frame', col: '#ff8fd0', glow: 'rgba(255,45,138,0.9)' });
         if (info.bonusEarned) rows.push({ kind: 'text', s: '★ Bonus piece earned!', col: '#ffd23f', glow: 'rgba(255,184,28,0.9)' });
-        if (info.pinEarned) rows.push({ kind: 'text', s: '📍 Pin earned!', col: '#ffd23f', glow: 'rgba(255,184,28,0.9)' });
+        if (info.pinEarned) rows.push({ kind: 'text', s: '📍 3 Pops earned!', col: '#ffd23f', glow: 'rgba(255,184,28,0.9)' });
         if (info.undoEarned) rows.push({ kind: 'text', s: '↶ +1 undo earned', col: '#9ff7ee', glow: 'rgba(0,229,212,0.9)' });
         let ry = ty + c * 2.45;
         rows.forEach((row, i) => {
@@ -12134,7 +12150,7 @@ const Input = (() => {
           return;
         }
         if (pin.shots <= 0) setTimeout(() => endPin(false), CONFIG.pin.swellMs + 60);
-        else UI.toast(pin.shots + (pin.shots === 1 ? ' more pop' : ' more pops') + ' left. Tap the Pin to save them');
+        else UI.toast(pin.shots + (pin.shots === 1 ? ' more pop' : ' more pops') + ' left. Tap Pops to save them');
         UI.update(true);
         return;
       }
@@ -12526,7 +12542,7 @@ const UI = (() => {
     pb.classList.toggle('none', pops === 0 && !Input.pinMode());
     { const pm = $('pinMeter'), k = Math.min(5, state.streakLines | 0); pm.classList.toggle('none', (state.pinsGame | 0) >= 3 || !!state.tutorial); [...pm.children].forEach((d, j) => d.classList.toggle('on', j < k)); }
     pb.classList.toggle('active', Input.pinMode());
-    const npins = pc.pins + pc.triples + (pc.spare > 0 ? 1 : 0), pn = Input.pinMode() ? String(Input.pinShots()) : npins > 0 ? String(npins) : '';   // (8 Dec, Mark) the badge counts pins, not pops; while you're using one it counts its pops
+    const npins = pc.pins + pc.triples + (pc.spare > 0 ? 1 : 0), pn = Input.pinMode() ? String(Input.pinShots()) : pops > 0 ? String(pops) : '';   /* (10 Dec, Mark) call them Pops: the badge counts pops */   // (8 Dec, Mark) the badge counts pins, not pops; while you're using one it counts its pops
     if ($('pinN').textContent !== pn) $('pinN').textContent = pn;
     // (2 Dec) the current look's name, quietly at the bottom
     { const ln = $('lookName'), nfl = state.grid.reduce((a, v) => a + (v ? 1 : 0), 0), nm = 'Frame ' + (state.boardClears + 1) + '  ·  ' + skin().name + (nfl > 0 && nfl <= 12 ? '  ·  ' + nfl + ' left' : ''); if (ln.textContent !== nm) ln.textContent = nm; }   // (7 Dec) which frame you're on
@@ -12603,7 +12619,7 @@ const UI = (() => {
     const si = streakInfo(), S = CONFIG.streak, n = si.count || 0;
     if (n > 0) {
       const next = n + 1, toTriple = S.tripleEvery - (n % S.tripleEvery), toPin = S.pinEvery - (n % S.pinEvery);
-      const reward = toTriple <= toPin ? `${toTriple === 1 ? 'Tomorrow' : 'In ' + toTriple + ' days'}: a Triple Pin` : `${toPin === 1 ? 'Tomorrow' : 'In ' + toPin + ' days'}: a Pin`;
+      const reward = toTriple <= toPin ? `${toTriple === 1 ? 'Tomorrow' : 'In ' + toTriple + ' days'}: a Triple Pop` : `${toPin === 1 ? 'Tomorrow' : 'In ' + toPin + ' days'}: 3 Pops`;
       $('goStreak').innerHTML = `<span class="sb"></span><span><b>${n} ${n === 1 ? 'day' : 'days'} in a row.</b> ${reward}</span>`;
     } else $('goStreak').innerHTML = '';
     { const RP = CONFIG.reposition; if (RP.enabled && Store.get('giftSince', 0) >= 5 && Math.random() < 0.35) $('goStreak').innerHTML += '<span class="sb"></span><span>🎁 A surprise gift could be waiting in your next game…</span>'; }   // (3 Dec) a tease, not a promise
@@ -12649,7 +12665,7 @@ const UI = (() => {
   function lkIntro(line) {
     lkClear(); LK.done = false; LK.el.classList.add('show');
     const [a, b] = line.split('|').map(x => x.trim());
-    $('lkBig').textContent = a; $('lkBeat').textContent = b || ''; $('lkSub').textContent = ''; $('lkAct').innerHTML = '';
+    $('lkBal').classList.remove('chance'); $('lkBig').textContent = a; $('lkBeat').textContent = b || ''; $('lkSub').textContent = ''; $('lkAct').innerHTML = '';
     lkObject($('lkObj'), 0);
     lkT(() => $('lkBal').classList.add('in'), 120);
     if (b) lkT(() => $('lkBeat').classList.add('in'), 1100);
@@ -12663,27 +12679,42 @@ const UI = (() => {
     } catch (_) {}
   }
   function lkBig(icon, label, col, onTap) {   // (10 Dec, Mark) one calm accent button inside the card
-    const b = document.createElement('button'); b.className = 'lkbtn'; b.textContent = label;
+    const b = document.createElement('button'); b.className = 'lkbtn';
+    const ic = icon === 'pin' ? ((document.querySelector('#pinBtn svg') || {}).outerHTML || '') : '';
+    b.innerHTML = (ic ? `<span class="i">${ic}</span>` : '') + label;
     $('lkAct').appendChild(b); requestAnimationFrame(() => b.classList.add('in'));
     b.addEventListener('pointerdown', e => { e.preventDefault(); if (LK.done) return; LK.done = true; try { Sound.pop(0, 1, 0); } catch (_) {} Haptics.app('place'); $('lkBal').classList.remove('in'); lkT(() => { lkClear(); onTap(); }, 260); });
     return b;
   }
+  function lkAlt(label, onTap) {   // (10 Dec, Mark) a quiet way out: start a new game
+    const a = document.createElement('button'); a.className = 'lkalt'; a.textContent = label; $('lkAct').appendChild(a); requestAnimationFrame(() => a.classList.add('in'));
+    a.addEventListener('pointerdown', e => { e.preventDefault(); if (LK.done) return; LK.done = true; state.luckUsed = true; saveGame(); $('lkBal').classList.remove('in'); lkT(() => { lkClear(); onTap(); }, 260); });
+  }
   function lkSub(t, at) { lkT(() => { const m = $('lkSub'); m.classList.remove('in'); setTimeout(() => { m.textContent = t; m.classList.add('in'); }, m.textContent ? 180 : 0); }, at); }
   // you've a saved free move that makes room
+  // (10 Dec, Mark + ChatGPT) a second chance: "Not done yet!", what you have and how many, one clear button
+  function lkChance(tool, n, unit, msg, btn, onUse, title = 'Not done yet!', left = 'available') {
+    lkIntro(title); $('lkBal').classList.add('chance');
+    const pin = (document.querySelector('#pinBtn svg') || {}).outerHTML || '';
+    $('lkTool').innerHTML = (tool === 'pin' ? pin : '<span class="hand">✋</span>');
+    $('lkCount').innerHTML = `<div class="bigN">${n}</div><div>${unit}${n === 1 ? '' : 's'} ${left}</div>`;
+    lkSub(msg, 350);
+    lkT(() => lkBig('', btn, null, onUse), 600);
+    lkT(() => lkAlt('End game', () => { state.over = true; showGameOverCard(); }), 650);
+  }
   function luckRescue() {
-    lkIntro(LK_LINES[Math.floor(Math.random() * LK_LINES.length)]);
-    lkSub('You have a free move saved.', 900);
-    lkT(() => lkBig('', 'Use free move', null, () => { state.luckUsed = true; saveGame(); if (!Input.repoMode()) Input.toggleRepo(); update(true); }), 1200);
+    lkChance('move', Math.max(1, state.repo | 0), 'free move', 'Slide a bubble to make room and keep playing.', 'Move a bubble',
+      () => { state.luckUsed = true; saveGame(); if (!Input.repoMode()) Input.toggleRepo(); update(true); });
   }
   // you've a Pin saved: use it
   function luckPin() {
-    lkIntro(LK_LINES[Math.floor(Math.random() * LK_LINES.length)]);
-    lkSub('You have a Pin saved.', 900);
-    lkT(() => lkBig('', 'Use Pin', null, () => {
+    const n = pinPops();   // (10 Dec, Mark) call them pops: "3 Pops available"
+    lkChance('pin', Math.max(1, n), 'Pop', 'Pop a bubble and keep playing.', 'Popadop!', () => {
       state.over = false; FX.gameOverAt = 0; FX.pendingGameOver = 0;
       if (!Input.togglePin()) { state.over = true; showGameOverCard(); }
+      const pb = $('pinBtn'); pb.classList.remove('lkHi'); void pb.offsetWidth; pb.classList.add('lkHi');   // point at the Pin tool
       update(true);
-    }), 1200);
+    }, 'Time to Popadop!', 'left');
   }
   // nothing saved: four bubbles float about; pop one for what's inside
   function luckDraw() {
@@ -12858,7 +12889,7 @@ const UI = (() => {
     const si = streakInfo(), S = CONFIG.streak, n = si.count || 0;
     $('mpStreak').textContent = n + (si.best > n ? `  (best ${si.best})` : '');
     const toTriple = S.tripleEvery - (n % S.tripleEvery), toPin = S.pinEvery - (n % S.pinEvery);
-    $('mpNext').textContent = n === 0 ? `Play today to start a streak. Day ${S.pinEvery} earns a Pin.` : toTriple <= toPin ? `${toTriple === 1 ? 'Tomorrow' : toTriple + ' more days'}: a Triple Pin` : `${toPin === 1 ? 'Tomorrow' : toPin + ' more days'}: a Pin`;
+    $('mpNext').textContent = n === 0 ? `Play today to start a streak. Day ${S.pinEvery} earns 3 Pops.` : toTriple <= toPin ? `${toTriple === 1 ? 'Tomorrow' : toTriple + ' more days'}: a Triple Pop` : `${toPin === 1 ? 'Tomorrow' : toPin + ' more days'}: 3 Pops`;
     const pc = pinCounts();
     $('mpPins').textContent = pinPops(pc);
     $('mpGames').textContent = Store.get('games', 0).toLocaleString();
@@ -13120,7 +13151,7 @@ const UI = (() => {
   function pinInfo(n) {
     $('pinWayF').textContent = `Clear ${CONFIG.pin.everyFrames} frames`;
     $('pinWayD').textContent = `Play ${CONFIG.streak.pinEvery} days in a row`;
-    $('pinHave').textContent = n > 0 ? `You have ${n} ${n === 1 ? 'pop' : 'pops'}. Tap the Pin, then tap a bubble.` : "You haven't got any yet. Earn them by:";
+    $('pinHave').textContent = n > 0 ? `You have ${n} ${n === 1 ? 'Pop' : 'Pops'}. Tap Pops, then tap a bubble.` : "You haven't got any yet. Earn them by:";
     pinInfoEl.classList.add('show'); Sound.pickup();
   }
   // a reward was just earned: a squishy bubble pops up under its button, wobbles, then pops away
@@ -13160,7 +13191,7 @@ const UI = (() => {
       setTimeout(pop, 4200);
     }, 300);
   }
-  const pinEarned = () => rewardBubble("You've earned a Pin!", 'Pop any 3 bubbles in your way. Tap the Pin on your shelf down here to use it.', 'pinBtn');
+  const pinEarned = () => rewardBubble("You've earned 3 Pops!", 'Pop any 3 bubbles in your way. Tap Pops on your shelf down here to use them.', 'pinBtn');
   $('pinInfoOk').addEventListener('click', () => {
     pinInfoEl.classList.remove('show');
     if (pinInfoEl._arm) { pinInfoEl._arm = false; Input.togglePin(); update(true); }
