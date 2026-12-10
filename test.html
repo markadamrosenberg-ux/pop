@@ -58,7 +58,7 @@ header,.meter{width:100%;max-width:600px;margin-left:auto;margin-right:auto}
 .scorewrap{text-align:center}
 .score{font-size:clamp(26px,7.5vw,46px);font-weight:700;line-height:1.05;letter-spacing:1.5px;position:relative;display:inline-block;
   color:transparent;-webkit-text-fill-color:transparent;
-  background:linear-gradient(180deg,#ffffff 0%,#ffe3f0 40%,#ff9fcb 75%,#ffd0e5 100%);
+  background:linear-gradient(180deg,#fffdf6 0%,#f8ecd2 40%,#e6c98f 75%,#f4e2bb 100%);   /* (11 Dec, ChatGPT) a soft champagne gold, calmer than the pink */
   -webkit-background-clip:text;background-clip:text;
   filter:drop-shadow(0 1px 0 #860d4b) drop-shadow(0 3px 5px rgba(0,0,0,.5));   /* (9 Dec, Mark + ChatGPT) calmer: no neon glow */
   transform-origin:50% 90%}
@@ -87,6 +87,7 @@ header,.meter{width:100%;max-width:600px;margin-left:auto;margin-right:auto}
 .iconbtn.undo .cost:empty{display:none}
 .iconbtn:disabled{opacity:.3}
 .iconbtn.pinbtn{position:relative}
+#lookName .nleft{color:#ffe9a8;font-weight:700}
 #lookName{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom, 0px) + 3px);text-align:center;font-size:13px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,.38);pointer-events:none;z-index:5}
 #shelf{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom, 0px) + 30px);display:flex;gap:12px;align-items:center;padding:6px 12px;border-radius:24px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);z-index:6}
 #shelf.empty{display:none}
@@ -143,8 +144,8 @@ header,.meter{width:100%;max-width:600px;margin-left:auto;margin-right:auto}
 #starTip .tt{font-family:Fredoka,system-ui,sans-serif;font-weight:700;font-size:15px;color:#2a0e2e;background:#ffd23f;padding:7px 12px;border-radius:14px;width:max-content;max-width:260px;text-align:center;line-height:1.25;box-shadow:0 4px 12px rgba(0,0,0,.4);text-transform:uppercase;letter-spacing:.3px}
 #starTip .gv{margin:2px 0 -4px;animation:tipPoke .8s ease-in-out infinite}
 @keyframes tipPoke{0%,100%{translate:0 0}50%{translate:0 7px}}
-#shelf .iconbtn{width:52px;height:52px;position:relative}
-.shelfbtn svg{width:34px;height:34px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
+#shelf .iconbtn{width:44px;height:44px;position:relative}   /* (11 Dec) a touch smaller and quieter (was 52) */
+.shelfbtn svg{width:28px;height:28px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
 .shelfbtn.none,.iconbtn.pinbtn.none{display:none}
 .shelfbtn .pcount{position:absolute;top:2px;right:2px;min-width:16px;height:16px;border-radius:8px;background:#8a5cff;color:#fff;font-size:11px;font-weight:700;line-height:16px;padding:0 3px}
 .shelfbtn .pcount:empty{display:none}
@@ -161,7 +162,7 @@ header,.meter{width:100%;max-width:600px;margin-left:auto;margin-right:auto}
 /* (2 Dec) the pin's tip gives a little flash of light now and then, to remind you it's there */
 .pinbtn .ppGlow{opacity:0;animation:pinGlint 5s ease-in-out infinite;transform-origin:16px 30px}
 @keyframes pinGlint{0%,78%,100%{opacity:0;transform:scale(.6)}84%{opacity:1;transform:scale(1.15)}90%{opacity:.2;transform:scale(.9)}94%{opacity:.8;transform:scale(1)}}
-.iconbtn.pinbtn svg{width:30px;height:30px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
+.iconbtn.pinbtn svg{width:26px;height:26px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
 
 #undoBtn,#swapBtn,#bonusBtn,#friendBtn,#shareBtn,#hint{display:none!important}
 #coach{font-size:18px!important;line-height:1.35}   /* simpler main screen (Mark, 25 Nov) */
@@ -175,7 +176,7 @@ header,.meter{width:100%;max-width:600px;margin-left:auto;margin-right:auto}
 .iconbtn.friends:active svg{transform:scale(.9)}
 .invcard{padding:26px 22px 20px}
 .ladbub{background:radial-gradient(circle at 35% 30%,#fff6c8 0,#ffd23f 35%,#e0a000 70%,#a86a00 100%)!important;color:#5a3b00!important;box-shadow:0 8px 18px rgba(255,184,28,.45)!important}
-.ncrow{display:grid;grid-template-columns:1fr 64px;gap:10px;margin:4px 0 8px}
+.ncrow{display:grid;grid-template-columns:1fr;gap:10px;margin:4px 0 8px}   /* (11 Dec) one name box */
 .ncrow input{height:56px;border-radius:16px;border:2px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#fff;font:600 21px Fredoka,ui-rounded,system-ui,sans-serif;padding:0 14px;outline:none;text-align:left;min-width:0}
 .ncrow input#ncInit{text-align:center;text-transform:uppercase}
 .ncrow input:focus{border-color:#ff6fb2;box-shadow:0 0 0 3px rgba(255,45,138,.25)}
@@ -807,10 +808,10 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         <h2 id="ncTitle">Join the ladder!</h2>
         <div class="ulead" id="ncLead">See who's got the top score. Pick the name everyone will see.</div>
         <div class="ncrow">
-          <input id="ncFirst" maxlength="15" autocomplete="given-name" autocapitalize="words" placeholder="First name" aria-label="First name">
-          <input id="ncInit" maxlength="1" autocomplete="off" autocapitalize="characters" placeholder="R" aria-label="Surname initial">
+          <input id="ncFirst" maxlength="16" autocomplete="nickname" autocapitalize="words" placeholder="Your name" aria-label="Your name" style="flex:1;width:100%;max-width:none">
+          <input id="ncInit" maxlength="1" autocomplete="off" autocapitalize="characters" placeholder="R" aria-label="Surname initial" style="display:none">
         </div>
-        <div class="ncnote" id="ncNote">First name and the first letter of your surname, like Mark R</div>
+        <div class="ncnote" id="ncNote">Your first name is best, so friends can find you, like Mark R. A nickname is fine too.</div>
         <button class="btn ubtn" id="ncGo">Let's go</button>
         <button class="btn ghost" id="ncLater">Not now</button>
         <div class="ncalt" id="ncRestoreRow">Already on the ladder? <a id="ncRestore">Use your player code</a></div>
@@ -918,7 +919,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">11 Dec, 10:05am test</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">11 Dec, 10:20am test</div>
       </div>
     </div>
   </div>
@@ -3301,7 +3302,7 @@ const Haptics = (() => {
       // (9 Dec, Mark) in the iPhone app, the real Taptic Engine: a firm thud for a row, a rolling triple thump for a board clear
       const H = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Haptics;
       if (H) { try {
-        if (Array.isArray(pattern)) { H.vibrate({ duration: 800 }); setTimeout(() => H.vibrate({ duration: 600 }), 850); [0, 120, 260, 420, 600, 800, 1000].forEach(t => setTimeout(() => H.impact({ style: 'HEAVY' }), t)); }   // a frame: a full buzz with heavy thumps through it
+        if (Array.isArray(pattern)) { const t0 = performance.now(); if (t0 - (this._bc || 0) < 1500) return; this._bc = t0; [0, 120, 260, 420, 600, 800, 1000].forEach(t => setTimeout(() => H.impact({ style: 'HEAVY' }), t));   /* (11 Dec, ChatGPT) a rolling run of thumps, no long buzz under the count-up; and only once per clear */ }   // a frame: a full buzz with heavy thumps through it
         else if (pattern >= 18) { [0, 70, 140].forEach(t => setTimeout(() => H.impact({ style: 'MEDIUM' }), t)); }   // a row: a few quick clicks, no buzz
         else H.impact({ style: 'LIGHT' });   // picking a piece up: a light tick
         return; } catch (e) {} }
@@ -5326,8 +5327,9 @@ function touchStreak() {
 
 function nextSkin() {
   const o = state.skinOrder && state.skinOrder.length === SKINS.length ? state.skinOrder : null;
-  if (!o) return (state.skin + 1) % SKINS.length;
-  return o[(o.indexOf(state.skin) + 1) % o.length];
+  const n = !o ? (state.skin + 1) % SKINS.length : o[(o.indexOf(state.skin) + 1) % o.length];
+  try { if (SKINS[n].slot) Store.set('pokiesAt', Date.now()); } catch (_) {}   // (11 Dec) remember when Pokies last came up
+  return n;
 }
 function newGame() {
   state.streakLines = 0; state.luckUsed = false; state.pinHintDone = false; state.mg = null; MGA = null; MGG = null; PL = null; state.mgGot = false;
@@ -5365,6 +5367,9 @@ function newGame() {
   if (typeof Library !== 'undefined') state.skinOrder = state.skinOrder.filter(i => !Library.has(i)).concat(state.skinOrder.filter(i => Library.has(i)));
   if (games <= 1 || navigator.webdriver) { state.skinOrder.splice(state.skinOrder.indexOf(0), 1); state.skinOrder.unshift(0); }
   for (const fl of ['tree', 'space']) { const pc = SKINS.findIndex(k => k[fl]); if (pc >= 0) { state.skinOrder = state.skinOrder.filter(i => i !== pc); state.skinOrder.unshift(pc); } }   // TEST PAGE: start on Butterflies, Chicks, Flowers, Popcorn
+  { const pk = SKINS.findIndex(k => k.slot);   // (11 Dec, Mark + ChatGPT) Pokies is rare and late: never before frame 16, and at most once a week
+    if (pk >= 0) { state.skinOrder = state.skinOrder.filter(i => i !== pk); const fresh = Date.now() - Store.get('pokiesAt', 0) > 7 * 864e5;
+      if (fresh) state.skinOrder.splice(Math.min(state.skinOrder.length, 15 + Math.floor(Math.random() * 10)), 0, pk); else state.skinOrder.push(pk); } }
   if (window.MINI_WANT === 'card') setTimeout(() => { try { mgWon(); } catch (_) {} }, 2500);   // (11 Dec) TEST: ?mini=1 shows the "You've won" card
   if (window.MINI_WANT === 'play') setTimeout(() => { try {   // (11 Dec) TEST: ?marbles=1 opens straight into the Marbles mini-game
     if (state.grid.filter(Boolean).length < 10) { const N = CONFIG.gridSize, pick = [[0,7],[1,7],[2,7],[3,7],[4,7],[5,7],[7,7],[2,5],[5,5],[6,5],[7,5],[3,3],[1,2],[6,1]];
@@ -7844,7 +7849,7 @@ function bubbleSquirt(x, y) {   // (28 Nov) squeeze a soap bubble and a spray of
   if (SOAPS.length > 900) SOAPS.splice(0, SOAPS.length - 900);
 }
 function soapBurst(x, y, tint) {   // the big bubble pops into lots of little ones drifting off in every direction
-  const now = performance.now(), n = 34 + Math.floor(Math.random() * 12);   // (28 Nov) lots more: dozens from every bubble, so a row sends hundreds everywhere
+  const big = !!FX.waterfall || (typeof Celebrate !== 'undefined' && Celebrate.active()), now = performance.now(), n = big ? 34 + Math.floor(Math.random() * 12) : 14 + Math.floor(Math.random() * 6);   /* (11 Dec, ChatGPT) calmer on an ordinary row; the full shower for a frame clear */   // (28 Nov) lots more: dozens from every bubble, so a row sends hundreds everywhere
   for (let k = 0; k < n; k++) { const a = Math.random() * Math.PI * 2, sp = L.c * (1 + Math.pow(Math.random(), 0.7) * 6.5);
     SOAPS.push({ x: x + Math.cos(a) * L.c * 0.2, y: y + Math.sin(a) * L.c * 0.2, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: L.c * (0.04 + Math.pow(Math.random(), 1.6) * 0.18), tint: Math.floor(Math.random() * 5), t0: now, life: 1200 + Math.random() * 4000, ph: Math.random() * 6.28, popped: 0 }); }
   for (let k = 0; k < 8; k++) { const a = Math.random() * 6.28; SPARKS.push({ kind: 'spark', x: x + Math.cos(a) * L.c * 0.4, y: y + Math.sin(a) * L.c * 0.4, vx: Math.cos(a) * L.c * 2, vy: Math.sin(a) * L.c * 2, col: '#ffffff', t0: now, life: 300 }); }   // the film flicking away
@@ -7886,9 +7891,9 @@ function balloonBurst(x, y, col) {   // a balloon pops: rubber shreds, curly str
   const now = performance.now(), C = ['#ff2d55', '#ffb020', '#2ec5ff', '#a259ff', '#2fd67b', '#ffffff'];
   SHARDS.push({ flash: true, x, y, col, t0: now, life: 220 });
   for (let k = 0; k < 6; k++) { const a = Math.random() * 6.28, sp = L.c * (2.5 + Math.random() * 3); SHARDS.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - L.c * 2, col, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 14, t0: now, life: 500 + Math.random() * 300, sz: L.c * (0.06 + Math.random() * 0.05) }); }
-  for (let k = 0; k < 4; k++) { const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.6, sp = L.c * (5 + Math.random() * 5);
+  for (let k = 0; k < 3; k++) { const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.6, sp = L.c * (5 + Math.random() * 5);   /* (11 Dec) 25% less (was 4 streamers, 10 confetti) */
     STREAMS.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, col: C[Math.floor(Math.random() * 5)], t0: now, life: 1300 + Math.random() * 600, ph: Math.random() * 6, len: L.c * (0.5 + Math.random() * 0.4), conf: false }); }
-  for (let k = 0; k < 10; k++) { const a = Math.random() * 6.28, sp = L.c * (2 + Math.random() * 5);
+  for (let k = 0; k < 7; k++) { const a = Math.random() * 6.28, sp = L.c * (2 + Math.random() * 5);
     STREAMS.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - L.c * 3, col: C[k % 6], t0: now, life: 1200 + Math.random() * 700, ph: Math.random() * 6, rot: Math.random() * 6, conf: true }); }
   if (STREAMS.length > 400) STREAMS.splice(0, STREAMS.length - 400);
 }
@@ -11091,7 +11096,7 @@ function updateFX(now, dt) {
       g.burst = true;
       const [x, y] = cellCentre(g.gx, g.gy), sk = SKINS[g.skin % SKINS.length], col = sk.colours[g.colour % sk.colours.length];
       if (SKINS[g.skin % SKINS.length].pizza || SKINS[g.skin % SKINS.length].chomp) { for (let k = 0; k < 3; k++) crumbBurst(x + (Math.random() - 0.5) * L.c, y + (Math.random() - 0.5) * L.c); Sound.munch(0); }   // (2 Dec) pizza: crumbs and a chomp, no watery splash
-      else if (SKINS[g.skin % SKINS.length].face) { fireworkBurst(x, y, 1.2); if (SKINS[g.skin % SKINS.length].emoji) laughFaces(20); } else if (SKINS[g.skin % SKINS.length].fizz) { fizzBurst(x, y, col, 1.3, 0); } else {   // (9 Dec, Mark) half the size: the lead-in, not the main event
+      else if (SKINS[g.skin % SKINS.length].face) { const em = SKINS[g.skin % SKINS.length].emoji; fireworkBurst(x, y, em ? 0.55 : 1.2, em); if (em) laughFaces(20); }   /* (11 Dec, ChatGPT) softer sparkles on the Emojis */ else if (SKINS[g.skin % SKINS.length].fizz) { fizzBurst(x, y, col, 1.3, 0); } else {   // (9 Dec, Mark) half the size: the lead-in, not the main event
       spawnSplash(x, y, col, 1.4, 0); spawnSplash(x, y, '#ffffff', 0.6, 0);
       spawnGoo(x, y, col);
       }
@@ -12878,7 +12883,7 @@ const UI = (() => {
     const npins = pc.pins + pc.triples + (pc.spare > 0 ? 1 : 0), pn = Input.pinMode() ? String(Input.pinShots()) : pops > 0 ? String(pops) : '';   /* (10 Dec, Mark) call them Pops: the badge counts pops */   // (8 Dec, Mark) the badge counts pins, not pops; while you're using one it counts its pops
     if ($('pinN').textContent !== pn) $('pinN').textContent = pn;
     // (2 Dec) the current look's name, quietly at the bottom
-    { const ln = $('lookName'), nfl = state.grid.reduce((a, v) => a + (v ? 1 : 0), 0), nm = state.mg ? 'Mini-game  ·  ' + (state.mg.kind === 'pool' ? 'Pool' : 'Glass Marbles') : 'Frame ' + (state.boardClears + 1) + '  ·  ' + skin().name + (nfl > 0 && nfl <= 12 ? '  ·  ' + nfl + ' left' : '');   /* (11 Dec) mini-game counter */ if (ln.textContent !== nm) ln.textContent = nm; }   // (7 Dec) which frame you're on
+    { const ln = $('lookName'), nfl = state.grid.reduce((a, v) => a + (v ? 1 : 0), 0), nm = state.mg ? 'Mini-game  ·  ' + (state.mg.kind === 'pool' ? 'Pool' : 'Glass Marbles') : 'Frame ' + (state.boardClears + 1) + '  ·  ' + skin().name + (nfl > 0 && nfl <= 12 ? '  ·  ' + nfl + ' left' : '');   /* (11 Dec) mini-game counter */ if (ln.textContent !== nm) { ln.textContent = nm; if (!state.mg && nfl > 0 && nfl <= 12) { const sp = document.createElement('b'); sp.className = 'nleft'; sp.textContent = nfl + ' left'; ln.textContent = nm.slice(0, nm.lastIndexOf(nfl + ' left')); ln.appendChild(sp); } } }   // (7 Dec) which frame you're on; (11 Dec) the count near the end is brighter
     // (2 Dec) the shelf: star (this frame only) and New Look tokens
     { const sb = $('starBtn'), kb = $('skipBtn'), sh = $('shelf'), st2 = hasStar() && state.shelfStar === (state.boardClears | 0), lk = lookTokens();
       sb.classList.toggle('none', !st2); kb.classList.toggle('none', true); const kn = lk > 1 ? String(lk) : ''; if ($('skipN').textContent !== kn) $('skipN').textContent = kn;
@@ -13413,8 +13418,8 @@ const UI = (() => {
     $('ncAlt').style.display = invite && isIOS() && !standalone() ? '' : 'none';
     $('ncCopyCode').onclick = () => invite && copyText(Net.fmtCode(invite.code), `Copied ${invite.name}'s code. Open Pop from your home screen, tap your best score, then Add a friend and paste it.`);
     const cur = renaming && Net.player() ? Net.player().name.split(' ') : ['', ''];
-    $('ncFirst').value = cur[0] || ''; $('ncInit').value = cur[1] || '';
-    const nt = $('ncNote'); nt.className = 'ncnote'; nt.textContent = renaming ? '' : (Store.get('best', 0) > 0 ? `Your ladder score starts from your next game. Your best so far (${Store.get('best', 0).toLocaleString()}) stays on Your Pop.` : 'First name and the first letter of your surname, like Mark R');
+    $('ncFirst').value = renaming && Net.player() ? Net.player().name : ''; $('ncInit').value = '';   // (11 Dec, Mark) one box: any name you like
+    const nt = $('ncNote'); nt.className = 'ncnote'; nt.textContent = renaming ? '' : (Store.get('best', 0) > 0 ? `Your ladder score starts from your next game. Your best so far (${Store.get('best', 0).toLocaleString()}) stays on Your Pop.` : 'Your first name is best, so friends can find you, like Mark R. A nickname is fine too.');
     $('ncLater').textContent = renaming ? 'Cancel' : 'Not now';
     $('ncGo').textContent = renaming ? 'Save' : invite ? `Join ladder and add ${invite.name}` : "Let's go"; $('ncGo').disabled = false;
     nc.classList.add('show'); return true;
@@ -13467,9 +13472,9 @@ const UI = (() => {
   $('ncGo').addEventListener('click', async () => {
     const first = $('ncFirst').value.trim().replace(/\s+/g, ' '), init = $('ncInit').value.trim(), nt = $('ncNote');
     const bad = m => { nt.className = 'ncnote err'; nt.textContent = m; };
-    if (first.length < 1 || !/^[A-Za-zÀ-ÿ' -]+$/.test(first)) return bad('Type your first name');
-    if (!/^[A-Za-zÀ-ÿ]$/.test(init)) return bad('Add the first letter of your surname');
-    const name = first.charAt(0).toUpperCase() + first.slice(1) + ' ' + init.toUpperCase();
+    if (first.length < 2) return bad('Type a name, at least 2 letters');   // (11 Dec, Mark) any name or nickname: first name encouraged, not required
+    if (!/^[A-Za-zÀ-ÿ0-9' ._-]+$/.test(first)) return bad('Letters, numbers and spaces only');
+    const name = (first.charAt(0).toUpperCase() + first.slice(1)).slice(0, 16);
     const go = $('ncGo');
     if (!nc._renaming && nc._warned !== name) {   // (27 Nov) the same person on two phones (or Safari and the home-screen app) shows up twice: ask first
       go.disabled = true; const taken = await Net.nameTaken(name); go.disabled = false;
