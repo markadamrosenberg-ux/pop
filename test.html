@@ -639,6 +639,11 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
 .lkbtn.in{opacity:1;transform:none}.lkbtn:active{background:#d8b257}
 .lkb.theme{width:68px;height:68px;padding:0;background:none;box-shadow:none;border-radius:50%}
 .lkb.theme canvas{width:68px;height:68px;pointer-events:none;filter:drop-shadow(0 0 10px rgba(255,255,255,.18))}
+.lkbtn{display:inline-flex;align-items:center;gap:8px}.lkbtn .i{display:flex;width:24px;height:24px}.lkbtn .i svg{width:24px;height:24px}
+.lkbtn.in{animation:lkBreath 2.2s ease-in-out .5s infinite}
+@keyframes lkBreath{0%,100%{box-shadow:0 0 0 0 rgba(233,196,106,0)}50%{box-shadow:0 0 18px 2px rgba(233,196,106,.45)}}
+.lkalt{display:block;margin:12px auto 0;border:0;background:none;font:500 14px Fredoka,ui-rounded,system-ui,sans-serif;color:rgba(240,236,250,.55);text-decoration:underline;text-underline-offset:3px;opacity:0;transition:opacity .4s .5s}
+.lkalt.in{opacity:1}
 </style>
 </head>
 <body>
@@ -899,7 +904,7 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">same as live</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">10 Dec, 12:40pm test</div>
       </div>
     </div>
   </div>
@@ -12664,23 +12669,31 @@ const UI = (() => {
     } catch (_) {}
   }
   function lkBig(icon, label, col, onTap) {   // (10 Dec, Mark) one calm accent button inside the card
-    const b = document.createElement('button'); b.className = 'lkbtn'; b.textContent = label;
+    const b = document.createElement('button'); b.className = 'lkbtn';
+    const ic = icon === 'pin' ? ((document.querySelector('#pinBtn svg') || {}).outerHTML || '') : '';
+    b.innerHTML = (ic ? `<span class="i">${ic}</span>` : '') + label;
     $('lkAct').appendChild(b); requestAnimationFrame(() => b.classList.add('in'));
     b.addEventListener('pointerdown', e => { e.preventDefault(); if (LK.done) return; LK.done = true; try { Sound.pop(0, 1, 0); } catch (_) {} Haptics.app('place'); $('lkBal').classList.remove('in'); lkT(() => { lkClear(); onTap(); }, 260); });
     return b;
+  }
+  function lkAlt(label, onTap) {   // (10 Dec, Mark) a quiet way out: start a new game
+    const a = document.createElement('button'); a.className = 'lkalt'; a.textContent = label; $('lkAct').appendChild(a); requestAnimationFrame(() => a.classList.add('in'));
+    a.addEventListener('pointerdown', e => { e.preventDefault(); if (LK.done) return; LK.done = true; state.luckUsed = true; saveGame(); $('lkBal').classList.remove('in'); lkT(() => { lkClear(); onTap(); }, 260); });
   }
   function lkSub(t, at) { lkT(() => { const m = $('lkSub'); m.classList.remove('in'); setTimeout(() => { m.textContent = t; m.classList.add('in'); }, m.textContent ? 180 : 0); }, at); }
   // you've a saved free move that makes room
   function luckRescue() {
     lkIntro(LK_LINES[Math.floor(Math.random() * LK_LINES.length)]);
-    lkSub('You have a free move saved.', 900);
-    lkT(() => lkBig('', 'Use free move', null, () => { state.luckUsed = true; saveGame(); if (!Input.repoMode()) Input.toggleRepo(); update(true); }), 1200);
+    lkSub('Slide one bubble to make room.', 900);   // (10 Dec, Mark) plain words, no "Use"
+    lkT(() => lkAlt('Start a new game', () => { state.over = true; showGameOverCard(); }), 1250);
+    lkT(() => lkBig('', 'Move a bubble', null, () => { state.luckUsed = true; saveGame(); if (!Input.repoMode()) Input.toggleRepo(); update(true); }), 1200);
   }
   // you've a Pin saved: use it
   function luckPin() {
     lkIntro(LK_LINES[Math.floor(Math.random() * LK_LINES.length)]);
-    lkSub('You have a Pin saved.', 900);
-    lkT(() => lkBig('', 'Use Pin', null, () => {
+    lkSub('Your pin can pop your way out.', 900);   // (10 Dec, Mark) "Use Pin" read like a PIN number
+    lkT(() => lkAlt('Start a new game', () => { state.over = true; showGameOverCard(); }), 1250);
+    lkT(() => lkBig('pin', `Pop ${CONFIG.pin.pops} bubbles`, null, () => {
       state.over = false; FX.gameOverAt = 0; FX.pendingGameOver = 0;
       if (!Input.togglePin()) { state.over = true; showGameOverCard(); }
       update(true);
