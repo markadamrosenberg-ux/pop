@@ -923,7 +923,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">11 Dec, 10:35am test</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">11 Dec, 10:45am test</div>
       </div>
     </div>
   </div>
@@ -4558,7 +4558,7 @@ const Guide = (() => {
   function close() { cancelAnimationFrame(raf); page = -2; el().classList.remove('show'); const f = after; after = null; if (f) setTimeout(f, 300); }
   return {
     // first visit only: someone who has played before never sees it
-    maybe(then) { if (Store.get('guideAsked', false) || Store.get('games', 0) > 1 || navigator.webdriver) return false; Store.set('guideAsked', true); this.open(then, true); return true; },
+    maybe(then) { if (!Store.get('guideAsked', false)) { Store.set('guideAsked', true); Store.set('guideOn', true); } return false; },   // (11 Dec, Mark) no question on the way in: name, then play. New players get the one-line tips as things turn up
     open(then = null, ask = false) { after = then; page = ask ? -1 : 0; if (!ask) Store.set('guideOn', true); render(); el().classList.add('show'); },
     showing: () => el().classList.contains('show'),
   };
