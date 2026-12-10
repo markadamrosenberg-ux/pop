@@ -576,6 +576,8 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
 .gobeat { font-size: 17px; opacity: 0; transition: opacity .5s; min-height: 0; margin: -4px 0 6px; }
 .gobeat.on { opacity: .9; }
 body.mgOn #shelf,body.mgOn #pinHintTxt,body.mgOn #repoBtn,body.mgOn #undoBtn{visibility:hidden}
+#mgCount{display:none;font-family:Fredoka,ui-rounded,system-ui,sans-serif;font-weight:700;font-size:15px;color:#ffe9a8;padding:3px 12px;border:1px solid rgba(255,233,168,.45);border-radius:20px;background:rgba(255,233,168,.08);white-space:nowrap}
+body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
 #luck{position:fixed;inset:0;z-index:58;pointer-events:none;font-family:Fredoka,ui-rounded,system-ui,sans-serif}
 #luck.show{pointer-events:auto}
 #luck .ldim{position:absolute;inset:0;background:rgba(5,3,15,.55);opacity:0;transition:opacity .3s}
@@ -915,7 +917,7 @@ body.mgOn #shelf,body.mgOn #pinHintTxt,body.mgOn #repoBtn,body.mgOn #undoBtn{vis
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">11 Dec, 8:40am test</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">11 Dec, 8:50am test</div>
       </div>
     </div>
   </div>
@@ -5584,7 +5586,7 @@ function mgEnd() {
 }
 function mgDraw(now) {
   const c = L.c;
-  if (state.mg && state.mg.left > 0) {   // (11 Dec) the counter, right above the board
+  if (false) {   // (11 Dec) counter moved into the page, where the best score sits
     ctx.save(); ctx.font = `700 ${Math.round(c * 0.36)}px Fredoka, ui-rounded, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.fillStyle = '#ffe9a8'; ctx.shadowColor = '#000c'; ctx.shadowBlur = 8;
     const n = state.mg.left, pts = state.mg.pts | 0;
     ctx.fillText('Glass Marbles  ·  ' + n + (n === 1 ? ' marble left' : ' marbles left') + (pts ? '  ·  ' + pts + ' pts' : ''), L.bx + L.B / 2, L.by - c * 0.22); ctx.restore();
@@ -12703,6 +12705,9 @@ const UI = (() => {
     }
     if (meterFill._p !== pct) { meterFill.style.width = pct + '%'; meterFill._p = pct; }
     document.body.classList.toggle('mgOn', !!state.mg);   // (11 Dec) Marbles mini-game: its own clean screen
+    { let mc = document.getElementById('mgCount'); const sl = document.querySelector('.subline');   // (11 Dec) the counter sits where the best score usually is
+      if (!mc && sl) { mc = document.createElement('div'); mc.id = 'mgCount'; sl.appendChild(mc); }
+      if (mc && state.mg) { const n = state.mg.left, pts = state.mg.pts | 0, t = 'Glass Marbles · ' + n + (n === 1 ? ' marble left' : ' marbles left') + (pts ? ' · ' + pts + ' pts' : ''); if (mc.textContent !== t) mc.textContent = t; } }
     if (meterL.textContent !== lt) meterL.textContent = lt;
     if (meterR.textContent !== rt) meterR.textContent = rt;
     // bonus piece button: shown while you have one saved up
