@@ -899,7 +899,7 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">10 Dec, 11:45am test</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">10 Dec, 11:50am test</div>
       </div>
     </div>
   </div>
@@ -2725,15 +2725,14 @@ const Sound = (() => {
       noise(t, { type: 'highpass', f: 10000, q: 0.6, peak: 0.012 * big, attack: 0.001, decay: 0.03, pan }); },
     // (10 Dec, Mark) Gold Rush: solid metal balls. A ting when squeezed, a clack when they land, a cascade of coins for a row
     ting(pan = 0, big = 1, delay = 0, f0 = 0) { if (!ok()) return; const t = ac.currentTime + Math.max(0, delay), f = f0 || 2500 + Math.random() * 600;   // (10 Dec, Mark) brighter
-      { const nm = 'gold' + (1 + Math.floor(Math.random() * 4)), rate = f0 ? Math.min(1.15, Math.max(0.85, f0 / 3200)) : 0.9 + Math.random() * 0.15;   // (10 Dec) less harsh: not pitched up so far   // (10 Dec, Mark) his own recording of glasses clinking
-        if (playSample(nm, Math.max(0, delay), 0.2 * big, rate)) { this.crystal(Math.floor(Math.random() * 10), pan, 0.08 * big, delay + 0.02); return; } }   // (10 Dec, Mark) his glasses clinking, with a quiet crystal ding under them
+      // (10 Dec, Mark) keep it simple: one glass clink and one high crystal note, the same every time
+      if (playSample('gold4', Math.max(0, delay), 0.2 * big, 1)) { this.crystal(8, pan, 0.08 * big, delay + 0.02); return; }
       [[1, 0.08, 1.1], [2.76, 0.05, 0.7], [5.4, 0.032, 0.4], [8.93, 0.018, 0.22], [13.3, 0.008, 0.12]].forEach(([m, pk, d]) => tone(t, { f: f * m, type: 'sine', peak: pk * big, attack: 0.001, decay: d, pan }));
       noise(t, { type: 'bandpass', f: 8500, q: 2, peak: 0.04 * big, attack: 0.001, decay: 0.012, pan }); },
     warmGold() { if (ac) ['gold1', 'gold2', 'gold3', 'gold4', 'goldbob'].forEach(sample); },
-    clack(n = 1) { const k = Math.min(n, 4); for (let i = 0; i < k; i++) { const t = i * 0.06; this.ting(-0.3 + i * 0.2, i === k - 1 ? 0.9 : 0.55, t, 3000 + Math.random() * 800);
-      if (ok()) noise(ac.currentTime + t, { type: 'bandpass', f: 3200, q: 1.5, peak: 0.06, attack: 0.001, decay: 0.02, pan: 0 }); } },
+    clack(n = 1) { this.ting(0, 0.9); },   // (10 Dec, Mark) one sound, not a run
     coins(lines = 1) {   // (10 Dec, Mark) a row: the glasses bobbling and settling, slowed down and softened, with a quiet crystal shimmer
-      if (playSample('goldbob', 0, 0.42, 0.97 + Math.random() * 0.06)) { if (lines > 1) playSample('goldbob', 0.35, 0.3, 1.08); for (let k = 0; k < 4; k++) this.crystal(k * 2 + Math.floor(Math.random() * 2), -0.4 + k * 0.25, 0.06, 0.05 + k * 0.18); return; }
+      if (playSample('goldbob', 0, 0.42, 1)) { this.crystal(8, 0, 0.08, 0.02); return; }   // (10 Dec, Mark) one bobble, one note
       const n = 6 + lines * 3; for (let i = 0; i < n; i++) this.ting(Math.random() * 1.2 - 0.6, 0.35 + Math.random() * 0.35, i * 0.06 + Math.random() * 0.03, 3200 + Math.random() * 1200); },
     shimmer(pan = 0, big = 1) { this.crystal(Math.floor(Math.random() * 10), pan, big); },
     crystalPlace(n = 1) { const k0 = Math.floor(Math.random() * 6); for (let k = 0; k < Math.min(n, 4); k++) this.crystal(k0 + k, -0.3 + k * 0.2, 0.75, k * 0.08); },
@@ -10562,7 +10561,7 @@ function playResult(res, pointerGesture) {
     Sound.match(n);
   }
   else if (skin().diamond) Sound.crystalPlace(res.piece.shape.cells.length);
-  else if (skin().gold) Sound.clack(res.piece.shape.cells.length);   // (10 Dec, Mark) crystal chime bars
+  else if (skin().gold) { if (!res.lines) Sound.clack(); }   // (10 Dec, Mark) a row plays its own one sound instead   // (10 Dec, Mark) crystal chime bars
   else if (skin().drum) {   // a single drum: a kick; a bigger piece: a quick roll that lands on the kick
     const n = res.piece.shape.cells.length;
     res.piece.shape.cells.forEach(([x, y], k) => POPT.set(Logic.idx(res.gx + x, res.gy + y), now + (n > 1 ? k * 70 : 0)));
