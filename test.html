@@ -918,7 +918,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">11 Dec, 9:00am test</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">11 Dec, 9:05am test</div>
       </div>
     </div>
   </div>
@@ -12409,7 +12409,7 @@ const Input = (() => {
             if (skin().wheel) { const wi = Logic.idx(gx, gy); WHEEL_ANG.set(wi, Math.random() * Math.PI * 2); POPT.set(wi, performance.now()); }   // (28 Nov) touch a wheel and it spins   // (28 Nov) juice squirts out, and the finger smears it from here
             if (sn === 'Tennis Balls') spawnFluff(bx, by, col); else if (sn === 'Donuts') spawnSprinkles(bx, by, 8); else if (skin().hatch && eggKind() === 'chick') spawnFeathers(bx, by - L.c * 0.15, 9, 0.75); else if (skin().hatch && eggKind() === 'easter') spawnSprinkles(bx, by, 8); else if (skin().hatch) yolkSquirt(bx, by); else if (skin().slot) moneySquirt(bx, by); else if (skin().soapy) bubbleSquirt(bx, by); else if (skin().dandelion) dandeSquish(bx, by); else if (skin().rasp) noteBurst(bx, by, col); else if (skin().cloud) { const ci = window._sqIdx != null && state.grid[window._sqIdx] ? (state.grid[window._sqIdx] - 1) % 4 : 0; cloudWeather(bx, by, CLOUD_KIND[ci]); } else if (skin().space) { const si = Logic.idx(gx, gy); spaceSquish(bx, by, state.grid[si] ? (state.grid[si] - 1) % 4 : 0, si); } else if (skin().tree) { const ti = Logic.idx(gx, gy); treeShake(bx, by, state.grid[ti] ? state.grid[ti] - 1 : 0); } else if (skin().fish) fishHop(gx, gy, performance.now()); else squishDrops(bx, by, col); }   // chicks: a puff of feathers; Easter eggs: sprinkles; fried eggs: yolk
           try { SquishMe.squished(); } catch (_) {}
-          if (skin().fizz) Sound.fizz(0.7); else if (skin().jamdonut || skin().blueberry) Sound.gooSquish(((x - L.ix) / (L.c * N)) * 2 - 1); else if (skin().sneeze) Sound.honk(((x - L.ix) / (L.c * N)) * 2 - 1); else if (skin().candle) Sound.flare(((x - L.ix) / (L.c * N)) * 2 - 1); else Sound.squish(((x - L.ix) / (L.c * N)) * 2 - 1); Haptics.pulse(8);
+          if (state.mg) {}   /* (11 Dec, Mark) Marbles mini-game: no squish sound, the flick makes the marble sound */ else if (skin().fizz) Sound.fizz(0.7); else if (skin().jamdonut || skin().blueberry) Sound.gooSquish(((x - L.ix) / (L.c * N)) * 2 - 1); else if (skin().sneeze) Sound.honk(((x - L.ix) / (L.c * N)) * 2 - 1); else if (skin().candle) Sound.flare(((x - L.ix) / (L.c * N)) * 2 - 1); else Sound.squish(((x - L.ix) / (L.c * N)) * 2 - 1); Haptics.pulse(8);
         }
         return;
       }
@@ -12463,7 +12463,7 @@ const Input = (() => {
     if (skin().fountain) { const held = Math.min(1, (now - poke.t0) / 650), pr = poke.pr > 0 && poke.pr !== 0.5 ? poke.pr : 0; fountain(poke.i, Math.max(held, pr)); }   // (3 Dec) the longer (or harder) the squeeze, the higher the fountain
     if (poke.spin) { const sp = BSPIN.get(poke.i); if (sp) { if (now - sp.lt > 90) sp.w = 0; sp.rel = now; sp.t = now; } }
     try { cv.releasePointerCapture(poke.pid); } catch (err) {}
-    Sound.squishUp();
+    if (!state.mg) Sound.squishUp();
     if (sh.q > 0.25 && !skin().gold && !skin().diamond) Sound.unstick(sh.q);   // (10 Dec) metal and crystal don't unstick wetly
   }
   function gooFor(now) {
