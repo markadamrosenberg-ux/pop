@@ -918,7 +918,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">11 Dec, 9:55am test</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">11 Dec, 10:00am test</div>
       </div>
     </div>
   </div>
@@ -8640,6 +8640,7 @@ const isSun = () => { try { return flowerKind() === 'sunflower'; } catch (_) { r
 // (7 Dec, Mark) Space: every so often a little flying saucer drifts slowly across behind the planets, an alien at the wheel.
 // About twice a minute, five seconds to cross, a random height and direction each time.
 function ufoSign(now) {   // drawn on top of the planets, so it's never hidden
+  if (state.mg) return;
   const U = ufoFly; if (!U.f || !U.pos) return; const u = U.u || 0, { x, y, w } = U.pos, c = L.c;
   if (u > 0.55 && u < 0.97) { const q = Math.min(1, (u - 0.55) / 0.08, (0.97 - u) / 0.06), bx = x, by = y - w * 0.62;   // (8 Dec, Mark) late in its run: a little sign, "Shoot me!"
     ctx.save(); ctx.globalAlpha = q; ctx.font = `800 ${Math.round(c * 0.3)}px Fredoka, system-ui, sans-serif`; const tw = ctx.measureText('Shoot me!').width + c * 0.3;
@@ -8648,6 +8649,7 @@ function ufoSign(now) {   // drawn on top of the planets, so it's never hidden
     ctx.fillStyle = '#e8336d'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('Shoot me!', bx, by - c * 0.03); ctx.restore(); }
 }
 function ufoFly(now) {
+  if (state.mg) { const U0 = ufoFly; if (U0.f) { U0.f = null; try { Sound._ufoSrc && Sound._ufoSrc.stop(); } catch (_) {} } U0.next = now + 8000; return; }   // (11 Dec, Mark) no flying saucer over a mini-game
   const U = ufoFly; if (!U.next || now - (U.seen || 0) > 3000) U.next = now + 6000 + Math.random() * 6000;   // first one soon after Space appears
   U.seen = now;
   if (!U.pr) { U.pr = 1; } try { Sound.prime('ufo'); } catch (_) {}
