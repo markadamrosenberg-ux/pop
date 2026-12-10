@@ -914,7 +914,7 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">10 Dec, 1:15pm test</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">10 Dec, 6:40pm test</div>
       </div>
     </div>
   </div>
@@ -3925,7 +3925,7 @@ const NEW_SKINS = [
       ctx.fillStyle = sh; ctx.fillRect(-r, -r, r * 2, r * 2);
       ctx.restore(); nlGloss(ctx, r);
     } },
-  { name: 'Citrus Slices', colours: NEW_COLS, citrus: true,
+  { name: 'Citrus Slices', fixedColours: true, colours: ['#ff8a1f', '#e0263a', '#ff9a2e', '#d81f35', '#ff7f12', '#e8303f', '#ff8a1f'], citrus: true,   // (10 Dec, Mark) oranges and blood oranges only: the green, yellow and purple were hard to see
     squish: 1.4, anim: animGlisten,
     // a juicy fruit slice: rind, pith and glistening segments (26 Nov: no drips; it glistens instead, so it stays round)
     draw(ctx, s, c, i) {
