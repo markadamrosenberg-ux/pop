@@ -914,7 +914,7 @@ body.prizeFlash::after{content:'';position:fixed;inset:0;z-index:55;pointer-even
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">11 Dec, 7:55am test</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">11 Dec, 8:00am test</div>
       </div>
     </div>
   </div>
@@ -2017,6 +2017,7 @@ const Store = (() => {
   let data = {};
   try { data = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { data = {}; }
   // (4 Dec) test page only: ?fresh=1 starts over as a brand-new player (never touches the real game's save)
+  window.MINI_WANT = /[?&]marbles=1/.test(location.search) ? 'play' : /[?&]mini=1/.test(location.search) ? 'card' : '';   // (11 Dec) test links for the Marbles mini-game
   window.LOOK_WANT = (location.search.match(/[?&]look=([^&]+)/) || [])[1] || '';   // (8 Dec) read before the address is tidied
   if (/test/.test(KEY) && /[?&]fresh=1\b/.test(location.search)) { data = {}; try { localStorage.removeItem(KEY); } catch (e) {} try { history.replaceState(null, '', location.pathname); } catch (e) {} }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} };
@@ -5359,7 +5360,11 @@ function newGame() {
   if (typeof Library !== 'undefined') state.skinOrder = state.skinOrder.filter(i => !Library.has(i)).concat(state.skinOrder.filter(i => Library.has(i)));
   if (games <= 1 || navigator.webdriver) { state.skinOrder.splice(state.skinOrder.indexOf(0), 1); state.skinOrder.unshift(0); }
   for (const fl of ['tree', 'space']) { const pc = SKINS.findIndex(k => k[fl]); if (pc >= 0) { state.skinOrder = state.skinOrder.filter(i => i !== pc); state.skinOrder.unshift(pc); } }   // TEST PAGE: start on Butterflies, Chicks, Flowers, Popcorn
-  if (/[?&]mini=1/.test(location.search)) setTimeout(() => { try { mgWon(); } catch (_) {} }, 2500);   // (11 Dec) TEST: ?mini=1 starts the Marbles mini-game
+  if (window.MINI_WANT === 'card') setTimeout(() => { try { mgWon(); } catch (_) {} }, 2500);   // (11 Dec) TEST: ?mini=1 shows the "You've won" card
+  if (window.MINI_WANT === 'play') setTimeout(() => { try {   // (11 Dec) TEST: ?marbles=1 opens straight into the Marbles mini-game
+    if (state.grid.filter(Boolean).length < 10) { const N = CONFIG.gridSize, pick = [[0,7],[1,7],[2,7],[3,7],[4,7],[5,7],[7,7],[2,5],[5,5],[6,5],[7,5],[3,3],[1,2],[6,1]];
+      pick.forEach(([x, y], k) => { const i = y * N + x; if (!state.grid[i]) { state.grid[i] = 1 + (k % 5); state.pid[i] = -1; } }); }
+    mgStart(); } catch (e) { logGlitch(e); } }, 2200);
   { const want = window.LOOK_WANT;   // (8 Dec, Mark) a link straight to one look: ?look=marbles
     if (want) { const w = decodeURIComponent(want).toLowerCase().replace(/[\s+]/g, ''), pc = SKINS.findIndex(k => k.name.toLowerCase().replace(/\s/g, '').includes(w)); if (pc >= 0) { state.skinOrder = state.skinOrder.filter(i => i !== pc); state.skinOrder.unshift(pc); } } }
   state.skin = state.skinOrder[0]; if (typeof Library !== 'undefined') Library.see(state.skin); applyPalette();
