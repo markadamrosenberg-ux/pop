@@ -923,7 +923,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">11 Dec, 11:50am test</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">11 Dec, 12:40pm test</div>
       </div>
     </div>
   </div>
@@ -13422,7 +13422,7 @@ const UI = (() => {
   }
   // ---- your name: asked once, changeable from Your Pop
   const nc = $('nameCard');
-  const standalone = () => window.navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  const standalone = () => window.navigator.standalone === true || matchMedia('(display-mode: standalone)').matches || !!(window.Capacitor && (window.Capacitor.isNativePlatform ? window.Capacitor.isNativePlatform() : window.Capacitor.platform && window.Capacitor.platform !== 'web'));   // (11 Dec, Mark) the iPhone app is already on the home screen: never show the tip there
   const isIOS = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   function showNameCard(force = false, renaming = false, invite = null) {
     if (!Net.enabled()) return false;
