@@ -923,7 +923,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Version 11 Dec, 1:00pm</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Version 11 Dec, 2:05pm</div>
       </div>
     </div>
   </div>
@@ -3292,9 +3292,9 @@ const Haptics = (() => {
     app(kind) {
       const H = nat(); if (!H || !settings.vibe) return;
       try {
-        if (kind === 'grab') { H.impact({ style: 'LIGHT' }); return; }
+        if (kind === 'grab') { H.impact({ style: 'MEDIUM' }); return; }   // (11 Dec, Mark) stronger pick-up (was LIGHT)
         if (kind === 'hit') { H.impact({ style: 'HEAVY' }); return; }   // (11 Dec, Mark) a marble striking another   // (11 Dec, Mark) a small tick as you pick a piece up
-        if (kind === 'place') { H.impact({ style: 'MEDIUM' }); return; }   // (11 Dec, Mark) a slightly firmer click as it goes down (was LIGHT)
+        if (kind === 'place') { H.impact({ style: 'HEAVY' }); return; }   // (11 Dec, Mark) stronger drop (was MEDIUM)   // (11 Dec, Mark) a slightly firmer click as it goes down (was LIGHT)
         if (kind === 'open') { H.vibrate({ duration: 600 }); [0, 110, 230, 370, 520].forEach(t => setTimeout(() => H.impact({ style: 'HEAVY' }), t)); }   // a big exciting rumble to start
         else if (kind === 'pin') { H.notification({ type: 'SUCCESS' }); [150, 300].forEach(t => setTimeout(() => H.impact({ style: 'HEAVY' }), t)); }
         else if (kind === 'gold') { H.vibrate({ duration: 450 }); [0, 140, 300, 480].forEach(t => setTimeout(() => H.impact({ style: 'HEAVY' }), t)); }
@@ -3307,7 +3307,7 @@ const Haptics = (() => {
       const H = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Haptics;
       if (H) { try {
         if (Array.isArray(pattern)) { const t0 = performance.now(); if (t0 - (this._bc || 0) < 1500) return; this._bc = t0; [0, 120, 260, 420, 600, 800, 1000].forEach(t => setTimeout(() => H.impact({ style: 'HEAVY' }), t));   /* (11 Dec, ChatGPT) a rolling run of thumps, no long buzz under the count-up; and only once per clear */ }   // a frame: a full buzz with heavy thumps through it
-        else if (pattern >= 18) { [0, 70, 140].forEach(t => setTimeout(() => H.impact({ style: 'MEDIUM' }), t)); }   // a row: a few quick clicks, no buzz
+        else if (pattern >= 18) { const t0 = performance.now(); if (t0 - (this._row || 0) < 450) return; this._row = t0; H.vibrate({ duration: 300 }); }   // (11 Dec, Mark) a row: one solid vibration, never doubled
         else H.impact({ style: 'LIGHT' });   // picking a piece up: a light tick
         return; } catch (e) {} }
       if (canVibrate) { try { navigator.vibrate(pattern); return; } catch (e) {} }
