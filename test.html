@@ -923,7 +923,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">11 Dec, 3:05pm test</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">11 Dec, 3:20pm test</div>
       </div>
     </div>
   </div>
@@ -5499,6 +5499,9 @@ const PL_POCKETS = [[0.035, 0.035], [0.965, 0.035], [0.02, 0.5], [0.98, 0.5], [0
 let PL = null, MGA = null, MGG = null, MGR = null;   // PL: the live table (marbles or pool); MGA/MGG kept for older hooks
 const mgIdx = () => SKINS.findIndex(k => k.name === 'Glass Marbles');
 const plTable = () => ({ x: L.ix, y: L.iy, s: L.c * CONFIG.gridSize });
+function mgSkipTap() {   // (11 Dec, Mark) Skip needs two taps, so a fast thumb can't end a mini-game by accident
+  const now = performance.now(); if (PL.skipAsk && now - PL.skipAsk < 2500) { PL.phase = 'done'; mgContinue(); return; } PL.skipAsk = now;
+}
 
 // ---- the engine ----
 function physStep(h, o) {
@@ -5714,14 +5717,17 @@ function frDraw(now, dt) {
     frBall(cx, cy, R, '#ff3d8b');
     ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; ctx.shadowColor = 'rgba(120,0,60,0.5)'; ctx.shadowOffsetY = 3;
     ctx.font = `700 ${Math.round(R * 0.62)}px Fredoka, ui-rounded, system-ui, sans-serif`; ctx.fillText('Pop', cx, cy);
-    ctx.shadowColor = 'transparent'; ctx.font = `700 ${Math.round(c * 0.55)}px Fredoka, ui-rounded, system-ui, sans-serif`; ctx.globalAlpha = 0.75 + 0.25 * Math.sin(t * 5); ctx.fillText('Get ready to pop!', cx, cy + R + c * 0.9); ctx.restore();
+    ctx.shadowColor = 'transparent';
+    ctx.font = `600 ${Math.round(c * 0.3)}px Fredoka, ui-rounded, system-ui, sans-serif`; ctx.fillStyle = 'rgba(255,233,168,0.85)'; ctx.fillText('START YOUR MINI-GAME', cx, cy - R - c * 1.55);   // (11 Dec, Mark)
+    ctx.font = `700 ${Math.round(c * 0.62)}px Fredoka, ui-rounded, system-ui, sans-serif`; ctx.fillStyle = '#fff'; ctx.fillText('Popadop Frenzy', cx, cy - R - c * 0.85);
+    ctx.font = `700 ${Math.round(c * 0.55)}px Fredoka, ui-rounded, system-ui, sans-serif`; ctx.globalAlpha = 0.75 + 0.25 * Math.sin(t * 5); ctx.fillText('Get ready to pop!', cx, cy + R + c * 0.9); ctx.restore();
   }
   if (PL.phase === 'run') { const d = Math.min(0.033, dt / 1000); for (let k = 0; k < 4; k++) frStep(d / 4); }
   const live = PL.balls.filter(b => !b.out).length;
   for (const b of PL.balls) { let a = 1, r = b.r; if (b.out) { const u = (now - b.out) / 220; if (u >= 1) continue; a = 1 - u; r *= 1 + 0.5 * u; }
     if (live === 1 && !b.out) { const p = 0.5 + 0.5 * Math.sin(now / 200); ctx.save(); ctx.strokeStyle = `rgba(255,236,170,${0.25 + 0.3 * p})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(b.x, b.y, r * (1.25 + 0.08 * p), 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }
     frBall(b.x, b.y, r, b.c, a); }
-  if (PL.phase !== 'done') { ctx.save(); ctx.font = `600 ${Math.round(c * 0.3)}px Fredoka, ui-rounded, system-ui, sans-serif`; ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.fillText('Skip', w - 18, h - 22); ctx.restore(); }
+  if (PL.phase !== 'done') { ctx.save(); ctx.font = `600 ${Math.round(c * 0.3)}px Fredoka, ui-rounded, system-ui, sans-serif`; ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(255,255,255,0.45)'; const ask = PL.skipAsk && performance.now() - PL.skipAsk < 2500; if (ask) { ctx.fillStyle = '#ffe9a8'; } ctx.fillText(ask ? 'Tap again to skip' : 'Skip', w - 18, h - 22); ctx.restore(); }
 }
 
 // ---- the end of a round ----
@@ -5822,7 +5828,7 @@ function mgDraw(now) {
     ctx.save(); ctx.beginPath(); ctx.rect(T.x, T.y, s, s); ctx.clip();
     for (let k = 0; k < 3; k++) { const v = u * 1.25 - k * 0.14; if (v <= 0 || v >= 1) continue; ctx.strokeStyle = `rgba(255,236,170,${0.55 * (1 - v)})`; ctx.lineWidth = c * 0.09 * (1 - v); ctx.beginPath(); ctx.arc(MGR.x, MGR.y, c * 12 * v, 0, Math.PI * 2); ctx.stroke(); }
     ctx.restore(); } }
-  if (PL.phase !== 'done') { ctx.save(); ctx.font = `600 ${Math.round(c * 0.3)}px Fredoka, ui-rounded, system-ui, sans-serif`; ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.fillText('Skip', T.x + s, T.y + s + c * 0.78); ctx.restore(); }
+  if (PL.phase !== 'done') { ctx.save(); ctx.font = `600 ${Math.round(c * 0.3)}px Fredoka, ui-rounded, system-ui, sans-serif`; ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(255,255,255,0.45)'; const ask = PL.skipAsk && performance.now() - PL.skipAsk < 2500; if (ask) ctx.fillStyle = '#ffe9a8'; ctx.fillText(ask ? 'Tap again to skip' : 'Skip', T.x + s, T.y + s + c * 0.78); ctx.restore(); }
 }
 
 // ---- touch: marbles get flicked (any direction, speed from your finger); pool gets a drag back and release ----
@@ -5833,12 +5839,12 @@ setTimeout(function mgInput() {   // set up once the page has finished loading (
     if (!PL || !state.mg) return;
     e.stopImmediatePropagation(); e.preventDefault(); Sound.unlock();
     const [x, y] = P(e), T = plTable();
-    if (PL.kind !== 'frenzy' && x > T.x + T.s - L.c * 1.4 && y > T.y + T.s + L.c * 0.35 && y < T.y + T.s + L.c * 1.1 && PL.phase !== 'done') { PL.phase = 'done'; mgContinue(); return; }   // Skip: back to Popadop, nothing more scored
+    if (PL.kind !== 'frenzy' && x > T.x + T.s - L.c * 1.4 && y > T.y + T.s + L.c * 0.35 && y < T.y + T.s + L.c * 1.1 && PL.phase !== 'done') { mgSkipTap(); return; }   // Skip (two taps): back to Popadop, nothing more scored
     const u = (x - T.x) / T.s, v = (y - T.y) / T.s, now = performance.now();
     if (PL.kind === 'frenzy') { const { w, h } = frScreen(), skip = x > w - 90 && y > h - 60 && PL.phase !== 'done';
-      if (PL.phase === 'ready') { if (Math.hypot(x - w / 2, y - h * 0.46) < Math.min(w, h) * 0.32) frBurst(); else if (skip) { PL.phase = 'done'; mgContinue(); } return; }
+      if (PL.phase === 'ready') { if (Math.hypot(x - w / 2, y - h * 0.46) < Math.min(w, h) * 0.32) frBurst(); else if (skip) mgSkipTap(); return; }
       if (PL.phase !== 'run') return; let b = null, bd = 1e9; for (const m of PL.balls) { if (m.out) continue; const d = Math.hypot(m.x - x, m.y - y); if (d < m.r + 22 && d < bd) { bd = d; b = m; } }
-      if (b) frPop(b); else if (skip) { PL.phase = 'done'; mgContinue(); } return; }   // a bubble always wins over Skip
+      if (b) frPop(b); else if (skip) mgSkipTap(); return; }   // a bubble always wins over Skip
     if (PL.kind === 'marbles') {   // grab the nearest marble under (or near) your finger, even while others are still rolling
       let b = null, bd = 0.09; for (const m of PL.balls) { if (m.out) continue; const d = Math.hypot(m.x - u, m.y - v); if (d < bd) { bd = d; b = m; } }
       if (!b) return; drag = { id: e.pointerId, b, pts: [[u, v, now]] }; PL.drag = drag;
