@@ -923,7 +923,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Version 11 Dec, 2:20pm</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Version 11 Dec, 3:25pm</div>
       </div>
     </div>
   </div>
@@ -2026,7 +2026,7 @@ const Store = (() => {
   let data = {};
   try { data = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { data = {}; }
   // (4 Dec) test page only: ?fresh=1 starts over as a brand-new player (never touches the real game's save)
-  window.MINI_WANT = /[?&]pool=1/.test(location.search) ? 'pool' : /[?&]marbles=1/.test(location.search) ? 'play' : /[?&]mini=1/.test(location.search) ? 'card' : '';   // (11 Dec) test links for the Marbles mini-game
+  window.MINI_WANT = /[?&]frenzy=1/.test(location.search) ? 'frenzy' : /[?&]pool=1/.test(location.search) ? 'pool' : /[?&]marbles=1/.test(location.search) ? 'play' : /[?&]mini=1/.test(location.search) ? 'card' : '';   // (11 Dec) test links for the Marbles mini-game
   window.LOOK_WANT = (location.search.match(/[?&]look=([^&]+)/) || [])[1] || '';   // (8 Dec) read before the address is tidied
   if (/test/.test(KEY) && /[?&]fresh=1\b/.test(location.search)) { data = {}; try { localStorage.removeItem(KEY); } catch (e) {} try { history.replaceState(null, '', location.pathname); } catch (e) {} }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} };
@@ -4733,8 +4733,10 @@ const Backdrops = (() => {
       if (c !== 'auto' && open.includes(c)) return c;
       // the journey (Mark, 25 Nov): plain black for frames 1 to 10, the stars for 11 to 20, then the moonrise
       // (the scene moves on only once the frame-clear celebration has finished)
-      const fr = typeof state === 'undefined' ? 0 : (state.bgFrame != null ? state.bgFrame : state.boardClears) | 0;
-      return fr < 10 ? 'night' : fr < 20 ? 'starfall' : 'moonrise';
+      // (11 Dec, Mark) plain black so the balls stand out; only the space looks get the stars behind them
+      // (the Space look draws its own stars and the saucer on the black)
+      try { const nm = SKINS[state.skin % SKINS.length].name; if (nm === 'Galaxy' || nm === 'Planets') return 'space'; } catch (_) {}
+      return 'night';
     },
     choose(id) { if (id === 'auto' || unlocked().includes(id)) { Store.set('backdrop', id); boardBgKey = ''; } },
     // call with any score: unlocks any special background it has earned, with a big announcement
@@ -5378,7 +5380,8 @@ function newGame() {
     if (state.grid.filter(Boolean).length < 10) { const N = CONFIG.gridSize, pick = [[0,7],[1,7],[2,7],[3,7],[4,7],[5,7],[7,7],[2,5],[5,5],[6,5],[7,5],[3,3],[1,2],[6,1]];
       pick.forEach(([x, y], k) => { const i = y * N + x; if (!state.grid[i]) { state.grid[i] = 1 + (k % 5); state.pid[i] = -1; } }); }
     mbStart(); } catch (e) { logGlitch(e); } }, 2200);
-  if (window.MINI_WANT === 'pool') setTimeout(() => { try { plStart(); } catch (e) { logGlitch(e); } }, 2200);   // (11 Dec) TEST: ?pool=1 opens straight onto the Pool table
+  if (window.MINI_WANT === 'pool') setTimeout(() => { try { plStart(); } catch (e) { logGlitch(e); } }, 2200);
+  if (window.MINI_WANT === 'frenzy') setTimeout(() => { try { frStart(); } catch (e) { logGlitch(e); } }, 2200);   // (11 Dec) TEST: ?frenzy=1   // (11 Dec) TEST: ?pool=1 opens straight onto the Pool table
   { const want = window.LOOK_WANT;   // (8 Dec, Mark) a link straight to one look: ?look=marbles
     if (want) { const w = decodeURIComponent(want).toLowerCase().replace(/[\s+]/g, ''), pc = SKINS.findIndex(k => k.name.toLowerCase().replace(/\s/g, '').includes(w)); if (pc >= 0) { state.skinOrder = state.skinOrder.filter(i => i !== pc); state.skinOrder.unshift(pc); } } }
   state.skin = state.skinOrder[0]; if (typeof Library !== 'undefined') Library.see(state.skin); applyPalette();
@@ -5495,6 +5498,9 @@ const PL_POCKETS = [[0.035, 0.035], [0.965, 0.035], [0.02, 0.5], [0.98, 0.5], [0
 let PL = null, MGA = null, MGG = null, MGR = null;   // PL: the live table (marbles or pool); MGA/MGG kept for older hooks
 const mgIdx = () => SKINS.findIndex(k => k.name === 'Glass Marbles');
 const plTable = () => ({ x: L.ix, y: L.iy, s: L.c * CONFIG.gridSize });
+function mgSkipTap() {   // (11 Dec, Mark) Skip needs two taps, so a fast thumb can't end a mini-game by accident
+  const now = performance.now(); if (PL.skipAsk && now - PL.skipAsk < 2500) { PL.phase = 'done'; mgContinue(); return; } PL.skipAsk = now;
+}
 
 // ---- the engine ----
 function physStep(h, o) {
@@ -5502,7 +5508,7 @@ function physStep(h, o) {
   for (const b of B) { if (b.in || b.out) continue;
     b.x += b.vx * h; b.y += b.vy * h;
     let sp = Math.hypot(b.vx, b.vy);
-    const age = (performance.now() - PL.runT) / 1000, fr = Math.exp(-(age > 5 ? 3 : o.fr) * h), lin = Math.max(0, sp - o.lin * h) / (sp || 1);
+    const age = (performance.now() - PL.runT) / 1000, fr = Math.exp(-(age > 5 && !o.keep ? 3 : o.fr) * h), lin = Math.max(0, sp - o.lin * h) / (sp || 1);
     b.vx *= fr * lin; b.vy *= fr * lin; sp = Math.hypot(b.vx, b.vy); if (sp < 0.03) { b.vx = 0; b.vy = 0; }
     b.roll += sp * h / R; b.ang = (b.ang || 0) + (b.vx + b.vy * 0.35) * h / R;
     if (o.pockets) { let sunk = false;
@@ -5513,8 +5519,8 @@ function physStep(h, o) {
     if (o.walls) {
       const mouth = o.pockets && o.pockets.some(([px, py]) => Math.hypot(px - b.x, py - b.y) < PL_CFG.PR * 1.5);
       if (!mouth) {
-        if (b.x < R) { b.x = R; b.vx = Math.abs(b.vx) * 0.78; o.onWall(b); } else if (b.x > 1 - R) { b.x = 1 - R; b.vx = -Math.abs(b.vx) * 0.78; o.onWall(b); }
-        if (b.y < R) { b.y = R; b.vy = Math.abs(b.vy) * 0.78; o.onWall(b); } else if (b.y > 1 - R) { b.y = 1 - R; b.vy = -Math.abs(b.vy) * 0.78; o.onWall(b); }
+        if (b.x < R) { b.x = R; b.vx = Math.abs(b.vx) * (o.wallE || 0.78); o.onWall(b); } else if (b.x > 1 - R) { b.x = 1 - R; b.vx = -Math.abs(b.vx) * (o.wallE || 0.78); o.onWall(b); }
+        if (b.y < R) { b.y = R; b.vy = Math.abs(b.vy) * (o.wallE || 0.78); o.onWall(b); } else if (b.y > 1 - R) { b.y = 1 - R; b.vy = -Math.abs(b.vy) * (o.wallE || 0.78); o.onWall(b); }
       } else { b.x = Math.max(-0.02, Math.min(1.02, b.x)); b.y = Math.max(-0.02, Math.min(1.02, b.y)); }
     } else if (b.x < -R * 0.2 || b.x > 1 + R * 0.2 || b.y < -R * 0.2 || b.y > 1 + R * 0.2) {   // over the edge: off the board
       if (sp < 0.5) { const m = sp || 1; b.vx = b.vx / m * 0.5; b.vy = b.vy / m * 0.5; }
@@ -5544,7 +5550,7 @@ function mgWon(tries = 0) {   // after the frame celebration settles: "You've wo
   if (state.mg || state.over || mgIdx() < 0) return;
   if ((FX.waterfall || Celebrate.active() || UI.modalOpen()) && tries < 20) return setTimeout(() => mgWon(tries + 1), 400);
   const kind = Store.get('mgNextKind', 'marbles');
-  try { window.mgWinCard(() => { Store.set('mgNextKind', kind === 'pool' ? 'marbles' : 'pool'); Store.set('mgFramesSince', 0); kind === 'pool' ? plStart() : mbStart(false, true); }, kind); } catch (e) { logGlitch(e); }
+  try { window.mgWinCard(() => { Store.set('mgNextKind', kind === 'marbles' ? 'pool' : kind === 'pool' ? 'frenzy' : 'marbles'); Store.set('mgFramesSince', 0); kind === 'pool' ? plStart() : kind === 'frenzy' ? frStart() : mbStart(false, true); }, kind); } catch (e) { logGlitch(e); }
 }
 function mgStart() { mbStart(); }   // older hook
 function mgEnd() { mgContinue(); }
@@ -5640,6 +5646,89 @@ function plAimInfo(dx, dy) {   // where the white ball goes, the first ball it m
   return { cue, gx, gy, hit, ox: hit ? (hit.x - gx) / (2 * R) : 0, oy: hit ? (hit.y - gy) / (2 * R) : 0 };
 }
 
+// ---- Popadop Frenzy (11 Dec, Mark): full screen, like the opening. A big "Pop" ball in the middle: "Get ready to pop!".
+// Tap it and it bursts into twenty bubbles of all sizes, zooming round the screen and bouncing off the edges and each other.
+// Pop them all; water bursts out of each one. The fewer left, the faster they go. No timer, no fail. 35 each (700 for the lot). ----
+const FR_CFG = { n: 20, pts: 35, cols: ['#ff4fa3', '#29b6ff', '#ffd23f', '#9b5cff', '#22d98c', '#ff8a1f'] };
+function frBall(x, y, r, c, a = 1) {   // the glossy balls from the opening screen
+  ctx.save(); ctx.globalAlpha = a; const gr = ctx.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.05, x, y, r);
+  gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.25, c); gr.addColorStop(1, c + '99');
+  ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.beginPath(); ctx.ellipse(x - r * 0.35, y - r * 0.42, r * 0.28, r * 0.15, -0.6, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+}
+const frScreen = () => ({ w: cv.clientWidth || innerWidth, h: cv.clientHeight || innerHeight });
+function frStart(replay = false) {
+  if (!replay) { const snap = { grid: state.grid.slice(), pid: state.pid.slice() }; state.grid = state.grid.map(() => 0); state.pid = state.pid.map(() => 0); state.mg = { kind: 'frenzy', prev: state.skin, left: FR_CFG.n, pts: 0, snap }; state.mgGot = true; Store.set('miniGames', Store.get('miniGames', 0) + 1); }
+  else Object.assign(state.mg, { replay: true, pts: 0, left: FR_CFG.n });
+  undoSnap = null;
+  PL = { kind: 'frenzy', balls: [], phase: 'ready', intro: performance.now(), lastT: 0, lastPop: 0, combo: 0 };
+  saveGame(); UI.update(true);
+}
+function frBurst() {   // the big ball pops: twenty bubbles fly out
+  const { w, h } = frScreen(), cx = w / 2, cy = h * 0.46, unit = Math.min(w, h);
+  PL.balls = []; for (let k = 0; k < FR_CFG.n; k++) {
+    const r = unit * (0.045 + Math.random() * 0.06), a = Math.random() * Math.PI * 2, sp = unit * (0.6 + Math.random() * 0.5) * (0.07 / (r / unit + 0.02));
+    PL.balls.push({ x: cx + Math.cos(a) * 10, y: cy + Math.sin(a) * 10, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r, c: FR_CFG.cols[k % FR_CFG.cols.length] }); }
+  PL.phase = 'run'; PL.runT = performance.now();
+  try { Sound.bigPop(); } catch (_) {} Haptics.app('open');
+  frSplash(cx, cy, '#ff3d8b', Math.min(w, h) * 0.2, true); try { spawnSparks(cx, cy, 24, '#ffffff'); } catch (_) {}
+}
+function frStep(h) {   // full-screen bouncing: edges and each other, heavier balls push lighter ones
+  const { w, h: H } = frScreen(), B = PL.balls, left = B.filter(b => !b.out).length, boost = 1 + 0.06 * (FR_CFG.n - left);
+  for (const b of B) { if (b.out) continue; b.x += b.vx * boost * h; b.y += b.vy * boost * h;
+    if (b.x < b.r) { b.x = b.r; b.vx = Math.abs(b.vx); } else if (b.x > w - b.r) { b.x = w - b.r; b.vx = -Math.abs(b.vx); }
+    if (b.y < b.r) { b.y = b.r; b.vy = Math.abs(b.vy); } else if (b.y > H - b.r) { b.y = H - b.r; b.vy = -Math.abs(b.vy); } }
+  for (let i = 0; i < B.length; i++) for (let j = i + 1; j < B.length; j++) { const a = B[i], b = B[j]; if (a.out || b.out) continue;
+    const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy), rr = a.r + b.r; if (!(d > 0 && d < rr)) continue;
+    const nx = dx / d, ny = dy / d, ma = a.r * a.r, mb = b.r * b.r, ov = rr - d; a.x -= nx * ov * mb / (ma + mb); a.y -= ny * ov * mb / (ma + mb); b.x += nx * ov * ma / (ma + mb); b.y += ny * ov * ma / (ma + mb);
+    const rel = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny; if (rel <= 0) continue;
+    const ja = 2 * mb / (ma + mb) * rel, jb = 2 * ma / (ma + mb) * rel; a.vx -= ja * nx; a.vy -= ja * ny; b.vx += jb * nx; b.vy += jb * ny; }
+}
+function frSplash(x, y, col, r, streamers) {   // a burst of water drops (drawn above the Frenzy screen), with streamers and confetti sometimes
+  const now = performance.now(), n = Math.round(8 + r / 4);
+  for (let k = 0; k < n; k++) { const a = Math.random() * 6.28, sp = L.c * (2 + Math.random() * 4) * (0.7 + r / 60);
+    SHARDS.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - L.c * 1.5, col: k % 3 ? '#bfe9ff' : col, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 10, t0: now, life: 420 + Math.random() * 300, sz: L.c * (0.05 + Math.random() * 0.06) }); }
+  try { spawnSparks(x, y, 8, '#e6f6ff'); } catch (_) {}
+  if (streamers) { const C = ['#ff2d55', '#ffb020', '#2ec5ff', '#a259ff', '#2fd67b', '#ffffff'];
+    for (let k = 0; k < 3; k++) { const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.6, sp = L.c * (5 + Math.random() * 5);
+      STREAMS.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, col: C[Math.floor(Math.random() * 5)], t0: now, life: 1300 + Math.random() * 600, ph: Math.random() * 6, len: L.c * (0.5 + Math.random() * 0.4), conf: false }); }
+    for (let k = 0; k < 6; k++) { const a = Math.random() * 6.28, sp = L.c * (2 + Math.random() * 5);
+      STREAMS.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - L.c * 3, col: C[k % 6], t0: now, life: 1200 + Math.random() * 700, ph: Math.random() * 6, rot: Math.random() * 6, conf: true }); }
+    if (STREAMS.length > 400) STREAMS.splice(0, STREAMS.length - 400); }
+}
+function frPop(b) {
+  const now = performance.now(); b.out = now; PL.combo = now - PL.lastPop < 650 ? PL.combo + 1 : 1; PL.lastPop = now;
+  try { Sound.pop(0, Math.min(6, PL.combo), (b.x / frScreen().w - 0.5) * 1.6); } catch (_) {} Haptics.app('place');
+  frSplash(b.x, b.y, b.c, b.r, Math.random() < 0.35);   // water bursts out (and about a third have streamers inside)
+  const pts = FR_CFG.pts; state.mg.pts = (state.mg.pts | 0) + pts; if (!state.mg.replay) { state.score += pts; shownTarget += pts; }
+  const cb = PL.combo === 2 ? 'Double pop!' : PL.combo === 3 ? 'Triple pop!' : PL.combo >= 4 ? 'Frenzy!' : '';
+  floatText(cb ? cb + ' +' + pts : '+' + pts, b.x, b.y - b.r - 6, L.c * (cb ? 0.42 : 0.45), cb ? '#ffffff' : '#ffe9a8', 800);
+  state.mg.left = PL.balls.filter(q => !q.out).length; UI.update(true);
+  if (!state.mg.left) { MGR = { t0: now, x: b.x, y: b.y, full: true }; try { [0, 2, 4, 7].forEach((k, j) => Sound.crystal(k + 7, 0, 0.9, j * 0.09)); } catch (_) {} Haptics.app('gold'); setTimeout(() => { if (PL && PL.kind === 'frenzy') mgDone(); }, 800); }
+}
+function frDraw(now, dt) {
+  const { w, h } = frScreen(), c = L.c;
+  const bg = ctx.createRadialGradient(w / 2, h * 0.45, 10, w / 2, h * 0.45, Math.max(w, h) * 0.75); bg.addColorStop(0, '#3a1240'); bg.addColorStop(1, '#0d0714');   // the opening screen's purple
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+  if (PL.phase === 'ready') {   // the big ball: "Get ready to pop!"
+    const t = (now - PL.intro) / 1000, R = Math.min(w, h) * 0.2 * (1 + 0.03 * Math.sin(t * 4)), cx = w / 2, cy = h * 0.46;
+    ctx.save(); ctx.globalAlpha = 0.25 + 0.1 * Math.sin(t * 3); ctx.strokeStyle = '#ff7fbf'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx, cy, R * 1.35, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+    frBall(cx, cy, R, '#ff3d8b');
+    ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; ctx.shadowColor = 'rgba(120,0,60,0.5)'; ctx.shadowOffsetY = 3;
+    ctx.font = `700 ${Math.round(R * 0.62)}px Fredoka, ui-rounded, system-ui, sans-serif`; ctx.fillText('Pop', cx, cy);
+    ctx.shadowColor = 'transparent';
+    ctx.font = `600 ${Math.round(c * 0.3)}px Fredoka, ui-rounded, system-ui, sans-serif`; ctx.fillStyle = 'rgba(255,233,168,0.85)'; ctx.fillText('START YOUR MINI-GAME', cx, cy - R - c * 1.55);   // (11 Dec, Mark)
+    ctx.font = `700 ${Math.round(c * 0.62)}px Fredoka, ui-rounded, system-ui, sans-serif`; ctx.fillStyle = '#fff'; ctx.fillText('Popadop Frenzy', cx, cy - R - c * 0.85);
+    ctx.font = `700 ${Math.round(c * 0.55)}px Fredoka, ui-rounded, system-ui, sans-serif`; ctx.globalAlpha = 0.75 + 0.25 * Math.sin(t * 5); ctx.fillText('Get ready to pop!', cx, cy + R + c * 0.9); ctx.restore();
+  }
+  if (PL.phase === 'run') { const d = Math.min(0.033, dt / 1000); for (let k = 0; k < 4; k++) frStep(d / 4); }
+  const live = PL.balls.filter(b => !b.out).length;
+  for (const b of PL.balls) { let a = 1, r = b.r; if (b.out) { const u = (now - b.out) / 220; if (u >= 1) continue; a = 1 - u; r *= 1 + 0.5 * u; }
+    if (live === 1 && !b.out) { const p = 0.5 + 0.5 * Math.sin(now / 200); ctx.save(); ctx.strokeStyle = `rgba(255,236,170,${0.25 + 0.3 * p})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(b.x, b.y, r * (1.25 + 0.08 * p), 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }
+    frBall(b.x, b.y, r, b.c, a); }
+  if (PL.phase !== 'done') { ctx.save(); ctx.font = `600 ${Math.round(c * 0.3)}px Fredoka, ui-rounded, system-ui, sans-serif`; ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(255,255,255,0.45)'; const ask = PL.skipAsk && performance.now() - PL.skipAsk < 2500; if (ask) { ctx.fillStyle = '#ffe9a8'; } ctx.fillText(ask ? 'Tap again to skip' : 'Skip', w - 18, h - 22); ctx.restore(); }
+}
+
 // ---- the end of a round ----
 function mgDone() {
   PL.phase = 'done';
@@ -5647,8 +5736,8 @@ function mgDone() {
     const T = plTable(); setTimeout(() => { floatText('Table cleared! +' + PL_CFG.clearPts, T.x + T.s / 2, T.y + T.s * 0.5, L.c * 0.42, '#ffe9a8', 1300);
     try { [0, 2, 4, 7].forEach((k, j) => Sound.crystal(k + 7, 0, 0.9, j * 0.09)); } catch (_) {} Haptics.app('gold'); }, 700); }
   else { try { Sound.marbleRow(3); } catch (_) {} }
-  const kind = PL.kind, again = !state.mg.replay; if (again) tally(kind === 'pool' ? 'poolOffered' : 'mgOffered');
-  setTimeout(() => { if (!state.mg) return; try { window.mgDoneCard(state.mg.pts | 0, again, () => { tally(kind === 'pool' ? 'poolAgain' : 'mgAgain'); kind === 'pool' ? plStart(true) : mbStart(true); }, mgContinue, kind); } catch (e) { logGlitch(e); mgContinue(); } }, kind === 'pool' ? 2300 : 1100);
+  const kind = PL.kind, again = !state.mg.replay; if (again) tally(kind + 'Offered');
+  setTimeout(() => { if (!state.mg) return; try { window.mgDoneCard(state.mg.pts | 0, again, () => { tally(kind + 'Again'); kind === 'pool' ? plStart(true) : kind === 'frenzy' ? frStart(true) : mbStart(true); }, mgContinue, kind); } catch (e) { logGlitch(e); mgContinue(); } }, kind === 'pool' ? 2300 : 1100);
   UI.update(true);
 }
 function mgContinue() {   // back to Popadop: the next frame's board comes back exactly as it was
@@ -5681,11 +5770,15 @@ function mgDraw(now) {
     if (reveal < 1) return;
   }
   const O = PL.kind === 'pool' ? PL_PHYS : MB_PHYS;
+  if (PL.kind === 'frenzy') { frDraw(now, dt); if (MGR) { const u = (now - MGR.t0) / 1300; if (u >= 1) MGR = null; } return; }
+  if (false) {
+  } else {
   if (PL.phase === 'run') { const d = Math.min(0.033, dt / 1000); for (let k = 0; k < 6; k++) physStep(d / 6, O);
     if (!physMoving()) { if (PL.kind === 'pool') { PL.phase = 'still'; setTimeout(() => { if (PL && PL.phase === 'still') plSettled(); }, 120); }
       else { PL.phase = 'aim'; if (!PL.balls.some(b => !b.out)) mgDone(); else saveGame(); } } }
   else if (PL.kind === 'marbles' && PL.balls.some(b => !b.out && Math.hypot(b.vx, b.vy) > 0)) PL.phase = 'run';
-  if (PL.kind === 'pool') {
+  }
+  if (PL.kind === 'frenzy') {} else if (PL.kind === 'pool') {
     const intro = Math.min(1, (now - PL.intro - 600) / 450);
     for (const b of PL.balls) { let bx = b.x, by = b.y, sz = 1;
       if (b.y0 != null) { const e = 1 - Math.pow(1 - Math.max(0, intro), 3); by = -0.3 + (b.y0 + 0.3) * e; if (intro >= 1) { b.y = b.y0; delete b.y0; } }
@@ -5734,7 +5827,7 @@ function mgDraw(now) {
     ctx.save(); ctx.beginPath(); ctx.rect(T.x, T.y, s, s); ctx.clip();
     for (let k = 0; k < 3; k++) { const v = u * 1.25 - k * 0.14; if (v <= 0 || v >= 1) continue; ctx.strokeStyle = `rgba(255,236,170,${0.55 * (1 - v)})`; ctx.lineWidth = c * 0.09 * (1 - v); ctx.beginPath(); ctx.arc(MGR.x, MGR.y, c * 12 * v, 0, Math.PI * 2); ctx.stroke(); }
     ctx.restore(); } }
-  if (PL.phase !== 'done') { ctx.save(); ctx.font = `600 ${Math.round(c * 0.3)}px Fredoka, ui-rounded, system-ui, sans-serif`; ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.fillText('Skip', T.x + s, T.y + s + c * 0.78); ctx.restore(); }
+  if (PL.phase !== 'done') { ctx.save(); ctx.font = `600 ${Math.round(c * 0.3)}px Fredoka, ui-rounded, system-ui, sans-serif`; ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(255,255,255,0.45)'; const ask = PL.skipAsk && performance.now() - PL.skipAsk < 2500; if (ask) ctx.fillStyle = '#ffe9a8'; ctx.fillText(ask ? 'Tap again to skip' : 'Skip', T.x + s, T.y + s + c * 0.78); ctx.restore(); }
 }
 
 // ---- touch: marbles get flicked (any direction, speed from your finger); pool gets a drag back and release ----
@@ -5745,8 +5838,12 @@ setTimeout(function mgInput() {   // set up once the page has finished loading (
     if (!PL || !state.mg) return;
     e.stopImmediatePropagation(); e.preventDefault(); Sound.unlock();
     const [x, y] = P(e), T = plTable();
-    if (x > T.x + T.s - L.c * 1.4 && y > T.y + T.s + L.c * 0.35 && y < T.y + T.s + L.c * 1.1 && PL.phase !== 'done') { PL.phase = 'done'; mgContinue(); return; }   // Skip: back to Popadop, nothing more scored
+    if (PL.kind !== 'frenzy' && x > T.x + T.s - L.c * 1.4 && y > T.y + T.s + L.c * 0.35 && y < T.y + T.s + L.c * 1.1 && PL.phase !== 'done') { mgSkipTap(); return; }   // Skip (two taps): back to Popadop, nothing more scored
     const u = (x - T.x) / T.s, v = (y - T.y) / T.s, now = performance.now();
+    if (PL.kind === 'frenzy') { const { w, h } = frScreen(), skip = x > w - 90 && y > h - 60 && PL.phase !== 'done';
+      if (PL.phase === 'ready') { if (Math.hypot(x - w / 2, y - h * 0.46) < Math.min(w, h) * 0.32) frBurst(); else if (skip) mgSkipTap(); return; }
+      if (PL.phase !== 'run') return; let b = null, bd = 1e9; for (const m of PL.balls) { if (m.out) continue; const d = Math.hypot(m.x - x, m.y - y); if (d < m.r + 22 && d < bd) { bd = d; b = m; } }
+      if (b) frPop(b); else if (skip) mgSkipTap(); return; }   // a bubble always wins over Skip
     if (PL.kind === 'marbles') {   // grab the nearest marble under (or near) your finger, even while others are still rolling
       let b = null, bd = 0.09; for (const m of PL.balls) { if (m.out) continue; const d = Math.hypot(m.x - u, m.y - v); if (d < bd) { bd = d; b = m; } }
       if (!b) return; drag = { id: e.pointerId, b, pts: [[u, v, now]] }; PL.drag = drag;
@@ -12878,7 +12975,7 @@ const UI = (() => {
     document.body.classList.toggle('mgOn', !!state.mg);   // (11 Dec) Marbles mini-game: its own clean screen
     { let mc = document.getElementById('mgCount'); const sl = document.querySelector('.subline');   // (11 Dec) the counter sits where the best score usually is
       if (!mc && sl) { mc = document.createElement('div'); mc.id = 'mgCount'; sl.appendChild(mc); }
-      if (mc && state.mg) { const n = state.mg.left, pts = state.mg.pts | 0, pool = state.mg.kind === 'pool', t = (pool ? 'Pool · ' : 'Glass Marbles · ') + n + (pool ? (n === 1 ? ' ball left' : ' balls left') : (n === 1 ? ' marble left' : ' marbles left')) + (pts ? ' · ' + pts + ' pts' : ''); if (mc.textContent !== t) mc.textContent = t; } }
+      if (mc && state.mg) { const n = state.mg.left, pts = state.mg.pts | 0, pool = state.mg.kind === 'pool', fz = state.mg.kind === 'frenzy', t = (pool ? 'Pool · ' : fz ? 'Frenzy · ' : 'Glass Marbles · ') + n + (pool ? (n === 1 ? ' ball left' : ' balls left') : fz ? (n === 1 ? ' bubble left' : ' bubbles left') : (n === 1 ? ' marble left' : ' marbles left')) + (pts ? ' · ' + pts + ' pts' : ''); if (mc.textContent !== t) mc.textContent = t; } }
     if (meterL.textContent !== lt) meterL.textContent = lt;
     if (meterR.textContent !== rt) meterR.textContent = rt;
     // bonus piece button: shown while you have one saved up
@@ -12910,7 +13007,7 @@ const UI = (() => {
     const npins = pc.pins + pc.triples + (pc.spare > 0 ? 1 : 0), pn = Input.pinMode() ? String(Input.pinShots()) : pops > 0 ? String(pops) : '';   /* (10 Dec, Mark) call them Pops: the badge counts pops */   // (8 Dec, Mark) the badge counts pins, not pops; while you're using one it counts its pops
     if ($('pinN').textContent !== pn) $('pinN').textContent = pn;
     // (2 Dec) the current look's name, quietly at the bottom
-    { const ln = $('lookName'), nfl = state.grid.reduce((a, v) => a + (v ? 1 : 0), 0), nm = state.mg ? 'Mini-game  ·  ' + (state.mg.kind === 'pool' ? 'Pool' : 'Glass Marbles') : 'Frame ' + (state.boardClears + 1) + '  ·  ' + skin().name + (nfl > 0 && nfl <= 12 ? '  ·  ' + nfl + ' left' : '');   /* (11 Dec) mini-game counter */ if (ln.textContent !== nm) { ln.textContent = nm; if (!state.mg && nfl > 0 && nfl <= 12) { const sp = document.createElement('b'); sp.className = 'nleft'; sp.textContent = nfl + ' left'; ln.textContent = nm.slice(0, nm.lastIndexOf(nfl + ' left')); ln.appendChild(sp); } } }   // (7 Dec) which frame you're on; (11 Dec) the count near the end is brighter
+    { const ln = $('lookName'), nfl = state.grid.reduce((a, v) => a + (v ? 1 : 0), 0), nm = state.mg ? 'Mini-game  ·  ' + (state.mg.kind === 'pool' ? 'Pool' : state.mg.kind === 'frenzy' ? 'Popadop Frenzy' : 'Glass Marbles') : 'Frame ' + (state.boardClears + 1) + '  ·  ' + skin().name + (nfl > 0 && nfl <= 12 ? '  ·  ' + nfl + ' left' : '');   /* (11 Dec) mini-game counter */ if (ln.textContent !== nm) { ln.textContent = nm; if (!state.mg && nfl > 0 && nfl <= 12) { const sp = document.createElement('b'); sp.className = 'nleft'; sp.textContent = nfl + ' left'; ln.textContent = nm.slice(0, nm.lastIndexOf(nfl + ' left')); ln.appendChild(sp); } } }   // (7 Dec) which frame you're on; (11 Dec) the count near the end is brighter
     // (2 Dec) the shelf: star (this frame only) and New Look tokens
     { const sb = $('starBtn'), kb = $('skipBtn'), sh = $('shelf'), st2 = hasStar() && state.shelfStar === (state.boardClears | 0), lk = lookTokens();
       sb.classList.toggle('none', !st2); kb.classList.toggle('none', true); const kn = lk > 1 ? String(lk) : ''; if ($('skipN').textContent !== kn) $('skipN').textContent = kn;
@@ -13069,25 +13166,27 @@ const UI = (() => {
   }
   // (11 Dec, Mark + ChatGPT) "You've won a mini-game!"
   window.mgWinCard = function (onPlay, kind = 'marbles') {
-    const pool = kind === 'pool';
-    lkIntro(pool ? 'Pool' : 'Glass Marbles');
+    const pool = kind === 'pool', fz = kind === 'frenzy';
+    lkIntro(pool ? 'Pool' : fz ? 'Popadop Frenzy' : 'Glass Marbles');
     $('lkEye').textContent = "You've won a mini-game!";
     if (pool) { const g = $('lkObj').getContext('2d'), W = $('lkObj').width; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, W); g.save(); g.translate(W / 2, W / 2); drawPoolBall(g, W * 0.3, 8, 0); g.restore(); }
+    else if (fz) { const g = $('lkObj').getContext('2d'), W = $('lkObj').width; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, W); const gr = g.createRadialGradient(W * 0.38, W * 0.36, W * 0.02, W / 2, W / 2, W * 0.32); gr.addColorStop(0, '#fff'); gr.addColorStop(0.25, '#ff4fa3'); gr.addColorStop(1, '#ff4fa399'); g.fillStyle = gr; g.beginPath(); g.arc(W / 2, W / 2, W * 0.32, 0, Math.PI * 2); g.fill(); }
     else { const was = state.skin; try { state.skin = mgIdx(); lkObject($('lkObj'), 4); } finally { state.skin = was; } }
     $('lkCount').innerHTML = '';
-    lkSub(pool ? 'Break, then sink all six balls!' : 'Flick the marbles off the board. Clear them all!', 350);
+    lkSub(pool ? 'Break, then sink all six balls!' : fz ? 'Ten bubbles, zooming round. Pop them all!' : 'Flick the marbles off the board. Clear them all!', 350);
     try { if (pool) { Sound.ballClick(0.5); setTimeout(() => Sound.ballClick(0.3), 140); } else { Sound.marble(0.35); setTimeout(() => Sound.marble(0.25), 160); } } catch (_) {}
     lkT(() => lkBig('', "Let's play", null, () => { $('lkEye').textContent = 'Out of room'; onPlay(); }), 650);
   };
   window.mgDoneCard = function (pts, again, onAgain, onContinue, kind = 'marbles') {   // (11 Dec, Mark + ChatGPT)
-    const pool = kind === 'pool';
-    lkIntro((pool ? 'Table cleared!' : 'Beautifully cleared!') + '|' + (again ? '+' + pts.toLocaleString() + ' points' : 'You scored ' + pts.toLocaleString() + ' just for fun'));
-    $('lkEye').textContent = pool ? 'Pool' : 'Glass Marbles';
+    const pool = kind === 'pool', fz = kind === 'frenzy';
+    lkIntro((pool ? 'Table cleared!' : fz ? 'All popped!' : 'Beautifully cleared!') + '|' + (again ? '+' + pts.toLocaleString() + ' points' : 'You scored ' + pts.toLocaleString() + ' just for fun'));
+    $('lkEye').textContent = pool ? 'Pool' : fz ? 'Popadop Frenzy' : 'Glass Marbles';
     if (pool) { const g = $('lkObj').getContext('2d'), W = $('lkObj').width; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, W); g.save(); g.translate(W / 2, W / 2); drawPoolBall(g, W * 0.3, 8, 0); g.restore(); }
+    else if (fz) { const g = $('lkObj').getContext('2d'), W = $('lkObj').width; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, W); const gr = g.createRadialGradient(W * 0.38, W * 0.36, W * 0.02, W / 2, W / 2, W * 0.32); gr.addColorStop(0, '#fff'); gr.addColorStop(0.25, '#ff4fa3'); gr.addColorStop(1, '#ff4fa399'); g.fillStyle = gr; g.beginPath(); g.arc(W / 2, W / 2, W * 0.32, 0, Math.PI * 2); g.fill(); }
     else { const was = state.skin; try { state.skin = mgIdx(); lkObject($('lkObj'), 4); } finally { state.skin = was; } }
     if (again) lkSub('Fancy another round?', 1300);
     const back = () => { $('lkEye').textContent = 'Out of room'; $('lkCount').innerHTML = ''; };
-    if (again) { lkT(() => lkBig('', 'Continue Popadop', null, () => { back(); onContinue(); }).classList.add('mgw'), 600); lkT(() => lkBig('', pool ? 'Play Pool again' : 'Play Marbles again', null, () => { back(); onAgain(); }).classList.add('two'), 650); }
+    if (again) { lkT(() => lkBig('', 'Continue Popadop', null, () => { back(); onContinue(); }).classList.add('mgw'), 600); lkT(() => lkBig('', pool ? 'Play Pool again' : fz ? 'Play Frenzy again' : 'Play Marbles again', null, () => { back(); onAgain(); }).classList.add('two'), 650); }
     else lkT(() => lkBig('', 'Continue Popadop', null, () => { back(); onContinue(); }), 600);
   };
   function luckRescue() {
