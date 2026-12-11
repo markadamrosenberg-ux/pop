@@ -926,7 +926,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">12 Dec, 7:45am test</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">12 Dec, 7:50am test</div>
       </div>
     </div>
   </div>
@@ -12650,7 +12650,7 @@ const Input = (() => {
       const gx = Math.floor((x - L.ix) / L.c), gy = Math.floor((y - L.iy) / L.c);
       if (gx >= 0 && gy >= 0 && gx < N && gy < N) {
         e.preventDefault();
-        if (!state.grid[Logic.idx(gx, gy)]) { UI.toast('Tap a bubble to pop it'); return; }
+        if (!state.grid[Logic.idx(gx, gy)]) { UI.toast('Tap a bubble to pop it', true); return; }
         if (FX.goo.length && performance.now() - FX.goo[FX.goo.length - 1].t0 < 120) return;
         if (skin().name === 'Donuts' && pin.kind !== 'party') {   // Donuts: each tap takes a bite; the third bite finishes it (Mark, 25 Nov)
           const bi = Logic.idx(gx, gy), [bx, by] = cellCentre(gx, gy);
@@ -12977,7 +12977,7 @@ const Input = (() => {
       else if (c.triples > 0) { Store.set('triplePins', c.triples - 1); pin = { kind: 'triple', shots: P, total: P }; }
       else { UI.pinInfo(0); return false; }
       Sound.pickup();
-      UI.toast(pin.shots === 1 ? 'Tap any bubble to pop it' : `Tap up to ${pin.shots} bubbles to pop them`);
+      UI.toast(pin.shots === 1 ? 'Tap any bubble to pop it' : `Tap up to ${pin.shots} bubbles to pop them`, true);
       return true;
     },
     cancelPin() { endPin(); },
@@ -13127,7 +13127,7 @@ const UI = (() => {
     pickMode(bt.dataset.m);
     $('diffAsk').classList.remove('show');
   });
-  function toast(msg) { toastEl.textContent = msg; toastEl.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('show'), Math.min(6000, 1800 + msg.length * 30)); }
+  function toast(msg, low) { toastEl.textContent = msg; toastEl.style.top = low && L.B ? Math.round(L.by + L.B + 10) + 'px' : '';   /* (12 Dec, Mark) pop prompts sit under the board, never over the bubbles */ toastEl.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('show'), Math.min(6000, 1800 + msg.length * 30)); }
   const GO_LINES = ["Shazbat!", "Houston, we have a problem.", "Over and out.", "Well, that escalated quickly.", "Abort mission!", "Game over, bro. Game over!", "Damn.", "That must really hurt.", "Now you know how it feels to have your bubble burst.", "Bursting with potential. Just not today.", "Better luck next game.", "Your bubble has been popped.", "That piece was never going to fit. | We both knew it.", "Better luck next bubble.", "Don't worry. | The bubbles felt nothing.", "Bubble trouble!", "Now, time for some more bubbles.", "Time to pop some bubbles.", "A bubble a day keeps the…", "Keep on poppin'.", "Maybe you're not quite as good | as you thought you were?"];
   let goBeatT = 0;
   function goLine() {
