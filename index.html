@@ -490,11 +490,13 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 
 
 /* Pin hint (26 Nov): when your Pin can pop every bubble left on the board, the Pin button glows and wiggles */
-#pinBtn.pinhint{animation:pinWig 1.1s ease-in-out infinite;box-shadow:0 0 0 3px rgba(255,210,63,.9),0 0 22px 6px rgba(255,210,63,.55)}
+#pinBtn.pinhint{animation:pinOnce .9s ease-out 1;box-shadow:0 0 0 2.5px rgba(255,210,63,.85),0 0 14px 3px rgba(255,210,63,.35)}   /* (11 Dec, Mark and ChatGPT) invite, don't shout */
+@keyframes pinOnce{0%{transform:scale(1)}40%{transform:scale(1.1)}100%{transform:scale(1)}}
+#pinBtn.pinhint .slabel{color:#ffd23f}
 @keyframes pinWig{0%,100%{transform:rotate(0) scale(1)}10%{transform:rotate(-14deg) scale(1.12)}20%{transform:rotate(12deg) scale(1.12)}30%{transform:rotate(-8deg) scale(1.06)}40%{transform:rotate(0) scale(1)}}
 #pinHintTxt{position:absolute;z-index:8;pointer-events:none;opacity:0;transition:opacity .25s;font-family:Fredoka,ui-rounded,system-ui,sans-serif;font-weight:700;font-size:19px;color:#ffd23f;white-space:nowrap;
   text-shadow:2px 0 0 #2a0633,-2px 0 0 #2a0633,0 2px 0 #2a0633,0 -2px 0 #2a0633,2px 2px 0 #2a0633,-2px 2px 0 #2a0633,2px -2px 0 #2a0633,-2px -2px 0 #2a0633,0 4px 0 #2a0633;animation:hintBob 1.1s ease-in-out infinite alternate}
-#pinHintTxt.on{opacity:1}
+#pinHintTxt.on{opacity:0;display:none}
 @keyframes hintBob{0%{transform:translateY(0)}100%{transform:translateY(-4px)}}
 /* Squish me: after a quiet spell, one bubble on the board pipes up (Mark, 25 Nov) */
 /* (1 Dec) the ball asks you to play with it: buttery Fredoka words that move the way you'd touch the ball, and a little cartoon glove pointing at it */
@@ -920,10 +922,11 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
           <button class="sli" id="setGuide"><i>❓</i><b>How to play</b><s>›</s></button>
           <button class="sli" id="setInvite"><i>👋</i><b>Invite friends</b><s>›</s></button>
           <button class="sli" id="setStats" hidden><i>📊</i><b>Stats</b><s>›</s></button>
+          <button class="sli" id="setPrivacy"><i>🔒</i><b>Privacy and contact</b><s>›</s></button>
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Version 11 Dec, 3:40pm</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Version 12 Dec, 10:55am</div>
       </div>
     </div>
   </div>
@@ -2126,7 +2129,8 @@ const Sound = (() => {
       const d = noiseBuf.getChannelData(0);
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
       const mine = ac;
-      document.addEventListener('visibilitychange', () => { if (ac !== mine) return; if (document.hidden) ac.suspend().catch(() => {}); else ac.resume().catch(() => {}); });
+      document.addEventListener('visibilitychange', () => { if (ac !== mine) return; API._w = 0; if (document.hidden) ac.suspend().catch(() => {}); else ac.resume().catch(() => {}); });
+      try { ac.onstatechange = () => { if (ac === mine && ac.state === 'interrupted') stale = true; }; } catch (_) {}
       // iPhone only starts audio from certain taps; a silent blip during one of them unlocks it
       try { const b = ac.createBuffer(1, 1, 22050), src = ac.createBufferSource(); src.buffer = b; src.connect(ac.destination); src.start(0); } catch (e) {}
     }
@@ -2164,7 +2168,13 @@ const Sound = (() => {
     // Called on every tap: wakes the audio if the phone put it to sleep (reopening the app, a call, the lock screen).
     unlock() {
       if (!(settings.sfx > 0)) return;
-      const fresh = !ac;
+      // (11 Dec, Mark and friends: sound went and only came back after reopening) iPhone can leave the audio "running" but silent
+      // after a call, the share sheet, Siri or another app's sound. Its clock then stops moving, so if it isn't moving, start fresh on this tap.
+      if (ac && ac.state === 'running') { const w = performance.now(), ct = ac.currentTime;
+        if (this._w && w - this._w > 800 && w - this._w < 60000 && !document.hidden && ct - this._ct < (w - this._w) / 1000 * 0.25) stale = true;
+        this._w = w; this._ct = ct; }
+      if (ac && (ac.state === 'interrupted' || stale)) { stale = true; this._w = 0; }
+      const fresh = !ac || stale;
       ensure();
       if (!ac || fresh || ac.state === 'running') return;
       try { const b = ac.createBuffer(1, 1, 22050), src = ac.createBufferSource(); src.buffer = b; src.connect(ac.destination); src.start(0); } catch (e) {}
@@ -4412,8 +4422,8 @@ const NEW_SKINS = [
       ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.beginPath(); ctx.ellipse(-r * 0.42, -r * 0.5, r * 0.22, r * 0.1, -0.6, 0, Math.PI * 2); ctx.fill();
     },
   },
-  { name: 'Golf Balls', hit: 'golf', golf: true, dry: true, squish: 1.2, fixedColours: true, colours: ['#fbfbf8', '#ffe08a', '#ffb8d2', '#bff0a8', '#b8e4ff', '#ffc89a', '#e0d0ff'],
-    theme: { boardFill: 'rgba(52,128,48,1)', border: '#2c6a28', cellTop: 'rgba(255,255,255,0.03)', cellBot: 'rgba(0,0,0,0.05)', cellStroke: 'rgba(10,50,10,0.22)', ink: 'rgba(235,255,230,0.8)', ballShadow: 0.4, solid: true },   // (8 Dec, Mark) a golf course: fairway, tee box and a putting green with the hole
+  { name: 'Golf Balls', hit: 'golf', golf: true, dry: true, squish: 1.2, fixedColours: true, colours: ['#fbfbf8', '#fff1cc', '#ffe1ec', '#e4f6da', '#ddefff', '#ffe9d6', '#ece4ff'],   /* (12 Dec, Mark) white golf balls with just a hint of colour */
+    theme: { boardFill: 'rgba(30,92,36,1)', border: '#1d4a21', cellTop: 'rgba(255,255,255,0.012)', cellBot: 'rgba(0,0,0,0.02)', cellStroke: 'rgba(10,50,10,0.07)', ink: 'rgba(235,255,230,0.8)', ballShadow: 0.4, solid: true },   // (8 Dec, Mark) a golf course: fairway, tee box and a putting green with the hole
     // a dimpled golf ball: rows of shallow dimples that squash toward the edge, a glossy coat on top
     draw(ctx, s, c, i) {
       const r = s * 0.45, lx = -0.55, ly = -0.65;
@@ -4886,6 +4896,8 @@ function openStats() {
       for (const r of PL) { const wks = Math.max(1, (now - Date.parse(r.joined)) / 6048e5); h += `<div class="strow"><span>${esc(r.name)}</span><span>${fmtN(r.games)}</span><span>${(r.games / wks).toFixed(r.games / wks < 10 ? 1 : 0)}</span><span>${ago(r.last)}</span></div>`; }
       h += '</div>'; }
     B.innerHTML = h;
+    Net.reports().then(RP => { if (!RP || !RP.length) return; let x = `<div class="sthead">Reported names</div><div class="sttable"><div class="strow sth"><span>Name</span><span>Reports</span><span>Now</span><span>Off ladder</span></div>`;
+      for (const r of RP) x += `<div class="strow"><span>${esc(r.name)}</span><span>${fmtN(r.reports)}</span><span>${esc(r.now)}</span><span>${r.hidden ? 'yes' : 'no'}</span></div>`; B.insertAdjacentHTML('beforeend', x + '</div>'); });
   }).catch(e => { B.innerHTML = /PGRST202|Could not find|pop_stats/i.test(e.message || '') ? '<div class="stline">Stats switch on once the database has been updated (pop-stats.sql).</div>' : '<div class="stline">Couldn\'t load the stats. Check you\'re online and try again.</div>'; });
 }
 function giftMoves() {   // (3 Dec, Mark) short and sweet: the Move button pops up with 'Free moves: 10' over it, and the bubbles do a little shuffle
@@ -9157,25 +9169,36 @@ const GOLF_HOLE = [6, 1];   // (8 Dec, Mark) the cup sits in this square, top ri
 function golfHolePos() { return cellCentre(GOLF_HOLE[0], GOLF_HOLE[1]); }
 function paintCourse(x, bp, c) {   // (8 Dec, Mark, toned down) soft mowing stripes, a putting green round the cup, a faint tee box
   const B = L.B;
-  for (let k = 0; k < N; k++) { x.fillStyle = k % 2 ? 'rgba(255,255,255,0.025)' : 'rgba(0,0,0,0.02)'; x.fillRect(bp + k * c, 0, c, B); }
-  const hx = bp + (GOLF_HOLE[0] + 0.5) * c, hy = bp + (GOLF_HOLE[1] + 0.5) * c;
-  const g = x.createRadialGradient(hx, hy, c * 0.3, hx, hy, c * 1.8);
-  g.addColorStop(0, 'rgba(120,200,100,0.55)'); g.addColorStop(1, 'rgba(120,200,100,0)');
-  x.fillStyle = g; x.beginPath(); x.arc(hx, hy, c * 1.8, 0, Math.PI * 2); x.fill();
-  x.fillStyle = '#14200e'; x.beginPath(); x.ellipse(hx, hy + c * 0.04, c * 0.24, c * 0.16, 0, 0, Math.PI * 2); x.fill();   // the cup
-  x.strokeStyle = 'rgba(255,255,255,0.3)'; x.lineWidth = 1.2; x.beginPath(); x.ellipse(hx, hy + c * 0.04, c * 0.24, c * 0.16, 0, 0, Math.PI); x.stroke();
+  for (let k = 0; k < N; k++) { x.fillStyle = k % 2 ? 'rgba(255,255,255,0.045)' : 'rgba(0,0,0,0.04)'; x.fillRect(bp + k * c, 0, c, B); }   // (12 Dec) mowing stripes carry the grass now the cells are faint
+  // (12 Dec, Mark) no fixed cup: each ball gets its own hole when its line clears
   x.fillStyle = 'rgba(255,255,255,0.04)'; rr(x, bp + c * 0.4, bp + c * 5.6, c * 2.2, c * 2.0, c * 0.15); x.fill();   // tee box
 }
 const GOLFPUTTS = [];   // (8 Dec, Mark) a cleared line putts into the cup
-function golfPutt(x, y, colour, skinIdx) { const [hx, hy] = golfHolePos(), d = Math.hypot(hx - x, hy - y) / L.c; GOLFPUTTS.push({ x, y, hx, hy, colour, skinIdx, t0: performance.now(), D: 420 + d * 45 }); }
+function golfPutt(x, y, colour, skinIdx) { GOLFPUTTS.push({ x, y, colour, skinIdx, t0: performance.now() }); }   // (12 Dec, Mark) a hole opens under the ball and it drops in
+function golfHole(x, y, t, c) {   // a cup that opens (0 to 120 ms), waits, then closes over (700 to 900 ms)
+  const k = t < 120 ? t / 120 : t < 700 ? 1 : Math.max(0, 1 - (t - 700) / 200); if (k <= 0) return;
+  const rx = c * 0.36 * k, ry = c * 0.2 * k, hy = y + c * 0.16;
+  ctx.save(); ctx.fillStyle = '#0d1a09'; ctx.beginPath(); ctx.ellipse(x, hy, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = 'rgba(220,255,210,0.35)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.ellipse(x, hy, rx, ry, 0, 0, Math.PI); ctx.stroke(); ctx.restore();
+}
+// (12 Dec, Mark) the ball runs once round the lip of its hole, then drops in, all inside a second
+function golfSink(x, y, t, c, draw) {
+  if (t >= 900) return false;
+  golfHole(x, y, t, c);
+  const hy = y + c * 0.16;
+  if (t < 120) { draw(x, y, c * 0.96); return true; }
+  if (t < 520) {   // round the lip: one quick lap, spiralling in
+    const u = (t - 120) / 400, a = -Math.PI / 2 + u * Math.PI * 2.2, r = c * (0.3 - 0.2 * u);
+    draw(x + Math.cos(a) * r, hy + Math.sin(a) * r * 0.55 - c * 0.12 * (1 - u), c * 0.96 * (1 - 0.18 * u)); return true; }
+  const d = Math.min(1, (t - 520) / 180), e = d * d; if (d >= 1) return true;
+  ctx.save(); ctx.beginPath(); ctx.rect(x - c, y - c * 2, c * 2, c * 2 + c * 0.16); ctx.clip();
+  ctx.globalAlpha = 1 - e * 0.4; draw(x, hy + c * 0.1 + c * 0.45 * e, c * 0.79 * (1 - 0.4 * e)); ctx.restore(); return true;
+}
 function drawGolfPutts(now) {
   const c = L.c;
   for (let i = GOLFPUTTS.length - 1; i >= 0; i--) {
     const p = GOLFPUTTS[i], t = now - p.t0;
-    if (t > p.D + 200) { GOLFPUTTS.splice(i, 1); continue; }
-    const u = Math.min(1, t / p.D), e = 1 - Math.pow(1 - u, 2.2), bx = p.x + (p.hx - p.x) * e, by = p.y + (p.hy - p.y) * e;
-    const drop = t > p.D ? (t - p.D) / 200 : 0, sz = c * 0.96 * (1 - 0.3 * u) * (1 - 0.85 * drop);
-    ctx.save(); ctx.globalAlpha = 1 - drop * 0.7; drawBubble(p.skinIdx, p.colour, bx, by + c * 0.06 * drop, sz, 1, 1, 1, i, now); ctx.restore();
+    if (!golfSink(p.x, p.y, t, c, (bx, by, sz) => drawBubble(p.skinIdx, p.colour, bx, by, sz, 1, 1, 1, i, now))) { GOLFPUTTS.splice(i, 1); continue; }
   }
 }
 let boardBg = null, boardBgKey = '';
@@ -10672,14 +10695,13 @@ setInterval(() => {
   const btn = document.getElementById('pinBtn'), tx = document.getElementById('pinHintTxt'); if (!btn || !tx || typeof state === 'undefined') return;
   const n = state.grid.filter(Boolean).length, pops = pinPops();
   const busy = state.over || !!state.mg || Celebrate.active() || FX.waterfall || Input.pinShots() > 0 || (Input.partyMode && Input.partyMode()) || btn.offsetParent === null;
+  const ovl = !!document.querySelector('.overlay.show');   // (11 Dec) an open ladder or card hides it, and it comes back after
   let on = !busy && n >= 1 && n <= pops;
   if (on && !tx.classList.contains('on')) { if (state.pinHintDone) on = false; else state.pinHintDone = true; }   // (9 Dec, Mark) once a game
-  btn.classList.toggle('pinhint', on);
+  btn.classList.toggle('pinhint', on && !ovl);
   if (on) {
-    tx.textContent = n === 1 ? 'Pop the last one! ↓' : `Pop the last ${n}! ↓`;
-    const sr = tx.parentElement.getBoundingClientRect(), b = btn.getBoundingClientRect();
-    tx.style.left = (b.left + b.width / 2 - sr.left - tx.offsetWidth / 2) + 'px'; tx.style.top = (b.top - sr.top - 34) + 'px';   // (10 Dec, Mark) above the Pin, so the frame name underneath stays readable
   }
+  const lb = btn.querySelector('.slabel'); if (lb) lb.textContent = on && !ovl ? 'Tap to pop' : 'Pops';   // (11 Dec) the button says what to do; no floating message
   tx.classList.toggle('on', on);
 }, 300);
 /* ---- Squish me: if nobody touches the game for a while, a bubble on the board asks to be squished ---- */
@@ -10799,6 +10821,20 @@ const SquishMe = (() => {
   window.addEventListener('pointerdown', () => { if (!window._demoSq) hintHide(document.getElementById('squishMe')); }, { passive: true });
   return { touch, placed, squished };
 })();
+/* (12 Dec, Mark) one big deck of funny lines for good moves and frame clears. Dealt like cards and remembered between games,
+   so a player sees every line once before any comes round again. Add lines freely. */
+window.POP_DB_LAUNCH = false;   // (12 Dec) flip to true once pop-launch.sql has run in Supabase: shows Delete profile
+const Fun = (() => {
+  const LINES = ["OFF YOUR TREE!", "PURE GOLD!", "THAT'S GOLD!", "CLEARLY NOT YOUR FIRST RODEO!", "OUTASIGHT!", "YOU'VE GOT THIS!", "PRAISE YOU!", "OFF THE CHARTS!", "HOLY MOLY!", "WOW, JUST WOW!", "NOW WE'RE TALKING!", "SAW THAT COMING!", "YOU'D BETTER BELIEVE IT!", "YOU'RE A NATURAL!", "STOP THE FIGHT!", "WE'RE GONNA NEED A BIGGER BOAT!", "IT'S STILL GOING ON!", "THAT HAD TO HAPPEN!", "IS THIS TOO EASY?", "IF YOU'RE HAPPY AND YOU KNOW IT!", "HOW GOOD!", "ONYA CHAMPION!", "SWEET AS PIE!", "IF I DIDN'T SEE THAT I WOULDN'T BELIEVE IT!", "TAXI!", "ONE AND ONE AND ONE IS 3!", "IS THERE A DOCTOR IN THE HOUSE?", "NOW I'VE SEEN IT ALL!", "SHUT UP AND TAKE MY MONEY!", "OUTSTANDING MY FRIEND!", "SIMPLY THE BEST!", "LET'S BE FRIENDS!", "PRETTY AS!", "SWEET AS!", "SWEEEEEET!", "SWEET FANCY MOSES!", "SICK!", "WORLD CLASS!", "PURE MAGIC!", "BETTER THAN MANGOES!", "TOP OF THE POPS!", "SHOULD'VE WORN GLASSES!", "OH YEAH BABY!", "GOODNESS GRACIOUS!", "LOOKS LIKE SOMEONE'S ON FIRE 🔥", "LORD HAVE MERCY!", "YEAH-NAH!", "I'LL TAKE THAT!", "IT MUST BE SO GOOD BEING YOU!", "HOT TO TROT!", "NOW THAT'S WHAT I'M TALKING ABOUT!", "YOU'RE SOOOO GOOD LOOKING!", "NOW I SEE WHERE THIS IS HEADING...", "OK, SO YOU'VE DONE THIS BEFORE!", "YOU SHOULD'VE SEEN THE OTHER GUY!", "I THINK WE NEED TO TALK!", "IMPRESSIVELY IMPRESSIVE!", "GARGANTUAN!", "SOLID!", "LIKE A ROCK!", "LET'S PARTY!", "LET'S PLAY BALL!", "LET'S GET READY TO RUMBLE!", "YEP!", "HAVE I TOLD YOU LATELY THAT I LOVE YOU!", "CAN WE BE FRIENDS?", "I THINK I'M GONNA DANCE NOW!", "SAY IT LOUD AND SAY IT PROUD!", "NOT SO CHEEEEZY!", "I DON'T LIKE CRICKET. I LOVE IT!", "SOMEBODY STOP ME!", "WONDERFUL!", "STUFF THAT DREAMS ARE MADE OF!", "I'D TAKE A SELFIE OF THAT!", "IF I WERE YOU I'D PHONE A FRIEND!", "A GOLDEN MOMENT!", "PRETTY AS A PICTURE!", "HOW HAVE WE NEVER MET BEFORE?", "DO YOU HAVE A SISTER?", "PERFECT MANNERS!", "MY GOODNESS GRACIOUS!", "OMG!", "DO YOU GIVE LESSONS?", "YOU CAN'T TEACH THIS STUFF!", "COOL BANANAS!", "ONE OF US MUST BE FEELING GOOD RIGHT NOW!", "PRETTY, PRETTY, PRETTY GOOD!", "ONE OF A KIND. SORT OF!", "OUTLANDISH!", "DELICIOUS!", "BETTER THAN CHOCOLATE ICE CREAM!", "HERE WE GO!", "TAKE A BOW!", "FAAAAROUT!", "MAKE THE MOMENTS COUNT!", "ONE DAY YOU'LL LOOK BACK AT THIS!", "BIGGER THAN WHAT'S HIS NAME!", "BETTER THAN YOU KNOW WHAT!", "IF I'VE TOLD YOU ONCE!", "LET'S HEAR IT ONE MORE TIME!", "YESSSSSSSS!", "THAT FELT GOOD!", "COSMIC VIBES!", "NEXT LEVEL!", "OUT OF CONTROL!", "LOOK IN THE MIRROR!", "YES, JUST YES!", "YIPEEEEE!", "WOOHOO!", "EAT THAT!", "SMELL YA LATER!", "EAT MY HAT!", "WOULD YOU LIKE FRIES WITH THAT?", "ICE ICE BABY!", "I'LL NEVER FORGET YOU!", "CAN WE JUST BE FRIENDS?", "METICULOUSLY METICULOUS!", "BETTER THAN AVERAGE!", "MUCH BETTER THAN THE LAST GUY!", "WELL I NEVER!", "YEAH, SOMETHING LIKE THAT!", "HAVEN'T I SEEN YOU SOMEPLACE BEFORE?", "I THINK IT MOVED!", "NOT THAT THERE'S ANYTHING WRONG WITH THAT!", "DOCTOR!", "NURSE!", "GEEEEZ!", "SO GOOD TO WATCH!", "TOTAL MAYHEM!", "MADNESS!", "SO VERY SPECIAL!", "ONE OF A KIND!", "SUPERCALIFRAGILISTIC!", "INSANITY!", "GOAAAAAAL!", "YOU'RE ON FIRE!", "EXTRAORDINARY!", "JUST REALLY GOOD!", "THANK GOODNESS!", "FINALLY!", "NOSTALGIC!", "WHAT A KNOCKOUT!", "THAT'S A SPICY MEATBALL!", "GOAAAAAL!", "LIKE A DOG OFF A LEASH!"];
+  function next(maxLen) {
+    let bag = Store.get('funBag', []); if (!Array.isArray(bag)) bag = [];
+    bag = bag.filter(w => LINES.includes(w));
+    if (!bag.length) { bag = LINES.slice(); for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]]; } }
+    let k = maxLen ? bag.findIndex(w => w.length <= maxLen) : 0; if (k < 0) k = 0;
+    const w = bag.splice(k, 1)[0]; Store.set('funBag', bag); return w;
+  }
+  return { next, LINES };
+})();
 /* ---- Quips: short witty lines on big moments, and a glowing ring while a combo is alive (Mark, 25 Nov) ---- */
 const Quip = (() => {
   // ===== ALL IN-GAME REMARKS LIVE HERE (edit freely). A deadpan aside from a funny friend watching you play. =====
@@ -10806,40 +10842,41 @@ const Quip = (() => {
   const LINES = {
     // a tight fit (the piece fitted in only one or two places) or a close save (cleared from a crowded board, or with the last piece in the tray)
     // (28 Nov) short and in capitals, so they can be read at a glance: 2 or 3 words at most
-    save: ['JUST FITS!', 'SQUEEZED IN!', 'PHEW!', 'CLOSE ONE!', 'NAILED IT!', 'TIGHT SQUEEZE!'],
+    save: ['JUST FITS!', 'SQUEEZED IN!', 'PHEW!', 'CLOSE ONE!', 'NAILED IT!', 'HOUDINI!', 'BY THE SKIN OF YOUR TEETH!', 'THREADED THE NEEDLE!', 'THANK GOODNESS!'],   // (12 Dec, Mark) funnier
     // 3 or more lines in one move
-    big: ['BOOM!', 'POP POP POP!', 'MASSIVE!', 'WHOA!', 'SHOW OFF!', 'POPCORN TIME!'],
+    big: ['BOOM!', 'POP POP POP!', 'SHOW OFF!', 'MADNESS!', 'INSANITY!', 'OUT OF CONTROL!', 'GOAAAAAL!', 'WHAT A KNOCKOUT!', "THAT'S A SPICY MEATBALL!", 'CALL THE FIRE BRIGADE!', 'NOBODY SAW THAT COMING!', 'HIDE YOUR BUBBLES!'],
     // a long streak: combo reaches 4, 7, 10, 14, 18...
-    streak: ['ON FIRE!', 'UNSTOPPABLE!', 'HOT STREAK!', 'KEEP GOING!', 'SMOOTH!', 'ON A ROLL!'],
+    streak: ["YOU'RE ON FIRE!", 'UNSTOPPABLE!', 'LIKE A DOG OFF A LEASH!', 'SOMEBODY STOP THIS PERSON!', 'SMOOTH AS BUTTER!', 'BUBBLE WHISPERER!', 'WHO TAUGHT YOU THAT?', 'ON A ROLL!'],
     // after some fart squishes
-    nice: ['NICE!', 'LOVELY!', 'SWEET!', 'TIDY!', 'GOOD ONE!', 'SMOOTH MOVE!', 'YES!', 'LOOK AT YOU GO!'],   // (8 Dec, Mark) everyday clears; looks with their own lines use those instead
+    nice: ["OFF YOUR TREE!", "PURE GOLD!", "THAT'S GOLD!", "CLEARLY NOT YOUR FIRST RODEO!", "OUTASIGHT!", "YOU'VE GOT THIS!", "PRAISE YOU!", "OFF THE CHARTS!", "HOLY MOLY!", "WOW, JUST WOW!", "NOW WE'RE TALKING!", "SAW THAT COMING!", "YOU'D BETTER BELIEVE IT!", "YOU'RE A NATURAL!", "STOP THE FIGHT!", "WE'RE GONNA NEED A BIGGER BOAT!", "IT'S STILL GOING ON!", "THAT HAD TO HAPPEN!", "IS THIS TOO EASY?", "IF YOU'RE HAPPY AND YOU KNOW IT!", "HOW GOOD!", "ONYA CHAMPION!", "SWEET AS PIE!", "IF I DIDN'T SEE THAT I WOULDN'T BELIEVE IT!", "TAXI!", "ONE AND ONE AND ONE IS 3!", "IS THERE A DOCTOR IN THE HOUSE?", "NOW I'VE SEEN IT ALL!", "SHUT UP AND TAKE MY MONEY!", "OUTSTANDING MY FRIEND!", "SIMPLY THE BEST!", "LET'S BE FRIENDS!", "PRETTY AS!", "SWEET AS!", "SWEEEEEET!", "SWEET FANCY MOSES!", "SICK!", "WORLD CLASS!", "PURE MAGIC!", "BETTER THAN MANGOES!", "TOP OF THE POPS!", "CHEF'S KISS!", "PUT THAT ON THE FRIDGE!", "SHOULD'VE WORN GLASSES!", "MUM WOULD BE PROUD!", "LIKE A KID IN A CANDY SHOP!", "DID YOU EVEN LOOK?", "OH YEAH BABY!", "GOODNESS GRACIOUS!", "LOOKS LIKE SOMEONE'S ON FIRE 🔥", "LORD HAVE MERCY!", "YEAH-NAH!", "I'LL TAKE THAT!", "IT MUST BE SO GOOD BEING YOU!", "HOT TO TROT!", "NOW THAT'S WHAT I'M TALKING ABOUT!", "YOU'RE SOOOO GOOD LOOKING!", "NOW I SEE WHERE THIS IS HEADING...", "OK, SO YOU'VE DONE THIS BEFORE!", "YOU SHOULD'VE SEEN THE OTHER GUY!", "I THINK WE NEED TO TALK!", "IMPRESSIVELY IMPRESSIVE!", "GARGANTUAN!", "SOLID!", "LIKE A ROCK!", "LET'S PARTY!", "LET'S PLAY BALL!", "LET'S GET READY TO RUMBLE!", "YEP!", "HAVE I TOLD YOU LATELY THAT I LOVE YOU!", "CAN WE BE FRIENDS?", "I THINK I'M GONNA DANCE NOW!", "SAY IT LOUD AND SAY IT PROUD!", "NOT SO CHEEEEZY!", "I DON'T LIKE CRICKET. I LOVE IT!", "SOMEBODY STOP ME!", "WONDERFUL!", "STUFF THAT DREAMS ARE MADE OF!", "I'D TAKE A SELFIE OF THAT!", "IF I WERE YOU I'D PHONE A FRIEND!", "A GOLDEN MOMENT!", "PRETTY AS A PICTURE!", "HOW HAVE WE NEVER MET BEFORE?", "DO YOU HAVE A SISTER?", "PERFECT MANNERS!", "MY GOODNESS GRACIOUS!", "OMG!", "DO YOU GIVE LESSONS?", "YOU CAN'T TEACH THIS STUFF!", "COOL BANANAS!", "ONE OF US MUST BE FEELING GOOD RIGHT NOW!", "PRETTY, PRETTY, PRETTY GOOD!", "ONE OF A KIND. SORT OF!", "OUTLANDISH!", "DELICIOUS!", "BETTER THAN CHOCOLATE ICE CREAM!", "HERE WE GO!", "TAKE A BOW!", "FAAAAROUT!", "MAKE THE MOMENTS COUNT!", "ONE DAY YOU'LL LOOK BACK AT THIS!", "BIGGER THAN WHAT'S HIS NAME!", "BETTER THAN YOU KNOW WHAT!", "IF I'VE TOLD YOU ONCE!", "LET'S HEAR IT ONE MORE TIME!", "YESSSSSSSS!", "THAT FELT GOOD!", "COSMIC VIBES!", "NEXT LEVEL!", "OUT OF CONTROL!", "LOOK IN THE MIRROR!", "YES, JUST YES!", "YIPEEEEE!", "WOOHOO!", "EAT THAT!", "SMELL YA LATER!", "EAT MY HAT!", "WOULD YOU LIKE FRIES WITH THAT?", "ICE ICE BABY!", "I'LL NEVER FORGET YOU!", "CAN WE JUST BE FRIENDS?", "METICULOUSLY METICULOUS!", "BETTER THAN AVERAGE!", "MUCH BETTER THAN THE LAST GUY!", "WELL I NEVER!", "YEAH, SOMETHING LIKE THAT!", "HAVEN'T I SEEN YOU SOMEPLACE BEFORE?", "I THINK IT MOVED!", "NOT THAT THERE'S ANYTHING WRONG WITH THAT!", "DOCTOR!", "NURSE!", "GEEEEZ!", "SO GOOD TO WATCH!", "TOTAL MAYHEM!"],   // (8 Dec, Mark) everyday clears; looks with their own lines use those instead
     fart: ['EXCUSE YOU!', 'EX-SQUEEZE ME!', 'WHO DID THAT?', 'BETTER OUT!', 'BLAME THE DOG!', 'PARDON ME!', 'OOPS!'],
   };
   // (29 Nov) remarks that suit the look you're playing: about 7 times in 10 a look with its own lines uses them instead of the general ones
-  const THEMED = {"Space": ["OUT OF THIS WORLD!", "TO THE MOON!", "STELLAR!", "ROCKET SCIENCE!", "ONE GIANT LEAP!"], "Trees": ["TREE-MENDOUS!", "BRANCHING OUT!", "LEAF IT TO ME!", "UNBE-LEAF-ABLE!", "OAK-AY!", "CAN'T SEE THE FOREST FOR THE TREES!", "WHERE ARE ALL THE TREE HUGGERS NOW?", "AN APPLE A DAY...", "CATCH THE SQUIRREL!", "IS THAT CYRIL THE SQUIRREL?", "AND JUST LIKE THAT, GRAVITY WAS INVENTED!"], "Pizza": ["GREAT SLICE!", "MEDIUM SUPREME!", "ONE SLICE OR TWO?", "EXTRA CHILLI!", "GET IT WHILE IT'S HOT!", "EXTRA CHEESE!", "HOT OUT THE OVEN!"], "Golf Balls": ["GREAT SWING!", "GREAT SHOT!", "WHACK!", "SMASHED IT!", "BEAUTIFUL SHOT!", "FORE!", "HOLE IN ONE!", "WATCH OUT, INCOMING!"], "Baseballs": ["GREAT SWING!", "CRACKED IT!", "SMASHED IT!", "OUT OF THE PARK!", "INCOMING!", "HOME RUN!", "BATTER UP!"], "Tennis Balls": ["ACE!", "GREAT RALLY!", "GAME, SET, MATCH!", "WHAT A SERVE!", "LOVE IT!", "SMASH!"], "Cricket Balls": ["SIX AND OUT!", "OUT OF THE PARK!", "SHOT!", "SMASHED IT!", "WHAT A SHOT!", "WHAT A CATCH!", "HOWZAT!"], "Basketballs": ["SWISH!", "SLAM DUNK!", "NOTHING BUT NET!", "BUZZER BEATER!", "FROM DOWNTOWN!"], "Bowling Balls": ["STRIKE!", "SPARE!", "TURKEY!", "RIGHT DOWN THE LANE!", "PINS EVERYWHERE!"], "Ping-Pong Balls": ["PING PONG!", "GREAT RALLY!", "SPIN SHOT!", "TOP SPIN!", "SMASH!"], "Pokies": ["JACKPOT!", "CHA-CHING!", "BIG WINNER!", "CASH IN!", "LUCKY SPIN!", "HIT THE BIG ONE!"], "Chocolate Wheels": ["ROUND AND ROUND!", "WINNER WINNER!", "SPIN TO WIN!", "LUCKY NUMBER!", "PRIZE TIME!"], "Candles": ["LIGHT MY FIRE!", "YOU'RE SO HOT!", "DON'T BURN THE CANDLE AT BOTH ENDS!", "MAKE A WISH!", "ON FIRE!", "HOT STUFF!"], "Balloons": ["UP, UP AND AWAY!", "PARTY TIME!", "POP GOES THE BALLOON!", "FLOATING!", "LET THEM GO!"], "Records": ["BROKEN RECORD!", "ANOTHER RECORD!", "RECORDS BROKEN!", "NEW WORLD RECORD!"], "Singers": ["ENCORE!", "BRAVO!", "HIT THE HIGH NOTE!", "SING IT!", "WHAT A VOICE!", "STANDING OVATION!", "YOU'RE THE VOICE!", "SING IT LOUD AND PROUD!", "ALMOST IN TUNE!", "HOW MANY SINGERS DOES IT TAKE TO CHANGE A LIGHT BULB?|JUST ONE. THE WORLD REVOLVES AROUND THEM!"], "Fishbowls": ["JUST KEEP SWIMMING!", "SPLASH!", "FISHY BUSINESS!", "MAKING WAVES!", "BIG FISH!"], "Blueberries": ["BERRY GOOD!", "JUICY!", "SQUEEZE IT!", "BLUE-TIFUL!", "BERRY NICE!"], "Popcorn": ["POP POP POP!", "MOVIE NIGHT!", "EXTRA BUTTER!", "POPPING OFF!", "CORNY!"], "Eggs": ["EGG-CELLENT!", "CHEEP CHEEP!", "CRACKING!", "HATCHED IT!", "EGG-STRA!"], "The Beetles": ["FLY AWAY HOME!", "BUZZING!", "LUCKY SPOTS!", "CUTE AS A BUG!"], "Butterflies": ["FLUTTER BY!", "SPREAD YOUR WINGS!", "BEAUTIFUL!", "TAKE FLIGHT!"], "Flowers": ["IN FULL BLOOM!", "BLOOMING LOVELY!", "FLOWER POWER!", "SMELL THE ROSES!"], "Dandelions": ["MAKE A WISH!", "BLOW!", "WHOOSH!", "GONE WITH THE WIND!"], "Festoon Lights": ["LIGHT IT UP!", "SHINE BRIGHT!", "GLOWING!", "LIGHTS ON!", "PARTY LIGHTS!"], "Pop Drums": ["NICE GROOVE!", "KEEPING THE BEAT!", "OUT OF TIME!", "IT'S GOT A BACKBEAT!", "BA DUM TSS!", "DRUM ROLL!", "ROCK ON!"], "Cuties": ["SO CUTE!", "AWWW!", "TOO CUTE!", "CUTIE PIE!", "ADORABLE!"], "Blinky": ["EYE-CED IT!", "NO EYE-DEA!", "I'VE GOT EYES FOR YOU!", "EYE EYE CAPTAIN!", "EYE-CONIC!"], "Cupcakes": ["SWEET!", "ICING ON TOP!", "TREAT YOURSELF!", "YUM!"], "Donuts": ["DOUGH-LICIOUS!", "SPRINKLES!", "GLAZED!", "HOLE IN ONE!"], "Macarons": ["OOH LA LA!", "TRES BIEN!", "MAGNIFIQUE!", "SWEET!"], "Lollipops": ["SWEET!", "LICK IT!", "SUGAR RUSH!", "YUM!"], "Gummy Drops": ["GUMMY GOOD!", "CHEWY!", "SUGAR RUSH!", "SWEET!"], "Citrus Slices": ["JUICY!", "NICE SQUEEZE!", "SQUEEZE ME, PLEASE ME!", "OUT OF JUICE!", "YOU'RE JUICED!", "ZESTY!", "FRESH SQUEEZED!"], "Diamonds": ["BLING!", "SHINE BRIGHT!", "FLAWLESS!", "PRICELESS!"], "Gold Rush": ["STRUCK GOLD!", "GOLD RUSH!", "RICHES!", "EUREKA!"], "Planets": ["OUT OF THIS WORLD!", "BLAST OFF!", "TO THE STARS!", "COSMIC!"], "Galaxy": ["COSMIC!", "STARDUST!", "OUT OF THIS WORLD!", "SUPERNOVA!"], "Snow Globes": ["LET IT SNOW!", "WINTER WONDER!", "SHAKE IT!", "SNOWED IN!"], "Kitties": ["PURR-FECT!", "MEOW!", "CAT-TASTIC!", "PAWSOME!"], "Disco Balls": ["GROOVY!", "DANCE FLOOR!", "DISCO FEVER!", "BOOGIE!"], "Beach Balls": ["SURF UP!", "BEACH DAY!", "SUN, SAND, POP!", "SPLASH!"], "Juicy Bubbles": ["SPLASH!", "JUICY!", "MAKING A SPLASH!", "DRENCHED!"], "Soap Bubbles": ["SQUEAKY CLEAN!", "BUBBLY!", "BUBBLE TROUBLE!", "SUDS!"], "Emojis": ["LOL!", "OMG!", "NO WAY!", "LEGEND!", "MIC DROP!"], "Faces": ["BIG SMILES!", "HAPPY FACE!", "GRINNING!", "ALL SMILES!"], "Fizzy Bubbles": ["FIZZ!", "BUBBLY!", "POP THE BUBBLY!", "SPARKLING!", "CHEERS!"], "Glass Bubbles": ["CRYSTAL CLEAR!", "GLASS ACT!", "SO SHINY!", "SPARKLING!"], "Glass Marbles": ["LOST YOUR MARBLES!", "KEEPSIES!", "SHOOTER!", "MARBLE-OUS!"], "Happy Jellies": ["JIGGLY!", "WOBBLE WOBBLE!", "JELLY GOOD!", "SO SQUISHY!"], "Liquid Metal": ["SLICK!", "MOLTEN!", "METAL!", "SHINY!", "HEAVY METAL!"], "Neon Rings": ["NEON NIGHTS!", "GLOW UP!", "ELECTRIC!", "LIT!"], "Opals": ["TRUE BLUE!", "AUSSIE GEM!", "RAINBOW FIRE!", "PRECIOUS!"], "_unused": ["BERRY GOOD!", "SING IT!", "JUICY!", "ENCORE!", "BERRY NICE!", "RAZZLE DAZZLE!", "TOO JUICY!"], "Ice Hockey": ["SLAPSHOT!", "GOAL!", "TOP SHELF!", "HE SHOOTS, HE SCORES!", "ON ICE!", "WHAT A DEKE!", "POWER PLAY!"], "Pool Table": ["NICE BREAK!", "IN THE POCKET!", "RUN THE TABLE!", "CORNER POCKET!", "CLEARANCE!", "CHALK IT UP!", "BEHIND THE EIGHT BALL!"], "Dumplings": ["DUMPLING DARLING!", "DIM SUM FUN!", "STEAMY!", "JUICY!", "PLEATS PLEASE!", "SOUP'S ON!", "YUM CHA!"], "Jam Donuts": ["JAMMIN'!", "SUGAR RUSH!", "JAM-TASTIC!", "SWEET AS!", "JAM PACKED!", "HOT JAM!", "SUGAR COATED!"], "Bumblebees": ["BUZZ OFF!", "BUZZED OFF!", "BEE-UTIFUL!", "SWEET AS HONEY!", "QUEEN BEE!", "BEE HAPPY!", "BUSY BEE!"], "Guitars": ["ROCK ON!", "STRUM IT!", "NICE CHORD!", "ENCORE!", "IN TUNE!", "SWEET SOUNDS!", "PLAY IT AGAIN!"], "Clouds": ["ON CLOUD NINE!", "BLUE SKIES!", "SILVER LINING!", "HEAD IN THE CLOUDS!", "SUNSHINE!", "STORMING!", "DREAMY!"]};
+  const THEMED = {"Space": ["OUT OF THIS WORLD!", "TO THE MOON!", "STELLAR!", "ROCKET SCIENCE!", "ONE GIANT LEAP!"], "Trees": ["TREE-MENDOUS!", "BRANCHING OUT!", "LEAF IT TO ME!", "UNBE-LEAF-ABLE!", "OAK-AY!", "CAN'T SEE THE FOREST FOR THE TREES!", "WHERE ARE ALL THE TREE HUGGERS NOW?", "AN APPLE A DAY...", "CATCH THE SQUIRREL!", "IS THAT CYRIL THE SQUIRREL?", "AND JUST LIKE THAT, GRAVITY WAS INVENTED!"], "Pizza": ["GREAT SLICE!", "MEDIUM SUPREME!", "ONE SLICE OR TWO?", "EXTRA CHILLI!", "GET IT WHILE IT'S HOT!", "EXTRA CHEESE!", "HOT OUT THE OVEN!"], "Golf Balls": ["GREAT SWING!", "GREAT SHOT!", "WHACK!", "SMASHED IT!", "BEAUTIFUL SHOT!", "FORE!", "HOLE IN ONE!", "WATCH OUT, INCOMING!"], "Baseballs": ["GREAT SWING!", "CRACKED IT!", "SMASHED IT!", "OUT OF THE PARK!", "INCOMING!", "HOME RUN!", "BATTER UP!"], "Tennis Balls": ["ACE!", "GREAT RALLY!", "GAME, SET, MATCH!", "WHAT A SERVE!", "LOVE IT!", "SMASH!"], "Cricket Balls": ["SIX AND OUT!", "OUT OF THE PARK!", "SHOT!", "SMASHED IT!", "WHAT A SHOT!", "WHAT A CATCH!", "HOWZAT!"], "Basketballs": ["SWISH!", "SLAM DUNK!", "NOTHING BUT NET!", "BUZZER BEATER!", "FROM DOWNTOWN!", "SLAM DUNKED!", "DUNKED THAT!", "DRIBBLE!", "DRIBBLE, THEN DUNK!", "DUNKIN'!", "STOP THE CLOCK!", "TIME OUT!", "SHOT!"], "Bowling Balls": ["STRIKE!", "SPARE!", "TURKEY!", "RIGHT DOWN THE LANE!", "PINS EVERYWHERE!"], "Ping-Pong Balls": ["PING PONG!", "GREAT RALLY!", "SPIN SHOT!", "TOP SPIN!", "SMASH!"], "Pokies": ["JACKPOT!", "CHA-CHING!", "BIG WINNER!", "CASH IN!", "LUCKY SPIN!", "HIT THE BIG ONE!"], "Chocolate Wheels": ["ROUND AND ROUND!", "WINNER WINNER!", "SPIN TO WIN!", "LUCKY NUMBER!", "PRIZE TIME!"], "Candles": ["LIGHT MY FIRE!", "YOU'RE SO HOT!", "DON'T BURN THE CANDLE AT BOTH ENDS!", "MAKE A WISH!", "ON FIRE!", "HOT STUFF!"], "Balloons": ["UP, UP AND AWAY!", "PARTY TIME!", "POP GOES THE BALLOON!", "FLOATING!", "LET THEM GO!"], "Records": ["BROKEN RECORD!", "ANOTHER RECORD!", "RECORDS BROKEN!", "NEW WORLD RECORD!"], "Singers": ["ENCORE!", "BRAVO!", "HIT THE HIGH NOTE!", "SING IT!", "WHAT A VOICE!", "STANDING OVATION!", "YOU'RE THE VOICE!", "SING IT LOUD AND PROUD!", "ALMOST IN TUNE!", "HOW MANY SINGERS DOES IT TAKE TO CHANGE A LIGHT BULB?|JUST ONE. THE WORLD REVOLVES AROUND THEM!"], "Fishbowls": ["JUST KEEP SWIMMING!", "SPLASH!", "FISHY BUSINESS!", "MAKING WAVES!", "BIG FISH!"], "Blueberries": ["BERRY GOOD!", "JUICY!", "SQUEEZE IT!", "BLUE-TIFUL!", "BERRY NICE!"], "Popcorn": ["POP POP POP!", "MOVIE NIGHT!", "EXTRA BUTTER!", "POPPING OFF!", "CORNY!"], "Eggs": ["EGG-CELLENT!", "CHEEP CHEEP!", "CRACKING!", "HATCHED IT!", "EGG-STRA!"], "The Beetles": ["FLY AWAY HOME!", "BUZZING!", "LUCKY SPOTS!", "CUTE AS A BUG!"], "Butterflies": ["FLUTTER BY!", "SPREAD YOUR WINGS!", "BEAUTIFUL!", "TAKE FLIGHT!"], "Flowers": ["IN FULL BLOOM!", "BLOOMING LOVELY!", "FLOWER POWER!", "SMELL THE ROSES!"], "Dandelions": ["MAKE A WISH!", "BLOW!", "WHOOSH!", "GONE WITH THE WIND!"], "Festoon Lights": ["LIGHT IT UP!", "SHINE BRIGHT!", "GLOWING!", "LIGHTS ON!", "PARTY LIGHTS!"], "Pop Drums": ["NICE GROOVE!", "KEEPING THE BEAT!", "OUT OF TIME!", "IT'S GOT A BACKBEAT!", "BA DUM TSS!", "DRUM ROLL!", "ROCK ON!"], "Cuties": ["SO CUTE!", "AWWW!", "TOO CUTE!", "CUTIE PIE!", "ADORABLE!"], "Blinky": ["EYE-CED IT!", "NO EYE-DEA!", "I'VE GOT EYES FOR YOU!", "EYE EYE CAPTAIN!", "EYE-CONIC!"], "Cupcakes": ["SWEET!", "ICING ON TOP!", "TREAT YOURSELF!", "YUM!"], "Donuts": ["DOUGH-LICIOUS!", "SPRINKLES!", "GLAZED!", "HOLE IN ONE!"], "Macarons": ["OOH LA LA!", "TRES BIEN!", "MAGNIFIQUE!", "SWEET!"], "Lollipops": ["SWEET!", "LICK IT!", "SUGAR RUSH!", "YUM!"], "Gummy Drops": ["GUMMY GOOD!", "CHEWY!", "SUGAR RUSH!", "SWEET!"], "Citrus Slices": ["JUICY!", "NICE SQUEEZE!", "SQUEEZE ME, PLEASE ME!", "OUT OF JUICE!", "YOU'RE JUICED!", "ZESTY!", "FRESH SQUEEZED!"], "Diamonds": ["BLING!", "SHINE BRIGHT!", "FLAWLESS!", "PRICELESS!"], "Gold Rush": ["STRUCK GOLD!", "GOLD RUSH!", "RICHES!", "EUREKA!"], "Planets": ["OUT OF THIS WORLD!", "BLAST OFF!", "TO THE STARS!", "COSMIC!"], "Galaxy": ["COSMIC!", "STARDUST!", "OUT OF THIS WORLD!", "SUPERNOVA!"], "Snow Globes": ["LET IT SNOW!", "WINTER WONDER!", "SHAKE IT!", "SNOWED IN!"], "Kitties": ["PURR-FECT!", "MEOW!", "CAT-TASTIC!", "PAWSOME!"], "Disco Balls": ["GROOVY!", "DANCE FLOOR!", "DISCO FEVER!", "BOOGIE!"], "Beach Balls": ["SURF UP!", "BEACH DAY!", "SUN, SAND, POP!", "SPLASH!"], "Juicy Bubbles": ["SPLASH!", "JUICY!", "MAKING A SPLASH!", "DRENCHED!"], "Soap Bubbles": ["SQUEAKY CLEAN!", "BUBBLY!", "BUBBLE TROUBLE!", "SUDS!"], "Emojis": ["LOL!", "OMG!", "NO WAY!", "LEGEND!", "MIC DROP!"], "Faces": ["BIG SMILES!", "HAPPY FACE!", "GRINNING!", "ALL SMILES!"], "Fizzy Bubbles": ["FIZZ!", "BUBBLY!", "POP THE BUBBLY!", "SPARKLING!", "CHEERS!"], "Glass Bubbles": ["CRYSTAL CLEAR!", "GLASS ACT!", "SO SHINY!", "SPARKLING!"], "Glass Marbles": ["LOST YOUR MARBLES!", "KEEPSIES!", "SHOOTER!", "MARBLE-OUS!"], "Happy Jellies": ["JIGGLY!", "WOBBLE WOBBLE!", "JELLY GOOD!", "SO SQUISHY!"], "Liquid Metal": ["SLICK!", "MOLTEN!", "METAL!", "SHINY!", "HEAVY METAL!"], "Neon Rings": ["NEON NIGHTS!", "GLOW UP!", "ELECTRIC!", "LIT!"], "Opals": ["TRUE BLUE!", "AUSSIE GEM!", "RAINBOW FIRE!", "PRECIOUS!"], "_unused": ["BERRY GOOD!", "SING IT!", "JUICY!", "ENCORE!", "BERRY NICE!", "RAZZLE DAZZLE!", "TOO JUICY!"], "Ice Hockey": ["SLAPSHOT!", "GOAL!", "TOP SHELF!", "HE SHOOTS, HE SCORES!", "ON ICE!", "WHAT A DEKE!", "POWER PLAY!"], "Pool Table": ["NICE BREAK!", "IN THE POCKET!", "RUN THE TABLE!", "CORNER POCKET!", "CLEARANCE!", "CHALK IT UP!", "BEHIND THE EIGHT BALL!"], "Dumplings": ["DUMPLING DARLING!", "DIM SUM FUN!", "STEAMY!", "JUICY!", "PLEATS PLEASE!", "SOUP'S ON!", "YUM CHA!"], "Jam Donuts": ["JAMMIN'!", "SUGAR RUSH!", "JAM-TASTIC!", "SWEET AS!", "JAM PACKED!", "HOT JAM!", "SUGAR COATED!"], "Bumblebees": ["BUZZ OFF!", "BUZZED OFF!", "BEE-UTIFUL!", "SWEET AS HONEY!", "QUEEN BEE!", "BEE HAPPY!", "BUSY BEE!"], "Guitars": ["ROCK ON!", "STRUM IT!", "NICE CHORD!", "ENCORE!", "IN TUNE!", "SWEET SOUNDS!", "PLAY IT AGAIN!"], "Clouds": ["ON CLOUD NINE!", "BLUE SKIES!", "SILVER LINING!", "HEAD IN THE CLOUDS!", "SUNSHINE!", "STORMING!", "DREAMY!"]};
   const STREAK_AT = [4, 7, 10, 14, 18, 23, 28, 34, 40];
   const COOLDOWN_CLEARS = 2, COOLDOWN_MS = 6000;   /* (8 Dec, Mark) more remarks (was 3 clears, 8 s) */   // at least 3 clears and 8 seconds between remarks
   // ===========================================================================================================================
   const bags = {};   // each category deals its lines like a shuffled deck: no repeat until the others have had a turn
-  const draw0 = cat => { if (!bags[cat] || !bags[cat].length) { bags[cat] = LINES[cat].slice().sort(() => Math.random() - 0.5); if (bags[cat][0] === lastText && bags[cat].length > 1) bags[cat].push(bags[cat].shift()); } return bags[cat].shift(); };
+  const draw0 = cat => { if (cat === 'nice' || cat === 'big' || cat === 'streak' || cat === 'save') return Fun.next(44); if (!bags[cat] || !bags[cat].length) { bags[cat] = LINES[cat].slice().sort(() => Math.random() - 0.5); if (bags[cat][0] === lastText && bags[cat].length > 1) bags[cat].push(bags[cat].shift()); } return bags[cat].shift(); };
   const draw = cat => { const nm = (typeof skin === 'function' && skin().name) || '', th = THEMED[nm];
-    if (cat !== 'fart' && th && Math.random() < (cat === 'nice' ? 0.9 : 0.7)) { const key = 'th:' + nm; if (!LINES[key]) LINES[key] = th; return draw0(key); }
+    if (cat !== 'fart' && th && nm === 'Basketballs' && Math.random() < 0.25) {   /* (12 Dec, Mark) only his lines */ const key = 'th:' + nm; if (!LINES[key]) LINES[key] = th; const t = draw0(key); if (t !== lastText) return t; }   // (12 Dec, Mark) mostly his lines now: the look's own jokes 1 time in 4, never twice running
     return draw0(cat); };
   let lastAt = -1e9, clearsSince = 99, timer = 0, lastText = '', showing = false;
   const reset = () => { clearsSince = 99; };
-  function show(text, x, y) {
+  function show(text, x, y, sub) {
     const el = document.getElementById('quip'); if (!el || !text) return;
     lastAt = performance.now(); clearsSince = 0; lastText = text; showing = true;
     const PAL = [['#ffd23f', 'rgba(255,210,63,.55)'], ['#ff6ec7', 'rgba(255,110,199,.55)'], ['#4de8d6', 'rgba(77,232,214,.55)'], ['#a6ff4d', 'rgba(166,255,77,.5)'], ['#ff9a3d', 'rgba(255,154,61,.55)']];
     // (28 Nov) one colour per remark, and words are never split: letters are grouped into whole words that wrap only at spaces
     const w = el.firstChild; w.textContent = ''; let k = 0;
-    const [col, glow] = PAL[Math.floor(Math.random() * PAL.length)]; el.style.setProperty('--c', col); el.style.setProperty('--g', glow);
+    const [col, glow] = PAL[0]; el.style.setProperty('--c', col); el.style.setProperty('--g', glow);   // (12 Dec, Mark) one style everywhere: gold
     text.split(' ').forEach((word, wi) => {
       if (wi) w.appendChild(document.createTextNode(' '));
       const wd = document.createElement('span'); wd.className = 'wd';
       for (const ch of word) { const o = document.createElement('span'), inner = document.createElement('i'); o.className = 'ch'; o.style.setProperty('--d', (k++ * 22) + 'ms'); inner.textContent = ch; o.appendChild(inner); wd.appendChild(o); }
       w.appendChild(wd);
     });
+    let sb = el.querySelector('.qsub'); if (!sb) { sb = document.createElement('div'); sb.className = 'qsub'; sb.style.cssText = 'font:700 calc(var(--qs,34px)*0.62)/1.1 Fredoka,ui-rounded,system-ui,sans-serif;color:#ffe9a8;text-align:center;margin-top:2px;text-shadow:0 1px 2px rgba(0,0,0,.9),0 2px 10px rgba(0,0,0,.7)'; el.appendChild(sb); } sb.textContent = sub || '';
     // fit inside the board: at most two lines, shrinking the letters until it fits
     const maxW = L.B * 0.88; el.style.width = maxW + 'px'; el.style.whiteSpace = 'normal'; w.style.display = 'block'; w.style.whiteSpace = 'normal'; w.style.maxWidth = 'none'; w.style.textAlign = 'center';
     let qs = Math.round(Math.min(38, Math.max(24, L.c * 0.6)));   // (9 Dec) smaller   // (28 Nov) big and bold
@@ -10851,7 +10888,7 @@ const Quip = (() => {
   }
   let hideT = 0;
   const hide = () => { const el = document.getElementById('quip'); if (!el || !el.classList.contains('go') || hideT) return;
-    const shownFor = performance.now() - lastAt; hideT = setTimeout(() => { hideT = 0; if (el.classList.contains('go')) { el.classList.add('out'); showing = false; } }, Math.max(1500, 2200 - shownFor));   /* (28 Nov) always readable: at least 1.5 s after a touch, and 2.2 s in all */ };   // (27 Nov) stays up about a second after you touch, so you can finish reading it, then fades
+    const shownFor = performance.now() - lastAt; hideT = setTimeout(() => { hideT = 0; if (el.classList.contains('go')) { el.classList.add('out'); showing = false; } }, Math.max(450, 900 - shownFor));   /* (12 Dec, Mark) pick up a piece and it gets out of the way */   /* (28 Nov) always readable: at least 1.5 s after a touch, and 2.2 s in all */ };   // (27 Nov) stays up about a second after you touch, so you can finish reading it, then fades
   window.addEventListener('pointerdown', hide, { passive: true });
   function decide(res) {
     const cleared = res.cleared || [], filledAfter = state.grid.filter(Boolean).length;
@@ -10865,23 +10902,26 @@ const Quip = (() => {
     if (tight || closeSave) return 'save';            // the most specific description of the move wins
     if (res.lines >= 3) return 'big';
     if (STREAK_AT.includes(res.combo)) return 'streak';
-    if (res.lines >= 2 || Math.random() < 0.15) return 'nice';   // (8 Dec, Mark) keep the chat going: a 2-line clear, or now and then an ordinary one
+    if (res.lines >= 2 || Math.random() < 0.1) return 'nice';   // (8 Dec, Mark) keep the chat going: a 2-line clear, or now and then an ordinary one
     return null;
   }
   function move(res, cx, cy) {
     clearsSince++;
     if (!res || !res.lines) return;
     // golden ball and frame moments take priority; a busy screen gets no remark
-    if (res.waterfall || res.golden || res.frameBubble || res.mysteryGranted || showing) return;
-    if (clearsSince < COOLDOWN_CLEARS || performance.now() - lastAt < COOLDOWN_MS) return;
-    if (move._frame === state.boardClears) return; move._frame = state.boardClears;   // (9 Dec, Mark + ChatGPT) at most one remark a frame
-    const cat = decide(res); if (!cat) return;
-    const text = draw(cat); if (!text) return;
+    if (res.waterfall || res.golden || res.frameBubble || res.mysteryGranted || showing) return false;
+    const good = res.lines >= 2;   // (12 Dec, Mark) good moves always get a line: up to 3 a frame, 4 s apart; ordinary clears at most 1 a frame
+    if (performance.now() - lastAt < (good ? 4000 : COOLDOWN_MS) || (!good && clearsSince < COOLDOWN_CLEARS)) return false;
+    if (move._frame !== state.boardClears) { move._frame = state.boardClears; move._n = 0; } if (move._n >= (good ? 3 : 1)) return false; move._n++;
+    const cat = decide(res); if (!cat) return false;
+    const text = draw(cat); if (!text) return false;
+    const sub = good ? '+' + ((res.linePts | 0) + (res.comboBonus | 0)).toLocaleString() : '';
     // put it in the half of the board away from the clear, so it never sits on the points or the combo text
     const mid = L.by + L.B / 2, y = cy > mid ? L.by + L.B * 0.22 : L.by + L.B * 0.78;
     const [q1, q2] = text.split('|');
-    setTimeout(() => show(q1, L.bx + L.B / 2, y), 220);
-    if (q2) setTimeout(() => { show(q2, L.bx + L.B / 2, y); }, 3300);   // a joke: the question, then the punchline
+    setTimeout(() => show(q1, L.bx + L.B / 2, y, q2 ? '' : sub), 220);
+    if (q2) setTimeout(() => { show(q2, L.bx + L.B / 2, y, sub); }, 3300);   // a joke: the question, then the punchline
+    return true;
   }
   function fart() {
     if (showing || performance.now() - lastAt < COOLDOWN_MS || Math.random() > 0.4) return;
@@ -10904,7 +10944,7 @@ function comboParty(res, cx, cy) {
   if (!state.grid.some(Boolean)) return;   // (9 Dec, Mark) this move clears the frame: let PERFECT! have the stage
   if (lines < 3) {   // (9 Dec, Mark + ChatGPT) a hierarchy: streaks and doubles are a small float, triples and up get the big show   // (8 Dec, Mark) small streaks were too easy to miss: every streak gets the full song and dance again keep it small, right where the line went, and leave the middle of the board clear
     const bonus = res.comboBonus | 0, x = cx != null ? cx : L.bx + L.B / 2, y = cy != null ? cy : L.by + L.B / 2;
-    floatText((lines >= 2 ? 'Double!' : 'Streak ×' + Logic.comboMultiplier(combo)) + (bonus ? '  +' + bonus.toLocaleString() : ''), x, y - L.c * 0.5, L.c * 0.42, '#ffd23f', 1300);
+    if (lines < 2) floatText('Streak ×' + Logic.comboMultiplier(combo) + '  +' + ((res.linePts | 0) + bonus).toLocaleString(), x, y - L.c * 0.5, L.c * 0.42, '#ffd23f', 1300);   // doubles: the funny line carries the points
     Haptics.pulse([20, 40, 20]);
     return;
   }
@@ -10920,12 +10960,16 @@ function comboParty(res, cx, cy) {
   if (!el) { el = document.createElement('div'); el.id = 'comboBig'; el.innerHTML = '<div class="cb1"></div><div class="cb2"></div><div class="cb3"></div>'; document.body.appendChild(el); }
   const r = cv.getBoundingClientRect();
   el.style.left = (r.left + L.bx + L.B / 2) + 'px'; el.style.top = (r.top + L.by + L.B * 0.42) + 'px';
-  el.querySelector('.cb1').innerHTML = [...big].map((ch, k) => ch === '\n' ? '<br>' : ch === ' ' ? ' ' : `<span class="ch" style="--d:${(k * 0.05).toFixed(2)}s"><i>${ch}</i></span>`).join(''); if (pinGoal) el.querySelector('.cb2').innerHTML = (lines >= 2 ? '<div>' + sub + '</div>' : '') + '<div class="pinGoal">' + pinGoal + '</div>'; else el.querySelector('.cb2').textContent = sub;
+  const funny = lines >= 2 ? Fun.next(40) : '';   // (12 Dec, Mark) 2+ lines: a funny line, with DOUBLE COMBO small underneath
+  const head = funny || big, dl = Math.min(0.05, 0.9 / Math.max(1, head.length));
+  const c1 = el.querySelector('.cb1'); c1.style.whiteSpace = funny ? 'normal' : ''; c1.style.width = funny ? Math.round(L.B * 0.94) + 'px' : ''; c1.style.fontSize = funny ? Math.round(Math.max(24, Math.min(lines >= 3 ? 46 : 40, L.B * 0.94 / Math.max(6, Math.ceil(head.length / (head.length > 14 ? 2 : 1))) * 1.65))) + 'px' : '';
+  c1.innerHTML = head.split(' ').map(wd => '<span style="display:inline-block;white-space:nowrap">' + [...wd].map(ch => ch === '\n' ? '<br>' : `<span class="ch" style="--d:${(head.indexOf(wd) * dl).toFixed(2)}s"><i>${ch}</i></span>`).join('') + '</span>').join(' '); if (pinGoal) el.querySelector('.cb2').innerHTML = (lines >= 2 ? '<div>' + sub + '</div>' : '') + '<div class="pinGoal">' + pinGoal + '</div>'; else el.querySelector('.cb2').textContent = funny ? big.replace('\n', ' ') : sub;
+  const dur = funny ? Math.min(3.6, 2.3 + head.length * 0.03) : 2.3; el.style.animationDuration = dur + 's';
   const b3 = el.querySelector('.cb3'), bonus = res.comboBonus | 0; b3.textContent = '';   // (8 Dec) never flash '+0 bonus' before it counts up
   el.classList.remove('on'); void el.offsetWidth; el.classList.add('on', lines >= 3 ? 'huge' : 'n');
   if (!lines || lines < 3) el.classList.remove('huge');
   if (bonus) b3.textContent = '+' + bonus.toLocaleString();   // (9 Dec) shown, not counted up
-  clearTimeout(comboParty._t); comboParty._t = setTimeout(() => el.classList.remove('on'), 2300);
+  clearTimeout(comboParty._t); comboParty._t = setTimeout(() => el.classList.remove('on'), dur * 1000);
   const cols = ['#ffd23f', '#ff5fa2', '#3fc6ff', '#4fe08f', '#d66bff'];
   for (let k = 0; k < (lines >= 3 ? 5 : 3); k++) setTimeout(() => { try { spawnSparks(L.bx + L.B * (0.2 + Math.random() * 0.6), L.by + L.B * (0.25 + Math.random() * 0.4), 22, cols[k % cols.length]); } catch (_) {} }, k * 160);
   // (6 Dec, Mark) no extra sound: the words do the celebrating
@@ -11151,12 +11195,13 @@ function playResult(res, pointerGesture) {
     if (skin().morph && !settings.reduced) res.cleared.forEach((c2, k) => setTimeout(() => releaseButterfly(...cellCentre(c2.x, c2.y), (c2.v || 1) - 1), 120 + k * 30));
     if (skin().fw && !settings.reduced) detonate(res);
     cx /= n; cy /= n;
-    floatText('+' + res.linePts, cx, cy, L.c * 0.6, '#ffffff', 720, 40);
+    if (res.lines < 2 && (res.combo | 0) < 2) floatText('+' + res.linePts, cx, cy, L.c * 0.6, '#ffffff', 720, 40);   // (12 Dec, Mark) one message per move
     if (res.lines > 0) { if ((res.combo | 0) <= 1) state.streakLines = 0; state.streakLines = (state.streakLines | 0) + res.lines; res.streakLines = state.streakLines; }   // (8 Dec, Mark) lines count, not moves: a 5× combo is 5 lines
     const partied = res.lines >= 2 || res.combo >= 2; if (partied) try { comboParty(res, cx, cy); } catch (_) {}
     try { if (res.lines > 0) { let n = 0; while ((state.streakLines | 0) >= 5) { state.streakLines -= 5; n++; } const big = res.lines >= 5; if (big) n = Math.max(3, n); n = Math.min(n, Math.max(0, 3 - (state.pinsGame | 0))); if (n) earnPin(n, big);   /* (9 Dec, Mark) games ran too long: at most 3 pins a game */   /* (8 Dec, Mark) 5 lines at once: 3 pins */ } /* (8 Dec, Mark) every 5 lines in a row, however they come, earns a pin */ } catch (_) {}   // (8 Dec, Mark) in any frame, even the first ten   // (8 Dec, Mark) 5 lines in a row earns a pin
     if (CONFIG.haptics.lineClear) Haptics.pulse(CONFIG.haptics.lineClear);
-    if (!partied) try { Quip.move(res, cx, cy); } catch (_) {}   // (6 Dec) one big word at a time
+    if (!partied || res.lines === 2) { let shown = false; try { shown = Quip.move(res, cx, cy); } catch (_) {}
+      if (res.lines === 2 && !shown && state.grid.some(Boolean)) floatText('Double!  +' + ((res.linePts | 0) + (res.comboBonus | 0)).toLocaleString(), cx, cy - L.c * 0.5, L.c * 0.42, '#ffd23f', 1300); }   // (12 Dec) a double gets a funny line too; triples and up get theirs in the big show   // (6 Dec) one big word at a time
     if (res.colourMatches && res.colourMatches.length) {
       const m = res.colourMatches[0];
       UI.colourPop(sk0.colours[(m.v - 1) % sk0.colours.length], res.colourMatches.length, res.colourPts);
@@ -11450,14 +11495,7 @@ function draw(now) {
       }
       if (skin().golf) {   // (8 Dec, Mark) a cleared line putts into the cup: each ball rolls across the green and drops in
         if (t < 0) { drawBubble(state.skin, v - 1, x, y, c * 0.96, 1, 1, 1, gx * 3 + gy * 5, now); continue; }
-        const [hx, hy] = golfHolePos(), D = 560 + Math.hypot(hx - x, hy - y) / c * 25;
-        if (t < D + 180) {
-          const u = Math.min(1, t / D), e = 1 - Math.pow(1 - u, 2.2), bx = x + (hx - x) * e, by = y + (hy - y) * e;
-          const drop = t > D ? (t - D) / 180 : 0, sz = c * 0.96 * (1 - 0.25 * u) * (1 - 0.8 * drop);
-          if (u < 1) { ctx.save(); ctx.globalAlpha = 0.25 * (1 - u); ctx.strokeStyle = '#d8f5cc'; ctx.lineWidth = c * 0.08; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x + (hx - x) * Math.max(0, e - 0.25), y + (hy - y) * Math.max(0, e - 0.25)); ctx.lineTo(bx, by); ctx.stroke(); ctx.restore(); }
-          ctx.save(); ctx.globalAlpha = 1 - drop * 0.6; drawBubble(state.skin, v - 1, bx, by + c * 0.08 * drop, sz, 1, 1, 1, gx * 3 + gy * 5, now); ctx.restore();
-          continue;
-        }
+        if (golfSink(x, y, t, c, (bx, by, sz) => drawBubble(state.skin, v - 1, bx, by, sz, 1, 1, 1, gx * 3 + gy * 5, now))) continue;   // (12 Dec, Mark) round the lip, then in
         POPT.delete(Logic.idx(gx, gy));
       }
       if (skin().hatch) {
@@ -12078,6 +12116,14 @@ const Net = (() => {
     await refresh();
     return r;
   }
+  async function report1(id) { const p = player(); if (!enabled() || !p) return null; return rpc('pop_report', { p_id: p.id, p_token: p.token, p_target: id }); }
+  async function reports() { const p = player(); if (!enabled() || !p) return []; try { return await rpc('pop_reports', { p_id: p.id, p_token: p.token }); } catch (_) { return []; } }
+  async function deleteMe() {   // (11 Dec) Apple: players can delete their profile in the game
+    const p = player(); if (!enabled() || !p) return true;
+    try { await rpc('pop_delete_me', { p_id: p.id, p_token: p.token }); } catch (e) { if (!/unknown_player/.test(e.message || '')) throw e; }
+    ['player', 'board', 'friends', 'friendCode', 'isAdmin'].forEach(k => Store.set(k, null)); Store.set('ladderSent', 0); Store.set('ladderPending', 0); Store.set('ladderGames', 0); Store.set('gamePend', 0); Store.set('blocked', []);
+    return true;
+  }
   async function rename(name) { const p = player(); const b = await rpc('pop_rename', { p_id: p.id, p_token: p.token, p_name: name }); p.name = b.me.name; Store.set('player', p); keepBoard(b); return b; }
   async function refresh() { const p = player(); if (!enabled() || !p) return null; try { const b = await rpc('pop_board', { p_id: p.id, p_token: p.token }); keepBoard(b); return b; } catch (e) { forget(e); return null; } }
   function forget(e) { if (e && /unknown_player/.test(e.message)) { Store.set('player', null); Store.set('board', null); Store.set('friends', null); Store.set('friendCode', null); } }
@@ -12104,7 +12150,7 @@ const Net = (() => {
         catch (e) { if (!/PGRST202|function|p_game|Could not find/i.test(e.message || '')) throw e; Store.set('noWeekly', Date.now()); b = await rpc('pop_score', body); }   // the database hasn't got the weekly ladder yet
       } else b = await rpc('pop_score', body);
       if (Store.get('gamePend', 0) === gp) Store.set('gamePend', 0);
-      Store.set('ladderSent', Math.max(pend, sent)); Store.set('ladderGames', Math.max(0, Store.get('ladderGames', 0) - games));
+      Store.set('ladderSent', b && b.me && b.me.best < Math.max(pend, sent) ? b.me.best : Math.max(pend, sent)); Store.set('ladderGames', Math.max(0, Store.get('ladderGames', 0) - games));   // (11 Dec) the ladder can hold a big jump back for a while: keep offering it
       keepBoard(b); return b;
     } catch (e) { forget(e); return null; }
     finally { busy = false; }
@@ -12170,7 +12216,7 @@ const Net = (() => {
     try { const j = await stats(); Store.set('isAdmin', j.admin === true); Store.set('adminAsked', Date.now()); } catch (_) {}
     return Store.get('isAdmin', false);
   }
-  return { enabled, player, register, rename, refresh, report, flush, sendPlay, stats, checkAdmin, board: () => Store.get('board', null), playerKey, restoreKey,
+  return { enabled, player, register, rename, refresh, report1, reports, deleteMe, report, flush, sendPlay, stats, checkAdmin, board: () => Store.get('board', null), playerKey, restoreKey,
     fmtCode, cleanCode, myCode, lookup, friends, addFriend, addFriendById, nameTaken, removeFriend, friendsBoard: () => Store.get('friends', null) };
 })();
 
@@ -12301,12 +12347,46 @@ const Celebrate = (() => {
     x.restore();
     return base;
   }
+  // (12 Dec, Mark's list) shuffled like a deck, so none repeats until they've all had a turn
+  const CHEERS = ['Outasight!', 'Sick!', 'Madness!', 'So very special!', 'One of a kind!', 'Out of control!', 'Supercalifragilistic!', 'Better than mangoes!',
+    'Off your tree!', 'Insanity!', 'Goaaaaaal!', "You're on fire!", 'World class!', 'Pure magic!', 'Extraordinary!', 'Just really good!', 'How good!',
+    'Thank goodness!', 'Finally!', 'Nostalgic!', 'Top of the pops!', 'What a knockout!', "That's a spicy meatball!"];
+  function cheerWord() {
+    let bag = Store.get('cheerBag', []); if (!Array.isArray(bag)) bag = [];
+    bag = bag.filter(w => CHEERS.includes(w));
+    if (!bag.length) { bag = CHEERS.slice(); for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]]; }
+      const last = Store.get('cheerLast', ''); if (bag[0] === last && bag.length > 1) [bag[0], bag[1]] = [bag[1], bag[0]]; }
+    const w = bag.shift(); Store.set('cheerBag', bag); Store.set('cheerLast', w); return w.toUpperCase();
+  }
+  function cheerLines(word) {   // one line if it fits, else two (or three for the long ones), wrapping at spaces
+    if (word.length <= 11 || word.indexOf(' ') < 0) return [word];
+    const n = word.length <= 30 ? 2 : 3, target = word.length / n, out = []; let cur = '';
+    for (const wd of word.split(' ')) { if (cur && (cur + ' ' + wd).length > target + 3 && out.length < n - 1) { out.push(cur); cur = wd; } else cur = cur ? cur + ' ' + wd : wd; }
+    if (cur) out.push(cur); return out;
+  }
+  // (12 Dec, Mark) used the gold ball? the frame-clear shout teases you about it
+  const GOLD_LINES = ['You always take the easy way out!', "Well, that was easy, wasn't it?", "Why didn't you think of that before?", 'Where were you when I needed you?',
+    "Well, look who's smiling now!", 'Try not to think of pink elephants!', 'Easy breezy!', 'What a relief!', 'Phew!!', 'Praise you!', 'Well, that has to be worth something!',
+    "Now let's start again!", 'You really needed that!', 'You got by with a little help from your friend!', 'If it was always that easy, everyone would be doing it!',
+    "Sometimes you've just gotta take the easy way out!", "It's not cheating if it's in the rules!", "Don't feel guilty, I would've done the same!", "If this game is too hard for you, there's always snakes and ladders!"];
+  // (12 Dec, Mark) a look can have its own frame-clear shouts; they take turns, no repeats until all have had a go
+  const LOOK_FRAME = {"Trees": ["Off your tree!", "Tree-mendous!", "Tree-markable!", "Tree hugger!", "Smells like tree spirit!"], "Juicy Bubbles": ["Juicy!", "Freshly squeezed!", "Juice on the loose!", "Pulp fiction!", "Squeezed it dry!"], "Glass Bubbles": ["Smashing!", "Crystal clear!", "A glass act!", "Handle with care!", "I can see right through you!"], "Soap Bubbles": ["Squeaky clean!", "Soap-er star!", "Lather, rinse, repeat!", "Washed up? Never!", "Bath time!"], "Fizzy Bubbles": ["Fizz-tastic!", "Shaken, not stirred!", "Flat? Not you!", "Cheers to that!", "Bubbly personality!"], "Glass Marbles": ["You've lost your marbles!", "Marble-ous!", "Clink clink!", "All marbles present and accounted for!", "Losing the plot, keeping the marbles!"], "Beach Balls": ["Life's a beach!", "Surf's up!", "Don't forget the sunscreen!", "Having a ball!", "No sand in the house!"], "Cupcakes": ["Piece of cake!", "Icing on the cake!", "You take the cake!", "Bake it till you make it!", "Sprinkle sprinkle!"], "Gold Rush": ["Struck gold!", "Eureka!", "Pure gold!", "Pan-tastic!", "All that glitters!"], "Diamonds": ["Shine bright!", "A cut above!", "Diamond in the rough!", "Bling bling!", "Rock solid!"], "Galaxy": ["Out of this world!", "Star-studded!", "Galactic!", "Lost in space!", "Houston, no problem!"], "Faces": ["Face it, you're good!", "Keep a straight face!", "Say cheese!", "In your face!", "Face-tastic!"], "Tennis Balls": ["Game, set, match!", "Ace!", "Advantage you!", "You cannot be serious!", "Love all!"], "Cricket Balls": ["Howzat!", "Hit for six!", "Not out!", "Bowled over!", "Straight down the pitch!"], "Ping-Pong Balls": ["Ping! Pong! Done!", "Spin doctor!", "Smash!", "The tables have turned!", "Back and forth, and out!"], "Bowling Balls": ["Strike!", "Pin-credible!", "Spare me!", "Right down the alley!", "Bowled them all over!"], "Basketballs": ["Slam dunked!", "Nothing but net!", "Buzzer beater!", "Stop the clock!", "Time out!"], "Blinky": ["Blink and you'll miss it!", "Don't blink!", "Eye-popping!", "Wink wink!", "Eye see you!"], "Happy Jellies": ["Jelly good!", "Wobble wobble!", "Set and done!", "Jelly-ous yet?", "Wiggle it!"], "Donuts": ["Do-nut stop now!", "Glazed and amazed!", "You donut!", "Hole in one!", "Sprinkle me happy!"], "Lollipops": ["Sucker for it!", "Lick-ety split!", "Stick with it!", "Lolly good!", "Sweet as!"], "Citrus Slices": ["Zest-ful!", "Squeeze the day!", "My main squeeze!", "Orange you glad?", "Lemon-aid me!"], "Gummy Drops": ["Gum-believable!", "Chewed it up!", "Sticky situation, sorted!", "Drop it like it's hot!", "Gummy good!"], "Planets": ["Planet-tastic!", "Spaced out!", "One small step!", "Over the moon!", "Orbit-rary!"], "Disco Balls": ["Groovy baby!", "Disco fever!", "Get down!", "The floor is yours!", "Funky!"], "Opals": ["Opal-ent!", "Rainbow in a rock!", "Precious!", "Fire in the stone!", "A gem of a move!"], "Neon Rings": ["Lit!", "Lights on!", "Bright idea!", "Glowing review!", "Neon-sense!"], "Snow Globes": ["Shake it up!", "Snow way!", "Let it snow!", "Chill out!", "Cool as ice!"], "Fishbowls": ["O-fish-ally amazing!", "Something smells fishy!", "Plenty more fish!", "Fin-tastic!", "Fish out of water? Not you!"], "Cuties": ["Cute as!", "Aww!", "Cuteness overload!", "Too cute to handle!", "Adorbs!"], "Butterflies": ["Float like a butterfly!", "Butterflies in my tummy!", "Flutter-by!", "Social butterfly!", "Wings up!"], "Eggs": ["Egg-cellent!", "Egg-straordinary!", "Cracked it!", "Sunny side up!", "Don't put all your eggs in one basket!"], "Pokies": ["Jackpot!", "Cha-ching!", "Lucky you!", "Three in a row!", "The house loses!"], "Chocolate Wheels": ["Choc-tastic!", "Round and round!", "Chocolate heaven!", "Melts in your hand!", "Sweet spin!"], "Blueberries": ["Berry good!", "Blue-tiful!", "Feeling blue? Not now!", "Berry, berry nice!", "Berry impressive!"], "Bubble Wand": ["Wand-erful!", "Abracadabra!", "Magic!", "Wave it!", "Bubble trouble!"], "Balloons": ["Up, up and away!", "Full of hot air!", "Inflated ego!", "Party time!", "Let it go!"], "Records": ["Broke the record!", "On repeat!", "Spin it again!", "A hit single!", "Off the record!"], "Clouds": ["Cloud nine!", "Head in the clouds!", "Silver lining!", "Sky high!", "Every cloud...!"], "Space": ["Houston, we have a winner!", "Rocket science!", "To infinity!", "Lift off!", "Spaced out!"], "Guitars": ["Rock on!", "Shred it!", "Encore!", "Strummed it!", "Fret not!"], "Dumplings": ["Dumpling darling!", "Steamed!", "Wrapped it up!", "Yum cha!", "Dim sum, win sum!"], "Jam Donuts": ["Jam-tastic!", "Jammed it!", "In a jam? Not you!", "Hot jam!", "Jam packed!"], "Bumblebees": ["Buzz off!", "Bee-utiful!", "Un-bee-lievable!", "Queen bee!", "Made a bee-line!"], "Ice Hockey": ["He shoots, he scores!", "Slap shot!", "Ice cold!", "Off the boards!", "Cool as ice!"], "Pool Table": ["Corner pocket!", "Rack 'em up!", "Cue the applause!", "Behind the eight ball? Not you!", "Pocketed!"], "Singers": ["Hit the high note!", "Encore!", "Bravo!", "Pitch perfect!", "Sing it loud!"], "Candles": ["Burning bright!", "Wax on!", "Make a wish!", "Blow them out!", "Lit!"], "Pop Drums": ["Ba dum tss!", "Drum roll!", "On the beat!", "Bang on!", "Drummed it!"], "Festoon Lights": ["Light it up!", "Bright spark!", "Party lights!", "Switched on!", "Glow up!"], "Pizza": ["That's amore!", "Extra cheese!", "A slice of life!", "Hot and fresh!", "Pizza cake!"], "Dandelions": ["Make a wish!", "Blown away!", "Wishful thinking!", "Seeds of greatness!", "Puff!"], "Flowers": ["Blooming marvellous!", "Flower power!", "Stop and smell the roses!", "Petal to the metal!", "In full bloom!"], "Popcorn": ["Pop pop pop!", "Corny, but true!", "A kernel of truth!", "Butter believe it!", "Showtime!"], "Emojis": ["LOL!", "OMG!", "100!", "Mind blown!", "On fire!"], "Baseballs": ["Home run!", "Out of the park!", "Grand slam!", "Batter up!", "Strike three!"], "Golf Balls": ["Hole in one!", "Fore!", "Under par!", "Tee-rific!", "Birdie!"]};
+  function lookWord() {
+    const nm = (skin() && skin().name) || '', list = LOOK_FRAME[nm]; if (!list) return null;
+    const key = 'lookBag:' + nm; let bag = Store.get(key, []); if (!Array.isArray(bag) || !bag.length) bag = list.slice().sort(() => Math.random() - 0.5);
+    const w = bag.shift(); Store.set(key, bag); return w.toUpperCase();
+  }
+  function goldWord() {
+    let bag = Store.get('goldBag', []); if (!Array.isArray(bag) || !bag.length) { bag = GOLD_LINES.slice().sort(() => Math.random() - 0.5); }
+    const w = bag.shift(); Store.set('goldBag', bag); return w.toUpperCase();
+  }
+  function cheerStep(word) { return Math.min(85, 700 / Math.max(1, word.replace(/ /g, '').length)); }
   function resize() { d = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = Math.round(W * d); cv.height = Math.round(H * d); }
   function start(info) {
     const r = stageEl.getBoundingClientRect();
     const b = { x: r.left + L.bx, y: r.top + L.by, s: L.B, c: L.c };
     const cx = b.x + b.s / 2, cy = b.y + b.s / 2;
-    const word = info.perfect ? 'PERFECT!' : 'CLEAR!';   // (3 Dec) clearing the board yourself gets its own title
+    const word = state.goldUsed ? goldWord() : (lookWord() || Fun.next(24)); state.goldUsed = false;   // (12 Dec, Mark) a different, funny shout every frame instead of PERFECT! every time
     run = { t0: performance.now(), info, b, cx, cy, word, paid: 0, revealed: false, newSkin: null, letterSounded: 0, ticked: 0 };
     parts = []; rising = []; drips = []; wh.fill(0); wv.fill(0);
     run.surged = false; run.dripsMade = false; run.lastSlosh = 0;
@@ -12325,10 +12405,10 @@ const Celebrate = (() => {
       balls.push({ x: cx, y: cy, size: b.c * 3.2, colour: 0, at: 1500, k: n, n: n + 1, big: true, popped: false });
       run.balls = balls; run.shake = 0;
       BG.pulse('#ff2d8a', 0.6);
-      if (settings.reduced) { run.balls = []; Sound.celebrate(word.length); }
+      if (settings.reduced) { run.balls = []; Sound.celebrate(Math.min(word.length, 9)); }
       return;
     }
-    Sound.celebrate(word.length);
+    Sound.celebrate(Math.min(word.length, 9));
     BG.pulse('#ffd23f', 0.4);
     if (settings.reduced) return;
     // the burst: water and bubbles flung across the whole screen
@@ -12459,26 +12539,33 @@ const Celebrate = (() => {
       const k1 = red ? 1 : easeOutBack(Math.min(1, q / 320));
       x.save(); x.translate(cx, ty - c * 1.25); x.scale(k1, k1); txt('Frame ' + info.frameNo, 0, 0, c * 0.5, 'rgba(255,255,255,0.85)', 'rgba(255,255,255,0.4)'); x.restore();
       // letters drop in one by one with a pop each
-      const big = c * 1.35, word = run.word;
-      x.font = `700 ${big}px Fredoka, ui-rounded, system-ui, sans-serif`;
-      const widths = [...word].map(ch => x.measureText(ch).width), total = widths.reduce((a, w) => a + w, 0);
-      let lx = cx - total / 2;
-      [...word].forEach((ch, i) => {
-        const at = 120 + i * 85, lq = q - at;
-        if (lq < 0) { lx += widths[i]; return; }
-        if (run.letterSounded <= i) { run.letterSounded = i + 1; Sound.letter(i, word.length); }
-        const k = red ? 1 : easeOutBack(Math.min(1, lq / 260)), dy = red ? 0 : (1 - Math.min(1, lq / 200)) * -c * 1.6;
-        x.save(); x.translate(lx + widths[i] / 2, ty + dy); x.scale(k, k);
-        txt(ch, 0, 0, big, '#ffd23f', 'rgba(255,184,28,0.6)'); x.restore();
-        lx += widths[i];
+      const word = run.word, lines = cheerLines(word), step = cheerStep(word), nL = word.replace(/ /g, '').length;
+      let big = c * 1.35; x.font = `700 ${big}px Fredoka, ui-rounded, system-ui, sans-serif`;
+      const widest = Math.max(...lines.map(ln => x.measureText(ln).width)), room = Math.min(W * 0.92, b.s * 1.12);
+      if (widest > room) { big *= room / widest; x.font = `700 ${big}px Fredoka, ui-rounded, system-ui, sans-serif`; }
+      let li = 0;   // letter counter across both lines (spaces don't count)
+      lines.forEach((ln, row) => {
+        const widths = [...ln].map(ch => x.measureText(ch).width), total = widths.reduce((a, w) => a + w, 0);
+        const ly = ty + (row - (lines.length - 1) / 2) * big * 1.02 + (lines.length - 1) * big * 0.45;
+        let lx = cx - total / 2;
+        [...ln].forEach((ch, i) => {
+          if (ch === ' ') { lx += widths[i]; return; }
+          const n = li++, at = 120 + n * step, lq = q - at;
+          if (lq < 0) { lx += widths[i]; return; }
+          if (run.letterSounded <= n) { run.letterSounded = n + 1; if (n < 12) Sound.letter(n, Math.min(nL, 12)); }
+          const k = red ? 1 : easeOutBack(Math.min(1, lq / 260)), dy = red ? 0 : (1 - Math.min(1, lq / 200)) * -c * 1.6;
+          x.save(); x.translate(lx + widths[i] / 2, ly + dy); x.scale(k, k);
+          txt(ch, 0, 0, big, '#ffd23f', 'rgba(255,184,28,0.6)'); x.restore();
+          lx += widths[i];
+        });
       });
       // bonus count-up
-      const CQ = 120 + word.length * 85 + 120;
+      const CQ = 120 + nL * step + 120;
       if (q >= CQ) {
         const p = Math.min(1, (q - CQ) / 750), want = Math.round(info.bonus * easeOut(p));
         if (want > run.paid) { info.onPay(want - run.paid); run.paid = want; }
         const ticks = Math.floor(p * 12); while (run.ticked < ticks) { Sound.tick(run.ticked++); }
-        txt('+' + run.paid.toLocaleString(), cx, ty + c * 1.25, c * 0.8, '#ffd23f', 'rgba(255,184,28,0.9)');
+        txt('+' + run.paid.toLocaleString(), cx, ty + c * 1.25 + (lines.length - 1) * big * 0.98, c * 0.8, '#ffd23f', 'rgba(255,184,28,0.9)');
       }
       // rewards, one by one: the new look, the points multiplier, an undo if earned
       const RQ = CQ + 800;
@@ -12588,7 +12675,7 @@ const Input = (() => {
       const gx = Math.floor((x - L.ix) / L.c), gy = Math.floor((y - L.iy) / L.c);
       if (gx >= 0 && gy >= 0 && gx < N && gy < N) {
         e.preventDefault();
-        if (!state.grid[Logic.idx(gx, gy)]) { UI.toast('Tap a bubble to pop it'); return; }
+        if (!state.grid[Logic.idx(gx, gy)]) { UI.toast('Tap a bubble to pop it', true); return; }
         if (FX.goo.length && performance.now() - FX.goo[FX.goo.length - 1].t0 < 120) return;
         if (skin().name === 'Donuts' && pin.kind !== 'party') {   // Donuts: each tap takes a bite; the third bite finishes it (Mark, 25 Nov)
           const bi = Logic.idx(gx, gy), [bx, by] = cellCentre(gx, gy);
@@ -12915,7 +13002,7 @@ const Input = (() => {
       else if (c.triples > 0) { Store.set('triplePins', c.triples - 1); pin = { kind: 'triple', shots: P, total: P }; }
       else { UI.pinInfo(0); return false; }
       Sound.pickup();
-      UI.toast(pin.shots === 1 ? 'Tap any bubble to pop it' : `Tap up to ${pin.shots} bubbles to pop them`);
+      UI.toast(pin.shots === 1 ? 'Tap any bubble to pop it' : `Tap up to ${pin.shots} bubbles to pop them`, true);
       return true;
     },
     cancelPin() { endPin(); },
@@ -13065,7 +13152,7 @@ const UI = (() => {
     pickMode(bt.dataset.m);
     $('diffAsk').classList.remove('show');
   });
-  function toast(msg) { toastEl.textContent = msg; toastEl.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('show'), Math.min(6000, 1800 + msg.length * 30)); }
+  function toast(msg, low) { toastEl.textContent = msg; toastEl.style.top = low && L.B ? Math.round(L.by + L.B + 10) + 'px' : '';   /* (12 Dec, Mark) pop prompts sit under the board, never over the bubbles */ toastEl.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('show'), Math.min(6000, 1800 + msg.length * 30)); }
   const GO_LINES = ["Shazbat!", "Houston, we have a problem.", "Over and out.", "Well, that escalated quickly.", "Abort mission!", "Game over, bro. Game over!", "Damn.", "That must really hurt.", "Now you know how it feels to have your bubble burst.", "Bursting with potential. Just not today.", "Better luck next game.", "Your bubble has been popped.", "That piece was never going to fit. | We both knew it.", "Better luck next bubble.", "Don't worry. | The bubbles felt nothing.", "Bubble trouble!", "Now, time for some more bubbles.", "Time to pop some bubbles.", "A bubble a day keeps the…", "Keep on poppin'.", "Maybe you're not quite as good | as you thought you were?"];
   let goBeatT = 0;
   function goLine() {
@@ -13180,7 +13267,7 @@ const UI = (() => {
     else if (fz) { const g = $('lkObj').getContext('2d'), W = $('lkObj').width; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, W); const gr = g.createRadialGradient(W * 0.38, W * 0.36, W * 0.02, W / 2, W / 2, W * 0.32); gr.addColorStop(0, '#fff'); gr.addColorStop(0.25, '#ff4fa3'); gr.addColorStop(1, '#ff4fa399'); g.fillStyle = gr; g.beginPath(); g.arc(W / 2, W / 2, W * 0.32, 0, Math.PI * 2); g.fill(); }
     else { const was = state.skin; try { state.skin = mgIdx(); lkObject($('lkObj'), 4); } finally { state.skin = was; } }
     $('lkCount').innerHTML = '';
-    lkSub(pool ? 'Break, then sink all six balls!' : fz ? 'Ten bubbles, zooming round. Pop them all!' : 'Flick the marbles off the board. Clear them all!', 350);
+    lkSub(pool ? 'Break, then sink all six balls!' : fz ? 'Twenty bubbles, zooming round. Pop them all!' : 'Flick the marbles off the board. Clear them all!', 350);
     try { if (pool) { Sound.ballClick(0.5); setTimeout(() => Sound.ballClick(0.3), 140); } else { Sound.marble(0.35); setTimeout(() => Sound.marble(0.25), 160); } } catch (_) {}
     lkT(() => lkBig('', "Let's play", null, () => { $('lkEye').textContent = 'Out of room'; onPlay(); }), 650);
   };
@@ -13335,6 +13422,13 @@ const UI = (() => {
   $('restart2').addEventListener('click', () => { st.classList.remove('show'); newGame(); });
   // (1 Dec) a snapshot of exactly what the game is doing, to paste to Claude when something goes wrong
   // hidden: press and hold the version line for 2 seconds
+  $('setPrivacy').addEventListener('click', () => {   // shown inside the game, so the app never navigates away
+    let o = document.getElementById('privPop');
+    if (!o) { o = document.createElement('div'); o.id = 'privPop'; o.className = 'overlay';
+      o.innerHTML = '<div class="card" style="width:min(94vw,560px);height:min(86vh,760px);padding:44px 0 0;position:relative;overflow:hidden"><button class="mpx" id="privX" aria-label="Close" style="position:absolute;top:8px;right:8px">✕</button><iframe src="privacy.html" title="Privacy and contact" style="width:100%;height:100%;border:0;background:#fff;border-radius:0 0 18px 18px"></iframe></div>';
+      document.body.appendChild(o); o.querySelector('#privX').addEventListener('click', () => o.classList.remove('show')); o.addEventListener('pointerup', e => { if (e.target === o) o.classList.remove('show'); }); }
+    o.classList.add('show');
+  });   // (11 Dec) Apple: privacy policy and contact inside the app
   { let hold = 0; const bt = $('buildTag'); bt.addEventListener('pointerdown', () => { clearTimeout(hold); hold = setTimeout(copyDiag, 2000); }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => bt.addEventListener(ev, () => clearTimeout(hold))); bt.style.userSelect = 'none'; bt.style.webkitUserSelect = 'none'; }
   function copyDiag() {
     let d; try { const now = performance.now();
@@ -13406,7 +13500,7 @@ const UI = (() => {
     }
     const hasFriends = !!(fb && fb.friends > 0);
     // one button: sends your personal invite link; they tap it and tap "Add Mark R". The code is only a fallback.
-    const tail = () => `<div class="ladlinks" style="justify-content:center;gap:18px;font-size:13px;opacity:.7"><a id="mpRename">Change name</a><a id="mpMove">Copy player code</a></div>`;   // (7 Dec) one small line
+    const tail = () => `<div class="ladlinks" style="justify-content:center;gap:14px;font-size:12.5px;opacity:.7;white-space:nowrap"><a id="mpRename">Change name</a><a id="mpMove">Player code</a>${window.POP_DB_LAUNCH ? '<a id="mpDelete">Delete profile</a>' : ''}</div><div style="text-align:center;font-size:11.5px;opacity:.45;margin-top:4px">Tap a name to report it</div>`;   // (7 Dec) one small line
     const tab = 'world';   // (6 Dec, Mark) one ladder for now: everyone, all time
     let html = ''; void `<div class="ladtabs"><button data-t="friends" class="${tab === 'friends' ? 'on' : ''}">Friends</button><button data-t="world" class="${tab === 'world' ? 'on' : ''}">World</button></div>`;
     // (1 Dec) WEEKLY LADDER: This week / All time
@@ -13434,7 +13528,8 @@ const UI = (() => {
         const B = per === 'week' ? { ...W, me: { ...b.me, ...W.me } } : b;
         html += per === 'week' ? `<div class="ladhead"><b>This week</b><span class="ladend">${W.total} ${W.total === 1 ? 'player' : 'players'} · ${endsIn()}</span></div>` : `<div class="ladhead"><b>World ladder</b><span>${b.total} ${b.total === 1 ? 'player' : 'players'}</span></div>`;
         const fr = new Set(((fb && fb.rows) || []).map(r => r.name));
-        const wrow = r => { const can = false; return `<div class="ladrow${r.me ? ' me' : ''}${r.rank <= 3 ? ' top' + r.rank : ''}${can ? ' can' : ''}"${can ? ` data-id="${esc(r.id)}" data-n="${esc(r.name)}"` : ''}><span class="r">${r.rank}</span><span>${esc(r.name)}${r.me ? ' (you)' : ''}${can ? '<span class="add">＋</span>' : ''}</span><span class="v">${r.best.toLocaleString()}</span></div>`; };
+        const blk = new Set(Store.get('blocked', []) || []);
+        const wrow = r => { if (blk.has(r.id) && !r.me) return ''; const can = !r.me;   /* (11 Dec) tap a name to report it */ return `<div class="ladrow${r.me ? ' me' : ''}${r.rank <= 3 ? ' top' + r.rank : ''}${can ? ' can' : ''}"${can ? ` data-id="${esc(r.id)}" data-n="${esc(r.name)}"` : ''}><span class="r">${r.rank}</span><span>${esc(r.name)}${r.me ? ' (you)' : ''}</span><span class="v">${r.best.toLocaleString()}</span></div>`; };
         html += '<div class="ladscroll" id="ladScroll">' + B.top.map(wrow).join('');
         const shownMe = B.top.some(r => r.me);
         if (!shownMe && B.me.rank) { html += '<div class="ladgap">• • •</div>' + B.near.map(wrow).join(''); }
@@ -13444,11 +13539,12 @@ const UI = (() => {
       html += tail();
       el.innerHTML = html;
       const ls = $('ladScroll'); if (ls) { const mr = ls.querySelector('.ladrow.me'); if (mr) ls.scrollTop = Math.max(0, mr.offsetTop - ls.clientHeight / 2); }   // you, in the middle of the list
-      el.querySelectorAll('.ladrow.can').forEach(rw => rw.onclick = () => { mp.classList.remove('show'); openFriendCard({ mode: 'confirm', id: rw.dataset.id, name: rw.dataset.n, via: 'ladder' }); });
+      el.querySelectorAll('.ladrow.can').forEach(rw => rw.onclick = () => { mp.classList.remove('show'); openFriendCard({ mode: 'report', id: rw.dataset.id, name: rw.dataset.n }); });
       const B2 = b && per === 'week' ? { top: W.top, me: W.me } : b;
       note.textContent = !b ? '' : B2.me.rank === 1 ? (per === 'week' ? "You're top of the world this week!" : "You're top of the ladder! Keep it that way.") : B2.me.rank ? `Beat ${B2.top.find(r => r.rank === B2.me.rank - 1) ? esc(B2.top.find(r => r.rank === B2.me.rank - 1).name) : 'the player above'} to move up.` : (per === 'week' ? 'Finish a game to get on this week\'s ladder.' : 'Finish a game to get on the ladder.');
     }
     $('mpRename').onclick = () => { mp.classList.remove('show'); showNameCard(true, true); };
+    if ($('mpDelete')) $('mpDelete').onclick = () => { mp.classList.remove('show'); openFriendCard({ mode: 'delete' }); };
     $('mpMove').onclick = () => copyText(Net.playerKey(), 'Player code copied. On the other phone or icon: tap your best score, then “Already on the ladder? Use your player code”, and paste.');
     el.querySelectorAll('.ladtabs button').forEach(bt => bt.onclick = () => { ladTab = bt.dataset.t; Sound.pickup(); renderLadder(); });
     el.querySelectorAll('.ladper button').forEach(bt => bt.onclick = () => { ladPer = bt.dataset.p; Sound.pickup(); renderLadder(); });
@@ -13488,12 +13584,18 @@ const UI = (() => {
     } else if (o.mode === 'remove') {
       $('fcTitle').textContent = `Remove ${o.name}?`; $('fcLead').textContent = "They won't be told. You'll both drop off each other's Friends ladder.";
       inp.style.display = 'none'; go2.textContent = 'Remove friend'; $('fcLater').textContent = 'Cancel';
+    } else if (o.mode === 'report') {   // (11 Dec) Apple: report an offensive name, and stop seeing it
+      $('fcTitle').textContent = `Report ${o.name}?`; $('fcLead').textContent = "If this name is rude or offensive, report it. You won't see it on your ladder again, and names reported by several players are taken off the ladder.";
+      inp.style.display = 'none'; go2.textContent = 'Report and hide'; $('fcLater').textContent = 'Cancel';
+    } else if (o.mode === 'delete') {
+      $('fcTitle').textContent = 'Delete your profile?'; $('fcLead').textContent = "Your name, ladder scores and friends are deleted for good. You can keep playing, and join the ladder again any time with a new name.";
+      inp.style.display = 'none'; go2.textContent = 'Delete my profile'; $('fcLater').textContent = 'Cancel';
     }
     fc.classList.add('show'); Sound.pickup();
     if (o.mode === 'enter') setTimeout(() => inp.focus(), 250);
   }
   $('fcInput').addEventListener('input', e => { const c = Net.cleanCode(e.target.value).slice(0, 8); e.target.value = c.length > 4 ? 'POP-' + c.slice(0, 4) + '-' + c.slice(4) : c ? 'POP-' + c : ''; });
-  $('fcLater').addEventListener('click', () => { fc.classList.remove('show'); if (fcState && fcState.mode === 'remove') openMyPop(); fcState = null; });
+  $('fcLater').addEventListener('click', () => { fc.classList.remove('show'); if (fcState && /remove|report|delete/.test(fcState.mode)) openMyPop(); fcState = null; });
   $('fcGo').addEventListener('click', async () => {
     const o = fcState, nt = $('fcNote'), go2 = $('fcGo'); if (!o) return;
     const bad = m => { nt.className = 'ncnote err'; nt.textContent = m; go2.disabled = false; };
@@ -13513,6 +13615,15 @@ const UI = (() => {
         fc.classList.remove('show'); fcState = null; ladTab = 'friends';
         try { Sound.mysteryAppear(0); } catch (_) {}
         toast(`${o.name} is on your Friends ladder!`); return;
+      }
+      if (o.mode === 'report') {
+        const bl = Store.get('blocked', []) || []; if (!bl.includes(o.id)) Store.set('blocked', bl.concat(o.id));
+        try { await Net.report1(o.id); } catch (_) {}
+        fc.classList.remove('show'); fcState = null; toast(`Thanks. ${o.name} is reported and hidden`); openMyPop(); return;
+      }
+      if (o.mode === 'delete') {
+        await Net.deleteMe();
+        fc.classList.remove('show'); fcState = null; toast('Your profile is deleted'); try { UI.update(true); } catch (_) {} return;
       }
       if (o.mode === 'remove') {
         await Net.removeFriend(o.id);
@@ -13707,7 +13818,7 @@ const UI = (() => {
     const star = makeMystery(true); star.shape = SHAPE_BY_ID['1']; state.tray[3] = star; state.shelfStar = -1;
     const res = move(3, empt[0] % N2, Math.floor(empt[0] / N2)); state.tray.length = 3;
     if (!res) { state.shelfStar = state.boardClears | 0; update(true); return; }
-    tally('stars'); Haptics.pulse(CONFIG.haptics.boardClear); playResult(res, true); update(true);
+    tally('stars'); state.goldUsed = true; Haptics.pulse(CONFIG.haptics.boardClear); playResult(res, true); update(true);
   }
   { const sb = $('starBtn'); let drag = null;
     const ghost = document.createElement('div'); ghost.id = 'starGhost'; ghost.innerHTML = sb.querySelector('svg').outerHTML; document.body.appendChild(ghost);
