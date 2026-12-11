@@ -926,7 +926,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">12 Dec, 8:40am test</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">12 Dec, 9:40am test</div>
       </div>
     </div>
   </div>
@@ -12361,6 +12361,13 @@ const Celebrate = (() => {
     "Well, look who's smiling now!", 'Try not to think of pink elephants!', 'Easy breezy!', 'What a relief!', 'Phew!!', 'Praise you!', 'Well, that has to be worth something!',
     "Now let's start again!", 'You really needed that!', 'You got by with a little help from your friend!', 'If it was always that easy, everyone would be doing it!',
     "Sometimes you've just gotta take the easy way out!", "It's not cheating if it's in the rules!", "Don't feel guilty, I would've done the same!", "If this game is too hard for you, there's always snakes and ladders!"];
+  // (12 Dec, Mark) a look can have its own frame-clear shouts; they take turns, no repeats until all have had a go
+  const LOOK_FRAME = { 'Trees': ['Off your tree!', 'Tree-mendous!', 'Tree-markable!', 'Tree hugger!', 'Smells like tree spirit!'] };
+  function lookWord() {
+    const nm = (skin() && skin().name) || '', list = LOOK_FRAME[nm]; if (!list) return null;
+    const key = 'lookBag:' + nm; let bag = Store.get(key, []); if (!Array.isArray(bag) || !bag.length) bag = list.slice().sort(() => Math.random() - 0.5);
+    const w = bag.shift(); Store.set(key, bag); return w.toUpperCase();
+  }
   function goldWord() {
     let bag = Store.get('goldBag', []); if (!Array.isArray(bag) || !bag.length) { bag = GOLD_LINES.slice().sort(() => Math.random() - 0.5); }
     const w = bag.shift(); Store.set('goldBag', bag); return w.toUpperCase();
@@ -12371,7 +12378,7 @@ const Celebrate = (() => {
     const r = stageEl.getBoundingClientRect();
     const b = { x: r.left + L.bx, y: r.top + L.by, s: L.B, c: L.c };
     const cx = b.x + b.s / 2, cy = b.y + b.s / 2;
-    const word = state.goldUsed ? goldWord() : Fun.next(24); state.goldUsed = false;   // (12 Dec, Mark) a different, funny shout every frame instead of PERFECT! every time
+    const word = state.goldUsed ? goldWord() : (lookWord() || Fun.next(24)); state.goldUsed = false;   // (12 Dec, Mark) a different, funny shout every frame instead of PERFECT! every time
     run = { t0: performance.now(), info, b, cx, cy, word, paid: 0, revealed: false, newSkin: null, letterSounded: 0, ticked: 0 };
     parts = []; rising = []; drips = []; wh.fill(0); wv.fill(0);
     run.surged = false; run.dripsMade = false; run.lastSlosh = 0;
@@ -12531,7 +12538,7 @@ const Celebrate = (() => {
       let li = 0;   // letter counter across both lines (spaces don't count)
       lines.forEach((ln, row) => {
         const widths = [...ln].map(ch => x.measureText(ch).width), total = widths.reduce((a, w) => a + w, 0);
-        const ly = ty + (row - (lines.length - 1) / 2) * big * 1.02 + (lines.length - 1) * big * 0.2;
+        const ly = ty + (row - (lines.length - 1) / 2) * big * 1.02 + (lines.length - 1) * big * 0.45;
         let lx = cx - total / 2;
         [...ln].forEach((ch, i) => {
           if (ch === ' ') { lx += widths[i]; return; }
@@ -12550,7 +12557,7 @@ const Celebrate = (() => {
         const p = Math.min(1, (q - CQ) / 750), want = Math.round(info.bonus * easeOut(p));
         if (want > run.paid) { info.onPay(want - run.paid); run.paid = want; }
         const ticks = Math.floor(p * 12); while (run.ticked < ticks) { Sound.tick(run.ticked++); }
-        txt('+' + run.paid.toLocaleString(), cx, ty + c * 1.25 + (lines.length - 1) * big * 0.75, c * 0.8, '#ffd23f', 'rgba(255,184,28,0.9)');
+        txt('+' + run.paid.toLocaleString(), cx, ty + c * 1.25 + (lines.length - 1) * big * 0.98, c * 0.8, '#ffd23f', 'rgba(255,184,28,0.9)');
       }
       // rewards, one by one: the new look, the points multiplier, an undo if earned
       const RQ = CQ + 800;
