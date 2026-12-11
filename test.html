@@ -922,10 +922,11 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
           <button class="sli" id="setGuide"><i>❓</i><b>How to play</b><s>›</s></button>
           <button class="sli" id="setInvite"><i>👋</i><b>Invite friends</b><s>›</s></button>
           <button class="sli" id="setStats" hidden><i>📊</i><b>Stats</b><s>›</s></button>
+          <button class="sli" id="setPrivacy"><i>🔒</i><b>Privacy and contact</b><s>›</s></button>
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">11 Dec, 5:50pm test</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">11 Dec, 7:30pm test</div>
       </div>
     </div>
   </div>
@@ -4895,6 +4896,8 @@ function openStats() {
       for (const r of PL) { const wks = Math.max(1, (now - Date.parse(r.joined)) / 6048e5); h += `<div class="strow"><span>${esc(r.name)}</span><span>${fmtN(r.games)}</span><span>${(r.games / wks).toFixed(r.games / wks < 10 ? 1 : 0)}</span><span>${ago(r.last)}</span></div>`; }
       h += '</div>'; }
     B.innerHTML = h;
+    Net.reports().then(RP => { if (!RP || !RP.length) return; let x = `<div class="sthead">Reported names</div><div class="sttable"><div class="strow sth"><span>Name</span><span>Reports</span><span>Now</span><span>Off ladder</span></div>`;
+      for (const r of RP) x += `<div class="strow"><span>${esc(r.name)}</span><span>${fmtN(r.reports)}</span><span>${esc(r.now)}</span><span>${r.hidden ? 'yes' : 'no'}</span></div>`; B.insertAdjacentHTML('beforeend', x + '</div>'); });
   }).catch(e => { B.innerHTML = /PGRST202|Could not find|pop_stats/i.test(e.message || '') ? '<div class="stline">Stats switch on once the database has been updated (pop-stats.sql).</div>' : '<div class="stline">Couldn\'t load the stats. Check you\'re online and try again.</div>'; });
 }
 function giftMoves() {   // (3 Dec, Mark) short and sweet: the Move button pops up with 'Free moves: 10' over it, and the bubbles do a little shuffle
@@ -12087,6 +12090,14 @@ const Net = (() => {
     await refresh();
     return r;
   }
+  async function report1(id) { const p = player(); if (!enabled() || !p) return null; return rpc('pop_report', { p_id: p.id, p_token: p.token, p_target: id }); }
+  async function reports() { const p = player(); if (!enabled() || !p) return []; try { return await rpc('pop_reports', { p_id: p.id, p_token: p.token }); } catch (_) { return []; } }
+  async function deleteMe() {   // (11 Dec) Apple: players can delete their profile in the game
+    const p = player(); if (!enabled() || !p) return true;
+    try { await rpc('pop_delete_me', { p_id: p.id, p_token: p.token }); } catch (e) { if (!/unknown_player/.test(e.message || '')) throw e; }
+    ['player', 'board', 'friends', 'friendCode', 'isAdmin'].forEach(k => Store.set(k, null)); Store.set('ladderSent', 0); Store.set('ladderPending', 0); Store.set('ladderGames', 0); Store.set('gamePend', 0); Store.set('blocked', []);
+    return true;
+  }
   async function rename(name) { const p = player(); const b = await rpc('pop_rename', { p_id: p.id, p_token: p.token, p_name: name }); p.name = b.me.name; Store.set('player', p); keepBoard(b); return b; }
   async function refresh() { const p = player(); if (!enabled() || !p) return null; try { const b = await rpc('pop_board', { p_id: p.id, p_token: p.token }); keepBoard(b); return b; } catch (e) { forget(e); return null; } }
   function forget(e) { if (e && /unknown_player/.test(e.message)) { Store.set('player', null); Store.set('board', null); Store.set('friends', null); Store.set('friendCode', null); } }
@@ -12113,7 +12124,7 @@ const Net = (() => {
         catch (e) { if (!/PGRST202|function|p_game|Could not find/i.test(e.message || '')) throw e; Store.set('noWeekly', Date.now()); b = await rpc('pop_score', body); }   // the database hasn't got the weekly ladder yet
       } else b = await rpc('pop_score', body);
       if (Store.get('gamePend', 0) === gp) Store.set('gamePend', 0);
-      Store.set('ladderSent', Math.max(pend, sent)); Store.set('ladderGames', Math.max(0, Store.get('ladderGames', 0) - games));
+      Store.set('ladderSent', b && b.me && b.me.best < Math.max(pend, sent) ? b.me.best : Math.max(pend, sent)); Store.set('ladderGames', Math.max(0, Store.get('ladderGames', 0) - games));   // (11 Dec) the ladder can hold a big jump back for a while: keep offering it
       keepBoard(b); return b;
     } catch (e) { forget(e); return null; }
     finally { busy = false; }
@@ -12179,7 +12190,7 @@ const Net = (() => {
     try { const j = await stats(); Store.set('isAdmin', j.admin === true); Store.set('adminAsked', Date.now()); } catch (_) {}
     return Store.get('isAdmin', false);
   }
-  return { enabled, player, register, rename, refresh, report, flush, sendPlay, stats, checkAdmin, board: () => Store.get('board', null), playerKey, restoreKey,
+  return { enabled, player, register, rename, refresh, report1, reports, deleteMe, report, flush, sendPlay, stats, checkAdmin, board: () => Store.get('board', null), playerKey, restoreKey,
     fmtCode, cleanCode, myCode, lookup, friends, addFriend, addFriendById, nameTaken, removeFriend, friendsBoard: () => Store.get('friends', null) };
 })();
 
@@ -13189,7 +13200,7 @@ const UI = (() => {
     else if (fz) { const g = $('lkObj').getContext('2d'), W = $('lkObj').width; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, W); const gr = g.createRadialGradient(W * 0.38, W * 0.36, W * 0.02, W / 2, W / 2, W * 0.32); gr.addColorStop(0, '#fff'); gr.addColorStop(0.25, '#ff4fa3'); gr.addColorStop(1, '#ff4fa399'); g.fillStyle = gr; g.beginPath(); g.arc(W / 2, W / 2, W * 0.32, 0, Math.PI * 2); g.fill(); }
     else { const was = state.skin; try { state.skin = mgIdx(); lkObject($('lkObj'), 4); } finally { state.skin = was; } }
     $('lkCount').innerHTML = '';
-    lkSub(pool ? 'Break, then sink all six balls!' : fz ? 'Ten bubbles, zooming round. Pop them all!' : 'Flick the marbles off the board. Clear them all!', 350);
+    lkSub(pool ? 'Break, then sink all six balls!' : fz ? 'Twenty bubbles, zooming round. Pop them all!' : 'Flick the marbles off the board. Clear them all!', 350);
     try { if (pool) { Sound.ballClick(0.5); setTimeout(() => Sound.ballClick(0.3), 140); } else { Sound.marble(0.35); setTimeout(() => Sound.marble(0.25), 160); } } catch (_) {}
     lkT(() => lkBig('', "Let's play", null, () => { $('lkEye').textContent = 'Out of room'; onPlay(); }), 650);
   };
@@ -13344,6 +13355,13 @@ const UI = (() => {
   $('restart2').addEventListener('click', () => { st.classList.remove('show'); newGame(); });
   // (1 Dec) a snapshot of exactly what the game is doing, to paste to Claude when something goes wrong
   // hidden: press and hold the version line for 2 seconds
+  $('setPrivacy').addEventListener('click', () => {   // shown inside the game, so the app never navigates away
+    let o = document.getElementById('privPop');
+    if (!o) { o = document.createElement('div'); o.id = 'privPop'; o.className = 'overlay';
+      o.innerHTML = '<div class="card" style="width:min(94vw,560px);height:min(86vh,760px);padding:44px 0 0;position:relative;overflow:hidden"><button class="mpx" id="privX" aria-label="Close" style="position:absolute;top:8px;right:8px">✕</button><iframe src="privacy.html" title="Privacy and contact" style="width:100%;height:100%;border:0;background:#fff;border-radius:0 0 18px 18px"></iframe></div>';
+      document.body.appendChild(o); o.querySelector('#privX').addEventListener('click', () => o.classList.remove('show')); o.addEventListener('pointerup', e => { if (e.target === o) o.classList.remove('show'); }); }
+    o.classList.add('show');
+  });   // (11 Dec) Apple: privacy policy and contact inside the app
   { let hold = 0; const bt = $('buildTag'); bt.addEventListener('pointerdown', () => { clearTimeout(hold); hold = setTimeout(copyDiag, 2000); }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => bt.addEventListener(ev, () => clearTimeout(hold))); bt.style.userSelect = 'none'; bt.style.webkitUserSelect = 'none'; }
   function copyDiag() {
     let d; try { const now = performance.now();
@@ -13415,7 +13433,7 @@ const UI = (() => {
     }
     const hasFriends = !!(fb && fb.friends > 0);
     // one button: sends your personal invite link; they tap it and tap "Add Mark R". The code is only a fallback.
-    const tail = () => `<div class="ladlinks" style="justify-content:center;gap:18px;font-size:13px;opacity:.7"><a id="mpRename">Change name</a><a id="mpMove">Copy player code</a></div>`;   // (7 Dec) one small line
+    const tail = () => `<div class="ladlinks" style="justify-content:center;gap:14px;font-size:12.5px;opacity:.7;white-space:nowrap"><a id="mpRename">Change name</a><a id="mpMove">Player code</a><a id="mpDelete">Delete profile</a></div><div style="text-align:center;font-size:11.5px;opacity:.45;margin-top:4px">Tap a name to report it</div>`;   // (7 Dec) one small line
     const tab = 'world';   // (6 Dec, Mark) one ladder for now: everyone, all time
     let html = ''; void `<div class="ladtabs"><button data-t="friends" class="${tab === 'friends' ? 'on' : ''}">Friends</button><button data-t="world" class="${tab === 'world' ? 'on' : ''}">World</button></div>`;
     // (1 Dec) WEEKLY LADDER: This week / All time
@@ -13443,7 +13461,8 @@ const UI = (() => {
         const B = per === 'week' ? { ...W, me: { ...b.me, ...W.me } } : b;
         html += per === 'week' ? `<div class="ladhead"><b>This week</b><span class="ladend">${W.total} ${W.total === 1 ? 'player' : 'players'} · ${endsIn()}</span></div>` : `<div class="ladhead"><b>World ladder</b><span>${b.total} ${b.total === 1 ? 'player' : 'players'}</span></div>`;
         const fr = new Set(((fb && fb.rows) || []).map(r => r.name));
-        const wrow = r => { const can = false; return `<div class="ladrow${r.me ? ' me' : ''}${r.rank <= 3 ? ' top' + r.rank : ''}${can ? ' can' : ''}"${can ? ` data-id="${esc(r.id)}" data-n="${esc(r.name)}"` : ''}><span class="r">${r.rank}</span><span>${esc(r.name)}${r.me ? ' (you)' : ''}${can ? '<span class="add">＋</span>' : ''}</span><span class="v">${r.best.toLocaleString()}</span></div>`; };
+        const blk = new Set(Store.get('blocked', []) || []);
+        const wrow = r => { if (blk.has(r.id) && !r.me) return ''; const can = !r.me;   /* (11 Dec) tap a name to report it */ return `<div class="ladrow${r.me ? ' me' : ''}${r.rank <= 3 ? ' top' + r.rank : ''}${can ? ' can' : ''}"${can ? ` data-id="${esc(r.id)}" data-n="${esc(r.name)}"` : ''}><span class="r">${r.rank}</span><span>${esc(r.name)}${r.me ? ' (you)' : ''}</span><span class="v">${r.best.toLocaleString()}</span></div>`; };
         html += '<div class="ladscroll" id="ladScroll">' + B.top.map(wrow).join('');
         const shownMe = B.top.some(r => r.me);
         if (!shownMe && B.me.rank) { html += '<div class="ladgap">• • •</div>' + B.near.map(wrow).join(''); }
@@ -13453,11 +13472,12 @@ const UI = (() => {
       html += tail();
       el.innerHTML = html;
       const ls = $('ladScroll'); if (ls) { const mr = ls.querySelector('.ladrow.me'); if (mr) ls.scrollTop = Math.max(0, mr.offsetTop - ls.clientHeight / 2); }   // you, in the middle of the list
-      el.querySelectorAll('.ladrow.can').forEach(rw => rw.onclick = () => { mp.classList.remove('show'); openFriendCard({ mode: 'confirm', id: rw.dataset.id, name: rw.dataset.n, via: 'ladder' }); });
+      el.querySelectorAll('.ladrow.can').forEach(rw => rw.onclick = () => { mp.classList.remove('show'); openFriendCard({ mode: 'report', id: rw.dataset.id, name: rw.dataset.n }); });
       const B2 = b && per === 'week' ? { top: W.top, me: W.me } : b;
       note.textContent = !b ? '' : B2.me.rank === 1 ? (per === 'week' ? "You're top of the world this week!" : "You're top of the ladder! Keep it that way.") : B2.me.rank ? `Beat ${B2.top.find(r => r.rank === B2.me.rank - 1) ? esc(B2.top.find(r => r.rank === B2.me.rank - 1).name) : 'the player above'} to move up.` : (per === 'week' ? 'Finish a game to get on this week\'s ladder.' : 'Finish a game to get on the ladder.');
     }
     $('mpRename').onclick = () => { mp.classList.remove('show'); showNameCard(true, true); };
+    if ($('mpDelete')) $('mpDelete').onclick = () => { mp.classList.remove('show'); openFriendCard({ mode: 'delete' }); };
     $('mpMove').onclick = () => copyText(Net.playerKey(), 'Player code copied. On the other phone or icon: tap your best score, then “Already on the ladder? Use your player code”, and paste.');
     el.querySelectorAll('.ladtabs button').forEach(bt => bt.onclick = () => { ladTab = bt.dataset.t; Sound.pickup(); renderLadder(); });
     el.querySelectorAll('.ladper button').forEach(bt => bt.onclick = () => { ladPer = bt.dataset.p; Sound.pickup(); renderLadder(); });
@@ -13497,12 +13517,18 @@ const UI = (() => {
     } else if (o.mode === 'remove') {
       $('fcTitle').textContent = `Remove ${o.name}?`; $('fcLead').textContent = "They won't be told. You'll both drop off each other's Friends ladder.";
       inp.style.display = 'none'; go2.textContent = 'Remove friend'; $('fcLater').textContent = 'Cancel';
+    } else if (o.mode === 'report') {   // (11 Dec) Apple: report an offensive name, and stop seeing it
+      $('fcTitle').textContent = `Report ${o.name}?`; $('fcLead').textContent = "If this name is rude or offensive, report it. You won't see it on your ladder again, and names reported by several players are taken off the ladder.";
+      inp.style.display = 'none'; go2.textContent = 'Report and hide'; $('fcLater').textContent = 'Cancel';
+    } else if (o.mode === 'delete') {
+      $('fcTitle').textContent = 'Delete your profile?'; $('fcLead').textContent = "Your name, ladder scores and friends are deleted for good. You can keep playing, and join the ladder again any time with a new name.";
+      inp.style.display = 'none'; go2.textContent = 'Delete my profile'; $('fcLater').textContent = 'Cancel';
     }
     fc.classList.add('show'); Sound.pickup();
     if (o.mode === 'enter') setTimeout(() => inp.focus(), 250);
   }
   $('fcInput').addEventListener('input', e => { const c = Net.cleanCode(e.target.value).slice(0, 8); e.target.value = c.length > 4 ? 'POP-' + c.slice(0, 4) + '-' + c.slice(4) : c ? 'POP-' + c : ''; });
-  $('fcLater').addEventListener('click', () => { fc.classList.remove('show'); if (fcState && fcState.mode === 'remove') openMyPop(); fcState = null; });
+  $('fcLater').addEventListener('click', () => { fc.classList.remove('show'); if (fcState && /remove|report|delete/.test(fcState.mode)) openMyPop(); fcState = null; });
   $('fcGo').addEventListener('click', async () => {
     const o = fcState, nt = $('fcNote'), go2 = $('fcGo'); if (!o) return;
     const bad = m => { nt.className = 'ncnote err'; nt.textContent = m; go2.disabled = false; };
@@ -13522,6 +13548,15 @@ const UI = (() => {
         fc.classList.remove('show'); fcState = null; ladTab = 'friends';
         try { Sound.mysteryAppear(0); } catch (_) {}
         toast(`${o.name} is on your Friends ladder!`); return;
+      }
+      if (o.mode === 'report') {
+        const bl = Store.get('blocked', []) || []; if (!bl.includes(o.id)) Store.set('blocked', bl.concat(o.id));
+        try { await Net.report1(o.id); } catch (_) {}
+        fc.classList.remove('show'); fcState = null; toast(`Thanks. ${o.name} is reported and hidden`); openMyPop(); return;
+      }
+      if (o.mode === 'delete') {
+        await Net.deleteMe();
+        fc.classList.remove('show'); fcState = null; toast('Your profile is deleted'); try { UI.update(true); } catch (_) {} return;
       }
       if (o.mode === 'remove') {
         await Net.removeFriend(o.id);
