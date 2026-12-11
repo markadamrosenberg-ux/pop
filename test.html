@@ -923,7 +923,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">same as live</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">11 Dec, 2:30pm test</div>
       </div>
     </div>
   </div>
@@ -5073,7 +5073,7 @@ function serialise() {
   return { grid: state.grid, tray: state.tray.map(packPiece),
     score: state.score, combo: state.combo, sinceClear: state.sinceClear, skin: state.skin, skinOrder: state.skinOrder, boardClears: state.boardClears, frameLines: state.frameLines,
     mysteryLines: state.mysteryLines, mysteryCount: state.mysteryCount, mysteryPending: state.mysteryPending, mysterySinceFrame: state.mysterySinceFrame, rescueGiven: !!state.rescueGiven, shelfStar: state.shelfStar,
-    goldenEarned: !!state.goldenEarned, pinsGame: state.pinsGame | 0, mystAt: state.mystAt || 0, giftDue: !!state.giftDue, gameMoves: state.gameMoves | 0, lateStart: state.lateStart, combosGame: state.combosGame | 0, eggKind: state._eggKind || null, eggFrame: state._eggFrame, flowerKind: state._flowerKind || null, pid: state.pid, nextPid: state.nextPid, golden: state.golden || null, goldenDone: !!state.goldenDone, goldenDue: !!state.goldenDue, frameMoves: state.frameMoves | 0, goldenAt: state.goldenAt | 0, goldenFrames: state.goldenFrames || [], goldenFrame: !!state.goldenFrame, bonusFrame: state.bonusFrame == null ? -1 : state.bonusFrame, helpFrames: state.helpFrames || [], gapQueue: state.gapQueue || [], puzzlePure: !!state.puzzlePure, frameStart: state.frameStart | 0, repo: state.repo, continues: state.continues | 0, tainted: !!state.tainted, bgOffset: state.bgOffset | 0, tutorial: !!state.tutorial, easyTest: !!state.easyTest, swaps: state.swaps | 0, luckUsed: !!state.luckUsed, mg: state.mg || null };
+    goldenEarned: !!state.goldenEarned, pinsGame: state.pinsGame | 0, mystAt: state.mystAt || 0, giftDue: !!state.giftDue, gameMoves: state.gameMoves | 0, lateStart: state.lateStart, combosGame: state.combosGame | 0, eggKind: state._eggKind || null, eggFrame: state._eggFrame, flowerKind: state._flowerKind || null, pid: state.pid, nextPid: state.nextPid, golden: state.golden || null, goldenDone: !!state.goldenDone, goldenDue: !!state.goldenDue, frameMoves: state.frameMoves | 0, goldenAt: state.goldenAt | 0, goldenFrames: state.goldenFrames || [], goldenFrame: !!state.goldenFrame, bonusFrame: state.bonusFrame == null ? -1 : state.bonusFrame, helpFrames: state.helpFrames || [], gapQueue: state.gapQueue || [], puzzlePure: !!state.puzzlePure, frameStart: state.frameStart | 0, repo: state.repo, continues: state.continues | 0, tainted: !!state.tainted, bgOffset: state.bgOffset | 0, tutorial: !!state.tutorial, easyTest: !!state.easyTest, swaps: state.swaps | 0, luckUsed: !!state.luckUsed, mg: state.mg || null, mgPending: !!state.mgPending };
 }
 function saveGame() { if (state.over) Store.set('game', null); else Store.set('game', serialise()); }
 function restoreGame() {
@@ -5087,7 +5087,7 @@ function restoreGame() {
   state.mysteryLines = g.mysteryLines | 0; state.mysteryCount = g.mysteryCount | 0; state.mystAt = g.mystAt || 0; state.mysteryPending = g.mysteryPending || false; state.mysterySinceFrame = g.mysterySinceFrame | 0; state.rescueGiven = !!g.rescueGiven;
   state.score = g.score | 0; state.combo = g.combo | 0; state.sinceClear = g.sinceClear | 0;
   state._eggKind = g.eggKind || null; state._eggFrame = g.eggFrame; state._flowerKind = g.flowerKind || null; state._lastPaletteSkin = g.skin | 0;   // a reload keeps the same surprise
-  state.skin = g.skin | 0; state.skinOrder = Array.isArray(g.skinOrder) ? g.skinOrder : null; state.bgOffset = g.bgOffset | 0; state.tutorial = !!g.tutorial; state.bgFrame = g.boardClears | 0; state.easyTest = !!g.easyTest; state.swaps = g.swaps == null ? 3 : g.swaps | 0; state.luckUsed = !!g.luckUsed; state.mg = g.mg && (g.grid || []).some(Boolean) ? g.mg : null; if (g.mg && !state.mg) state.skin = g.mg.prev | 0; state.boardClears = g.boardClears | 0; state.frameLines = g.frameLines | 0; state.over = false;
+  state.skin = g.skin | 0; state.skinOrder = Array.isArray(g.skinOrder) ? g.skinOrder : null; state.bgOffset = g.bgOffset | 0; state.tutorial = !!g.tutorial; state.bgFrame = g.boardClears | 0; state.easyTest = !!g.easyTest; state.swaps = g.swaps == null ? 3 : g.swaps | 0; state.luckUsed = !!g.luckUsed; state.mgPending = !!g.mgPending; if (g.mg && g.mg.snap) { state.grid = g.mg.snap.grid; state.pid = g.mg.snap.pid; } state.mg = null;   /* (11 Dec) a mini-game cut off by closing the app: the board comes back */ if (g.mg && !state.mg) state.skin = g.mg.prev | 0; state.boardClears = g.boardClears | 0; state.frameLines = g.frameLines | 0; state.over = false;
   applyPalette();
   // older saves have no piece ids: their bubbles are fixed, new placements are tracked normally
   state.pid = validPids(g.pid, state.grid) ? g.pid.slice() : fixedPids(state.grid);
@@ -5268,7 +5268,7 @@ function popClearedFrame(gx, gy) {
   const S = CONFIG.scoring, F = CONFIG.frames;
   const multBefore = frameMult();
   const bonus = Math.round(((S.boardClearBonus + S.boardClearPerFrame * (state.boardClears + 1)) + (F.enabled ? F.perfectBonus : 0)) * diffMult());
-  state.bgFrame = state.boardClears; state.boardClears++; tally('frames'); if (state.boardClears % 10 === 0) earnLook(); state.frameLines = 0; state.mysterySinceFrame = 0; state.rescueGiven = false;
+  state.bgFrame = state.boardClears; state.boardClears++; tally('frames'); mgFrameDone(); if (state.boardClears % 10 === 0) earnLook(); state.frameLines = 0; state.mysterySinceFrame = 0; state.rescueGiven = false;
   state.pid = new Array(N * N).fill(0);
   layStarter();
   const starterCells = state.grid.map((v, i) => v ? i : -1).filter(i => i >= 0);
@@ -5336,7 +5336,7 @@ function nextSkin() {
   return n;
 }
 function newGame() {
-  state.streakLines = 0; state.luckUsed = false; state.pinHintDone = false; state.mg = null; MGA = null; MGG = null; PL = null; state.mgGot = false;
+  state.streakLines = 0; state.luckUsed = false; state.pinHintDone = false; state.mg = null; MGA = null; MGG = null; PL = null; state.mgGot = false; state.mgPending = false;
   state.pinsGame = 0; state.goldenEarned = false;   // (8 Dec) the gold-ball count starts again each game
   try { APPLES.length = 0; } catch (_) {}   // (7 Dec) a fresh game starts with no apples on the ground
   try { if (typeof Quip !== 'undefined') Quip.reset(); } catch (_) {}   // no repeated lines within a run
@@ -5530,27 +5530,38 @@ function physStep(h, o) {
 const physMoving = () => PL.balls.some(b => !b.in && !b.out && Math.hypot(b.vx, b.vy) > 0.03) || PL.balls.some(b => b.out && performance.now() - b.out < 450);
 
 // ---- winning one ----
-function mgWon(tries = 0) {   // after the 4-line celebration settles: "You've won a mini-game!"
+// (11 Dec, Mark) a mini-game never interrupts a frame: you earn it during the frame and it plays once the frame is cleared.
+// At least 10 completed frames between mini-games, and they take turns: Marbles, then Pool, then Marbles...
+const mgSpaced = () => !Store.get('miniGames', 0) || Store.get('mgFramesSince', 0) >= 10;
+function mgEarned(nowClearing) {
+  state.mgPending = true; saveGame();
+  if (!nowClearing) { try { floatText('🎁 Mini-game unlocked! Clear the board to play it', L.bx + L.B / 2, L.by + L.B * 0.3, L.c * 0.36, '#ffe9a8', 2200); } catch (_) {} try { Sound.marble(0.3); } catch (_) {} }
+}
+function mgFrameDone() {
+  Store.set('mgFramesSince', Store.get('mgFramesSince', 0) + 1);
+  if (state.mgPending && !state.mg) { state.mgPending = false; setTimeout(() => mgWon(), 2500); }
+}
+function mgWon(tries = 0) {   // after the frame celebration settles: "You've won a mini-game!" 
   if (state.mg || state.over || mgIdx() < 0) return;
   if ((FX.waterfall || Celebrate.active() || UI.modalOpen()) && tries < 20) return setTimeout(() => mgWon(tries + 1), 400);
-  const kind = Math.random() < 0.5 ? 'marbles' : 'pool';
-  try { window.mgWinCard(() => kind === 'pool' ? plStart() : mbStart(), kind); } catch (e) { logGlitch(e); }
+  const kind = Store.get('mgNextKind', 'marbles');
+  try { window.mgWinCard(() => { Store.set('mgNextKind', kind === 'pool' ? 'marbles' : 'pool'); Store.set('mgFramesSince', 0); kind === 'pool' ? plStart() : mbStart(false, true); }, kind); } catch (e) { logGlitch(e); }
 }
 function mgStart() { mbStart(); }   // older hook
 function mgEnd() { mgContinue(); }
 
 // ---- Glass Marbles ----
-function mbStart(replay = false) {
+function mbStart(replay = false, fresh = false) {
   const N = CONFIG.gridSize, balls = [], nC = SKINS[mgIdx()].colours.length;
   let cells;
-  if (replay) {   // short runs with gaps: chain reactions waiting to happen
+  if (replay || fresh || state.grid.filter(Boolean).length < 8) {   // short runs with gaps: chain reactions waiting to happen (a fresh set when it comes between frames)
     const want = 13 + Math.floor(Math.random() * 4), set = new Set();
     for (let tries = 0; set.size < want && tries < 60; tries++) { const horiz = Math.random() < 0.5, len = 3 + Math.floor(Math.random() * 3), a = Math.floor(Math.random() * N), b = Math.floor(Math.random() * (N - len - 1)), gap = Math.random() < 0.6 ? 1 + Math.floor(Math.random() * (len - 1)) : -1;
       for (let k = 0; k <= len; k++) { if (k === gap) continue; const i = horiz ? a * N + b + k : (b + k) * N + a; if (set.size < want) set.add(i); } }
     cells = [...set].map(i => [i, 1 + Math.floor(Math.random() * nC)]);
   } else cells = state.grid.map((v, i) => [i, v]).filter(([, v]) => v);
   cells.forEach(([i, v], k) => balls.push({ x: (i % N + 0.5) / N, y: (Math.floor(i / N) + 0.5) / N, vx: 0, vy: 0, v, roll: 0, ang: 0, appear: performance.now() + (replay ? 150 + k * 45 : 0) }));
-  if (!replay) { state.grid = state.grid.map(() => 0); state.pid = state.pid.map(() => 0); state.mg = { kind: 'marbles', prev: state.skin, left: balls.length, pts: 0 }; state.mgGot = true; Store.set('miniGames', Store.get('miniGames', 0) + 1); }
+  if (!replay) { const snap = { grid: state.grid.slice(), pid: state.pid.slice() }; state.grid = state.grid.map(() => 0); state.pid = state.pid.map(() => 0); state.mg = { kind: 'marbles', prev: state.skin, left: balls.length, pts: 0, snap }; state.mgGot = true; Store.set('miniGames', Store.get('miniGames', 0) + 1); }
   else { Object.assign(state.mg, { replay: true, pts: 0, left: balls.length }); balls.forEach((b, k) => setTimeout(() => { try { Sound.marble(0.18); } catch (_) {} }, 150 + k * 45)); }
   undoSnap = null;
   PL = { kind: 'marbles', balls, phase: 'aim', intro: performance.now(), guide: !replay, lastT: 0, hitT: 0 };
@@ -5580,7 +5591,7 @@ function plStart(replay = false) {
   const R = PL_CFG.R, nums = [1, 2, 3, 4, 5, 6].sort(() => Math.random() - 0.5), balls = [];
   let k = 0; for (let row = 0; row < 3; row++) for (let j = 0; j <= row; j++) balls.push({ x: 0.5 + (j - row / 2) * R * 2.04, y: 0.32 - row * R * 1.78, vx: 0, vy: 0, n: nums[k++], roll: 0, in: 0 });
   balls.push({ x: 0.5, y: 0.78, vx: 0, vy: 0, n: 0, roll: 0, in: 0, cue: true });
-  if (!replay) { state.grid = state.grid.map(() => 0); state.pid = state.pid.map(() => 0); state.mg = { kind: 'pool', prev: state.skin, left: 6, pts: 0 }; state.mgGot = true; Store.set('miniGames', Store.get('miniGames', 0) + 1); }
+  if (!replay) { const snap = { grid: state.grid.slice(), pid: state.pid.slice() }; state.grid = state.grid.map(() => 0); state.pid = state.pid.map(() => 0); state.mg = { kind: 'pool', prev: state.skin, left: 6, pts: 0, snap }; state.mgGot = true; Store.set('miniGames', Store.get('miniGames', 0) + 1); }
   else Object.assign(state.mg, { replay: true, pts: 0, left: 6 });
   undoSnap = null;
   PL = { kind: 'pool', balls, phase: 'aim', intro: performance.now(), shots: 0, misses: 0, sunkThis: 0, aim: null, guide: true, lastT: 0 };
@@ -5641,9 +5652,10 @@ function mgDone() {
   setTimeout(() => { if (!state.mg) return; try { window.mgDoneCard(state.mg.pts | 0, again, () => { tally(kind === 'pool' ? 'poolAgain' : 'mgAgain'); kind === 'pool' ? plStart(true) : mbStart(true); }, mgContinue, kind); } catch (e) { logGlitch(e); mgContinue(); } }, kind === 'pool' ? 2300 : 1100);
   UI.update(true);
 }
-function mgContinue() {   // back to Popadop: the cleared board ends the frame as normal
-  PL = null; MGG = null; if (!state.mg) return; state.mg = null; undoSnap = null; saveGame(); UI.update(true);
-  setTimeout(() => { if (!state.grid.some(Boolean)) popClearedFrame(3, 3); }, 250);
+function mgContinue() {   // back to Popadop: the next frame's board comes back exactly as it was
+  PL = null; MGG = null; if (!state.mg) return; const snap = state.mg.snap; state.mg = null; undoSnap = null;
+  if (snap) { state.grid = snap.grid; state.pid = snap.pid; const now = performance.now(); state.grid.forEach((v, i) => { if (v) FX.settle.set(i, { t0: now + i * 8, amp: CONFIG.feel.landAmp * 0.8 }); }); }
+  saveGame(); UI.update(true);
 }
 
 // ---- drawing, every frame ----
@@ -5837,14 +5849,14 @@ function move(slot, gx, gy, repo = null) {
     // the waterfall washes whatever is left off the board
     for (let gy = 0; gy < N; gy++) for (let gx = 0; gx < N; gx++) { const v = state.grid[Logic.idx(gx, gy)]; if (v) washed.push({ gx, gy, v }); }
     state.grid = new Array(N * N).fill(0); state.pid = new Array(N * N).fill(0);
-    state.bgFrame = state.boardClears; state.boardClears++; tally('frames'); if (state.boardClears % 10 === 0) earnLook(); state.frameLines = 0; state.mysterySinceFrame = 0; state.rescueGiven = false;
+    state.bgFrame = state.boardClears; state.boardClears++; tally('frames'); mgFrameDone(); if (state.boardClears % 10 === 0) earnLook(); state.frameLines = 0; state.mysterySinceFrame = 0; state.rescueGiven = false;
     layStarter(); starterShapes = true;
     starterCells = state.grid.map((v, i) => v ? i : -1).filter(i => i >= 0);
   }
   if (boardEmpty && !minOK && !frameBubble) refillEarly();
   let softBonus = 0;
   if (softFrame) {
-    state.bgFrame = state.boardClears; state.boardClears++; tally('frames'); if (state.boardClears % 10 === 0) earnLook(); state.frameLines = 0; state.mysterySinceFrame = 0; state.rescueGiven = false;
+    state.bgFrame = state.boardClears; state.boardClears++; tally('frames'); mgFrameDone(); if (state.boardClears % 10 === 0) earnLook(); state.frameLines = 0; state.mysterySinceFrame = 0; state.rescueGiven = false;
     softBonus = Math.round(1000 * state.boardClears * diffMult());
     const ft = Store.get('framesTotal', 0) + 1; Store.set('framesTotal', ft);
     if (ft % CONFIG.pin.everyFrames === 0 && state.boardClears > 10) grantPin();
@@ -10862,7 +10874,7 @@ function maybeGiftMoves() {
 }
 function playResult(res, pointerGesture) {
   { const need = !Store.get('miniGames', 0) || ((state.boardClears | 0) >= 14 && !state.mgGot) ? 3 : MG_CFG.winLines;   /* (11 Dec, Mark) easier the first time (3 lines at once), and from frame 15 if you haven't had one this game; never before frame 11 */
-    if (res.lines >= need && !res.repo && !res.waterfall && !state.mg && !state.tutorial && (state.boardClears | 0) >= MG_CFG.fromFrame) setTimeout(() => mgWon(), 1400); }   // (11 Dec, Mark) not in the first 10 frames: it arrives as relief once things get harder   // (11 Dec, Mark) 4 lines in one move wins the Marbles mini-game
+    if (res.lines >= need && !res.repo && !state.mg && !state.mgPending && !state.tutorial && (state.boardClears | 0) >= MG_CFG.fromFrame && mgSpaced()) mgEarned(res.waterfall); }   // (11 Dec, Mark) not in the first 10 frames: it arrives as relief once things get harder   // (11 Dec, Mark) 4 lines in one move wins the Marbles mini-game
   try { state.gameMoves = (state.gameMoves | 0) + 1; if (state.lateStart == null && !early()) state.lateStart = state.gameMoves; maybeGiftMoves(); } catch (e) { logGlitch(e); }
   const now = performance.now();
   const T = CONFIG.timing;
