@@ -926,7 +926,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">12 Dec, 6:45am test</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">12 Dec, 7am test</div>
       </div>
     </div>
   </div>
@@ -10818,13 +10818,13 @@ const Quip = (() => {
   const LINES = {
     // a tight fit (the piece fitted in only one or two places) or a close save (cleared from a crowded board, or with the last piece in the tray)
     // (28 Nov) short and in capitals, so they can be read at a glance: 2 or 3 words at most
-    save: ['JUST FITS!', 'SQUEEZED IN!', 'PHEW!', 'CLOSE ONE!', 'NAILED IT!', 'TIGHT SQUEEZE!'],
+    save: ['JUST FITS!', 'SQUEEZED IN!', 'PHEW!', 'CLOSE ONE!', 'NAILED IT!', 'HOUDINI!', 'BY THE SKIN OF YOUR TEETH!', 'THREADED THE NEEDLE!', 'THANK GOODNESS!'],   // (12 Dec, Mark) funnier
     // 3 or more lines in one move
-    big: ['BOOM!', 'POP POP POP!', 'MASSIVE!', 'WHOA!', 'SHOW OFF!', 'POPCORN TIME!'],
+    big: ['BOOM!', 'POP POP POP!', 'SHOW OFF!', 'MADNESS!', 'INSANITY!', 'OUT OF CONTROL!', 'GOAAAAAL!', 'WHAT A KNOCKOUT!', "THAT'S A SPICY MEATBALL!", 'CALL THE FIRE BRIGADE!', 'NOBODY SAW THAT COMING!', 'HIDE YOUR BUBBLES!'],
     // a long streak: combo reaches 4, 7, 10, 14, 18...
-    streak: ['ON FIRE!', 'UNSTOPPABLE!', 'HOT STREAK!', 'KEEP GOING!', 'SMOOTH!', 'ON A ROLL!'],
+    streak: ["YOU'RE ON FIRE!", 'UNSTOPPABLE!', 'LIKE A DOG OFF A LEASH!', 'SOMEBODY STOP THIS PERSON!', 'SMOOTH AS BUTTER!', 'BUBBLE WHISPERER!', 'WHO TAUGHT YOU THAT?', 'ON A ROLL!'],
     // after some fart squishes
-    nice: ['NICE!', 'LOVELY!', 'SWEET!', 'TIDY!', 'GOOD ONE!', 'SMOOTH MOVE!', 'YES!', 'LOOK AT YOU GO!'],   // (8 Dec, Mark) everyday clears; looks with their own lines use those instead
+    nice: ['OUTASIGHT!', 'SICK!', 'WORLD CLASS!', 'PURE MAGIC!', 'HOW GOOD!', 'BETTER THAN MANGOES!', 'TOP OF THE POPS!', 'OFF YOUR TREE!', "CHEF'S KISS!", 'PUT THAT ON THE FRIDGE!', "SHOULD'VE WORN GLASSES!", 'MUM WOULD BE PROUD!', 'LIKE A KID IN A CANDY SHOP!', 'DID YOU EVEN LOOK?', 'LOOK AT YOU GO!'],   // (8 Dec, Mark) everyday clears; looks with their own lines use those instead
     fart: ['EXCUSE YOU!', 'EX-SQUEEZE ME!', 'WHO DID THAT?', 'BETTER OUT!', 'BLAME THE DOG!', 'PARDON ME!', 'OOPS!'],
   };
   // (29 Nov) remarks that suit the look you're playing: about 7 times in 10 a look with its own lines uses them instead of the general ones
