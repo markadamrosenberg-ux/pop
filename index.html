@@ -923,7 +923,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Version 11 Dec, 3:25pm</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Version 11 Dec, 3:40pm</div>
       </div>
     </div>
   </div>
@@ -5687,8 +5687,9 @@ function frStep(h) {   // full-screen bouncing: edges and each other, heavier ba
 function frSplash(x, y, col, r, streamers) {   // a burst of water drops (drawn above the Frenzy screen), with streamers and confetti sometimes
   const now = performance.now(), n = Math.round(8 + r / 4);
   for (let k = 0; k < n; k++) { const a = Math.random() * 6.28, sp = L.c * (2 + Math.random() * 4) * (0.7 + r / 60);
-    SHARDS.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - L.c * 1.5, col: k % 3 ? '#bfe9ff' : col, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 10, t0: now, life: 420 + Math.random() * 300, sz: L.c * (0.05 + Math.random() * 0.06) }); }
-  try { spawnSparks(x, y, 8, '#e6f6ff'); } catch (_) {}
+    SHARDS.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - L.c * 1.5, col: k % 3 === 0 ? '#ffffff' : col, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 10, t0: now, life: 420 + Math.random() * 300, sz: L.c * (0.05 + Math.random() * 0.06) }); }
+  try { spawnSparks(x, y, 10, col); spawnSparks(x, y, 6, '#ffffff'); } catch (_) {}
+  (PL.flashes = PL.flashes || []).push({ x, y, r, col, t0: now });   // (11 Dec) a bright ring and glow in the bubble's colour
   if (streamers) { const C = ['#ff2d55', '#ffb020', '#2ec5ff', '#a259ff', '#2fd67b', '#ffffff'];
     for (let k = 0; k < 3; k++) { const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.6, sp = L.c * (5 + Math.random() * 5);
       STREAMS.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, col: C[Math.floor(Math.random() * 5)], t0: now, life: 1300 + Math.random() * 600, ph: Math.random() * 6, len: L.c * (0.5 + Math.random() * 0.4), conf: false }); }
@@ -5699,8 +5700,9 @@ function frSplash(x, y, col, r, streamers) {   // a burst of water drops (drawn 
 function frPop(b) {
   const now = performance.now(); b.out = now; PL.combo = now - PL.lastPop < 650 ? PL.combo + 1 : 1; PL.lastPop = now;
   try { Sound.pop(0, Math.min(6, PL.combo), (b.x / frScreen().w - 0.5) * 1.6); } catch (_) {} Haptics.app('place');
-  frSplash(b.x, b.y, b.c, b.r, Math.random() < 0.35);   // water bursts out (and about a third have streamers inside)
+  frSplash(b.x, b.y, b.c, b.r, Math.random() < 0.5);   // water bursts out (and about a third have streamers inside)
   const pts = FR_CFG.pts; state.mg.pts = (state.mg.pts | 0) + pts; if (!state.mg.replay) { state.score += pts; shownTarget += pts; }
+  if (PL.combo >= 3) PL.glow = { t0: now, col: b.c };
   const cb = PL.combo === 2 ? 'Double pop!' : PL.combo === 3 ? 'Triple pop!' : PL.combo >= 4 ? 'Frenzy!' : '';
   floatText(cb ? cb + ' +' + pts : '+' + pts, b.x, b.y - b.r - 6, L.c * (cb ? 0.42 : 0.45), cb ? '#ffffff' : '#ffe9a8', 800);
   state.mg.left = PL.balls.filter(q => !q.out).length; UI.update(true);
@@ -5723,7 +5725,12 @@ function frDraw(now, dt) {
   }
   if (PL.phase === 'run') { const d = Math.min(0.033, dt / 1000); for (let k = 0; k < 4; k++) frStep(d / 4); }
   const live = PL.balls.filter(b => !b.out).length;
-  for (const b of PL.balls) { let a = 1, r = b.r; if (b.out) { const u = (now - b.out) / 220; if (u >= 1) continue; a = 1 - u; r *= 1 + 0.5 * u; }
+  if (PL.glow && now - PL.glow.t0 < 300) { ctx.save(); ctx.globalAlpha = 0.18 * (1 - (now - PL.glow.t0) / 300); ctx.fillStyle = PL.glow.col; ctx.fillRect(0, 0, w, h); ctx.restore(); }
+  PL.flashes = (PL.flashes || []).filter(f => now - f.t0 < 320);
+  for (const f of PL.flashes) { const u = (now - f.t0) / 320; ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    const g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r * (1.2 + u)); g.addColorStop(0, `rgba(255,255,255,${0.9 * (1 - u)})`); g.addColorStop(0.5, f.col); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.globalAlpha = 1 - u; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(f.x, f.y, f.r * (1.2 + u), 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 1 - u; ctx.strokeStyle = f.col; ctx.lineWidth = 4 * (1 - u) + 1; ctx.beginPath(); ctx.arc(f.x, f.y, f.r * (1 + 1.6 * u), 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }
+  for (const b of PL.balls) { const a = 1, r = b.r; if (b.out) continue;
     if (live === 1 && !b.out) { const p = 0.5 + 0.5 * Math.sin(now / 200); ctx.save(); ctx.strokeStyle = `rgba(255,236,170,${0.25 + 0.3 * p})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(b.x, b.y, r * (1.25 + 0.08 * p), 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }
     frBall(b.x, b.y, r, b.c, a); }
   if (PL.phase !== 'done') { ctx.save(); ctx.font = `600 ${Math.round(c * 0.3)}px Fredoka, ui-rounded, system-ui, sans-serif`; ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(255,255,255,0.45)'; const ask = PL.skipAsk && performance.now() - PL.skipAsk < 2500; if (ask) { ctx.fillStyle = '#ffe9a8'; } ctx.fillText(ask ? 'Tap again to skip' : 'Skip', w - 18, h - 22); ctx.restore(); }
