@@ -926,7 +926,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">11 Dec, 7:30pm test</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">12 Dec, 6:40am test</div>
       </div>
     </div>
   </div>
@@ -12321,12 +12321,29 @@ const Celebrate = (() => {
     x.restore();
     return base;
   }
+  // (12 Dec, Mark's list) shuffled like a deck, so none repeats until they've all had a turn
+  const CHEERS = ['Outasight!', 'Sick!', 'Madness!', 'So very special!', 'One of a kind!', 'Out of control!', 'Supercalifragilistic!', 'Better than Lego!',
+    'Off your tree!', 'Insanity!', 'Goaaaaaal!', "You're on fire!", 'World class!', 'Pure magic!', 'Extraordinary!', 'Just really good!', 'How good!',
+    'Thank goodness!', 'Finally!', 'Nostalgic!', 'Top of the pops!', 'What a knockout!', "That's a spicy meatball!"];
+  function cheerWord() {
+    let bag = Store.get('cheerBag', []); if (!Array.isArray(bag)) bag = [];
+    bag = bag.filter(w => CHEERS.includes(w));
+    if (!bag.length) { bag = CHEERS.slice(); for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]]; }
+      const last = Store.get('cheerLast', ''); if (bag[0] === last && bag.length > 1) [bag[0], bag[1]] = [bag[1], bag[0]]; }
+    const w = bag.shift(); Store.set('cheerBag', bag); Store.set('cheerLast', w); return w.toUpperCase();
+  }
+  function cheerLines(word) {   // one line if it fits, else split at the space nearest the middle
+    if (word.length <= 11 || word.indexOf(' ') < 0) return [word];
+    let best = -1; for (let i = 0; i < word.length; i++) if (word[i] === ' ' && (best < 0 || Math.abs(i - word.length / 2) < Math.abs(best - word.length / 2))) best = i;
+    return [word.slice(0, best), word.slice(best + 1)];
+  }
+  function cheerStep(word) { return Math.min(85, 700 / Math.max(1, word.replace(/ /g, '').length)); }
   function resize() { d = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = Math.round(W * d); cv.height = Math.round(H * d); }
   function start(info) {
     const r = stageEl.getBoundingClientRect();
     const b = { x: r.left + L.bx, y: r.top + L.by, s: L.B, c: L.c };
     const cx = b.x + b.s / 2, cy = b.y + b.s / 2;
-    const word = info.perfect ? 'PERFECT!' : 'CLEAR!';   // (3 Dec) clearing the board yourself gets its own title
+    const word = cheerWord();   // (12 Dec, Mark) a different, funny shout every frame instead of PERFECT! every time
     run = { t0: performance.now(), info, b, cx, cy, word, paid: 0, revealed: false, newSkin: null, letterSounded: 0, ticked: 0 };
     parts = []; rising = []; drips = []; wh.fill(0); wv.fill(0);
     run.surged = false; run.dripsMade = false; run.lastSlosh = 0;
@@ -12345,10 +12362,10 @@ const Celebrate = (() => {
       balls.push({ x: cx, y: cy, size: b.c * 3.2, colour: 0, at: 1500, k: n, n: n + 1, big: true, popped: false });
       run.balls = balls; run.shake = 0;
       BG.pulse('#ff2d8a', 0.6);
-      if (settings.reduced) { run.balls = []; Sound.celebrate(word.length); }
+      if (settings.reduced) { run.balls = []; Sound.celebrate(Math.min(word.length, 9)); }
       return;
     }
-    Sound.celebrate(word.length);
+    Sound.celebrate(Math.min(word.length, 9));
     BG.pulse('#ffd23f', 0.4);
     if (settings.reduced) return;
     // the burst: water and bubbles flung across the whole screen
@@ -12479,26 +12496,33 @@ const Celebrate = (() => {
       const k1 = red ? 1 : easeOutBack(Math.min(1, q / 320));
       x.save(); x.translate(cx, ty - c * 1.25); x.scale(k1, k1); txt('Frame ' + info.frameNo, 0, 0, c * 0.5, 'rgba(255,255,255,0.85)', 'rgba(255,255,255,0.4)'); x.restore();
       // letters drop in one by one with a pop each
-      const big = c * 1.35, word = run.word;
-      x.font = `700 ${big}px Fredoka, ui-rounded, system-ui, sans-serif`;
-      const widths = [...word].map(ch => x.measureText(ch).width), total = widths.reduce((a, w) => a + w, 0);
-      let lx = cx - total / 2;
-      [...word].forEach((ch, i) => {
-        const at = 120 + i * 85, lq = q - at;
-        if (lq < 0) { lx += widths[i]; return; }
-        if (run.letterSounded <= i) { run.letterSounded = i + 1; Sound.letter(i, word.length); }
-        const k = red ? 1 : easeOutBack(Math.min(1, lq / 260)), dy = red ? 0 : (1 - Math.min(1, lq / 200)) * -c * 1.6;
-        x.save(); x.translate(lx + widths[i] / 2, ty + dy); x.scale(k, k);
-        txt(ch, 0, 0, big, '#ffd23f', 'rgba(255,184,28,0.6)'); x.restore();
-        lx += widths[i];
+      const word = run.word, lines = cheerLines(word), step = cheerStep(word), nL = word.replace(/ /g, '').length;
+      let big = c * 1.35; x.font = `700 ${big}px Fredoka, ui-rounded, system-ui, sans-serif`;
+      const widest = Math.max(...lines.map(ln => x.measureText(ln).width)), room = Math.min(W * 0.92, b.s * 1.12);
+      if (widest > room) { big *= room / widest; x.font = `700 ${big}px Fredoka, ui-rounded, system-ui, sans-serif`; }
+      let li = 0;   // letter counter across both lines (spaces don't count)
+      lines.forEach((ln, row) => {
+        const widths = [...ln].map(ch => x.measureText(ch).width), total = widths.reduce((a, w) => a + w, 0);
+        const ly = ty + (row - (lines.length - 1) / 2) * big * 1.02 + (lines.length > 1 ? big * 0.2 : 0);
+        let lx = cx - total / 2;
+        [...ln].forEach((ch, i) => {
+          if (ch === ' ') { lx += widths[i]; return; }
+          const n = li++, at = 120 + n * step, lq = q - at;
+          if (lq < 0) { lx += widths[i]; return; }
+          if (run.letterSounded <= n) { run.letterSounded = n + 1; if (n < 12) Sound.letter(n, Math.min(nL, 12)); }
+          const k = red ? 1 : easeOutBack(Math.min(1, lq / 260)), dy = red ? 0 : (1 - Math.min(1, lq / 200)) * -c * 1.6;
+          x.save(); x.translate(lx + widths[i] / 2, ly + dy); x.scale(k, k);
+          txt(ch, 0, 0, big, '#ffd23f', 'rgba(255,184,28,0.6)'); x.restore();
+          lx += widths[i];
+        });
       });
       // bonus count-up
-      const CQ = 120 + word.length * 85 + 120;
+      const CQ = 120 + nL * step + 120;
       if (q >= CQ) {
         const p = Math.min(1, (q - CQ) / 750), want = Math.round(info.bonus * easeOut(p));
         if (want > run.paid) { info.onPay(want - run.paid); run.paid = want; }
         const ticks = Math.floor(p * 12); while (run.ticked < ticks) { Sound.tick(run.ticked++); }
-        txt('+' + run.paid.toLocaleString(), cx, ty + c * 1.25, c * 0.8, '#ffd23f', 'rgba(255,184,28,0.9)');
+        txt('+' + run.paid.toLocaleString(), cx, ty + c * 1.25 + (lines.length > 1 ? big * 0.75 : 0), c * 0.8, '#ffd23f', 'rgba(255,184,28,0.9)');
       }
       // rewards, one by one: the new look, the points multiplier, an undo if earned
       const RQ = CQ + 800;
