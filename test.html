@@ -923,7 +923,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">11 Dec, 10:45am test</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">11 Dec, 11:50am test</div>
       </div>
     </div>
   </div>
@@ -5766,7 +5766,7 @@ setTimeout(function mgInput() {   // set up once the page has finished loading (
 const SHARE = { app: 'https://testflight.apple.com/join/gBH67kf5', web: 'https://markadamrosenberg-ux.github.io/pop/' };
 async function shareGame(score) {
   const text = (score > 0 ? `I just scored ${score.toLocaleString()} on Popadop. Can you beat it? 🫧` : "I'm hooked on Popadop, a bubble puzzle game. Give it a go! 🫧")
-    + `\n\niPhone app: ${SHARE.app}\nOr play now in your browser: ${SHARE.web}`;
+    + `\n\nTap to get it on your iPhone: ${SHARE.app}`;   // (11 Dec, Mark) TestFlight only, so friends get the real app
   tally('shares');
   try { const S = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Share; if (S) { await S.share({ title: 'Popadop', text, dialogTitle: 'Share Popadop' }); return; } } catch (e) { if (/cancel/i.test(String(e && e.message))) return; }
   try { if (navigator.share) { await navigator.share({ title: 'Popadop', text }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
@@ -13494,7 +13494,12 @@ const UI = (() => {
     const go = $('ncGo');
     if (!nc._renaming && nc._warned !== name) {   // (27 Nov) the same person on two phones (or Safari and the home-screen app) shows up twice: ask first
       go.disabled = true; const taken = await Net.nameTaken(name); go.disabled = false;
-      if (taken) { nc._warned = name; nt.className = 'ncnote err'; nt.textContent = `${name} is already on the ladder. If that's you on another phone or the home-screen Pop, tap “Use your player code” below to carry on as ${name} here. Not you? Tap the button again.`; return; }
+      if (taken) {   // (11 Dec, Mark) no codes, no warnings: fill in a free version of the name, and one tap carries on
+        go.disabled = true; let free = '';
+        for (let k = 2; k <= 30 && !free; k++) { const t = (name.slice(0, 16 - String(k).length) + String(k)); if (!(await Net.nameTaken(t))) free = t; }
+        go.disabled = false;
+        if (free) { $('ncFirst').value = free; nc._warned = free; nt.className = 'ncnote'; nt.textContent = `${name} is taken, so you're ${free}. Tap Let's go, or change it.`; return; }
+        nc._warned = name; }
     }
     go.disabled = true; go.textContent = nc._renaming ? 'Saving…' : 'Joining…';
     let got = name;
