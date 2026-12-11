@@ -490,11 +490,13 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 
 
 /* Pin hint (26 Nov): when your Pin can pop every bubble left on the board, the Pin button glows and wiggles */
-#pinBtn.pinhint{animation:pinWig 1.1s ease-in-out infinite;box-shadow:0 0 0 3px rgba(255,210,63,.9),0 0 22px 6px rgba(255,210,63,.55)}
+#pinBtn.pinhint{animation:pinOnce .9s ease-out 1;box-shadow:0 0 0 2.5px rgba(255,210,63,.85),0 0 14px 3px rgba(255,210,63,.35)}   /* (11 Dec, Mark and ChatGPT) invite, don't shout */
+@keyframes pinOnce{0%{transform:scale(1)}40%{transform:scale(1.1)}100%{transform:scale(1)}}
+#pinBtn.pinhint .slabel{color:#ffd23f}
 @keyframes pinWig{0%,100%{transform:rotate(0) scale(1)}10%{transform:rotate(-14deg) scale(1.12)}20%{transform:rotate(12deg) scale(1.12)}30%{transform:rotate(-8deg) scale(1.06)}40%{transform:rotate(0) scale(1)}}
 #pinHintTxt{position:absolute;z-index:8;pointer-events:none;opacity:0;transition:opacity .25s;font-family:Fredoka,ui-rounded,system-ui,sans-serif;font-weight:700;font-size:19px;color:#ffd23f;white-space:nowrap;
   text-shadow:2px 0 0 #2a0633,-2px 0 0 #2a0633,0 2px 0 #2a0633,0 -2px 0 #2a0633,2px 2px 0 #2a0633,-2px 2px 0 #2a0633,2px -2px 0 #2a0633,-2px -2px 0 #2a0633,0 4px 0 #2a0633;animation:hintBob 1.1s ease-in-out infinite alternate}
-#pinHintTxt.on{opacity:1}
+#pinHintTxt.on{opacity:0;display:none}
 @keyframes hintBob{0%{transform:translateY(0)}100%{transform:translateY(-4px)}}
 /* Squish me: after a quiet spell, one bubble on the board pipes up (Mark, 25 Nov) */
 /* (1 Dec) the ball asks you to play with it: buttery Fredoka words that move the way you'd touch the ball, and a little cartoon glove pointing at it */
@@ -923,7 +925,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">same as live</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">11 Dec, 3:45pm test</div>
       </div>
     </div>
   </div>
@@ -10673,14 +10675,13 @@ setInterval(() => {
   const btn = document.getElementById('pinBtn'), tx = document.getElementById('pinHintTxt'); if (!btn || !tx || typeof state === 'undefined') return;
   const n = state.grid.filter(Boolean).length, pops = pinPops();
   const busy = state.over || !!state.mg || Celebrate.active() || FX.waterfall || Input.pinShots() > 0 || (Input.partyMode && Input.partyMode()) || btn.offsetParent === null;
+  const ovl = !!document.querySelector('.overlay.show');   // (11 Dec) an open ladder or card hides it, and it comes back after
   let on = !busy && n >= 1 && n <= pops;
   if (on && !tx.classList.contains('on')) { if (state.pinHintDone) on = false; else state.pinHintDone = true; }   // (9 Dec, Mark) once a game
-  btn.classList.toggle('pinhint', on);
+  btn.classList.toggle('pinhint', on && !ovl);
   if (on) {
-    tx.textContent = n === 1 ? 'Pop the last one! ↓' : `Pop the last ${n}! ↓`;
-    const sr = tx.parentElement.getBoundingClientRect(), b = btn.getBoundingClientRect();
-    tx.style.left = (b.left + b.width / 2 - sr.left - tx.offsetWidth / 2) + 'px'; tx.style.top = (b.top - sr.top - 34) + 'px';   // (10 Dec, Mark) above the Pin, so the frame name underneath stays readable
   }
+  const lb = btn.querySelector('.slabel'); if (lb) lb.textContent = on && !ovl ? 'Tap to pop' : 'Pops';   // (11 Dec) the button says what to do; no floating message
   tx.classList.toggle('on', on);
 }, 300);
 /* ---- Squish me: if nobody touches the game for a while, a bubble on the board asks to be squished ---- */
