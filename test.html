@@ -12359,7 +12359,8 @@ const Celebrate = (() => {
   // (12 Dec, Mark) used the gold ball? the frame-clear shout teases you about it
   const GOLD_LINES = ['You always take the easy way out!', "Well, that was easy, wasn't it?", "Why didn't you think of that before?", 'Where were you when I needed you?',
     "Well, look who's smiling now!", 'Try not to think of pink elephants!', 'Easy breezy!', 'What a relief!', 'Phew!!', 'Praise you!', 'Well, that has to be worth something!',
-    "Now let's start again!", 'You really needed that!', 'You got by with a little help from your friend!', 'If it was always that easy, everyone would be doing it!'];
+    "Now let's start again!", 'You really needed that!', 'You got by with a little help from your friend!', 'If it was always that easy, everyone would be doing it!',
+    "Sometimes you've just gotta take the easy way out!", "It's not cheating if it's in the rules!", "Don't feel guilty, I would've done the same!", "If this game is too hard for you, there's always snakes and ladders!"];
   function goldWord() {
     let bag = Store.get('goldBag', []); if (!Array.isArray(bag) || !bag.length) { bag = GOLD_LINES.slice().sort(() => Math.random() - 0.5); }
     const w = bag.shift(); Store.set('goldBag', bag); return w.toUpperCase();
