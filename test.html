@@ -923,7 +923,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">11 Dec, 2:55pm test</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">11 Dec, 3:05pm test</div>
       </div>
     </div>
   </div>
@@ -5644,37 +5644,84 @@ function plAimInfo(dx, dy) {   // where the white ball goes, the first ball it m
   return { cue, gx, gy, hit, ox: hit ? (hit.x - gx) / (2 * R) : 0, oy: hit ? (hit.y - gy) / (2 * R) : 0 };
 }
 
-// ---- Popadop Frenzy (11 Dec, Mark): ten juicy bubbles zooming round the board like multi-ball pinball. Tap to pop them all;
-// water bursts out of each one. The fewer left, the faster they go. No timer, no fail. 70 a bubble (700 for the lot). ----
-const FR_CFG = { R: 0.055, n: 10, pts: 70, cols: ['#ff4fa3', '#29b6ff', '#ffd23f', '#9b5cff', '#22d98c', '#ff8a1f'] };
+// ---- Popadop Frenzy (11 Dec, Mark): full screen, like the opening. A big "Pop" ball in the middle: "Get ready to pop!".
+// Tap it and it bursts into twenty bubbles of all sizes, zooming round the screen and bouncing off the edges and each other.
+// Pop them all; water bursts out of each one. The fewer left, the faster they go. No timer, no fail. 35 each (700 for the lot). ----
+const FR_CFG = { n: 20, pts: 35, cols: ['#ff4fa3', '#29b6ff', '#ffd23f', '#9b5cff', '#22d98c', '#ff8a1f'] };
 function frBall(x, y, r, c, a = 1) {   // the glossy balls from the opening screen
   ctx.save(); ctx.globalAlpha = a; const gr = ctx.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.05, x, y, r);
   gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.25, c); gr.addColorStop(1, c + '99');
   ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.beginPath(); ctx.ellipse(x - r * 0.35, y - r * 0.42, r * 0.28, r * 0.15, -0.6, 0, Math.PI * 2); ctx.fill(); ctx.restore();
 }
-const frIdx = () => Math.max(0, SKINS.findIndex(k => k.name === 'Juicy Bubbles'));
+const frScreen = () => ({ w: cv.clientWidth || innerWidth, h: cv.clientHeight || innerHeight });
 function frStart(replay = false) {
-  const balls = [], nC = FR_CFG.cols.length;
-  for (let k = 0; k < FR_CFG.n; k++) { const a = Math.random() * Math.PI * 2; balls.push({ x: 0.5 + Math.cos(a) * 0.05, y: 0.5 + Math.sin(a) * 0.05, vx: Math.cos(a), vy: Math.sin(a), v: 1 + (k % nC), roll: 0, ang: 0 }); }
-  if (!replay) { const snap = { grid: state.grid.slice(), pid: state.pid.slice() }; state.grid = state.grid.map(() => 0); state.pid = state.pid.map(() => 0); state.mg = { kind: 'frenzy', prev: state.skin, left: balls.length, pts: 0, snap }; state.mgGot = true; Store.set('miniGames', Store.get('miniGames', 0) + 1); }
-  else Object.assign(state.mg, { replay: true, pts: 0, left: balls.length });
+  if (!replay) { const snap = { grid: state.grid.slice(), pid: state.pid.slice() }; state.grid = state.grid.map(() => 0); state.pid = state.pid.map(() => 0); state.mg = { kind: 'frenzy', prev: state.skin, left: FR_CFG.n, pts: 0, snap }; state.mgGot = true; Store.set('miniGames', Store.get('miniGames', 0) + 1); }
+  else Object.assign(state.mg, { replay: true, pts: 0, left: FR_CFG.n });
   undoSnap = null;
-  PL = { kind: 'frenzy', balls, phase: 'run', runT: performance.now(), intro: performance.now(), guide: !replay, lastT: 0, lastPop: 0, combo: 0 };
-  try { Sound.bigPop(); } catch (_) {} Haptics.app('place');
+  PL = { kind: 'frenzy', balls: [], phase: 'ready', intro: performance.now(), lastT: 0, lastPop: 0, combo: 0 };
   saveGame(); UI.update(true);
 }
-const FR_PHYS = { R: FR_CFG.R, fr: 0, lin: 0, e: 1, walls: true, wallE: 1, keep: true, onWall() {}, onHit() {} };
+function frBurst() {   // the big ball pops: twenty bubbles fly out
+  const { w, h } = frScreen(), cx = w / 2, cy = h * 0.46, unit = Math.min(w, h);
+  PL.balls = []; for (let k = 0; k < FR_CFG.n; k++) {
+    const r = unit * (0.045 + Math.random() * 0.06), a = Math.random() * Math.PI * 2, sp = unit * (0.6 + Math.random() * 0.5) * (0.07 / (r / unit + 0.02));
+    PL.balls.push({ x: cx + Math.cos(a) * 10, y: cy + Math.sin(a) * 10, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r, c: FR_CFG.cols[k % FR_CFG.cols.length] }); }
+  PL.phase = 'run'; PL.runT = performance.now();
+  try { Sound.bigPop(); } catch (_) {} Haptics.app('open');
+  frSplash(cx, cy, '#ff3d8b', Math.min(w, h) * 0.2, true); try { spawnSparks(cx, cy, 24, '#ffffff'); } catch (_) {}
+}
+function frStep(h) {   // full-screen bouncing: edges and each other, heavier balls push lighter ones
+  const { w, h: H } = frScreen(), B = PL.balls, left = B.filter(b => !b.out).length, boost = 1 + 0.06 * (FR_CFG.n - left);
+  for (const b of B) { if (b.out) continue; b.x += b.vx * boost * h; b.y += b.vy * boost * h;
+    if (b.x < b.r) { b.x = b.r; b.vx = Math.abs(b.vx); } else if (b.x > w - b.r) { b.x = w - b.r; b.vx = -Math.abs(b.vx); }
+    if (b.y < b.r) { b.y = b.r; b.vy = Math.abs(b.vy); } else if (b.y > H - b.r) { b.y = H - b.r; b.vy = -Math.abs(b.vy); } }
+  for (let i = 0; i < B.length; i++) for (let j = i + 1; j < B.length; j++) { const a = B[i], b = B[j]; if (a.out || b.out) continue;
+    const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy), rr = a.r + b.r; if (!(d > 0 && d < rr)) continue;
+    const nx = dx / d, ny = dy / d, ma = a.r * a.r, mb = b.r * b.r, ov = rr - d; a.x -= nx * ov * mb / (ma + mb); a.y -= ny * ov * mb / (ma + mb); b.x += nx * ov * ma / (ma + mb); b.y += ny * ov * ma / (ma + mb);
+    const rel = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny; if (rel <= 0) continue;
+    const ja = 2 * mb / (ma + mb) * rel, jb = 2 * ma / (ma + mb) * rel; a.vx -= ja * nx; a.vy -= ja * ny; b.vx += jb * nx; b.vy += jb * ny; }
+}
+function frSplash(x, y, col, r, streamers) {   // a burst of water drops (drawn above the Frenzy screen), with streamers and confetti sometimes
+  const now = performance.now(), n = Math.round(8 + r / 4);
+  for (let k = 0; k < n; k++) { const a = Math.random() * 6.28, sp = L.c * (2 + Math.random() * 4) * (0.7 + r / 60);
+    SHARDS.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - L.c * 1.5, col: k % 3 ? '#bfe9ff' : col, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 10, t0: now, life: 420 + Math.random() * 300, sz: L.c * (0.05 + Math.random() * 0.06) }); }
+  try { spawnSparks(x, y, 8, '#e6f6ff'); } catch (_) {}
+  if (streamers) { const C = ['#ff2d55', '#ffb020', '#2ec5ff', '#a259ff', '#2fd67b', '#ffffff'];
+    for (let k = 0; k < 3; k++) { const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.6, sp = L.c * (5 + Math.random() * 5);
+      STREAMS.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, col: C[Math.floor(Math.random() * 5)], t0: now, life: 1300 + Math.random() * 600, ph: Math.random() * 6, len: L.c * (0.5 + Math.random() * 0.4), conf: false }); }
+    for (let k = 0; k < 6; k++) { const a = Math.random() * 6.28, sp = L.c * (2 + Math.random() * 5);
+      STREAMS.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - L.c * 3, col: C[k % 6], t0: now, life: 1200 + Math.random() * 700, ph: Math.random() * 6, rot: Math.random() * 6, conf: true }); }
+    if (STREAMS.length > 400) STREAMS.splice(0, STREAMS.length - 400); }
+}
 function frPop(b) {
-  b.out = performance.now(); const T = plTable(), x = T.x + b.x * T.s, y = T.y + b.y * T.s, col = FR_CFG.cols[(b.v - 1) % FR_CFG.cols.length];
-  const now = performance.now(); PL.combo = now - PL.lastPop < 650 ? PL.combo + 1 : 1; PL.lastPop = now;
-  try { Sound.pop(0, Math.min(6, PL.combo), (b.x - 0.5) * 1.6); } catch (_) {} Haptics.app('place');
-  try { squishDrops(x, y, '#bfe9ff', 1.7); squishDrops(x, y, col, 1.1); spawnSparks(x, y, 10, '#e6f6ff'); } catch (_) {}   // water bursts out
+  const now = performance.now(); b.out = now; PL.combo = now - PL.lastPop < 650 ? PL.combo + 1 : 1; PL.lastPop = now;
+  try { Sound.pop(0, Math.min(6, PL.combo), (b.x / frScreen().w - 0.5) * 1.6); } catch (_) {} Haptics.app('place');
+  frSplash(b.x, b.y, b.c, b.r, Math.random() < 0.35);   // water bursts out (and about a third have streamers inside)
   const pts = FR_CFG.pts; state.mg.pts = (state.mg.pts | 0) + pts; if (!state.mg.replay) { state.score += pts; shownTarget += pts; }
   const cb = PL.combo === 2 ? 'Double pop!' : PL.combo === 3 ? 'Triple pop!' : PL.combo >= 4 ? 'Frenzy!' : '';
-  floatText(cb ? cb + ' +' + pts : '+' + pts, x, y - L.c * 0.3, L.c * (cb ? 0.42 : 0.45), cb ? '#ffffff' : '#ffe9a8', 800);   // one label, at the bubble
+  floatText(cb ? cb + ' +' + pts : '+' + pts, b.x, b.y - b.r - 6, L.c * (cb ? 0.42 : 0.45), cb ? '#ffffff' : '#ffe9a8', 800);
   state.mg.left = PL.balls.filter(q => !q.out).length; UI.update(true);
-  if (!state.mg.left) { MGR = { t0: now, x, y }; try { [0, 2, 4, 7].forEach((k, j) => Sound.crystal(k + 7, 0, 0.9, j * 0.09)); } catch (_) {} Haptics.app('gold'); setTimeout(() => { if (PL && PL.kind === 'frenzy') mgDone(); }, 700); }
+  if (!state.mg.left) { MGR = { t0: now, x: b.x, y: b.y, full: true }; try { [0, 2, 4, 7].forEach((k, j) => Sound.crystal(k + 7, 0, 0.9, j * 0.09)); } catch (_) {} Haptics.app('gold'); setTimeout(() => { if (PL && PL.kind === 'frenzy') mgDone(); }, 800); }
+}
+function frDraw(now, dt) {
+  const { w, h } = frScreen(), c = L.c;
+  const bg = ctx.createRadialGradient(w / 2, h * 0.45, 10, w / 2, h * 0.45, Math.max(w, h) * 0.75); bg.addColorStop(0, '#3a1240'); bg.addColorStop(1, '#0d0714');   // the opening screen's purple
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+  if (PL.phase === 'ready') {   // the big ball: "Get ready to pop!"
+    const t = (now - PL.intro) / 1000, R = Math.min(w, h) * 0.2 * (1 + 0.03 * Math.sin(t * 4)), cx = w / 2, cy = h * 0.46;
+    ctx.save(); ctx.globalAlpha = 0.25 + 0.1 * Math.sin(t * 3); ctx.strokeStyle = '#ff7fbf'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx, cy, R * 1.35, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+    frBall(cx, cy, R, '#ff3d8b');
+    ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; ctx.shadowColor = 'rgba(120,0,60,0.5)'; ctx.shadowOffsetY = 3;
+    ctx.font = `700 ${Math.round(R * 0.62)}px Fredoka, ui-rounded, system-ui, sans-serif`; ctx.fillText('Pop', cx, cy);
+    ctx.shadowColor = 'transparent'; ctx.font = `700 ${Math.round(c * 0.55)}px Fredoka, ui-rounded, system-ui, sans-serif`; ctx.globalAlpha = 0.75 + 0.25 * Math.sin(t * 5); ctx.fillText('Get ready to pop!', cx, cy + R + c * 0.9); ctx.restore();
+  }
+  if (PL.phase === 'run') { const d = Math.min(0.033, dt / 1000); for (let k = 0; k < 4; k++) frStep(d / 4); }
+  const live = PL.balls.filter(b => !b.out).length;
+  for (const b of PL.balls) { let a = 1, r = b.r; if (b.out) { const u = (now - b.out) / 220; if (u >= 1) continue; a = 1 - u; r *= 1 + 0.5 * u; }
+    if (live === 1 && !b.out) { const p = 0.5 + 0.5 * Math.sin(now / 200); ctx.save(); ctx.strokeStyle = `rgba(255,236,170,${0.25 + 0.3 * p})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(b.x, b.y, r * (1.25 + 0.08 * p), 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }
+    frBall(b.x, b.y, r, b.c, a); }
+  if (PL.phase !== 'done') { ctx.save(); ctx.font = `600 ${Math.round(c * 0.3)}px Fredoka, ui-rounded, system-ui, sans-serif`; ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.fillText('Skip', w - 18, h - 22); ctx.restore(); }
 }
 
 // ---- the end of a round ----
@@ -5717,17 +5764,9 @@ function mgDraw(now) {
     ctx.restore();
     if (reveal < 1) return;
   }
-  const O = PL.kind === 'pool' ? PL_PHYS : PL.kind === 'frenzy' ? FR_PHYS : MB_PHYS;
-  if (PL.kind === 'frenzy') {   // keep them zooming: the fewer left, the faster
-    if (PL.phase === 'run') { const left = PL.balls.filter(b => !b.out).length, sp = 0.75 + 0.11 * (FR_CFG.n - left), d = Math.min(0.033, dt / 1000);
-      for (const b of PL.balls) { if (b.out) continue; const m = Math.hypot(b.vx, b.vy) || 1; b.vx = b.vx / m * sp; b.vy = b.vy / m * sp; }
-      for (let k = 0; k < 6; k++) physStep(d / 6, O); }
-    const fi = frIdx();
-    for (const b of PL.balls) { let a = 1, sz = c * 0.96; if (b.out) { const u = (now - b.out) / 220; if (u >= 1) continue; a = 1 - u; sz *= 1 + 0.5 * u; }
-      const x = X(b.x), y = Y(b.y), st = PL.balls.filter(q => !q.out).length === 1 && !b.out;
-      if (st) { const p = 0.5 + 0.5 * Math.sin(now / 200); ctx.save(); ctx.strokeStyle = `rgba(255,236,170,${0.25 + 0.3 * p})`; ctx.lineWidth = c * 0.06; ctx.beginPath(); ctx.arc(x, y, c * (0.6 + 0.06 * p), 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }
-      frBall(x, y, sz * 0.48, FR_CFG.cols[(b.v - 1) % FR_CFG.cols.length], a); }
-    if (PL.guide && now - PL.intro < 2600) { ctx.save(); ctx.globalAlpha = Math.min(1, (2600 - (now - PL.intro)) / 500); ctx.font = `700 ${Math.round(c * 0.42)}px Fredoka, ui-rounded, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.shadowColor = '#000a'; ctx.shadowBlur = 8; ctx.fillText('Tap to pop them all!', X(0.5), Y(0.5)); ctx.restore(); }
+  const O = PL.kind === 'pool' ? PL_PHYS : MB_PHYS;
+  if (PL.kind === 'frenzy') { frDraw(now, dt); if (MGR) { const u = (now - MGR.t0) / 1300; if (u >= 1) MGR = null; } return; }
+  if (false) {
   } else {
   if (PL.phase === 'run') { const d = Math.min(0.033, dt / 1000); for (let k = 0; k < 6; k++) physStep(d / 6, O);
     if (!physMoving()) { if (PL.kind === 'pool') { PL.phase = 'still'; setTimeout(() => { if (PL && PL.phase === 'still') plSettled(); }, 120); }
@@ -5794,9 +5833,12 @@ setTimeout(function mgInput() {   // set up once the page has finished loading (
     if (!PL || !state.mg) return;
     e.stopImmediatePropagation(); e.preventDefault(); Sound.unlock();
     const [x, y] = P(e), T = plTable();
-    if (x > T.x + T.s - L.c * 1.4 && y > T.y + T.s + L.c * 0.35 && y < T.y + T.s + L.c * 1.1 && PL.phase !== 'done') { PL.phase = 'done'; mgContinue(); return; }   // Skip: back to Popadop, nothing more scored
+    if (PL.kind !== 'frenzy' && x > T.x + T.s - L.c * 1.4 && y > T.y + T.s + L.c * 0.35 && y < T.y + T.s + L.c * 1.1 && PL.phase !== 'done') { PL.phase = 'done'; mgContinue(); return; }   // Skip: back to Popadop, nothing more scored
     const u = (x - T.x) / T.s, v = (y - T.y) / T.s, now = performance.now();
-    if (PL.kind === 'frenzy') { if (PL.phase !== 'run') return; let b = null, bd = FR_CFG.R * 2.3; for (const m of PL.balls) { if (m.out) continue; const d = Math.hypot(m.x - u, m.y - v); if (d < bd) { bd = d; b = m; } } if (b) frPop(b); return; }
+    if (PL.kind === 'frenzy') { const { w, h } = frScreen(), skip = x > w - 90 && y > h - 60 && PL.phase !== 'done';
+      if (PL.phase === 'ready') { if (Math.hypot(x - w / 2, y - h * 0.46) < Math.min(w, h) * 0.32) frBurst(); else if (skip) { PL.phase = 'done'; mgContinue(); } return; }
+      if (PL.phase !== 'run') return; let b = null, bd = 1e9; for (const m of PL.balls) { if (m.out) continue; const d = Math.hypot(m.x - x, m.y - y); if (d < m.r + 22 && d < bd) { bd = d; b = m; } }
+      if (b) frPop(b); else if (skip) { PL.phase = 'done'; mgContinue(); } return; }   // a bubble always wins over Skip
     if (PL.kind === 'marbles') {   // grab the nearest marble under (or near) your finger, even while others are still rolling
       let b = null, bd = 0.09; for (const m of PL.balls) { if (m.out) continue; const d = Math.hypot(m.x - u, m.y - v); if (d < bd) { bd = d; b = m; } }
       if (!b) return; drag = { id: e.pointerId, b, pts: [[u, v, now]] }; PL.drag = drag;
