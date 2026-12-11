@@ -925,7 +925,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">11 Dec, 3:45pm test</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">11 Dec, 5:50pm test</div>
       </div>
     </div>
   </div>
@@ -2128,7 +2128,8 @@ const Sound = (() => {
       const d = noiseBuf.getChannelData(0);
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
       const mine = ac;
-      document.addEventListener('visibilitychange', () => { if (ac !== mine) return; if (document.hidden) ac.suspend().catch(() => {}); else ac.resume().catch(() => {}); });
+      document.addEventListener('visibilitychange', () => { if (ac !== mine) return; API._w = 0; if (document.hidden) ac.suspend().catch(() => {}); else ac.resume().catch(() => {}); });
+      try { ac.onstatechange = () => { if (ac === mine && ac.state === 'interrupted') stale = true; }; } catch (_) {}
       // iPhone only starts audio from certain taps; a silent blip during one of them unlocks it
       try { const b = ac.createBuffer(1, 1, 22050), src = ac.createBufferSource(); src.buffer = b; src.connect(ac.destination); src.start(0); } catch (e) {}
     }
@@ -2166,7 +2167,13 @@ const Sound = (() => {
     // Called on every tap: wakes the audio if the phone put it to sleep (reopening the app, a call, the lock screen).
     unlock() {
       if (!(settings.sfx > 0)) return;
-      const fresh = !ac;
+      // (11 Dec, Mark and friends: sound went and only came back after reopening) iPhone can leave the audio "running" but silent
+      // after a call, the share sheet, Siri or another app's sound. Its clock then stops moving, so if it isn't moving, start fresh on this tap.
+      if (ac && ac.state === 'running') { const w = performance.now(), ct = ac.currentTime;
+        if (this._w && w - this._w > 800 && w - this._w < 60000 && !document.hidden && ct - this._ct < (w - this._w) / 1000 * 0.25) stale = true;
+        this._w = w; this._ct = ct; }
+      if (ac && (ac.state === 'interrupted' || stale)) { stale = true; this._w = 0; }
+      const fresh = !ac || stale;
       ensure();
       if (!ac || fresh || ac.state === 'running') return;
       try { const b = ac.createBuffer(1, 1, 22050), src = ac.createBufferSource(); src.buffer = b; src.connect(ac.destination); src.start(0); } catch (e) {}
