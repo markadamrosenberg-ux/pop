@@ -923,7 +923,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">11 Dec, 2:45pm test</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">11 Dec, 2:55pm test</div>
       </div>
     </div>
   </div>
@@ -4733,8 +4733,10 @@ const Backdrops = (() => {
       if (c !== 'auto' && open.includes(c)) return c;
       // the journey (Mark, 25 Nov): plain black for frames 1 to 10, the stars for 11 to 20, then the moonrise
       // (the scene moves on only once the frame-clear celebration has finished)
-      const fr = typeof state === 'undefined' ? 0 : (state.bgFrame != null ? state.bgFrame : state.boardClears) | 0;
-      return fr < 10 ? 'night' : fr < 20 ? 'starfall' : 'moonrise';
+      // (11 Dec, Mark) plain black so the balls stand out; only the space looks get the stars behind them
+      // (the Space look draws its own stars and the saucer on the black)
+      try { const nm = SKINS[state.skin % SKINS.length].name; if (nm === 'Galaxy' || nm === 'Planets') return 'space'; } catch (_) {}
+      return 'night';
     },
     choose(id) { if (id === 'auto' || unlocked().includes(id)) { Store.set('backdrop', id); boardBgKey = ''; } },
     // call with any score: unlocks any special background it has earned, with a big announcement
