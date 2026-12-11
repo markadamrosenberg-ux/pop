@@ -926,7 +926,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">12 Dec, 10:50am test</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">12 Dec, 10:55am test</div>
       </div>
     </div>
   </div>
@@ -9176,21 +9176,30 @@ function paintCourse(x, bp, c) {   // (8 Dec, Mark, toned down) soft mowing stri
 }
 const GOLFPUTTS = [];   // (8 Dec, Mark) a cleared line putts into the cup
 function golfPutt(x, y, colour, skinIdx) { GOLFPUTTS.push({ x, y, colour, skinIdx, t0: performance.now() }); }   // (12 Dec, Mark) a hole opens under the ball and it drops in
-function golfHole(x, y, t, c) {   // a cup that opens (0 to 140 ms), waits, then closes over (450 to 700 ms)
-  const k = t < 140 ? t / 140 : t < 450 ? 1 : Math.max(0, 1 - (t - 450) / 250); if (k <= 0) return;
+function golfHole(x, y, t, c) {   // a cup that opens (0 to 120 ms), waits, then closes over (700 to 900 ms)
+  const k = t < 120 ? t / 120 : t < 700 ? 1 : Math.max(0, 1 - (t - 700) / 200); if (k <= 0) return;
   const rx = c * 0.36 * k, ry = c * 0.2 * k, hy = y + c * 0.16;
   ctx.save(); ctx.fillStyle = '#0d1a09'; ctx.beginPath(); ctx.ellipse(x, hy, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
   ctx.strokeStyle = 'rgba(220,255,210,0.35)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.ellipse(x, hy, rx, ry, 0, 0, Math.PI); ctx.stroke(); ctx.restore();
+}
+// (12 Dec, Mark) the ball runs once round the lip of its hole, then drops in, all inside a second
+function golfSink(x, y, t, c, draw) {
+  if (t >= 900) return false;
+  golfHole(x, y, t, c);
+  const hy = y + c * 0.16;
+  if (t < 120) { draw(x, y, c * 0.96); return true; }
+  if (t < 520) {   // round the lip: one quick lap, spiralling in
+    const u = (t - 120) / 400, a = -Math.PI / 2 + u * Math.PI * 2.2, r = c * (0.3 - 0.2 * u);
+    draw(x + Math.cos(a) * r, hy + Math.sin(a) * r * 0.55 - c * 0.12 * (1 - u), c * 0.96 * (1 - 0.18 * u)); return true; }
+  const d = Math.min(1, (t - 520) / 180), e = d * d; if (d >= 1) return true;
+  ctx.save(); ctx.beginPath(); ctx.rect(x - c, y - c * 2, c * 2, c * 2 + c * 0.16); ctx.clip();
+  ctx.globalAlpha = 1 - e * 0.4; draw(x, hy + c * 0.1 + c * 0.45 * e, c * 0.79 * (1 - 0.4 * e)); ctx.restore(); return true;
 }
 function drawGolfPutts(now) {
   const c = L.c;
   for (let i = GOLFPUTTS.length - 1; i >= 0; i--) {
     const p = GOLFPUTTS[i], t = now - p.t0;
-    if (t > 700) { GOLFPUTTS.splice(i, 1); continue; }
-    golfHole(p.x, p.y, t, c);
-    const drop = Math.max(0, Math.min(1, (t - 140) / 260)), e = drop * drop;   // a beat for the hole to open, then it falls in
-    if (drop < 1) { ctx.save(); if (drop > 0) { ctx.beginPath(); ctx.rect(p.x - c, p.y - c, c * 2, c + c * 0.16); ctx.clip(); }   // hidden below the lip as it sinks
-      ctx.globalAlpha = 1 - e * 0.4; drawBubble(p.skinIdx, p.colour, p.x, p.y + c * 0.5 * e, c * 0.96 * (1 - 0.45 * e), 1, 1, 1, i, now); ctx.restore(); }
+    if (!golfSink(p.x, p.y, t, c, (bx, by, sz) => drawBubble(p.skinIdx, p.colour, bx, by, sz, 1, 1, 1, i, now))) { GOLFPUTTS.splice(i, 1); continue; }
   }
 }
 let boardBg = null, boardBgKey = '';
@@ -11486,12 +11495,7 @@ function draw(now) {
       }
       if (skin().golf) {   // (8 Dec, Mark) a cleared line putts into the cup: each ball rolls across the green and drops in
         if (t < 0) { drawBubble(state.skin, v - 1, x, y, c * 0.96, 1, 1, 1, gx * 3 + gy * 5, now); continue; }
-        if (t < 700) {   // (12 Dec, Mark) a hole opens under each ball and it drops straight in
-          golfHole(x, y, t, c);
-          const drop = Math.max(0, Math.min(1, (t - 140) / 260)), e = drop * drop;
-          if (drop < 1) { ctx.save(); if (drop > 0) { ctx.beginPath(); ctx.rect(x - c, y - c, c * 2, c + c * 0.16); ctx.clip(); } ctx.globalAlpha = 1 - e * 0.4; drawBubble(state.skin, v - 1, x, y + c * 0.5 * e, c * 0.96 * (1 - 0.45 * e), 1, 1, 1, gx * 3 + gy * 5, now); ctx.restore(); }
-          continue;
-        }
+        if (golfSink(x, y, t, c, (bx, by, sz) => drawBubble(state.skin, v - 1, bx, by, sz, 1, 1, 1, gx * 3 + gy * 5, now))) continue;   // (12 Dec, Mark) round the lip, then in
         POPT.delete(Logic.idx(gx, gy));
       }
       if (skin().hatch) {
