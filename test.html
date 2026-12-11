@@ -926,7 +926,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">12 Dec, 8:25am test</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">12 Dec, 8:35am test</div>
       </div>
     </div>
   </div>
@@ -10848,7 +10848,7 @@ const Quip = (() => {
   const bags = {};   // each category deals its lines like a shuffled deck: no repeat until the others have had a turn
   const draw0 = cat => { if (cat === 'nice' || cat === 'big' || cat === 'streak') return Fun.next(44); if (!bags[cat] || !bags[cat].length) { bags[cat] = LINES[cat].slice().sort(() => Math.random() - 0.5); if (bags[cat][0] === lastText && bags[cat].length > 1) bags[cat].push(bags[cat].shift()); } return bags[cat].shift(); };
   const draw = cat => { const nm = (typeof skin === 'function' && skin().name) || '', th = THEMED[nm];
-    if (cat !== 'fart' && th && Math.random() < (cat === 'nice' ? 0.9 : 0.7)) { const key = 'th:' + nm; if (!LINES[key]) LINES[key] = th; return draw0(key); }
+    if (cat !== 'fart' && th && Math.random() < 0.25) { const key = 'th:' + nm; if (!LINES[key]) LINES[key] = th; const t = draw0(key); if (t !== lastText) return t; }   // (12 Dec, Mark) mostly his lines now: the look's own jokes 1 time in 4, never twice running
     return draw0(cat); };
   let lastAt = -1e9, clearsSince = 99, timer = 0, lastText = '', showing = false;
   const reset = () => { clearsSince = 99; };
@@ -10876,7 +10876,7 @@ const Quip = (() => {
   }
   let hideT = 0;
   const hide = () => { const el = document.getElementById('quip'); if (!el || !el.classList.contains('go') || hideT) return;
-    const shownFor = performance.now() - lastAt; hideT = setTimeout(() => { hideT = 0; if (el.classList.contains('go')) { el.classList.add('out'); showing = false; } }, Math.max(1500, 2200 - shownFor));   /* (28 Nov) always readable: at least 1.5 s after a touch, and 2.2 s in all */ };   // (27 Nov) stays up about a second after you touch, so you can finish reading it, then fades
+    const shownFor = performance.now() - lastAt; hideT = setTimeout(() => { hideT = 0; if (el.classList.contains('go')) { el.classList.add('out'); showing = false; } }, Math.max(450, 900 - shownFor));   /* (12 Dec, Mark) pick up a piece and it gets out of the way */   /* (28 Nov) always readable: at least 1.5 s after a touch, and 2.2 s in all */ };   // (27 Nov) stays up about a second after you touch, so you can finish reading it, then fades
   window.addEventListener('pointerdown', hide, { passive: true });
   function decide(res) {
     const cleared = res.cleared || [], filledAfter = state.grid.filter(Boolean).length;
