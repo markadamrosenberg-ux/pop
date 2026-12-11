@@ -923,7 +923,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">11 Dec, 1:05pm test</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">11 Dec, 1:10pm test</div>
       </div>
     </div>
   </div>
@@ -3307,7 +3307,7 @@ const Haptics = (() => {
       const H = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Haptics;
       if (H) { try {
         if (Array.isArray(pattern)) { const t0 = performance.now(); if (t0 - (this._bc || 0) < 1500) return; this._bc = t0; [0, 120, 260, 420, 600, 800, 1000].forEach(t => setTimeout(() => H.impact({ style: 'HEAVY' }), t));   /* (11 Dec, ChatGPT) a rolling run of thumps, no long buzz under the count-up; and only once per clear */ }   // a frame: a full buzz with heavy thumps through it
-        else if (pattern >= 18) { H.vibrate({ duration: 300 }); }   // (11 Dec, Mark) a row: one solid vibration
+        else if (pattern >= 18) { const t0 = performance.now(); if (t0 - (this._row || 0) < 450) return; this._row = t0; H.vibrate({ duration: 300 }); }   // (11 Dec, Mark) a row: one solid vibration, never doubled
         else H.impact({ style: 'LIGHT' });   // picking a piece up: a light tick
         return; } catch (e) {} }
       if (canVibrate) { try { navigator.vibrate(pattern); return; } catch (e) {} }
