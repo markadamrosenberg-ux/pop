@@ -926,7 +926,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">12 Dec, 9:55am test</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">12 Dec, 10:40am test</div>
       </div>
     </div>
   </div>
@@ -4422,8 +4422,8 @@ const NEW_SKINS = [
       ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.beginPath(); ctx.ellipse(-r * 0.42, -r * 0.5, r * 0.22, r * 0.1, -0.6, 0, Math.PI * 2); ctx.fill();
     },
   },
-  { name: 'Golf Balls', hit: 'golf', golf: true, dry: true, squish: 1.2, fixedColours: true, colours: ['#fbfbf8', '#ffe08a', '#ffb8d2', '#bff0a8', '#b8e4ff', '#ffc89a', '#e0d0ff'],
-    theme: { boardFill: 'rgba(52,128,48,1)', border: '#2c6a28', cellTop: 'rgba(255,255,255,0.03)', cellBot: 'rgba(0,0,0,0.05)', cellStroke: 'rgba(10,50,10,0.22)', ink: 'rgba(235,255,230,0.8)', ballShadow: 0.4, solid: true },   // (8 Dec, Mark) a golf course: fairway, tee box and a putting green with the hole
+  { name: 'Golf Balls', hit: 'golf', golf: true, dry: true, squish: 1.2, fixedColours: true, colours: ['#fbfbf8', '#fff1cc', '#ffe1ec', '#e4f6da', '#ddefff', '#ffe9d6', '#ece4ff'],   /* (12 Dec, Mark) white golf balls with just a hint of colour */
+    theme: { boardFill: 'rgba(30,92,36,1)', border: '#1d4a21', cellTop: 'rgba(255,255,255,0.012)', cellBot: 'rgba(0,0,0,0.02)', cellStroke: 'rgba(10,50,10,0.07)', ink: 'rgba(235,255,230,0.8)', ballShadow: 0.4, solid: true },   // (8 Dec, Mark) a golf course: fairway, tee box and a putting green with the hole
     // a dimpled golf ball: rows of shallow dimples that squash toward the edge, a glossy coat on top
     draw(ctx, s, c, i) {
       const r = s * 0.45, lx = -0.55, ly = -0.65;
@@ -9170,7 +9170,7 @@ const GOLF_HOLE = [6, 1];   // (8 Dec, Mark) the cup sits in this square, top ri
 function golfHolePos() { return cellCentre(GOLF_HOLE[0], GOLF_HOLE[1]); }
 function paintCourse(x, bp, c) {   // (8 Dec, Mark, toned down) soft mowing stripes, a putting green round the cup, a faint tee box
   const B = L.B;
-  for (let k = 0; k < N; k++) { x.fillStyle = k % 2 ? 'rgba(255,255,255,0.025)' : 'rgba(0,0,0,0.02)'; x.fillRect(bp + k * c, 0, c, B); }
+  for (let k = 0; k < N; k++) { x.fillStyle = k % 2 ? 'rgba(255,255,255,0.045)' : 'rgba(0,0,0,0.04)'; x.fillRect(bp + k * c, 0, c, B); }   // (12 Dec) mowing stripes carry the grass now the cells are faint
   const hx = bp + (GOLF_HOLE[0] + 0.5) * c, hy = bp + (GOLF_HOLE[1] + 0.5) * c;
   const g = x.createRadialGradient(hx, hy, c * 0.3, hx, hy, c * 1.8);
   g.addColorStop(0, 'rgba(120,200,100,0.55)'); g.addColorStop(1, 'rgba(120,200,100,0)');
@@ -10852,19 +10852,20 @@ const Quip = (() => {
     return draw0(cat); };
   let lastAt = -1e9, clearsSince = 99, timer = 0, lastText = '', showing = false;
   const reset = () => { clearsSince = 99; };
-  function show(text, x, y) {
+  function show(text, x, y, sub) {
     const el = document.getElementById('quip'); if (!el || !text) return;
     lastAt = performance.now(); clearsSince = 0; lastText = text; showing = true;
     const PAL = [['#ffd23f', 'rgba(255,210,63,.55)'], ['#ff6ec7', 'rgba(255,110,199,.55)'], ['#4de8d6', 'rgba(77,232,214,.55)'], ['#a6ff4d', 'rgba(166,255,77,.5)'], ['#ff9a3d', 'rgba(255,154,61,.55)']];
     // (28 Nov) one colour per remark, and words are never split: letters are grouped into whole words that wrap only at spaces
     const w = el.firstChild; w.textContent = ''; let k = 0;
-    const [col, glow] = PAL[Math.floor(Math.random() * PAL.length)]; el.style.setProperty('--c', col); el.style.setProperty('--g', glow);
+    const [col, glow] = PAL[0]; el.style.setProperty('--c', col); el.style.setProperty('--g', glow);   // (12 Dec, Mark) one style everywhere: gold
     text.split(' ').forEach((word, wi) => {
       if (wi) w.appendChild(document.createTextNode(' '));
       const wd = document.createElement('span'); wd.className = 'wd';
       for (const ch of word) { const o = document.createElement('span'), inner = document.createElement('i'); o.className = 'ch'; o.style.setProperty('--d', (k++ * 22) + 'ms'); inner.textContent = ch; o.appendChild(inner); wd.appendChild(o); }
       w.appendChild(wd);
     });
+    let sb = el.querySelector('.qsub'); if (!sb) { sb = document.createElement('div'); sb.className = 'qsub'; sb.style.cssText = 'font:700 calc(var(--qs,34px)*0.62)/1.1 Fredoka,ui-rounded,system-ui,sans-serif;color:#ffe9a8;text-align:center;margin-top:2px;text-shadow:0 1px 2px rgba(0,0,0,.9),0 2px 10px rgba(0,0,0,.7)'; el.appendChild(sb); } sb.textContent = sub || '';
     // fit inside the board: at most two lines, shrinking the letters until it fits
     const maxW = L.B * 0.88; el.style.width = maxW + 'px'; el.style.whiteSpace = 'normal'; w.style.display = 'block'; w.style.whiteSpace = 'normal'; w.style.maxWidth = 'none'; w.style.textAlign = 'center';
     let qs = Math.round(Math.min(38, Math.max(24, L.c * 0.6)));   // (9 Dec) smaller   // (28 Nov) big and bold
@@ -10897,17 +10898,19 @@ const Quip = (() => {
     clearsSince++;
     if (!res || !res.lines) return;
     // golden ball and frame moments take priority; a busy screen gets no remark
-    if (res.waterfall || res.golden || res.frameBubble || res.mysteryGranted || showing) return;
+    if (res.waterfall || res.golden || res.frameBubble || res.mysteryGranted || showing) return false;
     const good = res.lines >= 2;   // (12 Dec, Mark) good moves always get a line: up to 3 a frame, 4 s apart; ordinary clears at most 1 a frame
-    if (performance.now() - lastAt < (good ? 4000 : COOLDOWN_MS) || (!good && clearsSince < COOLDOWN_CLEARS)) return;
-    if (move._frame !== state.boardClears) { move._frame = state.boardClears; move._n = 0; } if (move._n >= (good ? 3 : 1)) return; move._n++;
-    const cat = decide(res); if (!cat) return;
-    const text = draw(cat); if (!text) return;
+    if (performance.now() - lastAt < (good ? 4000 : COOLDOWN_MS) || (!good && clearsSince < COOLDOWN_CLEARS)) return false;
+    if (move._frame !== state.boardClears) { move._frame = state.boardClears; move._n = 0; } if (move._n >= (good ? 3 : 1)) return false; move._n++;
+    const cat = decide(res); if (!cat) return false;
+    const text = draw(cat); if (!text) return false;
+    const sub = good ? '+' + ((res.linePts | 0) + (res.comboBonus | 0)).toLocaleString() : '';
     // put it in the half of the board away from the clear, so it never sits on the points or the combo text
     const mid = L.by + L.B / 2, y = cy > mid ? L.by + L.B * 0.22 : L.by + L.B * 0.78;
     const [q1, q2] = text.split('|');
-    setTimeout(() => show(q1, L.bx + L.B / 2, y), 220);
-    if (q2) setTimeout(() => { show(q2, L.bx + L.B / 2, y); }, 3300);   // a joke: the question, then the punchline
+    setTimeout(() => show(q1, L.bx + L.B / 2, y, q2 ? '' : sub), 220);
+    if (q2) setTimeout(() => { show(q2, L.bx + L.B / 2, y, sub); }, 3300);   // a joke: the question, then the punchline
+    return true;
   }
   function fart() {
     if (showing || performance.now() - lastAt < COOLDOWN_MS || Math.random() > 0.4) return;
@@ -10930,7 +10933,7 @@ function comboParty(res, cx, cy) {
   if (!state.grid.some(Boolean)) return;   // (9 Dec, Mark) this move clears the frame: let PERFECT! have the stage
   if (lines < 3) {   // (9 Dec, Mark + ChatGPT) a hierarchy: streaks and doubles are a small float, triples and up get the big show   // (8 Dec, Mark) small streaks were too easy to miss: every streak gets the full song and dance again keep it small, right where the line went, and leave the middle of the board clear
     const bonus = res.comboBonus | 0, x = cx != null ? cx : L.bx + L.B / 2, y = cy != null ? cy : L.by + L.B / 2;
-    floatText((lines >= 2 ? 'Double!' : 'Streak ×' + Logic.comboMultiplier(combo)) + (bonus ? '  +' + bonus.toLocaleString() : ''), x, y - L.c * 0.5, L.c * 0.42, '#ffd23f', 1300);
+    if (lines < 2) floatText('Streak ×' + Logic.comboMultiplier(combo) + '  +' + ((res.linePts | 0) + bonus).toLocaleString(), x, y - L.c * 0.5, L.c * 0.42, '#ffd23f', 1300);   // doubles: the funny line carries the points
     Haptics.pulse([20, 40, 20]);
     return;
   }
@@ -11181,12 +11184,13 @@ function playResult(res, pointerGesture) {
     if (skin().morph && !settings.reduced) res.cleared.forEach((c2, k) => setTimeout(() => releaseButterfly(...cellCentre(c2.x, c2.y), (c2.v || 1) - 1), 120 + k * 30));
     if (skin().fw && !settings.reduced) detonate(res);
     cx /= n; cy /= n;
-    floatText('+' + res.linePts, cx, cy, L.c * 0.6, '#ffffff', 720, 40);
+    if (res.lines < 2 && (res.combo | 0) < 2) floatText('+' + res.linePts, cx, cy, L.c * 0.6, '#ffffff', 720, 40);   // (12 Dec, Mark) one message per move
     if (res.lines > 0) { if ((res.combo | 0) <= 1) state.streakLines = 0; state.streakLines = (state.streakLines | 0) + res.lines; res.streakLines = state.streakLines; }   // (8 Dec, Mark) lines count, not moves: a 5× combo is 5 lines
     const partied = res.lines >= 2 || res.combo >= 2; if (partied) try { comboParty(res, cx, cy); } catch (_) {}
     try { if (res.lines > 0) { let n = 0; while ((state.streakLines | 0) >= 5) { state.streakLines -= 5; n++; } const big = res.lines >= 5; if (big) n = Math.max(3, n); n = Math.min(n, Math.max(0, 3 - (state.pinsGame | 0))); if (n) earnPin(n, big);   /* (9 Dec, Mark) games ran too long: at most 3 pins a game */   /* (8 Dec, Mark) 5 lines at once: 3 pins */ } /* (8 Dec, Mark) every 5 lines in a row, however they come, earns a pin */ } catch (_) {}   // (8 Dec, Mark) in any frame, even the first ten   // (8 Dec, Mark) 5 lines in a row earns a pin
     if (CONFIG.haptics.lineClear) Haptics.pulse(CONFIG.haptics.lineClear);
-    if (!partied || res.lines === 2) try { Quip.move(res, cx, cy); } catch (_) {}   // (12 Dec) a double gets a funny line too; triples and up get theirs in the big show   // (6 Dec) one big word at a time
+    if (!partied || res.lines === 2) { let shown = false; try { shown = Quip.move(res, cx, cy); } catch (_) {}
+      if (res.lines === 2 && !shown && state.grid.some(Boolean)) floatText('Double!  +' + ((res.linePts | 0) + (res.comboBonus | 0)).toLocaleString(), cx, cy - L.c * 0.5, L.c * 0.42, '#ffd23f', 1300); }   // (12 Dec) a double gets a funny line too; triples and up get theirs in the big show   // (6 Dec) one big word at a time
     if (res.colourMatches && res.colourMatches.length) {
       const m = res.colourMatches[0];
       UI.colourPop(sk0.colours[(m.v - 1) % sk0.colours.length], res.colourMatches.length, res.colourPts);
