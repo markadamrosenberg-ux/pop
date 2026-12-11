@@ -926,7 +926,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">12 Dec, 7:55am test</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">12 Dec, 8:25am test</div>
       </div>
     </div>
   </div>
@@ -12350,10 +12350,19 @@ const Celebrate = (() => {
       const last = Store.get('cheerLast', ''); if (bag[0] === last && bag.length > 1) [bag[0], bag[1]] = [bag[1], bag[0]]; }
     const w = bag.shift(); Store.set('cheerBag', bag); Store.set('cheerLast', w); return w.toUpperCase();
   }
-  function cheerLines(word) {   // one line if it fits, else split at the space nearest the middle
+  function cheerLines(word) {   // one line if it fits, else two (or three for the long ones), wrapping at spaces
     if (word.length <= 11 || word.indexOf(' ') < 0) return [word];
-    let best = -1; for (let i = 0; i < word.length; i++) if (word[i] === ' ' && (best < 0 || Math.abs(i - word.length / 2) < Math.abs(best - word.length / 2))) best = i;
-    return [word.slice(0, best), word.slice(best + 1)];
+    const n = word.length <= 30 ? 2 : 3, target = word.length / n, out = []; let cur = '';
+    for (const wd of word.split(' ')) { if (cur && (cur + ' ' + wd).length > target + 3 && out.length < n - 1) { out.push(cur); cur = wd; } else cur = cur ? cur + ' ' + wd : wd; }
+    if (cur) out.push(cur); return out;
+  }
+  // (12 Dec, Mark) used the gold ball? the frame-clear shout teases you about it
+  const GOLD_LINES = ['You always take the easy way out!', "Well, that was easy, wasn't it?", "Why didn't you think of that before?", 'Where were you when I needed you?',
+    "Well, look who's smiling now!", 'Try not to think of pink elephants!', 'Easy breezy!', 'What a relief!', 'Phew!!', 'Praise you!', 'Well, that has to be worth something!',
+    "Now let's start again!", 'You really needed that!', 'You got by with a little help from your friend!', 'If it was always that easy, everyone would be doing it!'];
+  function goldWord() {
+    let bag = Store.get('goldBag', []); if (!Array.isArray(bag) || !bag.length) { bag = GOLD_LINES.slice().sort(() => Math.random() - 0.5); }
+    const w = bag.shift(); Store.set('goldBag', bag); return w.toUpperCase();
   }
   function cheerStep(word) { return Math.min(85, 700 / Math.max(1, word.replace(/ /g, '').length)); }
   function resize() { d = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = Math.round(W * d); cv.height = Math.round(H * d); }
@@ -12361,7 +12370,7 @@ const Celebrate = (() => {
     const r = stageEl.getBoundingClientRect();
     const b = { x: r.left + L.bx, y: r.top + L.by, s: L.B, c: L.c };
     const cx = b.x + b.s / 2, cy = b.y + b.s / 2;
-    const word = Fun.next(24);   // (12 Dec, Mark) a different, funny shout every frame instead of PERFECT! every time
+    const word = state.goldUsed ? goldWord() : Fun.next(24); state.goldUsed = false;   // (12 Dec, Mark) a different, funny shout every frame instead of PERFECT! every time
     run = { t0: performance.now(), info, b, cx, cy, word, paid: 0, revealed: false, newSkin: null, letterSounded: 0, ticked: 0 };
     parts = []; rising = []; drips = []; wh.fill(0); wv.fill(0);
     run.surged = false; run.dripsMade = false; run.lastSlosh = 0;
@@ -12521,7 +12530,7 @@ const Celebrate = (() => {
       let li = 0;   // letter counter across both lines (spaces don't count)
       lines.forEach((ln, row) => {
         const widths = [...ln].map(ch => x.measureText(ch).width), total = widths.reduce((a, w) => a + w, 0);
-        const ly = ty + (row - (lines.length - 1) / 2) * big * 1.02 + (lines.length > 1 ? big * 0.2 : 0);
+        const ly = ty + (row - (lines.length - 1) / 2) * big * 1.02 + (lines.length - 1) * big * 0.2;
         let lx = cx - total / 2;
         [...ln].forEach((ch, i) => {
           if (ch === ' ') { lx += widths[i]; return; }
@@ -12540,7 +12549,7 @@ const Celebrate = (() => {
         const p = Math.min(1, (q - CQ) / 750), want = Math.round(info.bonus * easeOut(p));
         if (want > run.paid) { info.onPay(want - run.paid); run.paid = want; }
         const ticks = Math.floor(p * 12); while (run.ticked < ticks) { Sound.tick(run.ticked++); }
-        txt('+' + run.paid.toLocaleString(), cx, ty + c * 1.25 + (lines.length > 1 ? big * 0.75 : 0), c * 0.8, '#ffd23f', 'rgba(255,184,28,0.9)');
+        txt('+' + run.paid.toLocaleString(), cx, ty + c * 1.25 + (lines.length - 1) * big * 0.75, c * 0.8, '#ffd23f', 'rgba(255,184,28,0.9)');
       }
       // rewards, one by one: the new look, the points multiplier, an undo if earned
       const RQ = CQ + 800;
@@ -13793,7 +13802,7 @@ const UI = (() => {
     const star = makeMystery(true); star.shape = SHAPE_BY_ID['1']; state.tray[3] = star; state.shelfStar = -1;
     const res = move(3, empt[0] % N2, Math.floor(empt[0] / N2)); state.tray.length = 3;
     if (!res) { state.shelfStar = state.boardClears | 0; update(true); return; }
-    tally('stars'); Haptics.pulse(CONFIG.haptics.boardClear); playResult(res, true); update(true);
+    tally('stars'); state.goldUsed = true; Haptics.pulse(CONFIG.haptics.boardClear); playResult(res, true); update(true);
   }
   { const sb = $('starBtn'); let drag = null;
     const ghost = document.createElement('div'); ghost.id = 'starGhost'; ghost.innerHTML = sb.querySelector('svg').outerHTML; document.body.appendChild(ghost);
