@@ -926,7 +926,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">12 Dec, 10:40am test</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">12 Dec, 10:50am test</div>
       </div>
     </div>
   </div>
@@ -9171,24 +9171,26 @@ function golfHolePos() { return cellCentre(GOLF_HOLE[0], GOLF_HOLE[1]); }
 function paintCourse(x, bp, c) {   // (8 Dec, Mark, toned down) soft mowing stripes, a putting green round the cup, a faint tee box
   const B = L.B;
   for (let k = 0; k < N; k++) { x.fillStyle = k % 2 ? 'rgba(255,255,255,0.045)' : 'rgba(0,0,0,0.04)'; x.fillRect(bp + k * c, 0, c, B); }   // (12 Dec) mowing stripes carry the grass now the cells are faint
-  const hx = bp + (GOLF_HOLE[0] + 0.5) * c, hy = bp + (GOLF_HOLE[1] + 0.5) * c;
-  const g = x.createRadialGradient(hx, hy, c * 0.3, hx, hy, c * 1.8);
-  g.addColorStop(0, 'rgba(120,200,100,0.55)'); g.addColorStop(1, 'rgba(120,200,100,0)');
-  x.fillStyle = g; x.beginPath(); x.arc(hx, hy, c * 1.8, 0, Math.PI * 2); x.fill();
-  x.fillStyle = '#14200e'; x.beginPath(); x.ellipse(hx, hy + c * 0.04, c * 0.24, c * 0.16, 0, 0, Math.PI * 2); x.fill();   // the cup
-  x.strokeStyle = 'rgba(255,255,255,0.3)'; x.lineWidth = 1.2; x.beginPath(); x.ellipse(hx, hy + c * 0.04, c * 0.24, c * 0.16, 0, 0, Math.PI); x.stroke();
+  // (12 Dec, Mark) no fixed cup: each ball gets its own hole when its line clears
   x.fillStyle = 'rgba(255,255,255,0.04)'; rr(x, bp + c * 0.4, bp + c * 5.6, c * 2.2, c * 2.0, c * 0.15); x.fill();   // tee box
 }
 const GOLFPUTTS = [];   // (8 Dec, Mark) a cleared line putts into the cup
-function golfPutt(x, y, colour, skinIdx) { const [hx, hy] = golfHolePos(), d = Math.hypot(hx - x, hy - y) / L.c; GOLFPUTTS.push({ x, y, hx, hy, colour, skinIdx, t0: performance.now(), D: 420 + d * 45 }); }
+function golfPutt(x, y, colour, skinIdx) { GOLFPUTTS.push({ x, y, colour, skinIdx, t0: performance.now() }); }   // (12 Dec, Mark) a hole opens under the ball and it drops in
+function golfHole(x, y, t, c) {   // a cup that opens (0 to 140 ms), waits, then closes over (450 to 700 ms)
+  const k = t < 140 ? t / 140 : t < 450 ? 1 : Math.max(0, 1 - (t - 450) / 250); if (k <= 0) return;
+  const rx = c * 0.36 * k, ry = c * 0.2 * k, hy = y + c * 0.16;
+  ctx.save(); ctx.fillStyle = '#0d1a09'; ctx.beginPath(); ctx.ellipse(x, hy, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = 'rgba(220,255,210,0.35)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.ellipse(x, hy, rx, ry, 0, 0, Math.PI); ctx.stroke(); ctx.restore();
+}
 function drawGolfPutts(now) {
   const c = L.c;
   for (let i = GOLFPUTTS.length - 1; i >= 0; i--) {
     const p = GOLFPUTTS[i], t = now - p.t0;
-    if (t > p.D + 200) { GOLFPUTTS.splice(i, 1); continue; }
-    const u = Math.min(1, t / p.D), e = 1 - Math.pow(1 - u, 2.2), bx = p.x + (p.hx - p.x) * e, by = p.y + (p.hy - p.y) * e;
-    const drop = t > p.D ? (t - p.D) / 200 : 0, sz = c * 0.96 * (1 - 0.3 * u) * (1 - 0.85 * drop);
-    ctx.save(); ctx.globalAlpha = 1 - drop * 0.7; drawBubble(p.skinIdx, p.colour, bx, by + c * 0.06 * drop, sz, 1, 1, 1, i, now); ctx.restore();
+    if (t > 700) { GOLFPUTTS.splice(i, 1); continue; }
+    golfHole(p.x, p.y, t, c);
+    const drop = Math.max(0, Math.min(1, (t - 140) / 260)), e = drop * drop;   // a beat for the hole to open, then it falls in
+    if (drop < 1) { ctx.save(); if (drop > 0) { ctx.beginPath(); ctx.rect(p.x - c, p.y - c, c * 2, c + c * 0.16); ctx.clip(); }   // hidden below the lip as it sinks
+      ctx.globalAlpha = 1 - e * 0.4; drawBubble(p.skinIdx, p.colour, p.x, p.y + c * 0.5 * e, c * 0.96 * (1 - 0.45 * e), 1, 1, 1, i, now); ctx.restore(); }
   }
 }
 let boardBg = null, boardBgKey = '';
@@ -11484,12 +11486,10 @@ function draw(now) {
       }
       if (skin().golf) {   // (8 Dec, Mark) a cleared line putts into the cup: each ball rolls across the green and drops in
         if (t < 0) { drawBubble(state.skin, v - 1, x, y, c * 0.96, 1, 1, 1, gx * 3 + gy * 5, now); continue; }
-        const [hx, hy] = golfHolePos(), D = 560 + Math.hypot(hx - x, hy - y) / c * 25;
-        if (t < D + 180) {
-          const u = Math.min(1, t / D), e = 1 - Math.pow(1 - u, 2.2), bx = x + (hx - x) * e, by = y + (hy - y) * e;
-          const drop = t > D ? (t - D) / 180 : 0, sz = c * 0.96 * (1 - 0.25 * u) * (1 - 0.8 * drop);
-          if (u < 1) { ctx.save(); ctx.globalAlpha = 0.25 * (1 - u); ctx.strokeStyle = '#d8f5cc'; ctx.lineWidth = c * 0.08; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x + (hx - x) * Math.max(0, e - 0.25), y + (hy - y) * Math.max(0, e - 0.25)); ctx.lineTo(bx, by); ctx.stroke(); ctx.restore(); }
-          ctx.save(); ctx.globalAlpha = 1 - drop * 0.6; drawBubble(state.skin, v - 1, bx, by + c * 0.08 * drop, sz, 1, 1, 1, gx * 3 + gy * 5, now); ctx.restore();
+        if (t < 700) {   // (12 Dec, Mark) a hole opens under each ball and it drops straight in
+          golfHole(x, y, t, c);
+          const drop = Math.max(0, Math.min(1, (t - 140) / 260)), e = drop * drop;
+          if (drop < 1) { ctx.save(); if (drop > 0) { ctx.beginPath(); ctx.rect(x - c, y - c, c * 2, c + c * 0.16); ctx.clip(); } ctx.globalAlpha = 1 - e * 0.4; drawBubble(state.skin, v - 1, x, y + c * 0.5 * e, c * 0.96 * (1 - 0.45 * e), 1, 1, 1, gx * 3 + gy * 5, now); ctx.restore(); }
           continue;
         }
         POPT.delete(Logic.idx(gx, gy));
