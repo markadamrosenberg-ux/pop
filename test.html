@@ -4745,7 +4745,7 @@ const Backdrops = (() => {
       // (the scene moves on only once the frame-clear celebration has finished)
       // (11 Dec, Mark) plain black so the balls stand out; only the space looks get the stars behind them
       // (the Space look draws its own stars and the saucer on the black)
-      try { const nm = SKINS[state.skin % SKINS.length].name; if (nm === 'Galaxy' || nm === 'Planets') return 'space'; } catch (_) {}
+      try { const nm = SKINS[state.skin % SKINS.length].name; if (window.SPACE_BACKDROP && (nm === 'Galaxy' || nm === 'Planets')) return 'space';   /* (12 Dec, Mark) the painted space scene is out of place: black like everything else */ } catch (_) {}
       return 'night';
     },
     choose(id) { if (id === 'auto' || unlocked().includes(id)) { Store.set('backdrop', id); boardBgKey = ''; } },
