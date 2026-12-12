@@ -927,7 +927,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Version 12 Dec, 11:40pm</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Version 13 Dec, 8:15am</div>
       </div>
     </div>
   </div>
@@ -2130,7 +2130,7 @@ const Sound = (() => {
   }
   function ensure() {
     // iPhone can leave a reopened game's audio stuck ("interrupted"); if a resume didn't take, start fresh
-    if (ac && stale) { try { ac.close(); } catch (e) {} ac = null; stale = false; }
+    if (ac && stale && !API._down) { try { ac.close(); } catch (e) {} ac = null; stale = false; }   /* (12 Dec, Mark: balloons silent) never start fresh on a touch-down: iPhone won't let new audio start there, so wait for the finger to lift */
     if (!ac) {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
@@ -2188,14 +2188,16 @@ const Sound = (() => {
 
   const API = {
     // Called on every tap: wakes the audio if the phone put it to sleep (reopening the app, a call, the lock screen).
-    unlock() {
+    unlock(kind) {
       if (!(settings.sfx > 0)) return;
+      this._down = kind === 'down'; if (this._down) { clearTimeout(this._dT); this._dT = setTimeout(() => { this._down = false; }, 1500); }
       // (11 Dec, Mark and friends: sound went and only came back after reopening) iPhone can leave the audio "running" but silent
       // after a call, the share sheet, Siri or another app's sound. Its clock then stops moving, so if it isn't moving, start fresh on this tap.
       if (ac && ac.state === 'running') { const w = performance.now(), ct = ac.currentTime;
         if (this._w && w - this._w > 800 && w - this._w < 60000 && !document.hidden && ct - this._ct < (w - this._w) / 1000 * 0.25) stale = true;
         this._w = w; this._ct = ct; }
       if (ac && (ac.state === 'interrupted' || stale)) { stale = true; this._w = 0; }
+      if (this._down && ac && stale) return;   /* the lift of this same finger starts it fresh */
       const fresh = !ac || stale;
       ensure();
       if (!ac || fresh || ac.state === 'running') return;
@@ -4638,10 +4640,13 @@ const Coach = (() => {
   let demoBusy = false;
   async function demoPin() {   // the Pin flies to a ball, pops it, flies home, and the ball comes back
     const from = elRect('pinBtn'), i = pinTarget(); if (!from || i < 0) return; demoBusy = true;
-    const n = iconOf('pinBtn'), at = cellRect(i), to = { x: at.x + 8, y: at.y - 14 };
+    /* (13 Dec, Mark) a pointing hand: it taps Pops, glides to a ball, taps it and the ball pops */
+    const n = document.createElement('div'); n.textContent = '👆'; n.style.fontSize = '40px'; const at = cellRect(i), to = { x: at.x + 10, y: at.y + 22 }, btn = { x: from.x + 10, y: from.y + 26 };
+    const tap = () => n.animate([{ scale: 1 }, { scale: 0.78 }, { scale: 1 }], { duration: 320, easing: 'ease-in-out', composite: 'add' }).finished.catch(() => {});
     from.el.classList.add('coachring');
-    await fly(n, from, to, 900); popShow([i]); await sleep(900);
-    await fly(n, to, from, 700); n.remove(); await sleep(250); restore(); from.el.classList.remove('coachring'); demoBusy = false; pinTipShow();
+    await fly(n, { x: btn.x, y: btn.y + 60 }, btn, 500); await tap(); try { from.el.classList.remove('prizeBump'); void from.el.offsetWidth; from.el.classList.add('prizeBump'); } catch (_) {}
+    await sleep(200); await fly(n, btn, to, 900); await tap(); popShow([i]); await sleep(1000);
+    await n.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 350, fill: 'forwards' }).finished.catch(() => {}); n.remove(); await sleep(200); restore(); from.el.classList.remove('coachring'); demoBusy = false;
   }
   async function demoGolden() {   // a glow runs along the golden ball's row, then a star flies out of it to your shelf
     if (!state.golden) return; demoBusy = true; const g = state.golden.i, y = Math.floor(g / N), a = cellRect(y * N), b = cellRect(y * N + N - 1);
@@ -4670,7 +4675,7 @@ const Coach = (() => {
     { id: 'pinFinishTap', always: true, when: () => Input.pinShots() > 0 && fewLeft(), at: () => null, card: 'tray', extra: leftCells,
       text: () => `👇 Now <b>tap each ball</b> to pop it.` },
     { id: 'pin', demo: demoPin, when: () => !early() && (Store.get('pins', 0) + Store.get('pinSpare', 0)) > 0 && !Input.pinShots() && (state.frameMoves | 0) >= 3 && state.grid.filter(Boolean).length >= 5, at: () => elRect('pinBtn'),
-      point: 'down', text: () => `📍 <b>These are your Pops.</b> Each one pops any ball you choose. Use them when a ball is in your way: tap Pops, then tap the ball.` },
+      point: 'down', text: () => `<b>Tap Pops, then tap any ball</b> to pop it.` },   /* (13 Dec, Mark) one short line; the hand shows the rest */
     { id: 'pinTap', when: () => Input.pinShots() > 0 && !(Input.partyMode && Input.partyMode()) && state.grid.some(Boolean), at: () => cellRect(pinTarget()),
       point: 'down', text: () => `👇 Now <b>tap a ball</b> to pop it.` },
   ];
@@ -4939,7 +4944,7 @@ function openStats() {
 function giftMoves() {   // (3 Dec, Mark) short and sweet: the Move button pops up with 'Free moves: 10' over it, and the bubbles do a little shuffle
   try { Sound.revealLook(); } catch (_) {} UI.update(true);
   const b = document.getElementById('moveBtn'); if (b) { b.classList.remove('gotit'); void b.offsetWidth; b.classList.add('gotit'); }
-  shelfTip('moveBtn', 'Free moves: ' + (state.repo | 0)); setTimeout(movesNudge, 300);
+  if (!Store.get('movesTold', false)) { Store.set('movesTold', true); setTimeout(movesNudge, 300); }   /* (13 Dec, Mark) no label: the button pops up with its count; the wiggle only the first time */
 }
 function shelfTip(id, text) {   // a yellow label with a glove pointing down at a shelf button
   const b = document.getElementById(id); if (!b || b.classList.contains('none')) return;
@@ -4952,6 +4957,7 @@ function shelfTip(id, text) {   // a yellow label with a glove pointing down at 
 }
 // (6 Dec, Mark) same as the Star: when a Pin arrives, the finger points down at it with plain words
 function pinTipShow(tries = 0) {
+  return;   /* (13 Dec, Mark) the first-time hand demo does this job now */
   if (early() || state.over) return;
   if ((FX.waterfall || Celebrate.active() || UI.modalOpen() || document.querySelector('.overlay.show')) && tries < 20) return setTimeout(() => pinTipShow(tries + 1), 700);
   const b = document.getElementById('pinBtn'); if (!b || b.classList.contains('none')) return;
@@ -5251,9 +5257,11 @@ function prizeParty(icon, big, why, kind) {
   }, 1000);
   clearTimeout(prizeParty._t); prizeParty._t = setTimeout(() => el.classList.remove('on'), 1500);
 }
-function pinTip() {   // (8 Dec, Mark) "Here's your pin": a bubble pointing at the pin button, gone after a few seconds or a tap
+function pinTip() { return;   /* (13 Dec, Mark) too messy: the Pops button bounces once when they land, that's all */
   const btn = document.getElementById('pinBtn'), b = btn && btn.getBoundingClientRect();
   if (!b || !b.width || state.over) return;
+  if (Store.get('pinTipSeen', 0) >= 2) return;   /* (13 Dec, Mark) only the first two times: after that it just covers your pieces */
+  Store.set('pinTipSeen', Store.get('pinTipSeen', 0) + 1);
   let el = document.getElementById('pinTip'); if (el) el.remove();
   el = document.createElement('div'); el.id = 'pinTip';
   el.innerHTML = "3 Pops for you!<br>Tap here any time to pop a bubble.<span class=\"hand\">👇</span>";
@@ -12746,7 +12754,7 @@ const Input = (() => {
     UI.update(true);
   }
   function down(e) {
-    Sound.unlock();
+    Sound.unlock('down');
     if (PoolBreak.waiting()) { const [px, py] = pos(e); if (px > L.ix && px < L.ix + N * L.c && py > L.iy && py < L.iy + N * L.c) { PoolBreak.go(); return; } }   // (30 Nov) tap the table to break
     if (Celebrate.active()) { Celebrate.skip(); return; }
     if (drag || state.over || UI.modalOpen()) return;
