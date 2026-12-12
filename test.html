@@ -2807,10 +2807,10 @@ const Sound = (() => {
     coins(lines = 1) {   // (10 Dec, Mark) a row: the glasses bobbling and settling, slowed down and softened, with a quiet crystal shimmer
       if (playSample('goldbob', 0, 0.25, 1)) { this.crystal(8, 0, 0.048, 0.02); return; }   // (10 Dec, Mark) one bobble, one note
       const n = 6 + lines * 3; for (let i = 0; i < n; i++) this.ting(Math.random() * 1.2 - 0.6, 0.35 + Math.random() * 0.35, i * 0.06 + Math.random() * 0.03, 3200 + Math.random() * 1200); },
-    shimmer(pan = 0, big = 1) { this.crystal(Math.floor(Math.random() * 10), pan, big); },
-    crystalPlace(n = 1) { const k0 = Math.floor(Math.random() * 6); for (let k = 0; k < Math.min(n, 4); k++) this.crystal(k0 + k, -0.3 + k * 0.2, 0.75, k * 0.08); },
-    crystalSweep(lines = 1) { const up = Math.random() < 0.6; for (let k = 0; k < 10; k++) this.crystal(up ? k : 9 - k, -0.6 + k * 0.13, 0.7, k * 0.055);
-      if (lines > 1) for (let k = 0; k < 10; k++) this.crystal(up ? 9 - k : k, 0.6 - k * 0.13, 0.55, 0.6 + k * 0.05); },
+    shimmer(pan = 0, big = 1) { this.crystal(Math.floor(Math.random() * 10), pan, big * 0.4); },   /* (12 Dec, Mark) Diamonds 60% quieter (shimmer, place and sweep) */
+    crystalPlace(n = 1) { const k0 = Math.floor(Math.random() * 6); for (let k = 0; k < Math.min(n, 4); k++) this.crystal(k0 + k, -0.3 + k * 0.2, 0.75 * 0.4, k * 0.08); },
+    crystalSweep(lines = 1) { const up = Math.random() < 0.6; for (let k = 0; k < 10; k++) this.crystal(up ? k : 9 - k, -0.6 + k * 0.13, 0.7 * 0.4, k * 0.055);
+      if (lines > 1) for (let k = 0; k < 10; k++) this.crystal(up ? 9 - k : k, 0.6 - k * 0.13, 0.55 * 0.4, 0.6 + k * 0.05); },
     conga(pan = 0, big = 1, delay = 0) { if (!ok()) return; const t = ac.currentTime + Math.max(0, delay);
       tone(t, { f: 340, f2: 300, type: 'sine', peak: 0.26 * big, attack: 0.002, decay: 0.22, pan }); tone(t, { f: 520, f2: 470, type: 'triangle', peak: 0.06 * big, attack: 0.001, decay: 0.08, pan });
       noise(t, { type: 'bandpass', f: 1400, q: 1.4, peak: 0.09 * big, attack: 0.001, decay: 0.035, pan }); },
