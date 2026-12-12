@@ -927,7 +927,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">12 Dec, 11:55pm test</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">13 Dec, 7:50am test</div>
       </div>
     </div>
   </div>
@@ -5256,6 +5256,8 @@ function prizeParty(icon, big, why, kind) {
 function pinTip() {   // (8 Dec, Mark) "Here's your pin": a bubble pointing at the pin button, gone after a few seconds or a tap
   const btn = document.getElementById('pinBtn'), b = btn && btn.getBoundingClientRect();
   if (!b || !b.width || state.over) return;
+  if (Store.get('pinTipSeen', 0) >= 2) return;   /* (13 Dec, Mark) only the first two times: after that it just covers your pieces */
+  Store.set('pinTipSeen', Store.get('pinTipSeen', 0) + 1);
   let el = document.getElementById('pinTip'); if (el) el.remove();
   el = document.createElement('div'); el.id = 'pinTip';
   el.innerHTML = "3 Pops for you!<br>Tap here any time to pop a bubble.<span class=\"hand\">👇</span>";
