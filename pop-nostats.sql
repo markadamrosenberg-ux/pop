@@ -1,6 +1,6 @@
 -- (12 Dec 2026, Mark) leave Mark's own play out of the stats. Already run in Supabase.
 alter table public.players add column if not exists no_stats boolean not null default false;
-update public.players set no_stats = true where name in ('Mark R', 'Mark R (old)');
+update public.players set no_stats = true where name in ('Mark R', 'Mark R (old)', 'Mark N');
 do $do$
 declare d text := pg_get_functiondef('public.pop_stats'::regproc); n0 int;
 begin
