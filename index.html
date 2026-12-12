@@ -533,6 +533,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 @keyframes chWob{0%{transform:translateY(0) rotate(-2deg) scale(1)}100%{transform:translateY(-9%) rotate(3deg) scale(1.05)}}
 #quip.go{animation:quipPop 3.6s ease-out forwards}
 #quip.out{transition:opacity .5s;opacity:0!important;animation:none}
+#quip>*{transition:opacity .3s}#quip.dim>*{opacity:.45}   /* (12 Dec, Mark) touch the screen and the message goes see-through but stays up its full time */
 @keyframes quipPop{0%{opacity:1;transform:translate(-50%,-50%)}88%{opacity:1;transform:translate(-50%,-56%)}100%{opacity:0;transform:translate(-50%,-60%)}}
 /* Combo glow: a shimmering ring round the board while a combo is alive */
 #comboRing{position:absolute;pointer-events:none;z-index:2;border-radius:18px;padding:3px;opacity:0;transition:opacity .35s;
@@ -926,7 +927,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Version 12 Dec, 7:05pm</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Version 12 Dec, 11:40pm</div>
       </div>
     </div>
   </div>
@@ -2806,10 +2807,10 @@ const Sound = (() => {
     coins(lines = 1) {   // (10 Dec, Mark) a row: the glasses bobbling and settling, slowed down and softened, with a quiet crystal shimmer
       if (playSample('goldbob', 0, 0.25, 1)) { this.crystal(8, 0, 0.048, 0.02); return; }   // (10 Dec, Mark) one bobble, one note
       const n = 6 + lines * 3; for (let i = 0; i < n; i++) this.ting(Math.random() * 1.2 - 0.6, 0.35 + Math.random() * 0.35, i * 0.06 + Math.random() * 0.03, 3200 + Math.random() * 1200); },
-    shimmer(pan = 0, big = 1) { this.crystal(Math.floor(Math.random() * 10), pan, big); },
-    crystalPlace(n = 1) { const k0 = Math.floor(Math.random() * 6); for (let k = 0; k < Math.min(n, 4); k++) this.crystal(k0 + k, -0.3 + k * 0.2, 0.75, k * 0.08); },
-    crystalSweep(lines = 1) { const up = Math.random() < 0.6; for (let k = 0; k < 10; k++) this.crystal(up ? k : 9 - k, -0.6 + k * 0.13, 0.7, k * 0.055);
-      if (lines > 1) for (let k = 0; k < 10; k++) this.crystal(up ? 9 - k : k, 0.6 - k * 0.13, 0.55, 0.6 + k * 0.05); },
+    shimmer(pan = 0, big = 1) { this.crystal(Math.floor(Math.random() * 10), pan, big * 0.4); },   /* (12 Dec, Mark) Diamonds 60% quieter (shimmer, place and sweep) */
+    crystalPlace(n = 1) { const k0 = Math.floor(Math.random() * 6); for (let k = 0; k < Math.min(n, 4); k++) this.crystal(k0 + k, -0.3 + k * 0.2, 0.75 * 0.4, k * 0.08); },
+    crystalSweep(lines = 1) { const up = Math.random() < 0.6; for (let k = 0; k < 10; k++) this.crystal(up ? k : 9 - k, -0.6 + k * 0.13, 0.7 * 0.4, k * 0.055);
+      if (lines > 1) for (let k = 0; k < 10; k++) this.crystal(up ? 9 - k : k, 0.6 - k * 0.13, 0.55 * 0.4, 0.6 + k * 0.05); },
     conga(pan = 0, big = 1, delay = 0) { if (!ok()) return; const t = ac.currentTime + Math.max(0, delay);
       tone(t, { f: 340, f2: 300, type: 'sine', peak: 0.26 * big, attack: 0.002, decay: 0.22, pan }); tone(t, { f: 520, f2: 470, type: 'triangle', peak: 0.06 * big, attack: 0.001, decay: 0.08, pan });
       noise(t, { type: 'bandpass', f: 1400, q: 1.4, peak: 0.09 * big, attack: 0.001, decay: 0.035, pan }); },
@@ -10960,12 +10961,11 @@ const Quip = (() => {
     el.style.setProperty('--qs', qs + 'px');
     for (let n = 0; n < 12; n++) { const lineH = qs * 1.05, tooTall = w.scrollHeight > lineH * 2.3, tooWide = w.scrollWidth > maxW + 1; if (!tooTall && !tooWide) break; qs = Math.max(16, qs - 3); el.style.setProperty('--qs', qs + 'px'); }
     el.style.left = x + 'px'; el.style.top = y + 'px';
-    clearTimeout(hideT); hideT = 0; el.classList.remove('go', 'out'); void el.offsetWidth; el.classList.add('go');
-    clearTimeout(timer); timer = setTimeout(() => { el.classList.remove('go'); showing = false; }, 3600);
+    clearTimeout(hideT); hideT = 0; el.classList.remove('go', 'out', 'dim'); void el.offsetWidth; el.classList.add('go');
+    clearTimeout(timer); timer = setTimeout(() => { el.classList.remove('go', 'dim'); showing = false; }, 3600);
   }
   let hideT = 0;
-  const hide = () => { const el = document.getElementById('quip'); if (!el || !el.classList.contains('go') || hideT) return;
-    const shownFor = performance.now() - lastAt; hideT = setTimeout(() => { hideT = 0; if (el.classList.contains('go')) { el.classList.add('out'); showing = false; } }, Math.max(450, 900 - shownFor));   /* (12 Dec, Mark) pick up a piece and it gets out of the way */   /* (28 Nov) always readable: at least 1.5 s after a touch, and 2.2 s in all */ };   // (27 Nov) stays up about a second after you touch, so you can finish reading it, then fades
+  const hide = () => { const el = document.getElementById('quip'); if (el && el.classList.contains('go')) el.classList.add('dim'); };   /* (12 Dec, Mark) playing on (even clearing another line) no longer cuts it short: it goes see-through, out of the way, and stays its full 3.6 s */
   window.addEventListener('pointerdown', hide, { passive: true });
   function decide(res) {
     const cleared = res.cleared || [], filledAfter = state.grid.filter(Boolean).length;
