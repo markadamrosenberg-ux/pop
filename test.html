@@ -927,7 +927,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">13 Dec, 8:40am test</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">13 Dec, 9:30am test</div>
       </div>
     </div>
   </div>
@@ -2030,7 +2030,7 @@ const Store = (() => {
   let data = {};
   try { data = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { data = {}; }
   // (4 Dec) test page only: ?fresh=1 starts over as a brand-new player (never touches the real game's save)
-  window.MINI_WANT = /[?&]frenzy=1/.test(location.search) ? 'frenzy' : /[?&]pool=1/.test(location.search) ? 'pool' : /[?&]marbles=1/.test(location.search) ? 'play' : /[?&]mini=1/.test(location.search) ? 'card' : '';   // (11 Dec) test links for the Marbles mini-game
+  window.MINI_WANT = /[?&]fish=1/.test(location.search) ? 'fish' : /[?&]frenzy=1/.test(location.search) ? 'frenzy' : /[?&]pool=1/.test(location.search) ? 'pool' : /[?&]marbles=1/.test(location.search) ? 'play' : /[?&]mini=1/.test(location.search) ? 'card' : '';   // (11 Dec) test links for the Marbles mini-game
   window.LOOK_WANT = (location.search.match(/[?&]look=([^&]+)/) || [])[1] || '';   // (8 Dec) read before the address is tidied
   if (/test/.test(KEY) && /[?&]fresh=1\b/.test(location.search)) { data = {}; try { localStorage.removeItem(KEY); } catch (e) {} try { history.replaceState(null, '', location.pathname); } catch (e) {} }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} };
@@ -5442,7 +5442,8 @@ function newGame() {
       pick.forEach(([x, y], k) => { const i = y * N + x; if (!state.grid[i]) { state.grid[i] = 1 + (k % 5); state.pid[i] = -1; } }); }
     mbStart(); } catch (e) { logGlitch(e); } }, 2200);
   if (window.MINI_WANT === 'pool') setTimeout(() => { try { plStart(); } catch (e) { logGlitch(e); } }, 2200);
-  if (window.MINI_WANT === 'frenzy') setTimeout(() => { try { frStart(); } catch (e) { logGlitch(e); } }, 2200);   // (11 Dec) TEST: ?frenzy=1   // (11 Dec) TEST: ?pool=1 opens straight onto the Pool table
+  if (window.MINI_WANT === 'frenzy') setTimeout(() => { try { frStart(); } catch (e) { logGlitch(e); } }, 2200);
+  if (window.MINI_WANT === 'fish') setTimeout(() => { try { fcStart(); } catch (e) { logGlitch(e); } }, 2200);   // (11 Dec) TEST: ?frenzy=1   // (11 Dec) TEST: ?pool=1 opens straight onto the Pool table
   { const want = window.LOOK_WANT;   // (8 Dec, Mark) a link straight to one look: ?look=marbles
     if (want) { const w = decodeURIComponent(want).toLowerCase().replace(/[\s+]/g, ''), pc = SKINS.findIndex(k => k.name.toLowerCase().replace(/\s/g, '').includes(w)); if (pc >= 0) { state.skinOrder = state.skinOrder.filter(i => i !== pc); state.skinOrder.unshift(pc); } } }
   state.skin = state.skinOrder[0]; if (typeof Library !== 'undefined') Library.see(state.skin); applyPalette();
@@ -5605,6 +5606,7 @@ function mgEarned(nowClearing) {
 }
 function mgFrameDone() {
   Store.set('mgFramesSince', Store.get('mgFramesSince', 0) + 1);
+  if (skin().fish && !state.mg && !state.over) { setTimeout(() => fcWon(), 2500); return; }   /* (13 Dec, Mark) clear the Fishbowls frame: Fish Catch. Any other mini-game waits for the next frame */
   if (state.mgPending && !state.mg) { state.mgPending = false; setTimeout(() => mgWon(), 2500); }
 }
 function mgWon(tries = 0) {   // after the frame celebration settles: "You've won a mini-game!" 
@@ -5797,6 +5799,99 @@ function frDraw(now, dt) {
   if (PL.phase !== 'done') { ctx.save(); ctx.font = `600 ${Math.round(c * 0.3)}px Fredoka, ui-rounded, system-ui, sans-serif`; ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(255,255,255,0.45)'; const ask = PL.skipAsk && performance.now() - PL.skipAsk < 2500; if (ask) { ctx.fillStyle = '#ffe9a8'; } ctx.fillText(ask ? 'Tap again to skip' : 'Skip', w - 18, h - 22); ctx.restore(); }
 }
 
+// ---- Fish Catch (13 Dec, Mark): after the Fishbowls frame, fish leap out of their bowls; slide the two big bowls to catch them. No timer: it ends when both bowls are full ----
+const FC_CFG = { cap: 10, pts: 50 };
+const fcIdx = () => SKINS.findIndex(k => k.fish);
+function fcGeo() {   // the two catch bowls sit on the top and bottom rows of the frame (those rows are left empty)
+  const T = plTable(), c = L.c;
+  return { T, c, bw: c * 2.9, bh: c * 1.55, topY: T.y + c * 0.3, botY: T.y + T.s - c * 0.15, minX: T.x + c * 1.45, maxX: T.x + T.s - c * 1.45 };   /* big bowls, poking out over the frame's top and bottom edges */
+}
+function fcStart(replay = false) {
+  const N = CONFIG.gridSize, fi = fcIdx(); if (fi < 0) return;
+  if (!replay) { const snap = { grid: state.grid.slice(), pid: state.pid.slice() }; state.mg = { kind: 'fish', prev: state.skin, left: FC_CFG.cap * 2, pts: 0, snap }; state.mgGot = true; Store.set('miniGames', Store.get('miniGames', 0) + 1); }
+  else Object.assign(state.mg, { replay: true, pts: 0, left: FC_CFG.cap * 2 });
+  state.skin = fi; try { applyPalette(); } catch (_) {}
+  // fishbowls on the middle six rows, every other square, so each fish has room to leap
+  const nC = SKINS[fi].colours.length; state.grid = state.grid.map(() => 0); state.pid = state.pid.map(() => 0);
+  for (let y = 1; y < N - 1; y++) for (let x = 0; x < N; x++) if ((x + y) % 2 === 0) { const i = y * N + x; state.grid[i] = 1 + Math.floor(Math.random() * nC); state.pid[i] = -1; }
+  const now = performance.now(); state.grid.forEach((v, i) => { if (v) FX.appear.set(i, now + i * 6); });
+  FISHJ = null; FISH_NEXT = now + 1e9;   // no random hops from the look itself
+  undoSnap = null;
+  const g = fcGeo();
+  PL = { kind: 'fish', phase: 'run', intro: now, lastT: 0, x: (g.minX + g.maxX) / 2, tx: (g.minX + g.maxX) / 2, fish: [], next: now + 1400, top: [], bot: [], slosh: { top: 0, bot: 0 } };
+  saveGame(); UI.update(true);
+}
+function fcLaunch(now) {   // one fish leaps from a random bowl towards the top or the bottom, whichever still has room
+  const g = fcGeo(), N = CONFIG.gridSize, up = PL.top.length < FC_CFG.cap, down = PL.bot.length < FC_CFG.cap; if (!up && !down) return;
+  const busy = new Set(PL.fish.map(f => f.i)), cells = []; state.grid.forEach((v, i) => { if (v && !busy.has(i)) cells.push(i); }); if (!cells.length) return;
+  const i = cells[Math.floor(Math.random() * cells.length)], [ax, ay] = cellCentre(i % N, Math.floor(i / N));
+  const toTop = up && (!down || Math.random() < 0.5), caught = PL.top.length + PL.bot.length;
+  const tx = g.minX + Math.random() * (g.maxX - g.minX), ty = (toTop ? g.topY : g.botY) - g.bh * 0.32;
+  const dur = Math.max(760, 1350 - caught * 28) * (toTop ? 1 : 0.9);
+  PL.fish.push({ i, ax, ay, tx, ty, top: toTop, t0: now, dur, H: g.c * (toTop ? 1.3 : 1.0), v: state.grid[i], seed: Math.random() * 100 });
+  Sound.fishLeap(true);
+  for (let n = 0; n < 6; n++) SPARKS.push({ kind: 'spark', x: ax + (Math.random() - 0.5) * g.c * 0.25, y: ay - g.c * 0.15, vx: (Math.random() - 0.5) * g.c * 2, vy: -g.c * (1.5 + Math.random() * 2), col: '#bfe9ff', t0: now, life: 400 + Math.random() * 200 });
+}
+function fcPos(f, q) { return [f.ax + (f.tx - f.ax) * q, f.ay + (f.ty - f.ay) * q - Math.sin(q * Math.PI) * f.H]; }
+function fcLand(f, now) {   // in the bowl, or a miss
+  const g = fcGeo(), bowl = f.top ? PL.top : PL.bot, bx = PL.x, by = f.top ? g.topY : g.botY;
+  if (Math.abs(f.tx - bx) < g.bw * 0.46 && bowl.length < FC_CFG.cap) {
+    f.done = true; bowl.push({ v: f.v, seed: f.seed, ph: Math.random() * 6.28, t0: now }); PL.slosh[f.top ? 'top' : 'bot'] = now;
+    try { Sound.fishLeap(false); Sound.splat(0, 0.45, (bx / frScreen().w - 0.5) * 1.4); } catch (_) {} Haptics.app('place');
+    frSplash(f.tx, by - g.bh * 0.3, '#8fd8ff', g.c * 0.9, false);
+    for (let n = 0; n < 12; n++) SPARKS.push({ kind: 'spark', x: f.tx + (Math.random() - 0.5) * g.c * 0.5, y: by - g.bh * 0.35, vx: (Math.random() - 0.5) * g.c * 3.6, vy: -g.c * (2.2 + Math.random() * 3), col: '#bfe9ff', t0: now, life: 500 + Math.random() * 300 });
+    const pts = FC_CFG.pts; state.mg.pts = (state.mg.pts | 0) + pts; if (!state.mg.replay) { state.score += pts; shownTarget += pts; }
+    floatText('+' + pts, f.tx, by - g.bh * 0.9, L.c * 0.42, '#ffe9a8', 800);
+    if (bowl.length === FC_CFG.cap) { floatText(f.top ? 'Top bowl full!' : 'Bottom bowl full!', g.T.x + g.T.s / 2, (g.topY + g.botY) / 2, L.c * 0.5, '#ffffff', 1300); try { [0, 4, 7].forEach((k, j) => Sound.crystal(k + 5, 0, 0.6, j * 0.08)); } catch (_) {} }
+    state.mg.left = FC_CFG.cap * 2 - PL.top.length - PL.bot.length; UI.update(true);
+    if (!state.mg.left) { PL.phase = 'over'; MGR = { t0: now, x: g.T.x + g.T.s / 2, y: (g.topY + g.botY) / 2, full: true };
+      frSplash(PL.x, g.topY, '#8fd8ff', g.c * 1.6, true); frSplash(PL.x, g.botY, '#8fd8ff', g.c * 1.6, true);
+      try { [0, 2, 4, 7].forEach((k, j) => Sound.crystal(k + 7, 0, 0.9, j * 0.09)); } catch (_) {} Haptics.app('gold');
+      setTimeout(() => { if (PL && PL.kind === 'fish') mgDone(); }, 1200); }
+  } else { f.miss = now; f.vx = (f.tx - f.ax) / f.dur; f.vy = 0.0009 * g.c * 6; try { Sound.fishLeap(true); } catch (_) {} }
+}
+function fcBowl(cx, cy, g, fish, sloshAt, now) {   // a big round glass bowl, open at the top, with water that rises as it fills
+  const { bw, bh } = g, k = fish.length / FC_CFG.cap, sl = sloshAt ? Math.max(0, 1 - (now - sloshAt) / 700) : 0;
+  ctx.save();
+  const shape = () => { ctx.beginPath(); ctx.moveTo(cx - bw * 0.38, cy - bh * 0.42); ctx.bezierCurveTo(cx - bw * 0.62, cy - bh * 0.1, cx - bw * 0.56, cy + bh * 0.52, cx, cy + bh * 0.5); ctx.bezierCurveTo(cx + bw * 0.56, cy + bh * 0.52, cx + bw * 0.62, cy - bh * 0.1, cx + bw * 0.38, cy - bh * 0.42); ctx.closePath(); };
+  shape(); ctx.fillStyle = 'rgba(200,235,255,0.14)'; ctx.fill();
+  ctx.save(); shape(); ctx.clip();
+  const wl = cy + bh * 0.48 - (bh * 0.84) * (0.12 + 0.88 * k), wave = Math.sin(now / 260) * bh * 0.03 + Math.sin(now / 90) * bh * 0.06 * sl;
+  const wg = ctx.createLinearGradient(0, wl, 0, cy + bh * 0.5); wg.addColorStop(0, 'rgba(110,200,255,0.75)'); wg.addColorStop(1, 'rgba(30,110,200,0.85)');
+  ctx.fillStyle = wg; ctx.beginPath(); ctx.moveTo(cx - bw, cy + bh); ctx.lineTo(cx - bw, wl - wave); ctx.quadraticCurveTo(cx, wl + wave * 2, cx + bw, wl - wave); ctx.lineTo(cx + bw, cy + bh); ctx.closePath(); ctx.fill();
+  const sk = SKINS[fcIdx()], cols = sk.colours;
+  fish.forEach((f, n) => { const t = now / 1000, fx = cx + Math.sin(t * 0.9 + f.ph) * bw * 0.28, fy = Math.max(wl + bh * 0.12, cy + bh * 0.3 - (n % 4) * bh * 0.08) + Math.sin(t * 1.7 + f.ph) * bh * 0.03;
+    ctx.save(); ctx.translate(fx, fy); ctx.scale(Math.cos(t * 0.9 + f.ph) >= 0 ? 1 : -1, 1); drawFishOnly(ctx, g.c * 0.26, cols[(f.v - 1) % cols.length], t, f.seed); ctx.restore(); });
+  ctx.restore();
+  shape(); ctx.strokeStyle = 'rgba(235,250,255,0.85)'; ctx.lineWidth = Math.max(2, g.c * 0.06); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(cx, cy - bh * 0.42, bw * 0.38, bh * 0.07, 0, 0, Math.PI * 2); ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = Math.max(1.5, g.c * 0.045); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.beginPath(); ctx.ellipse(cx - bw * 0.3, cy - bh * 0.05, bw * 0.05, bh * 0.2, 0.3, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+function fcDraw(now, dt) {
+  const g = fcGeo(), { w, h } = frScreen();
+  PL.x += (PL.tx - PL.x) * Math.min(1, dt / 60);
+  if (PL.phase === 'run') { if (now > PL.next && PL.fish.filter(f => !f.done && !f.miss).length < 2) { fcLaunch(now); const caught = PL.top.length + PL.bot.length; PL.next = now + Math.max(520, 1050 - caught * 25) + Math.random() * 350; } }
+  // the bowls first (fish fly in front of them)
+  fcBowl(PL.x, g.topY, g, PL.top, PL.slosh.top, now); fcBowl(PL.x, g.botY, g, PL.bot, PL.slosh.bot, now);
+  const sk = SKINS[fcIdx()], cols = sk.colours;
+  for (const f of PL.fish) { if (f.done) continue; let x, y, rot, dir = f.tx >= f.ax ? 1 : -1, a = 1;
+    if (f.miss) { const u = now - f.miss; if (u > 700) { f.done = true; continue; } x = f.tx + f.vx * u; y = f.ty + f.vy * u + 0.0000035 * g.c * 60 * u * u; rot = 1.1 * dir; a = 1 - u / 700; }
+    else { const q = (now - f.t0) / f.dur; if (q >= 1) { fcLand(f, now); if (f.done) continue; x = f.tx; y = f.ty; rot = 1.1 * dir; }
+      else { [x, y] = fcPos(f, q); rot = (q - 0.5) * 1.6 * dir; } }
+    ctx.save(); ctx.globalAlpha = a; ctx.translate(x, y); ctx.rotate(rot); ctx.scale(dir, 1); drawFishOnly(ctx, g.c * 0.45 * 0.66, cols[(f.v - 1) % cols.length], now / 1000, f.seed); ctx.restore(); }
+  PL.fish = PL.fish.filter(f => !f.done);
+  if (now - PL.intro < 3200 && !(PL.top.length + PL.bot.length)) { ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.globalAlpha = Math.min(1, (3200 - (now - PL.intro)) / 500);
+    ctx.font = `700 ${Math.round(g.c * 0.5)}px Fredoka, ui-rounded, system-ui, sans-serif`; ctx.fillStyle = '#fff'; ctx.shadowColor = 'rgba(0,30,80,0.7)'; ctx.shadowBlur = 8;
+    ctx.fillText('Slide to catch the fish!', g.T.x + g.T.s / 2, (g.topY + g.botY) / 2); ctx.restore(); }
+  if (PL.phase !== 'done') { ctx.save(); ctx.font = `600 ${Math.round(g.c * 0.3)}px Fredoka, ui-rounded, system-ui, sans-serif`; ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(255,255,255,0.45)'; const ask = PL.skipAsk && performance.now() - PL.skipAsk < 2500; if (ask) ctx.fillStyle = '#ffe9a8'; ctx.fillText(ask ? 'Tap again to skip' : 'Skip', w - 18, h - 22); ctx.restore(); }
+}
+function fcWon(tries = 0) {   // after the Fishbowls frame settles
+  if (state.mg || state.over || fcIdx() < 0) return;
+  if ((FX.waterfall || Celebrate.active() || UI.modalOpen()) && tries < 20) return setTimeout(() => fcWon(tries + 1), 400);
+  try { window.mgWinCard(() => fcStart(), 'fish'); } catch (e) { logGlitch(e); }
+}
+
 // ---- the end of a round ----
 function mgDone() {
   PL.phase = 'done';
@@ -5805,11 +5900,11 @@ function mgDone() {
     try { [0, 2, 4, 7].forEach((k, j) => Sound.crystal(k + 7, 0, 0.9, j * 0.09)); } catch (_) {} Haptics.app('gold'); }, 700); }
   else { try { Sound.marbleRow(3); } catch (_) {} }
   const kind = PL.kind, again = !state.mg.replay; if (again) tally(kind + 'Offered');
-  setTimeout(() => { if (!state.mg) return; try { window.mgDoneCard(state.mg.pts | 0, again, () => { tally(kind + 'Again'); kind === 'pool' ? plStart(true) : kind === 'frenzy' ? frStart(true) : mbStart(true); }, mgContinue, kind); } catch (e) { logGlitch(e); mgContinue(); } }, kind === 'pool' ? 2300 : 1100);
+  setTimeout(() => { if (!state.mg) return; try { window.mgDoneCard(state.mg.pts | 0, again, () => { tally(kind + 'Again'); kind === 'pool' ? plStart(true) : kind === 'frenzy' ? frStart(true) : kind === 'fish' ? fcStart(true) : mbStart(true); }, mgContinue, kind); } catch (e) { logGlitch(e); mgContinue(); } }, kind === 'pool' ? 2300 : kind === 'fish' ? 600 : 1100);
   UI.update(true);
 }
 function mgContinue() {   // back to Popadop: the next frame's board comes back exactly as it was
-  PL = null; MGG = null; if (!state.mg) return; const snap = state.mg.snap; state.mg = null; undoSnap = null;
+  PL = null; MGG = null; if (!state.mg) return; const snap = state.mg.snap; if (state.mg.kind === 'fish') { state.skin = state.mg.prev; try { applyPalette(); } catch (_) {} FISH_NEXT = 0; } state.mg = null; undoSnap = null;
   if (snap) { state.grid = snap.grid; state.pid = snap.pid; const now = performance.now(); state.grid.forEach((v, i) => { if (v) FX.settle.set(i, { t0: now + i * 8, amp: CONFIG.feel.landAmp * 0.8 }); }); }
   saveGame(); UI.update(true);
 }
@@ -5839,6 +5934,7 @@ function mgDraw(now) {
   }
   const O = PL.kind === 'pool' ? PL_PHYS : MB_PHYS;
   if (PL.kind === 'frenzy') { frDraw(now, dt); if (MGR) { const u = (now - MGR.t0) / 1300; if (u >= 1) MGR = null; } return; }
+  if (PL.kind === 'fish') { fcDraw(now, dt); if (MGR) { const u = (now - MGR.t0) / 1300; if (u >= 1) MGR = null; } return; }
   if (false) {
   } else {
   if (PL.phase === 'run') { const d = Math.min(0.033, dt / 1000); for (let k = 0; k < 6; k++) physStep(d / 6, O);
@@ -5906,6 +6002,7 @@ setTimeout(function mgInput() {   // set up once the page has finished loading (
     if (!PL || !state.mg) return;
     e.stopImmediatePropagation(); e.preventDefault(); Sound.unlock();
     const [x, y] = P(e), T = plTable();
+    if (PL.kind === 'fish') { const { w, h } = frScreen(); if (x > w - 90 && y > h - 60 && PL.phase !== 'done') { mgSkipTap(); return; } PL.tx = Math.max(fcGeo().minX, Math.min(fcGeo().maxX, x)); drag = { id: e.pointerId, fish: true }; try { cv.setPointerCapture(e.pointerId); } catch (_) {} return; }   /* (13 Dec) slide the bowls */
     if (PL.kind !== 'frenzy' && x > T.x + T.s - L.c * 1.4 && y > T.y + T.s + L.c * 0.35 && y < T.y + T.s + L.c * 1.1 && PL.phase !== 'done') { mgSkipTap(); return; }   // Skip (two taps): back to Popadop, nothing more scored
     const u = (x - T.x) / T.s, v = (y - T.y) / T.s, now = performance.now();
     if (PL.kind === 'frenzy') { const { w, h } = frScreen(), skip = x > w - 90 && y > h - 60 && PL.phase !== 'done';
@@ -5920,13 +6017,14 @@ setTimeout(function mgInput() {   // set up once the page has finished loading (
   }, true);
   window.addEventListener('pointermove', e => {
     if (!drag || e.pointerId !== drag.id || !PL) return; const [x, y] = P(e), T = plTable();
+    if (drag.fish) { if (PL.kind === 'fish') PL.tx = Math.max(fcGeo().minX, Math.min(fcGeo().maxX, x)); return; }
     if (PL.kind === 'marbles') { drag.pts.push([(x - T.x) / T.s, (y - T.y) / T.s, performance.now()]); if (drag.pts.length > 12) drag.pts.shift(); return; }
     const cue = PL.balls.find(b => b.cue), cx = T.x + cue.x * T.s, cy = T.y + cue.y * T.s, ddx = x - drag.x0, ddy = y - drag.y0, pull = Math.hypot(ddx, ddy);
     let vx = -ddx, vy = -ddy; if (pull < L.c * 0.2) { vx = cx - x; vy = cy - y; }   // pull back: the shot goes the other way
     const m = Math.hypot(vx, vy) || 1; PL.aim = { dx: vx / m, dy: vy / m, power: Math.min(1, pull / (L.c * 2.6)) }; PL.lastDir = [vx / m, vy / m];
   });
   const end = e => {
-    if (!drag || e.pointerId !== drag.id) return; const d = drag; drag = null; if (!PL) return;
+    if (!drag || e.pointerId !== drag.id) return; const d = drag; drag = null; if (!PL || d.fish) return;
     if (PL.kind === 'marbles') { PL.drag = null; const pts = d.pts, now = performance.now(), recent = pts.filter(p => now - p[2] < 110), a = recent[0] || pts[0], z = pts[pts.length - 1];
       const dx = z[0] - a[0], dy = z[1] - a[1], dtt = Math.max(0.016, (z[2] - a[2]) / 1000), dist = Math.hypot(dx, dy), whole = Math.hypot(z[0] - pts[0][0], z[1] - pts[0][1]);
       if (whole < 0.035 || dist < 0.01) return;   // a tap, or a drag that stopped: no flick
@@ -13168,7 +13266,7 @@ const UI = (() => {
     document.body.classList.toggle('mgOn', !!state.mg);   // (11 Dec) Marbles mini-game: its own clean screen
     { let mc = document.getElementById('mgCount'); const sl = document.querySelector('.subline');   // (11 Dec) the counter sits where the best score usually is
       if (!mc && sl) { mc = document.createElement('div'); mc.id = 'mgCount'; sl.appendChild(mc); }
-      if (mc && state.mg) { const n = state.mg.left, pts = state.mg.pts | 0, pool = state.mg.kind === 'pool', fz = state.mg.kind === 'frenzy', t = (pool ? 'Pool · ' : fz ? 'Frenzy · ' : 'Glass Marbles · ') + n + (pool ? (n === 1 ? ' ball left' : ' balls left') : fz ? (n === 1 ? ' bubble left' : ' bubbles left') : (n === 1 ? ' marble left' : ' marbles left')) + (pts ? ' · ' + pts + ' pts' : ''); if (mc.textContent !== t) mc.textContent = t; } }
+      if (mc && state.mg) { const n = state.mg.left, pts = state.mg.pts | 0, pool = state.mg.kind === 'pool', fz = state.mg.kind === 'frenzy', t = state.mg.kind === 'fish' ? 'Fish Catch · ' + n + ' to catch' + (pts ? ' · ' + pts + ' pts' : '') : (pool ? 'Pool · ' : fz ? 'Frenzy · ' : 'Glass Marbles · ') + n + (pool ? (n === 1 ? ' ball left' : ' balls left') : fz ? (n === 1 ? ' bubble left' : ' bubbles left') : (n === 1 ? ' marble left' : ' marbles left')) + (pts ? ' · ' + pts + ' pts' : ''); if (mc.textContent !== t) mc.textContent = t; } }
     if (meterL.textContent !== lt) meterL.textContent = lt;
     if (meterR.textContent !== rt) meterR.textContent = rt;
     // bonus piece button: shown while you have one saved up
@@ -13200,7 +13298,7 @@ const UI = (() => {
     const npins = pc.pins + pc.triples + (pc.spare > 0 ? 1 : 0), pn = Input.pinMode() ? String(Input.pinShots()) : pops > 0 ? String(pops) : '';   /* (10 Dec, Mark) call them Pops: the badge counts pops */   // (8 Dec, Mark) the badge counts pins, not pops; while you're using one it counts its pops
     if ($('pinN').textContent !== pn) $('pinN').textContent = pn;
     // (2 Dec) the current look's name, quietly at the bottom
-    { const ln = $('lookName'), nfl = state.grid.reduce((a, v) => a + (v ? 1 : 0), 0), nm = state.mg ? 'Mini-game  ·  ' + (state.mg.kind === 'pool' ? 'Pool' : state.mg.kind === 'frenzy' ? 'Popadop Frenzy' : 'Glass Marbles') : 'Frame ' + (state.boardClears + 1) + '  ·  ' + skin().name + (nfl > 0 && nfl <= 12 ? '  ·  ' + nfl + ' left' : '');   /* (11 Dec) mini-game counter */ if (ln.textContent !== nm) { ln.textContent = nm; if (!state.mg && nfl > 0 && nfl <= 12) { const sp = document.createElement('b'); sp.className = 'nleft'; sp.textContent = nfl + ' left'; ln.textContent = nm.slice(0, nm.lastIndexOf(nfl + ' left')); ln.appendChild(sp); } } }   // (7 Dec) which frame you're on; (11 Dec) the count near the end is brighter
+    { const ln = $('lookName'), nfl = state.grid.reduce((a, v) => a + (v ? 1 : 0), 0), nm = state.mg ? 'Mini-game  ·  ' + (state.mg.kind === 'pool' ? 'Pool' : state.mg.kind === 'frenzy' ? 'Popadop Frenzy' : state.mg.kind === 'fish' ? 'Fish Catch' : 'Glass Marbles') : 'Frame ' + (state.boardClears + 1) + '  ·  ' + skin().name + (nfl > 0 && nfl <= 12 ? '  ·  ' + nfl + ' left' : '');   /* (11 Dec) mini-game counter */ if (ln.textContent !== nm) { ln.textContent = nm; if (!state.mg && nfl > 0 && nfl <= 12) { const sp = document.createElement('b'); sp.className = 'nleft'; sp.textContent = nfl + ' left'; ln.textContent = nm.slice(0, nm.lastIndexOf(nfl + ' left')); ln.appendChild(sp); } } }   // (7 Dec) which frame you're on; (11 Dec) the count near the end is brighter
     // (2 Dec) the shelf: star (this frame only) and New Look tokens
     { const sb = $('starBtn'), kb = $('skipBtn'), sh = $('shelf'), st2 = hasStar() && state.shelfStar === (state.boardClears | 0), lk = lookTokens();
       sb.classList.toggle('none', !st2); kb.classList.toggle('none', true); const kn = lk > 1 ? String(lk) : ''; if ($('skipN').textContent !== kn) $('skipN').textContent = kn;
@@ -13359,7 +13457,10 @@ const UI = (() => {
   }
   // (11 Dec, Mark + ChatGPT) "You've won a mini-game!"
   window.mgWinCard = function (onPlay, kind = 'marbles') {
-    const pool = kind === 'pool', fz = kind === 'frenzy';
+    const pool = kind === 'pool', fz = kind === 'frenzy', fc = kind === 'fish';
+    if (fc) { lkIntro('Fish Catch'); $('lkEye').textContent = "You've won a mini-game!"; fcCardPic(); $('lkCount').innerHTML = '';
+      lkSub('The fish are jumping! Slide the bowls to catch them. Fill both bowls!', 350); try { Sound.fishLeap(false); } catch (_) {}
+      lkT(() => lkBig('', "Let's play", null, () => { $('lkEye').textContent = 'Out of room'; onPlay(); }), 650); return; }
     lkIntro(pool ? 'Pool' : fz ? 'Popadop Frenzy' : 'Glass Marbles');
     $('lkEye').textContent = "You've won a mini-game!";
     if (pool) { const g = $('lkObj').getContext('2d'), W = $('lkObj').width; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, W); g.save(); g.translate(W / 2, W / 2); drawPoolBall(g, W * 0.3, 8, 0); g.restore(); }
@@ -13370,8 +13471,14 @@ const UI = (() => {
     try { if (pool) { Sound.ballClick(0.5); setTimeout(() => Sound.ballClick(0.3), 140); } else { Sound.marble(0.35); setTimeout(() => Sound.marble(0.25), 160); } } catch (_) {}
     lkT(() => lkBig('', "Let's play", null, () => { $('lkEye').textContent = 'Out of room'; onPlay(); }), 650);
   };
+  function fcCardPic() { const g = $('lkObj').getContext('2d'), W = $('lkObj').width, fi = fcIdx(); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, W); g.save(); g.translate(W / 2, W / 2); g.rotate(-0.35); drawFishOnly(g, W * 0.28, SKINS[fi] ? SKINS[fi].colours[0] : '#ff8a1f', 0, 3); g.restore(); }
   window.mgDoneCard = function (pts, again, onAgain, onContinue, kind = 'marbles') {   // (11 Dec, Mark + ChatGPT)
     const pool = kind === 'pool', fz = kind === 'frenzy';
+    if (kind === 'fish') { lkIntro('Bowls full!|' + (again ? '+' + pts.toLocaleString() + ' points' : 'You scored ' + pts.toLocaleString() + ' just for fun')); $('lkEye').textContent = 'Fish Catch'; fcCardPic();
+      const back = () => { $('lkEye').textContent = 'Out of room'; $('lkCount').innerHTML = ''; };
+      if (again) { lkSub('Fancy another round?', 1300); lkT(() => lkBig('', 'Continue Popadop', null, () => { back(); onContinue(); }).classList.add('mgw'), 600); lkT(() => lkBig('', 'Play Fish Catch again', null, () => { back(); onAgain(); }).classList.add('two'), 650); }
+      else lkT(() => lkBig('', 'Continue Popadop', null, () => { back(); onContinue(); }), 600);
+      return; }
     lkIntro((pool ? 'Table cleared!' : fz ? 'All popped!' : 'Beautifully cleared!') + '|' + (again ? '+' + pts.toLocaleString() + ' points' : 'You scored ' + pts.toLocaleString() + ' just for fun'));
     $('lkEye').textContent = pool ? 'Pool' : fz ? 'Popadop Frenzy' : 'Glass Marbles';
     if (pool) { const g = $('lkObj').getContext('2d'), W = $('lkObj').width; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, W); g.save(); g.translate(W / 2, W / 2); drawPoolBall(g, W * 0.3, 8, 0); g.restore(); }
