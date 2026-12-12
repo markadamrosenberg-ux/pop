@@ -926,7 +926,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">12 Dec, 5:30pm test</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">12 Dec, 5:45pm test</div>
       </div>
     </div>
   </div>
@@ -1916,7 +1916,7 @@ const SKINS = [
     },
   },
   { name: 'Gold Rush', sparkle: true, gold: true, colours:   // (10 Dec, Mark) solid metal: it clinks, it doesn't squelch
-    ['#ffc83d', '#ff9d7e', '#e6ecf5', '#ff9f1c', '#c7e05a', '#8cb4ff', '#d39bff'],
+    ['#ffd24a', '#e9b23c', '#f7e6b0', '#d9952a', '#fff0c4', '#c4831c', '#ffe27a'],   // (12 Dec, Mark) every piece a shade of gold, champagne to deep amber
     draw(ctx, s, c) {
       const r = s * 0.45, m = hexToRgb(c);
       renderSphere(ctx, r, (x, y, z) => {
@@ -5386,7 +5386,8 @@ function newGame() {
   if (games <= 1 || navigator.webdriver) { state.skinOrder.splice(state.skinOrder.indexOf(0), 1); state.skinOrder.unshift(0); }
   for (const fl of ['tree', 'space']) { const pc = SKINS.findIndex(k => k[fl]); if (pc >= 0) { state.skinOrder = state.skinOrder.filter(i => i !== pc); state.skinOrder.unshift(pc); } }   // TEST PAGE: start on Butterflies, Chicks, Flowers, Popcorn
   { const pk = SKINS.findIndex(k => k.slot);   // (11 Dec, Mark + ChatGPT) Pokies is rare and late: never before frame 16, and at most once a week
-    if (pk >= 0) { state.skinOrder = state.skinOrder.filter(i => i !== pk); const fresh = Date.now() - Store.get('pokiesAt', 0) > 7 * 864e5;
+    if (pk >= 0 && !window.POKIES_ON) state.skinOrder = state.skinOrder.filter(i => i !== pk);   // (12 Dec, Mark) off for the App Store launch (gambling rating); set POKIES_ON to bring it back
+    else if (pk >= 0) { state.skinOrder = state.skinOrder.filter(i => i !== pk); const fresh = Date.now() - Store.get('pokiesAt', 0) > 7 * 864e5;
       if (fresh) state.skinOrder.splice(Math.min(state.skinOrder.length, 15 + Math.floor(Math.random() * 10)), 0, pk); else state.skinOrder.push(pk); } }
   { // (12 Dec, Mark) Blinky and Candles are premium looks: saved for later, never in the first 10 frames
     for (const nm of ['Blinky', 'Candles']) { const k = SKINS.findIndex(q => q.name === nm), at = state.skinOrder.indexOf(k);
@@ -8274,6 +8275,40 @@ function drawMouth(x, r, open, t, seed, col = '#ff7aa8') {   // (28 Nov) the Sin
   x.restore();
   // a soft shine on top
   x.fillStyle = 'rgba(255,255,255,0.5)'; x.beginPath(); x.ellipse(-r * 0.38, -r * 0.6, r * 0.22, r * 0.1, -0.5, 0, Math.PI * 2); x.fill();
+  singerLook(x, r, o, t, col, INK);
+}
+// (12 Dec, Mark) each Singer is a character you know at a glance, and a note floats up when they sing
+function singerLook(x, r, o, t, col, INK) {
+  const who = { '#ff7aa8': 'diva', '#5fb8ff': 'cool', '#7fd86a': 'beanie', '#ffcf3f': 'rocker', '#b48cff': 'dj' }[col];
+  x.save();
+  if (who === 'diva') {   // a big bow and long lashes
+    x.fillStyle = '#ff2f7a'; for (const sg of [-1, 1]) { x.beginPath(); x.moveTo(r * 0.28, -r * 0.92); x.quadraticCurveTo(r * (0.28 + sg * 0.42), -r * (0.92 + 0.32), r * (0.28 + sg * 0.42), -r * 0.78); x.quadraticCurveTo(r * (0.28 + sg * 0.2), -r * 0.84, r * 0.28, -r * 0.92); x.fill(); }
+    x.beginPath(); x.arc(r * 0.28, -r * 0.9, r * 0.09, 0, Math.PI * 2); x.fill();
+    x.strokeStyle = INK; x.lineWidth = r * 0.04; x.lineCap = 'round';
+    for (const sg of [-1, 1]) for (let k = 0; k < 3; k++) { const ex = sg * r * 0.33, ey = -r * 0.36, a = -Math.PI / 2 + sg * (0.5 + k * 0.32); x.beginPath(); x.moveTo(ex + Math.cos(a) * r * 0.2, ey + Math.sin(a) * r * 0.06); x.lineTo(ex + Math.cos(a) * r * 0.32, ey + Math.sin(a) * r * 0.16); x.stroke(); }
+  } else if (who === 'cool') {   // sunglasses, pushed up on the head while singing
+    const up = o * r * 0.42, gy = -r * 0.06 - up;
+    x.fillStyle = 'rgba(10,14,30,0.92)'; for (const sg of [-1, 1]) { x.beginPath(); x.ellipse(sg * r * 0.33, gy, r * 0.29, r * 0.22, 0, 0, Math.PI * 2); x.fill(); }
+    x.strokeStyle = 'rgba(10,14,30,0.92)'; x.lineWidth = r * 0.06; x.beginPath(); x.moveTo(-r * 0.06, gy - r * 0.04); x.lineTo(r * 0.06, gy - r * 0.04); x.stroke();
+    x.fillStyle = 'rgba(255,255,255,0.35)'; for (const sg of [-1, 1]) { x.beginPath(); x.ellipse(sg * r * 0.33 - r * 0.1, gy - r * 0.08, r * 0.08, r * 0.04, -0.4, 0, Math.PI * 2); x.fill(); }
+  } else if (who === 'beanie') {   // a knitted beanie with a pom-pom
+    x.beginPath(); x.ellipse(0, -r * 0.66, r * 0.86, r * 0.42, 0, Math.PI, 0); x.closePath(); x.fillStyle = '#e8503a'; x.fill();
+    x.fillStyle = '#c23a28'; x.fillRect(-r * 0.86, -r * 0.7, r * 1.72, r * 0.16);
+    x.strokeStyle = 'rgba(255,255,255,0.18)'; x.lineWidth = r * 0.03; for (let k = -3; k <= 3; k++) { x.beginPath(); x.moveTo(k * r * 0.2, -r * 0.72); x.lineTo(k * r * 0.16, -r * 1.02); x.stroke(); }
+    x.fillStyle = '#ffffff'; x.beginPath(); x.arc(0, -r * 1.1, r * 0.15, 0, Math.PI * 2); x.fill();
+  } else if (who === 'rocker') {   // a big rock-and-roll quiff
+    x.fillStyle = '#2a1608'; x.beginPath(); x.moveTo(-r * 0.7, -r * 0.62); x.quadraticCurveTo(-r * 0.5, -r * 1.25, r * 0.35, -r * 1.22); x.quadraticCurveTo(r * 0.9, -r * 1.18, r * 0.62, -r * 0.86); x.quadraticCurveTo(r * 0.2, -r * 0.98, -r * 0.1, -r * 0.8); x.quadraticCurveTo(-r * 0.4, -r * 0.7, -r * 0.7, -r * 0.62); x.fill();
+    x.fillStyle = 'rgba(255,255,255,0.22)'; x.beginPath(); x.ellipse(-r * 0.05, -r * 1.08, r * 0.3, r * 0.06, -0.15, 0, Math.PI * 2); x.fill();
+  } else if (who === 'dj') {   // headphones
+    x.strokeStyle = '#1b1b24'; x.lineWidth = r * 0.12; x.beginPath(); x.arc(0, -r * 0.05, r * 0.98, Math.PI * 1.08, Math.PI * 1.92); x.stroke();
+    for (const sg of [-1, 1]) { x.fillStyle = '#1b1b24'; x.beginPath(); x.ellipse(sg * r * 0.94, r * 0.04, r * 0.18, r * 0.27, 0, 0, Math.PI * 2); x.fill(); x.fillStyle = '#ff3fd0'; x.beginPath(); x.ellipse(sg * r * 0.96, r * 0.04, r * 0.08, r * 0.15, 0, 0, Math.PI * 2); x.fill(); }
+  }
+  if (o > 0.4) {   // singing: a note floats up beside the head
+    const a = Math.min(1, (o - 0.4) / 0.4), bob = Math.sin(t * 6) * r * 0.06;
+    x.globalAlpha = a; x.fillStyle = '#ffffff'; x.font = `700 ${Math.round(r * 0.7)}px Fredoka, system-ui, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.shadowColor = 'rgba(0,0,0,0.5)'; x.shadowBlur = r * 0.15; x.fillText('♪', r * 1.02, -r * 0.8 + bob);
+  }
+  x.restore();
 }
 function drawLadybug(x, r, col, seed, open = 0, flap = 0) {
   const R0 = r * 0.86, cy = r * 0.08, dark = col === '#0d0d12', spot = dark ? '#d4161c' : '#111114';
@@ -13207,7 +13242,7 @@ const UI = (() => {
         if (!go.classList.contains('show')) return;
         const wk = b && b.week && b.week.me && b.week.me.rank ? (b.week.me.rank === 1 ? '👑 Top of the world this week' : `#${b.week.me.rank} this week`) : '';
         const world0 = b && b.me && b.me.rank ? (b.me.rank === 1 ? `👑 Top of the World ladder (${b.total} ${b.total === 1 ? 'player' : 'players'})` : `#${b.me.rank} of ${b.total} in the world`) : '';
-        const world = [wk, world0].filter(Boolean).join(' · ');
+        const world = world0 || '';   // (12 Dec) one all-time ladder, so no 'this week'
         if (f && f.friends > 0 && f.me) gr.textContent = (f.me.rank === 1 ? `👑 Top of your Friends ladder (${f.count} incl. you)` : `${ord(f.me.rank)} of ${f.count} on your Friends ladder`) + (world ? ' · ' + world : '');
         else gr.textContent = world;
       });
