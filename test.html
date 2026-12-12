@@ -927,7 +927,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">13 Dec, 9:30am test</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">13 Dec, 9:40am test</div>
       </div>
     </div>
   </div>
@@ -5800,20 +5800,20 @@ function frDraw(now, dt) {
 }
 
 // ---- Fish Catch (13 Dec, Mark): after the Fishbowls frame, fish leap out of their bowls; slide the two big bowls to catch them. No timer: it ends when both bowls are full ----
-const FC_CFG = { cap: 10, pts: 50 };
+const FC_CFG = { cap: 15, pts: 50 };   /* (13 Dec, Mark) one bowl, below the frame */
 const fcIdx = () => SKINS.findIndex(k => k.fish);
 function fcGeo() {   // the two catch bowls sit on the top and bottom rows of the frame (those rows are left empty)
   const T = plTable(), c = L.c;
-  return { T, c, bw: c * 2.9, bh: c * 1.55, topY: T.y + c * 0.3, botY: T.y + T.s - c * 0.15, minX: T.x + c * 1.45, maxX: T.x + T.s - c * 1.45 };   /* big bowls, poking out over the frame's top and bottom edges */
+  return { T, c, bw: c * 3.3, bh: c * 1.85, topY: -1e4, botY: T.y + T.s + c * 1.25, minX: T.x + c * 1.4, maxX: T.x + T.s - c * 1.4 };   /* (13 Dec, Mark) one big bowl in the space under the frame */
 }
 function fcStart(replay = false) {
   const N = CONFIG.gridSize, fi = fcIdx(); if (fi < 0) return;
-  if (!replay) { const snap = { grid: state.grid.slice(), pid: state.pid.slice() }; state.mg = { kind: 'fish', prev: state.skin, left: FC_CFG.cap * 2, pts: 0, snap }; state.mgGot = true; Store.set('miniGames', Store.get('miniGames', 0) + 1); }
-  else Object.assign(state.mg, { replay: true, pts: 0, left: FC_CFG.cap * 2 });
+  if (!replay) { const snap = { grid: state.grid.slice(), pid: state.pid.slice() }; state.mg = { kind: 'fish', prev: state.skin, left: FC_CFG.cap, pts: 0, snap }; state.mgGot = true; Store.set('miniGames', Store.get('miniGames', 0) + 1); }
+  else Object.assign(state.mg, { replay: true, pts: 0, left: FC_CFG.cap });
   state.skin = fi; try { applyPalette(); } catch (_) {}
   // fishbowls on the middle six rows, every other square, so each fish has room to leap
   const nC = SKINS[fi].colours.length; state.grid = state.grid.map(() => 0); state.pid = state.pid.map(() => 0);
-  for (let y = 1; y < N - 1; y++) for (let x = 0; x < N; x++) if ((x + y) % 2 === 0) { const i = y * N + x; state.grid[i] = 1 + Math.floor(Math.random() * nC); state.pid[i] = -1; }
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if ((x + y) % 2 === 0) { const i = y * N + x; state.grid[i] = 1 + Math.floor(Math.random() * nC); state.pid[i] = -1; }
   const now = performance.now(); state.grid.forEach((v, i) => { if (v) FX.appear.set(i, now + i * 6); });
   FISHJ = null; FISH_NEXT = now + 1e9;   // no random hops from the look itself
   undoSnap = null;
@@ -5822,7 +5822,7 @@ function fcStart(replay = false) {
   saveGame(); UI.update(true);
 }
 function fcLaunch(now) {   // one fish leaps from a random bowl towards the top or the bottom, whichever still has room
-  const g = fcGeo(), N = CONFIG.gridSize, up = PL.top.length < FC_CFG.cap, down = PL.bot.length < FC_CFG.cap; if (!up && !down) return;
+  const g = fcGeo(), N = CONFIG.gridSize, up = false, down = PL.bot.length < FC_CFG.cap; if (!down) return;
   const busy = new Set(PL.fish.map(f => f.i)), cells = []; state.grid.forEach((v, i) => { if (v && !busy.has(i)) cells.push(i); }); if (!cells.length) return;
   const i = cells[Math.floor(Math.random() * cells.length)], [ax, ay] = cellCentre(i % N, Math.floor(i / N));
   const toTop = up && (!down || Math.random() < 0.5), caught = PL.top.length + PL.bot.length;
@@ -5837,15 +5837,14 @@ function fcLand(f, now) {   // in the bowl, or a miss
   const g = fcGeo(), bowl = f.top ? PL.top : PL.bot, bx = PL.x, by = f.top ? g.topY : g.botY;
   if (Math.abs(f.tx - bx) < g.bw * 0.46 && bowl.length < FC_CFG.cap) {
     f.done = true; bowl.push({ v: f.v, seed: f.seed, ph: Math.random() * 6.28, t0: now }); PL.slosh[f.top ? 'top' : 'bot'] = now;
-    try { Sound.fishLeap(false); Sound.splat(0, 0.45, (bx / frScreen().w - 0.5) * 1.4); } catch (_) {} Haptics.app('place');
+    { const pan = Math.max(-0.6, Math.min(0.6, (bx / frScreen().w - 0.5) * 1.2)); try { Sound.splat(0, 1.4, pan); Sound.rush(0.04, 1); Sound.pop(0, 2, pan); } catch (_) {} } Haptics.app('place');   /* (13 Dec, Mark) the game's own water splash */
     frSplash(f.tx, by - g.bh * 0.3, '#8fd8ff', g.c * 0.9, false);
     for (let n = 0; n < 12; n++) SPARKS.push({ kind: 'spark', x: f.tx + (Math.random() - 0.5) * g.c * 0.5, y: by - g.bh * 0.35, vx: (Math.random() - 0.5) * g.c * 3.6, vy: -g.c * (2.2 + Math.random() * 3), col: '#bfe9ff', t0: now, life: 500 + Math.random() * 300 });
     const pts = FC_CFG.pts; state.mg.pts = (state.mg.pts | 0) + pts; if (!state.mg.replay) { state.score += pts; shownTarget += pts; }
     floatText('+' + pts, f.tx, by - g.bh * 0.9, L.c * 0.42, '#ffe9a8', 800);
-    if (bowl.length === FC_CFG.cap) { floatText(f.top ? 'Top bowl full!' : 'Bottom bowl full!', g.T.x + g.T.s / 2, (g.topY + g.botY) / 2, L.c * 0.5, '#ffffff', 1300); try { [0, 4, 7].forEach((k, j) => Sound.crystal(k + 5, 0, 0.6, j * 0.08)); } catch (_) {} }
-    state.mg.left = FC_CFG.cap * 2 - PL.top.length - PL.bot.length; UI.update(true);
-    if (!state.mg.left) { PL.phase = 'over'; MGR = { t0: now, x: g.T.x + g.T.s / 2, y: (g.topY + g.botY) / 2, full: true };
-      frSplash(PL.x, g.topY, '#8fd8ff', g.c * 1.6, true); frSplash(PL.x, g.botY, '#8fd8ff', g.c * 1.6, true);
+    state.mg.left = FC_CFG.cap - PL.bot.length; UI.update(true);
+    if (!state.mg.left) { PL.phase = 'over'; MGR = { t0: now, x: g.T.x + g.T.s / 2, y: g.botY, full: true };
+      frSplash(PL.x, g.botY - g.bh * 0.3, '#8fd8ff', g.c * 1.8, true);
       try { [0, 2, 4, 7].forEach((k, j) => Sound.crystal(k + 7, 0, 0.9, j * 0.09)); } catch (_) {} Haptics.app('gold');
       setTimeout(() => { if (PL && PL.kind === 'fish') mgDone(); }, 1200); }
   } else { f.miss = now; f.vx = (f.tx - f.ax) / f.dur; f.vy = 0.0009 * g.c * 6; try { Sound.fishLeap(true); } catch (_) {} }
@@ -5873,7 +5872,7 @@ function fcDraw(now, dt) {
   PL.x += (PL.tx - PL.x) * Math.min(1, dt / 60);
   if (PL.phase === 'run') { if (now > PL.next && PL.fish.filter(f => !f.done && !f.miss).length < 2) { fcLaunch(now); const caught = PL.top.length + PL.bot.length; PL.next = now + Math.max(520, 1050 - caught * 25) + Math.random() * 350; } }
   // the bowls first (fish fly in front of them)
-  fcBowl(PL.x, g.topY, g, PL.top, PL.slosh.top, now); fcBowl(PL.x, g.botY, g, PL.bot, PL.slosh.bot, now);
+  fcBowl(PL.x, g.botY, g, PL.bot, PL.slosh.bot, now);
   const sk = SKINS[fcIdx()], cols = sk.colours;
   for (const f of PL.fish) { if (f.done) continue; let x, y, rot, dir = f.tx >= f.ax ? 1 : -1, a = 1;
     if (f.miss) { const u = now - f.miss; if (u > 700) { f.done = true; continue; } x = f.tx + f.vx * u; y = f.ty + f.vy * u + 0.0000035 * g.c * 60 * u * u; rot = 1.1 * dir; a = 1 - u / 700; }
@@ -5883,7 +5882,7 @@ function fcDraw(now, dt) {
   PL.fish = PL.fish.filter(f => !f.done);
   if (now - PL.intro < 3200 && !(PL.top.length + PL.bot.length)) { ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.globalAlpha = Math.min(1, (3200 - (now - PL.intro)) / 500);
     ctx.font = `700 ${Math.round(g.c * 0.5)}px Fredoka, ui-rounded, system-ui, sans-serif`; ctx.fillStyle = '#fff'; ctx.shadowColor = 'rgba(0,30,80,0.7)'; ctx.shadowBlur = 8;
-    ctx.fillText('Slide to catch the fish!', g.T.x + g.T.s / 2, (g.topY + g.botY) / 2); ctx.restore(); }
+    ctx.fillText('Slide the bowl to catch the fish!', g.T.x + g.T.s / 2, g.T.y + g.T.s / 2); ctx.restore(); }
   if (PL.phase !== 'done') { ctx.save(); ctx.font = `600 ${Math.round(g.c * 0.3)}px Fredoka, ui-rounded, system-ui, sans-serif`; ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(255,255,255,0.45)'; const ask = PL.skipAsk && performance.now() - PL.skipAsk < 2500; if (ask) ctx.fillStyle = '#ffe9a8'; ctx.fillText(ask ? 'Tap again to skip' : 'Skip', w - 18, h - 22); ctx.restore(); }
 }
 function fcWon(tries = 0) {   // after the Fishbowls frame settles
@@ -13459,7 +13458,7 @@ const UI = (() => {
   window.mgWinCard = function (onPlay, kind = 'marbles') {
     const pool = kind === 'pool', fz = kind === 'frenzy', fc = kind === 'fish';
     if (fc) { lkIntro('Fish Catch'); $('lkEye').textContent = "You've won a mini-game!"; fcCardPic(); $('lkCount').innerHTML = '';
-      lkSub('The fish are jumping! Slide the bowls to catch them. Fill both bowls!', 350); try { Sound.fishLeap(false); } catch (_) {}
+      lkSub('The fish are jumping! Slide the bowl to catch them. Fill it up!', 350); try { Sound.fishLeap(false); } catch (_) {}
       lkT(() => lkBig('', "Let's play", null, () => { $('lkEye').textContent = 'Out of room'; onPlay(); }), 650); return; }
     lkIntro(pool ? 'Pool' : fz ? 'Popadop Frenzy' : 'Glass Marbles');
     $('lkEye').textContent = "You've won a mini-game!";
@@ -13474,7 +13473,7 @@ const UI = (() => {
   function fcCardPic() { const g = $('lkObj').getContext('2d'), W = $('lkObj').width, fi = fcIdx(); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, W); g.save(); g.translate(W / 2, W / 2); g.rotate(-0.35); drawFishOnly(g, W * 0.28, SKINS[fi] ? SKINS[fi].colours[0] : '#ff8a1f', 0, 3); g.restore(); }
   window.mgDoneCard = function (pts, again, onAgain, onContinue, kind = 'marbles') {   // (11 Dec, Mark + ChatGPT)
     const pool = kind === 'pool', fz = kind === 'frenzy';
-    if (kind === 'fish') { lkIntro('Bowls full!|' + (again ? '+' + pts.toLocaleString() + ' points' : 'You scored ' + pts.toLocaleString() + ' just for fun')); $('lkEye').textContent = 'Fish Catch'; fcCardPic();
+    if (kind === 'fish') { lkIntro('Bowl full!|' + (again ? '+' + pts.toLocaleString() + ' points' : 'You scored ' + pts.toLocaleString() + ' just for fun')); $('lkEye').textContent = 'Fish Catch'; fcCardPic();
       const back = () => { $('lkEye').textContent = 'Out of room'; $('lkCount').innerHTML = ''; };
       if (again) { lkSub('Fancy another round?', 1300); lkT(() => lkBig('', 'Continue Popadop', null, () => { back(); onContinue(); }).classList.add('mgw'), 600); lkT(() => lkBig('', 'Play Fish Catch again', null, () => { back(); onAgain(); }).classList.add('two'), 650); }
       else lkT(() => lkBig('', 'Continue Popadop', null, () => { back(); onContinue(); }), 600);
