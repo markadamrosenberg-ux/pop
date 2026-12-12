@@ -926,7 +926,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">12 Dec, 5:20pm test</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">12 Dec, 5:30pm test</div>
       </div>
     </div>
   </div>
@@ -4245,8 +4245,8 @@ const NEW_SKINS = [
   },
   { name: 'Clouds', cloud: true, quietClear: true, dry: true, squish: 0.4, fixedColours: true, colours: ['#f4f7fc', '#fdf8f2', '#eef4ff', '#fdf1f6'],   // (30 Nov) rain, lightning, thunder, sun
     theme: { bgEdge: '#0e2a55', glow: ['#5fa8ee', '#2f6fc4', '#123a78'], glowAlpha: 1, blobs: [], pool: 0,
-      cellTop: 'rgba(255,255,255,0.10)', cellBot: 'rgba(255,255,255,0.18)', cellStroke: 'rgba(255,255,255,0.3)',
-      boardFill: 'rgba(110,175,235,0.9)', border: '#ffffff', ink: 'rgba(255,255,255,0.85)', ballShadow: 0 },
+      cellTop: 'rgba(255,255,255,0.03)', cellBot: 'rgba(255,255,255,0.05)', cellStroke: 'rgba(255,255,255,0.09)',
+      boardFill: 'rgba(20,36,74,0.97)', border: '#5f8fd6', ink: 'rgba(255,255,255,0.85)', ballShadow: 0 },   // (12 Dec, Mark) a dusk sky: white clouds on deep blue, in the same family as the black boards
     draw(ctx, s, c, i) { drawCloud(ctx, s * 0.5, c, 0, 0); },
     anim(ctx, s, c, i, t, seed) { if (HAND) return; const o = mouthOpen(), p0 = window._animPos, cell = p0 ? dandeCell(p0[0], p0[1]) : -1, kind = cell >= 0 && state.grid[cell] ? CLOUD_KIND[(state.grid[cell] - 1) % 4] : '';
       if (o > 0.02 && (kind === 'thunder' || kind === 'bolt' || kind === 'rain')) drawCloud(ctx, s * 0.5, c, o * (kind === 'rain' ? 0.35 : 0.6), kind === 'thunder' ? o : 0); },   // storm clouds darken while pressed
@@ -5388,6 +5388,9 @@ function newGame() {
   { const pk = SKINS.findIndex(k => k.slot);   // (11 Dec, Mark + ChatGPT) Pokies is rare and late: never before frame 16, and at most once a week
     if (pk >= 0) { state.skinOrder = state.skinOrder.filter(i => i !== pk); const fresh = Date.now() - Store.get('pokiesAt', 0) > 7 * 864e5;
       if (fresh) state.skinOrder.splice(Math.min(state.skinOrder.length, 15 + Math.floor(Math.random() * 10)), 0, pk); else state.skinOrder.push(pk); } }
+  { // (12 Dec, Mark) Blinky and Candles are premium looks: saved for later, never in the first 10 frames
+    for (const nm of ['Blinky', 'Candles']) { const k = SKINS.findIndex(q => q.name === nm), at = state.skinOrder.indexOf(k);
+      if (k >= 0 && at >= 0 && at < 10) { state.skinOrder.splice(at, 1); state.skinOrder.splice(Math.min(state.skinOrder.length, 10 + Math.floor(Math.random() * 8)), 0, k); } } }
   if (window.MINI_WANT === 'card') setTimeout(() => { try { mgWon(); } catch (_) {} }, 2500);   // (11 Dec) TEST: ?mini=1 shows the "You've won" card
   if (window.MINI_WANT === 'play') setTimeout(() => { try {   // (11 Dec) TEST: ?marbles=1 opens straight into the Marbles mini-game
     if (state.grid.filter(Boolean).length < 10) { const N = CONFIG.gridSize, pick = [[0,7],[1,7],[2,7],[3,7],[4,7],[5,7],[7,7],[2,5],[5,5],[6,5],[7,5],[3,3],[1,2],[6,1]];
@@ -11192,7 +11195,7 @@ function playResult(res, pointerGesture) {
       const last = (350 + Math.min(cl.length - 1, 9) * 90) + 150;
       res.rows.forEach(y => SLOTWINS.push({ row: y, t0: t0 + last })); res.cols.forEach(x => SLOTWINS.push({ col: x, t0: t0 + last }));   // (28 Nov) no words: the matching line lights up in a sweep of gold
       Sound.slotSpin(stops); Sound.jackpot(res.lines, last / 1000); }   // (28 Nov) the gentle clacking spin, then the digital jackpot; no slot machine recording
-    if (skin().wheel) { const t0 = performance.now(); res.rows.forEach(y => WINS.push({ row: y, t0 })); res.cols.forEach(x => WINS.push({ col: x, t0 })); Sound.wheelWin(res.lines); }   // (28 Nov) a row wipes all the juice away
+    if (skin().wheel) { Sound.wheelWin(res.lines); }   /* (12 Dec, Mark) no WIN! stamps: no casino look */   // (28 Nov) a row wipes all the juice away
     if (skin().ladybug && !settings.reduced) res.cleared.forEach((c2, k) => setTimeout(() => releaseLadybug(...cellCentre(c2.x, c2.y), (c2.v || 1) - 1), 60 + k * 45));
     if (skin().morph) Sound.wings(0.1, Math.min(1.3, 0.8 + res.cleared.length / 40));
     if (skin().morph && !settings.reduced) res.cleared.forEach((c2, k) => setTimeout(() => releaseButterfly(...cellCentre(c2.x, c2.y), (c2.v || 1) - 1), 120 + k * 30));
