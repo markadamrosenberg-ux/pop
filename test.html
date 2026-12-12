@@ -927,7 +927,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">same as live</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">12 Dec, 11:55pm test</div>
       </div>
     </div>
   </div>
@@ -2130,7 +2130,7 @@ const Sound = (() => {
   }
   function ensure() {
     // iPhone can leave a reopened game's audio stuck ("interrupted"); if a resume didn't take, start fresh
-    if (ac && stale) { try { ac.close(); } catch (e) {} ac = null; stale = false; }
+    if (ac && stale && !API._down) { try { ac.close(); } catch (e) {} ac = null; stale = false; }   /* (12 Dec, Mark: balloons silent) never start fresh on a touch-down: iPhone won't let new audio start there, so wait for the finger to lift */
     if (!ac) {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
@@ -2188,14 +2188,16 @@ const Sound = (() => {
 
   const API = {
     // Called on every tap: wakes the audio if the phone put it to sleep (reopening the app, a call, the lock screen).
-    unlock() {
+    unlock(kind) {
       if (!(settings.sfx > 0)) return;
+      this._down = kind === 'down'; if (this._down) { clearTimeout(this._dT); this._dT = setTimeout(() => { this._down = false; }, 1500); }
       // (11 Dec, Mark and friends: sound went and only came back after reopening) iPhone can leave the audio "running" but silent
       // after a call, the share sheet, Siri or another app's sound. Its clock then stops moving, so if it isn't moving, start fresh on this tap.
       if (ac && ac.state === 'running') { const w = performance.now(), ct = ac.currentTime;
         if (this._w && w - this._w > 800 && w - this._w < 60000 && !document.hidden && ct - this._ct < (w - this._w) / 1000 * 0.25) stale = true;
         this._w = w; this._ct = ct; }
       if (ac && (ac.state === 'interrupted' || stale)) { stale = true; this._w = 0; }
+      if (this._down && ac && stale) return;   /* the lift of this same finger starts it fresh */
       const fresh = !ac || stale;
       ensure();
       if (!ac || fresh || ac.state === 'running') return;
@@ -12747,7 +12749,7 @@ const Input = (() => {
     UI.update(true);
   }
   function down(e) {
-    Sound.unlock();
+    Sound.unlock('down');
     if (PoolBreak.waiting()) { const [px, py] = pos(e); if (px > L.ix && px < L.ix + N * L.c && py > L.iy && py < L.iy + N * L.c) { PoolBreak.go(); return; } }   // (30 Nov) tap the table to break
     if (Celebrate.active()) { Celebrate.skip(); return; }
     if (drag || state.over || UI.modalOpen()) return;
