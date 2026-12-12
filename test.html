@@ -927,7 +927,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">same as live</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">13 Dec, 8:40am test</div>
       </div>
     </div>
   </div>
@@ -5940,8 +5940,15 @@ setTimeout(function mgInput() {   // set up once the page has finished loading (
 
 /* (11 Dec, Mark) sharing: one tap opens the phone's own share menu with a ready-made message and the links */
 const SHARE = { app: 'https://testflight.apple.com/join/gBH67kf5', web: 'https://markadamrosenberg-ux.github.io/pop/' };
+/* (13 Dec, Mark) stronger share messages: with a score, one of his two challenges in turn; with no score yet, the playful one */
+function shareMsg(score) {
+  if (!(score > 0)) return 'Found a game I think you\'ll love! It\'s called Popadop. Fair warning… it\'s hard to put down! 🫧';
+  const n = score.toLocaleString(), k = Store.get('shareTurn', 0) | 0; Store.set('shareTurn', k + 1);
+  return k % 2 ? `I've been playing this game called Popadop and I think you'll love it! I just scored ${n}. Reckon you can beat me? 🫧`
+               : `You've got to try Popadop! It's ridiculously addictive. My score is ${n}. Can you beat me? 🫧`;
+}
 async function shareGame(score) {
-  const text = (score > 0 ? `I just scored ${score.toLocaleString()} on Popadop. Can you beat it? 🫧` : "I'm hooked on Popadop, a bubble puzzle game. Give it a go! 🫧")
+  const text = shareMsg(score)
     + `\n\nTap to get it on your iPhone: ${SHARE.app}`;   // (11 Dec, Mark) TestFlight only, so friends get the real app
   tally('shares');
   try { const S = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Share; if (S) { await S.share({ title: 'Popadop', text, dialogTitle: 'Share Popadop' }); return; } } catch (e) { if (/cancel/i.test(String(e && e.message))) return; }
@@ -13946,7 +13953,7 @@ const UI = (() => {
   function openInvite() {
     const best = Math.max(Store.get('best', 0), state.score);
     const link = CONFIG.shareUrl;   // (7 Dec) just the game: no friend codes now there's one ladder
-    const msg = (best > 0 ? 'I scored ' + best.toLocaleString() + ' on ' + CONFIG.title + '. Can you beat me? ' : 'Come and play ' + CONFIG.title + ' with me! ') + '🫧';
+    const msg = shareMsg(best);   // (13 Dec, Mark) same stronger messages as the Share button
     $('inviteText').textContent = msg; inv._link = link; $('inviteNote').textContent = '';
     $('inviteLead').textContent = best > 0 ? 'Challenge them to beat your best' : 'Send Pop to anyone. They can play straight away';
     try { Input.dropStale(); } catch (_) {}   // (2 Dec) never leave a half-finished drag or squeeze holding the screen
