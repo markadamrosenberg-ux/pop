@@ -927,7 +927,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">13 Dec, 6:00pm test</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">13 Dec, 6:10pm test</div>
       </div>
     </div>
   </div>
@@ -5807,7 +5807,7 @@ const FC_CFG = { cap: 15, pts: 50 };   /* (13 Dec, Mark) one bowl, below the fra
 const fcIdx = () => SKINS.findIndex(k => k.fish);
 function fcGeo() {   // the two catch bowls sit on the top and bottom rows of the frame (those rows are left empty)
   const T = plTable(), c = L.c;
-  return { T, c, bw: c * 3.3, bh: c * 1.85, topY: -1e4, botY: T.y + T.s + c * 1.25, minX: T.x + c * 1.4, maxX: T.x + T.s - c * 1.4 };   /* (13 Dec, Mark) one big bowl in the space under the frame */
+  return { T, c, bw: c * 2.4, bh: c * 1.35, topY: -1e4, botY: T.y + T.s + c * 1.0, minX: T.x + c * 1.05, maxX: T.x + T.s - c * 1.05 };   /* (13 Dec, Mark) smaller bowl */   /* (13 Dec, Mark) one big bowl in the space under the frame */
 }
 function fcStart(replay = false) {
   const N = CONFIG.gridSize, fi = fcIdx(); if (fi < 0) return;
@@ -5863,7 +5863,7 @@ function fcBowl(cx, cy, g, fish, sloshAt, now) {   // a big round glass bowl, op
   ctx.fillStyle = wg; ctx.beginPath(); ctx.moveTo(cx - bw, cy + bh); ctx.lineTo(cx - bw, wl - wave); ctx.quadraticCurveTo(cx, wl + wave * 2, cx + bw, wl - wave); ctx.lineTo(cx + bw, cy + bh); ctx.closePath(); ctx.fill();
   const sk = SKINS[fcIdx()], cols = sk.colours;
   fish.forEach((f, n) => { const t = now / 1000, fx = cx + Math.sin(t * 0.9 + f.ph) * bw * 0.28, fy = Math.max(wl + bh * 0.12, cy + bh * 0.3 - (n % 4) * bh * 0.08) + Math.sin(t * 1.7 + f.ph) * bh * 0.03;
-    ctx.save(); ctx.translate(fx, fy); ctx.scale(Math.cos(t * 0.9 + f.ph) >= 0 ? 1 : -1, 1); drawFishOnly(ctx, g.c * 0.26, cols[(f.v - 1) % cols.length], t, f.seed); ctx.restore(); });
+    ctx.save(); ctx.translate(fx, fy); ctx.scale(Math.cos(t * 0.9 + f.ph) >= 0 ? 1 : -1, 1); drawFishOnly(ctx, g.c * 0.21, cols[(f.v - 1) % cols.length], t, f.seed); ctx.restore(); });
   ctx.restore();
   shape(); ctx.strokeStyle = 'rgba(235,250,255,0.85)'; ctx.lineWidth = Math.max(2, g.c * 0.06); ctx.stroke();
   ctx.beginPath(); ctx.ellipse(cx, cy - bh * 0.42, bw * 0.38, bh * 0.07, 0, 0, Math.PI * 2); ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = Math.max(1.5, g.c * 0.045); ctx.stroke();
