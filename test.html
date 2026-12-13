@@ -927,7 +927,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 14 Dec, 7:45am: celebration can't be skipped by accident</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 14 Dec, 8:05am: frame celebrations</div>
       </div>
     </div>
   </div>
@@ -12620,7 +12620,7 @@ const Celebrate = (() => {
     run.surged = false; run.dripsMade = false; run.lastSlosh = 0;
     if (skin().hit === 'tennis') Sound.applause();   // Tennis Balls frame cleared: applause
     run.burst = CONFIG.celebrate === 'burst';
-    run.dry = !!((SKINS[info.oldSkin % SKINS.length] || {}).pizza || (SKINS[info.oldSkin % SKINS.length] || {}).chomp);   // (2 Dec) a pizza frame ends with chomping, not a wave of water
+    run.dry = !!((SKINS[info.oldSkin % SKINS.length] || {}).pizza || (SKINS[info.oldSkin % SKINS.length] || {}).chomp) && !!(FX.waterfall && FX.waterfall.washed && FX.waterfall.washed.length);   /* (14 Dec, Mark) donuts and pizza skip the balloons only when there are leftovers being eaten; a clean clear gets the full balloon show */   // (2 Dec) a pizza frame ends with chomping, not a wave of water
     if (run.burst) {
       // water balloons all over the screen, popping faster and faster, then one giant one in the middle
       const n = 26, balls = [];
