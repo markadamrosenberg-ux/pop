@@ -5446,7 +5446,7 @@ function newGame() {
     mbStart(); } catch (e) { logGlitch(e); } }, 2200);
   if (window.MINI_WANT === 'pool') setTimeout(() => { try { plStart(); } catch (e) { logGlitch(e); } }, 2200);
   if (window.MINI_WANT === 'frenzy') setTimeout(() => { try { frStart(); } catch (e) { logGlitch(e); } }, 2200);
-  if (window.MINI_WANT === 'fish') setTimeout(() => { try { fcStart(); } catch (e) { logGlitch(e); } }, 2200);   // (11 Dec) TEST: ?frenzy=1   // (11 Dec) TEST: ?pool=1 opens straight onto the Pool table
+  if (window.MINI_WANT === 'fish') setTimeout(() => { try { if (!state.mg) fcStart(); } catch (e) { logGlitch(e); } }, 2200);   // (11 Dec) TEST: ?frenzy=1   // (11 Dec) TEST: ?pool=1 opens straight onto the Pool table
   { const want = window.LOOK_WANT;   // (8 Dec, Mark) a link straight to one look: ?look=marbles
     if (want) { const w = decodeURIComponent(want).toLowerCase().replace(/[\s+]/g, ''), pc = SKINS.findIndex(k => k.name.toLowerCase().replace(/\s/g, '').includes(w)); if (pc >= 0) { state.skinOrder = state.skinOrder.filter(i => i !== pc); state.skinOrder.unshift(pc); } } }
   state.skin = state.skinOrder[0]; if (typeof Library !== 'undefined') Library.see(state.skin); applyPalette();
@@ -14539,5 +14539,6 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => spri
 requestAnimationFrame(frame);
 showGlitch();
 </script>
+<script>/* (13 Dec) TEST: ?fish=1 opens Fish Catch even when a saved game is resumed */ if (/[?&]fish=1/.test(location.search)) setTimeout(() => { try { if (!state.mg && !state.over) fcStart(); } catch (e) {} }, 3200);</script>
 </body>
 </html>
