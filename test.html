@@ -927,7 +927,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 14 Dec, 8:15am: forgiving drop</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 14 Dec, 8:20am: quieter hockey sticks</div>
       </div>
     </div>
   </div>
@@ -2959,10 +2959,10 @@ const Sound = (() => {
       noise(t, { type: 'bandpass', f: 4200, q: 0.8, peak: 0.05 * v, attack: 0.02, decay: 0.38 }); noise(t + 0.05, { type: 'highpass', f: 6500, q: 0.5, peak: 0.025 * v, attack: 0.02, decay: 0.3 });
       tone(t + 0.42, { f: 180, type: 'sine', peak: 0.05 * v, attack: 0.003, decay: 0.06 });
     },
-    puckHit() { if (!ok()) return; let n; do { n = 1 + Math.floor(Math.random() * 3); } while (n === this._phLast); this._phLast = n; if (!playSample('hshot' + n, 0, 0.4, 1)) this.iceSlide(); },   // (30 Nov) putting a puck down: one of Mark's stick hits
+    puckHit() { if (!ok()) return; let n; do { n = 1 + Math.floor(Math.random() * 3); } while (n === this._phLast); this._phLast = n; if (!playSample('hshot' + n, 0, 0.3, 1)) this.iceSlide(); }   /* (14 Dec, Mark) hockey sticks 25% quieter */,   // (30 Nov) putting a puck down: one of Mark's stick hits
     slapshot(lines = 1) {   // (30 Nov) a row of pucks: crack of the stick, then a soft goal horn
       if (!ok()) return; const t = ac.currentTime;
-      { let n; do { n = 1 + Math.floor(Math.random() * 3); } while (n === this._hsLast); this._hsLast = n; if (!playSample('hshot' + n, 0, 0.6, 1)) {   // (30 Nov) Mark's real hockey shots (his picks: the 2nd, 3rd and 4th)
+      { let n; do { n = 1 + Math.floor(Math.random() * 3); } while (n === this._hsLast); this._hsLast = n; if (!playSample('hshot' + n, 0, 0.45, 1)) {   /* (14 Dec, Mark) 25% quieter */   // (30 Nov) Mark's real hockey shots (his picks: the 2nd, 3rd and 4th)
       noise(t, { type: 'bandpass', f: 1600, q: 0.9, peak: 0.22, attack: 0.001, decay: 0.05 }); tone(t, { f: 160, f2: 70, type: 'sine', peak: 0.2, attack: 0.002, decay: 0.12 }); } }
       [[0.25, 1.1]].forEach(([at, len]) => { [233, 277, 349].forEach(f => { tone(t + at, { f, type: 'sawtooth', peak: 0.018, attack: 0.05, decay: len }); }); });
     },
