@@ -927,7 +927,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Version 13 Dec, 10:20pm</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Version 13 Dec, 10:45pm</div>
       </div>
     </div>
   </div>
@@ -5434,6 +5434,7 @@ function newGame() {
   // looks you haven't seen yet come first, so every game can show you something new (Mark, 25 Nov)
   if (typeof Library !== 'undefined') state.skinOrder = state.skinOrder.filter(i => !Library.has(i)).concat(state.skinOrder.filter(i => Library.has(i)));
   if (games <= 1 || navigator.webdriver) { state.skinOrder.splice(state.skinOrder.indexOf(0), 1); state.skinOrder.unshift(0); }
+  { const gx = SKINS.findIndex(k => k.name === 'Galaxy'); if (gx >= 0) state.skinOrder = state.skinOrder.filter(i => i !== gx); }   // (13 Dec, Mark) Galaxy is gone: the bubbles got lost against it
   { const pk = SKINS.findIndex(k => k.slot);   // (11 Dec, Mark + ChatGPT) Pokies is rare and late: never before frame 16, and at most once a week
     if (pk >= 0 && !window.POKIES_ON) state.skinOrder = state.skinOrder.filter(i => i !== pk);   // (12 Dec, Mark) off for the App Store launch (gambling rating); set POKIES_ON to bring it back
     else if (pk >= 0) { state.skinOrder = state.skinOrder.filter(i => i !== pk); const fresh = Date.now() - Store.get('pokiesAt', 0) > 7 * 864e5;
