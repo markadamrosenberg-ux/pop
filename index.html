@@ -927,7 +927,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Version 13 Dec, 10:45pm</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Version 14 Dec, 12:15am</div>
       </div>
     </div>
   </div>
@@ -5137,7 +5137,7 @@ function serialise() {
     mysteryLines: state.mysteryLines, mysteryCount: state.mysteryCount, mysteryPending: state.mysteryPending, mysterySinceFrame: state.mysterySinceFrame, rescueGiven: !!state.rescueGiven, shelfStar: state.shelfStar,
     goldenEarned: !!state.goldenEarned, pinsGame: state.pinsGame | 0, mystAt: state.mystAt || 0, giftDue: !!state.giftDue, gameMoves: state.gameMoves | 0, lateStart: state.lateStart, combosGame: state.combosGame | 0, eggKind: state._eggKind || null, eggFrame: state._eggFrame, flowerKind: state._flowerKind || null, pid: state.pid, nextPid: state.nextPid, golden: state.golden || null, goldenDone: !!state.goldenDone, goldenDue: !!state.goldenDue, frameMoves: state.frameMoves | 0, goldenAt: state.goldenAt | 0, goldenFrames: state.goldenFrames || [], goldenFrame: !!state.goldenFrame, bonusFrame: state.bonusFrame == null ? -1 : state.bonusFrame, helpFrames: state.helpFrames || [], gapQueue: state.gapQueue || [], puzzlePure: !!state.puzzlePure, frameStart: state.frameStart | 0, repo: state.repo, continues: state.continues | 0, tainted: !!state.tainted, bgOffset: state.bgOffset | 0, tutorial: !!state.tutorial, easyTest: !!state.easyTest, swaps: state.swaps | 0, luckUsed: !!state.luckUsed, mg: state.mg || null, mgPending: !!state.mgPending };
 }
-function saveGame() { if (state.over) Store.set('game', null); else Store.set('game', serialise()); }
+function saveGame() { if (state.over) Store.set('game', { ...serialise(), over: true, reported: !!FX.gameOverAt }); else Store.set('game', serialise()); }   /* (14 Dec, Mark) a finished game stays saved, so reopening shows its end instead of a silent new game */
 function restoreGame() {
   if (/[?&]new\b/.test(location.search)) { Store.set('game', null); history.replaceState(null, '', location.pathname); return false; }   // ?new starts a fresh game
   const g = Store.get('game', null);
@@ -5149,7 +5149,7 @@ function restoreGame() {
   state.mysteryLines = g.mysteryLines | 0; state.mysteryCount = g.mysteryCount | 0; state.mystAt = g.mystAt || 0; state.mysteryPending = g.mysteryPending || false; state.mysterySinceFrame = g.mysterySinceFrame | 0; state.rescueGiven = !!g.rescueGiven;
   state.score = g.score | 0; state.combo = g.combo | 0; state.sinceClear = g.sinceClear | 0;
   state._eggKind = g.eggKind || null; state._eggFrame = g.eggFrame; state._flowerKind = g.flowerKind || null; state._lastPaletteSkin = g.skin | 0;   // a reload keeps the same surprise
-  state.skin = g.skin | 0; state.skinOrder = Array.isArray(g.skinOrder) ? g.skinOrder : null; state.bgOffset = g.bgOffset | 0; state.tutorial = !!g.tutorial; state.bgFrame = g.boardClears | 0; state.easyTest = !!g.easyTest; state.swaps = g.swaps == null ? 3 : g.swaps | 0; state.luckUsed = !!g.luckUsed; state.mgPending = !!g.mgPending; if (g.mg && g.mg.snap) { state.grid = g.mg.snap.grid; state.pid = g.mg.snap.pid; } state.mg = null;   /* (11 Dec) a mini-game cut off by closing the app: the board comes back */ if (g.mg && !state.mg) state.skin = g.mg.prev | 0; state.boardClears = g.boardClears | 0; state.frameLines = g.frameLines | 0; state.over = false;
+  state.skin = g.skin | 0; state.skinOrder = Array.isArray(g.skinOrder) ? g.skinOrder : null; state.bgOffset = g.bgOffset | 0; state.tutorial = !!g.tutorial; state.bgFrame = g.boardClears | 0; state.easyTest = !!g.easyTest; state.swaps = g.swaps == null ? 3 : g.swaps | 0; state.luckUsed = !!g.luckUsed; state.mgPending = !!g.mgPending; if (g.mg && g.mg.snap) { state.grid = g.mg.snap.grid; state.pid = g.mg.snap.pid; } state.mg = null;   /* (11 Dec) a mini-game cut off by closing the app: the board comes back */ if (g.mg && !state.mg) state.skin = g.mg.prev | 0; state.boardClears = g.boardClears | 0; state.frameLines = g.frameLines | 0; state.over = false; state.wasOver = !!g.over; state.skipReport = !!g.reported;
   applyPalette();
   // older saves have no piece ids: their bubbles are fixed, new placements are tracked normally
   state.pid = validPids(g.pid, state.grid) ? g.pid.slice() : fixedPids(state.grid);
@@ -11580,7 +11580,8 @@ function updateFX(now, dt) {
   if (FX.pendingRescue && now >= FX.pendingRescue) { FX.pendingRescue = 0; if (state.rescue && !state.over) UI.showRescue(); }
   if (FX.pendingGameOver && now >= FX.pendingGameOver) {
     FX.pendingGameOver = 0; FX.gameOverAt = now; Sound.gameOver();
-    if (!state.tainted) { noteWeekScore(state.score); Net.report(state.score, true); }
+    if (!state.tainted && !state.skipReport) { noteWeekScore(state.score); Net.report(state.score, true); }
+    state.skipReport = false; saveGame();
     setTimeout(() => UI.showGameOver(), settings.reduced ? 150 : 700);
   }
 }
@@ -14361,7 +14362,7 @@ if (new URLSearchParams(location.search).get('easy')) { newGame(); state.easyTes
   history.replaceState(null, '', location.pathname); setTimeout(() => UI.toast('Practice game: ' + SKINS[i].name + ' (not on the ladder)'), 1500); })();
 // a game in progress has already passed every look up to the current one
 if (!Store.get('skinsSeen', []).length) { const k = Math.min(state.skin | 0, SKINS.length - 1); Store.set('skinsSeen', SKINS.slice(0, k + 1).map(q => q.name)); }
-else { state.over = isStuck(); if (state.over) newGame(); else if (state.rescue) setTimeout(() => UI.showRescue(), 600); }
+else { state.over = isStuck() || !!state.wasOver; state.wasOver = false; if (state.over) { FX.pendingGameOver = performance.now() + 1200; } /* (14 Dec, Mark) reopening on a full board: show the Out of room offer and Game Over card, never a silent new game */ else if (state.rescue) setTimeout(() => UI.showRescue(), 600); }
 setTimeout(() => Backdrops.check(0), 1500);
 setTimeout(() => flashLook(), 900);   // opening the game: show which look this frame is on
 // always the newest game: on opening and whenever you come back to Pop, quietly check for a newer version and load it
