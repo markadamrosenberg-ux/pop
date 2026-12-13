@@ -927,7 +927,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Version 14 Dec, 12:15am</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Version 14 Dec, 7:50am</div>
       </div>
     </div>
   </div>
@@ -12619,7 +12619,7 @@ const Celebrate = (() => {
     run.surged = false; run.dripsMade = false; run.lastSlosh = 0;
     if (skin().hit === 'tennis') Sound.applause();   // Tennis Balls frame cleared: applause
     run.burst = CONFIG.celebrate === 'burst';
-    run.dry = !!((SKINS[info.oldSkin % SKINS.length] || {}).pizza || (SKINS[info.oldSkin % SKINS.length] || {}).chomp);   // (2 Dec) a pizza frame ends with chomping, not a wave of water
+    run.dry = !!((SKINS[info.oldSkin % SKINS.length] || {}).pizza || (SKINS[info.oldSkin % SKINS.length] || {}).chomp) && !!(FX.waterfall && FX.waterfall.washed && FX.waterfall.washed.length);   /* (14 Dec, Mark) donuts and pizza skip the balloons only when there are leftovers being eaten; a clean clear gets the full balloon show */   // (2 Dec) a pizza frame ends with chomping, not a wave of water
     if (run.burst) {
       // water balloons all over the screen, popping faster and faster, then one giant one in the middle
       const n = 26, balls = [];
@@ -12821,7 +12821,7 @@ const Celebrate = (() => {
       }
       x.restore();
     }
-    if (Store.get('celebrations', 0) > 0 && t > 900) {
+    if (Store.get('celebrations', 0) > 0 && t > 1800) {
       x.save(); x.globalAlpha = 0.55 * fadeAll; x.font = `500 ${Math.round(c * 0.32)}px Fredoka, ui-rounded, system-ui, sans-serif`;
       x.textAlign = 'center'; x.fillStyle = '#ffffff'; x.fillText('Tap to skip', W / 2, H - 28 - (window.visualViewport ? 0 : 0)); x.restore();
     }
@@ -12830,6 +12830,7 @@ const Celebrate = (() => {
   // tap to skip: pay the rest of the bonus, reveal the new look, and get back to playing
   function skip() {
     if (!run) return;
+    if (performance.now() - run.t0 < 1800) return;   /* (14 Dec, Mark) a quick tap left over from popping can't cut the show short: it plays at least 1.8s before Tap to skip works */
     if (run.paid < run.info.bonus) { run.info.onPay(run.info.bonus - run.paid); run.paid = run.info.bonus; }
     if (!run.revealed) { run.revealed = true; run.newSkin = run.info.onSkin(); }
     run = null; parts = []; rising = []; drips = []; flashLook(300);
