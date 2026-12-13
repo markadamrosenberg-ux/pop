@@ -927,7 +927,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">same as live</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 14 Dec, 8:15am: forgiving drop</div>
       </div>
     </div>
   </div>
@@ -12878,6 +12878,7 @@ const Input = (() => {
       ({ rows, cols } = Logic.findLines(g));
     }
     pv = { piece: drag.piece, gx, gy, onBoard, valid, rows, cols };
+    if (valid) drag.lastValid = { gx, gy, t: now };   /* (14 Dec, Mark) remembered so a finger that slips as it lifts still drops the piece */
   }
 
   // Pin mode: tap bubbles to pop them. shots left this time; 'kind' is what was spent.
@@ -13083,6 +13084,8 @@ const Input = (() => {
     const [x, y] = pos(e); drag.x = x; drag.y = y;
     const now = performance.now();
     compute(now);
+    { const lv = drag.lastValid;   /* (14 Dec, Mark) the finger slid a little as it lifted: drop where the piece was showing a moment ago instead of sending it back */
+      if (pv && !pv.valid && lv && now - lv.t < 300 && Math.abs(lv.gx - pv.gx) <= 1 && Math.abs(lv.gy - pv.gy) <= 1 && Logic.canPlace(drag.repo ? drag.repo.base : state.grid, drag.piece.shape, lv.gx, lv.gy)) pv = { ...pv, gx: lv.gx, gy: lv.gy, onBoard: true, valid: true }; }
     if (false) dropWhy(pv && pv.onBoard ? `finger lifted (${e.type || 'touch end'}) over a spot it doesn't fit` : `finger lifted (${e.type || 'touch end'}) off the board`);
     const d = drag; drag = null;
     if (d.repo) {
