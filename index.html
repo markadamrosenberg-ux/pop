@@ -927,7 +927,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Version 13 Dec, 9:50pm</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Version 13 Dec, 10:15pm</div>
       </div>
     </div>
   </div>
@@ -5558,8 +5558,10 @@ function undo() {
    POOL: a fresh table, 6 balls racked, drag back to shoot the white ball. Sink them all.
    Both share one physics engine (positions in table units, 0..1 across the board) with different friction, walls and pockets.
    No fail state. Marbles 50 a marble; Pool 100 a ball plus 100 for clearing (about 700 either way). One replay, no points. */
-const MG_CFG = { knockPts: 50, winLines: 4, fromFrame: 10 };
+const MG_CFG = { knockPts: 100,   /* (13 Dec, Mark) 100 a marble */ winLines: 4, fromFrame: 10 };
 const PL_CFG = { R: 0.039, PR: 0.064, ballPts: 100, clearPts: 100, maxV: 3.4 };
+/* (13 Dec, Mark) Pool pays on skill: clear the 6 balls in 6 shots or fewer for 9,400 (10,000 with the balls), 600 less for each extra shot, never under 1,000 */
+const plClearPts = shots => Math.max(1000, 9400 - Math.max(0, shots - 6) * 600);
 const MB_CFG = { R: 0.052, maxV: 4.6 };
 const PL_POCKETS = [[0.035, 0.035], [0.965, 0.035], [0.02, 0.5], [0.98, 0.5], [0.035, 0.965], [0.965, 0.965]];
 let PL = null, MGA = null, MGG = null, MGR = null;   // PL: the live table (marbles or pool); MGA/MGG kept for older hooks
@@ -5580,7 +5582,7 @@ function physStep(h, o) {
     b.roll += sp * h / R; b.ang = (b.ang || 0) + (b.vx + b.vy * 0.35) * h / R;
     if (o.pockets) { let sunk = false;
       for (const [px, py] of o.pockets) { const dx = px - b.x, dy = py - b.y, d = Math.hypot(dx, dy);
-        if (d < o.cap(b) * 0.8 || (d < PL_CFG.PR * 1.25 && sp < 0.25)) {   /* over the pocket, or resting in its mouth: it drops */ b.in = performance.now(); b.px = px; b.py = py; b.vx = 0; b.vy = 0; o.onSink(b); sunk = true; break; }
+        if (d < o.cap(b) * (o.real ? 1 : 0.8) || (!o.real && d < PL_CFG.PR * 1.25 && sp < 0.25)) {   /* over the pocket, or resting in its mouth: it drops. (13 Dec) Pool is real: it has to actually reach the hole */ b.in = performance.now(); b.px = px; b.py = py; b.vx = 0; b.vy = 0; o.onSink(b); sunk = true; break; }
         const pull = o.pull(b, d, sp); if (pull && d > 0) { b.vx += dx / d * pull * h; b.vy += dy / d * pull * h; } }
       if (sunk) continue; }
     if (o.walls) {
@@ -5588,6 +5590,9 @@ function physStep(h, o) {
       if (!mouth) {
         if (b.x < R) { b.x = R; b.vx = Math.abs(b.vx) * (o.wallE || 0.78); o.onWall(b); } else if (b.x > 1 - R) { b.x = 1 - R; b.vx = -Math.abs(b.vx) * (o.wallE || 0.78); o.onWall(b); }
         if (b.y < R) { b.y = R; b.vy = Math.abs(b.vy) * (o.wallE || 0.78); o.onWall(b); } else if (b.y > 1 - R) { b.y = 1 - R; b.vy = -Math.abs(b.vy) * (o.wallE || 0.78); o.onWall(b); }
+      } else if (o.real) {   /* (13 Dec) Pool: a ball that misses the hole rattles off the jaws back onto the table, never off the edge */
+        const J = 0.006, jE = 0.45; if (b.x < J) { b.x = J; b.vx = Math.abs(b.vx) * jE; o.onWall(b); } else if (b.x > 1 - J) { b.x = 1 - J; b.vx = -Math.abs(b.vx) * jE; o.onWall(b); }
+        if (b.y < J) { b.y = J; b.vy = Math.abs(b.vy) * jE; o.onWall(b); } else if (b.y > 1 - J) { b.y = 1 - J; b.vy = -Math.abs(b.vy) * jE; o.onWall(b); }
       } else { b.x = Math.max(-0.02, Math.min(1.02, b.x)); b.y = Math.max(-0.02, Math.min(1.02, b.y)); }
     } else if (b.x < -R * 0.2 || b.x > 1 + R * 0.2 || b.y < -R * 0.2 || b.y > 1 + R * 0.2) {   // over the edge: off the board
       if (sp < 0.5) { const m = sp || 1; b.vx = b.vx / m * 0.5; b.vy = b.vy / m * 0.5; }
@@ -5611,7 +5616,7 @@ function mgEarned(nowClearing) {
 }
 function mgFrameDone() {
   Store.set('mgFramesSince', Store.get('mgFramesSince', 0) + 1);
-  if (skin().fish && !state.mg && !state.over) { setTimeout(() => fcWon(), 2500); return; }   /* (13 Dec, Mark) clear the Fishbowls frame: Fish Catch. Any other mini-game waits for the next frame */
+  if (skin().fish && !state.mg && !state.over && mgSpaced()) { setTimeout(() => fcWon(), 2500); return; }   /* (13 Dec, Mark) at least 10 frames since the last mini-game */   /* (13 Dec, Mark) clear the Fishbowls frame: Fish Catch. Any other mini-game waits for the next frame */
   if (state.mgPending && !state.mg) { state.mgPending = false; setTimeout(() => mgWon(), 2500); }
 }
 function mgWon(tries = 0) {   // after the frame celebration settles: "You've won a mini-game!" 
@@ -5680,9 +5685,9 @@ function plShoot(dx, dy, power) {
   try { brk ? Sound.breakShot() : Sound.ballClick(0.25 + 0.6 * power); } catch (_) {} Haptics.app('grab');
 }
 function plAssist() { let k = 1 + Math.min(1, PL.misses * 0.2); if (PL.shots === 1) k = 1.7; else if (plLeft() <= 2) k *= 1.5; return k; }   // the break, the last two balls, and a few misses in a row get more help
-const PL_PHYS = { R: PL_CFG.R, fr: 0.9, lin: 0.22, e: 0.96, walls: true, pockets: PL_POCKETS,
-  cap: b => PL_CFG.PR * (plLeft() <= 2 && !b.cue ? 1.12 : 1),
-  pull(b, d, sp) { const k = plAssist(); return !b.cue && d < PL_CFG.PR * 2.2 * k && sp < 1.1 * k ? 0.9 * k : 0; },
+const PL_PHYS = { R: PL_CFG.R, fr: 0.9, lin: 0.22, e: 0.96, walls: true, pockets: PL_POCKETS, real: true,   /* (13 Dec, Mark) too easy: no more pulling balls into pockets */
+  cap: b => PL_CFG.PR * 0.55,
+  pull() { return 0; },
   onSink(b) { try { Sound.pocket(); } catch (_) {} const T = plTable(), x = T.x + b.px * T.s, y = T.y + b.py * T.s;
     if (b.cue) { floatText('White ball back', T.x + T.s / 2, T.y + T.s * 0.55, L.c * 0.36, '#ffffff', 1100); return; }
     Haptics.app('place'); PL.sunkThis++; const pts = PL_CFG.ballPts; state.mg.pts = (state.mg.pts | 0) + pts;
@@ -5695,7 +5700,7 @@ const PL_PHYS = { R: PL_CFG.R, fr: 0.9, lin: 0.22, e: 0.96, walls: true, pockets
   onWall(b) { const sp = Math.hypot(b.vx, b.vy); if (sp > 0.25) try { Sound.ballClick(Math.min(0.5, sp / 4)); } catch (_) {} } };
 function plSettled() {
   const cue = PL.balls.find(b => b.cue);
-  if (PL.shots === 1 && !PL.balls.some(b => !b.cue && b.in)) {   // the break always pots one: the ball nearest a pocket rolls in
+  if (false) {   // (13 Dec, Mark) no free ball off the break any more
     let best = null, bd = 9, bp = null; for (const b of PL.balls) if (!b.cue && !b.in) for (const p of PL_POCKETS) { const d = Math.hypot(p[0] - b.x, p[1] - b.y); if (d < bd) { bd = d; best = b; bp = p; } }
     if (best) { const d = bd || 1, v = Math.min(1.6, 0.6 + d * 3); best.vx = (bp[0] - best.x) / d * v; best.vy = (bp[1] - best.y) / d * v; PL.phase = 'run'; PL.runT = performance.now(); return; }
   }
@@ -5813,7 +5818,7 @@ function fcGeo() {   // the two catch bowls sit on the top and bottom rows of th
 }
 function fcStart(replay = false) {
   const N = CONFIG.gridSize, fi = fcIdx(); if (fi < 0) return;
-  if (!replay) { const snap = { grid: state.grid.slice(), pid: state.pid.slice() }; state.mg = { kind: 'fish', prev: state.skin, left: FC_CFG.cap, pts: 0, snap }; state.mgGot = true; Store.set('miniGames', Store.get('miniGames', 0) + 1); }
+  if (!replay) { const snap = { grid: state.grid.slice(), pid: state.pid.slice() }; state.mg = { kind: 'fish', prev: state.skin, left: FC_CFG.cap, pts: 0, snap }; state.mgGot = true; Store.set('miniGames', Store.get('miniGames', 0) + 1); Store.set('mgFramesSince', 0); }
   else Object.assign(state.mg, { replay: true, pts: 0, left: FC_CFG.cap });
   state.skin = fi; try { applyPalette(); } catch (_) {}
   // (13 Dec, Mark) no fishbowls: a river runs across the top and the fish leap out of it
@@ -5919,8 +5924,8 @@ function fcWon(tries = 0) {   // after the Fishbowls frame settles
 // ---- the end of a round ----
 function mgDone() {
   PL.phase = 'done';
-  if (PL.kind === 'pool') { if (!state.mg.replay) { state.score += PL_CFG.clearPts; shownTarget += PL_CFG.clearPts; } state.mg.pts = (state.mg.pts | 0) + PL_CFG.clearPts;
-    const T = plTable(); setTimeout(() => { floatText('Table cleared! +' + PL_CFG.clearPts, T.x + T.s / 2, T.y + T.s * 0.5, L.c * 0.42, '#ffe9a8', 1300);
+  if (PL.kind === 'pool') { const cp = plClearPts(PL.shots); if (!state.mg.replay) { state.score += cp; shownTarget += cp; } state.mg.pts = (state.mg.pts | 0) + cp;
+    const T = plTable(); setTimeout(() => { floatText('Cleared in ' + PL.shots + ' shots! +' + cp.toLocaleString(), T.x + T.s / 2, T.y + T.s * 0.5, L.c * 0.42, '#ffe9a8', 1300);
     try { [0, 2, 4, 7].forEach((k, j) => Sound.crystal(k + 7, 0, 0.9, j * 0.09)); } catch (_) {} Haptics.app('gold'); }, 700); }
   else { try { Sound.marbleRow(3); } catch (_) {} }
   const kind = PL.kind, again = !state.mg.replay; if (again) tally(kind + 'Offered');
