@@ -2221,7 +2221,10 @@ const Sound = (() => {
     },
     // Start of a line clear: a crisp, juicy splat-splash. Bigger for bigger clears.
     fishBowlSplash(pan = 0) {   // (13 Dec, Mark) Fish Catch: his recorded splash as a fish lands in the bowl
-      if (!ok()) return; if (!playSample('fcsplash', 0, 1.1 * (settings.sfx > 0 ? 1 : 0), R(0.94, 1.06))) API.splat(0, 1.4, pan);
+      if (!ok()) return; playSample('fcsplash', 0, 1.1, R(0.94, 1.06));
+      /* (13 Dec, Mark) more water: the game's own big line-clear splash layered under his recording */
+      API.splat(0, 2.2, pan); API.rush(0.02, 2); API.pop(0, 3, pan);
+      noise(ac.currentTime + 0.05, { type: 'bandpass', f: 1800, f2: 700, q: 0.7, peak: 0.05, attack: 0.01, decay: 0.32, pan: -pan * 0.4 });   // the water settling
     },
     splat(delay = 0, intensity = 1, pan = 0) {
       if (!ok()) return;
