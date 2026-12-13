@@ -927,7 +927,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">13 Dec, 9:30pm test</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">13 Dec, 9:40pm test</div>
       </div>
     </div>
   </div>
@@ -5828,7 +5828,7 @@ function fcStart(replay = false) {
 }
 function fcLaunch(now) {   // one fish leaps from a random bowl towards the top or the bottom, whichever still has room
   const g = fcGeo(), N = CONFIG.gridSize, up = false, down = PL.bot.length < FC_CFG.cap; if (!down) return;
-  const nC = SKINS[fcIdx()].colours.length, i = -1, ax = g.T.x + g.c * 0.6 + Math.random() * (g.T.s - g.c * 1.2), ay = g.rY + g.rH * 0.55;   // out of the river
+  const nC = FR_CFG.cols.length, i = -1, ax = g.T.x + g.c * 0.6 + Math.random() * (g.T.s - g.c * 1.2), ay = g.rY + g.rH * 0.55;   // out of the river
   const toTop = up && (!down || Math.random() < 0.5), caught = PL.top.length + PL.bot.length;
   const tx = g.minX + Math.random() * (g.maxX - g.minX), ty = (toTop ? g.topY : g.botY) - g.bh * 0.32;
     PL.fish.push({ i, ax, ay, tx, ty, top: toTop, t0: now, dur: Math.max(950, 1700 - caught * 45), H: g.c * 1.1, v: 1 + Math.floor(Math.random() * nC), seed: Math.random() * 100 });
@@ -5841,8 +5841,8 @@ function fcLand(f, now) {   // in the bowl, or a miss
   if (Math.abs(f.tx - bx) < g.bw * 0.46 && bowl.length < FC_CFG.cap) {
     f.done = true; bowl.push({ v: f.v, seed: f.seed, ph: Math.random() * 6.28, t0: now }); PL.slosh[f.top ? 'top' : 'bot'] = now;
     { const pan = Math.max(-0.6, Math.min(0.6, (bx / frScreen().w - 0.5) * 1.2)); try { Sound.fishBowlSplash(pan); } catch (_) {} } Haptics.app('place');   /* (13 Dec, Mark) his own recorded splash */
-    frSplash(f.tx, by - g.bh * 0.3, '#8fd8ff', g.c * 0.9, false);
-    for (let n = 0; n < 12; n++) SPARKS.push({ kind: 'spark', x: f.tx + (Math.random() - 0.5) * g.c * 0.5, y: by - g.bh * 0.35, vx: (Math.random() - 0.5) * g.c * 3.6, vy: -g.c * (2.2 + Math.random() * 3), col: '#bfe9ff', t0: now, life: 500 + Math.random() * 300 });
+    frSplash(f.tx, by - g.bh * 0.3, '#8fd8ff', g.c * 1.5, false); frSplash(f.tx, by - g.bh * 0.4, '#ffffff', g.c * 0.8, false);   /* (13 Dec) bigger splash */
+    for (let n = 0; n < 26; n++) SPARKS.push({ kind: 'spark', x: f.tx + (Math.random() - 0.5) * g.c * 0.5, y: by - g.bh * 0.35, vx: (Math.random() - 0.5) * g.c * 3.6, vy: -g.c * (2.2 + Math.random() * 3), col: '#bfe9ff', t0: now, life: 500 + Math.random() * 300 });
     const pts = FC_CFG.pts; state.mg.pts = (state.mg.pts | 0) + pts; if (!state.mg.replay) { state.score += pts; shownTarget += pts; }
     floatText('+' + pts, f.tx, by - g.bh * 0.9, L.c * 0.42, '#ffe9a8', 800);
     state.mg.left = FC_CFG.cap - PL.bot.length; UI.update(true);
@@ -5857,15 +5857,16 @@ function fcLand(f, now) {   // in the bowl, or a miss
 function fcBowl(cx, cy, g, fish, sloshAt, now) {   // a big round glass bowl, open at the top, with water that rises as it fills
   const { bw, bh } = g, k = fish.length / FC_CFG.cap, sl = sloshAt ? Math.max(0, 1 - (now - sloshAt) / 700) : 0;
   ctx.save();
+  if (sl > 0) { const b = 1 + Math.sin((1 - sl) * Math.PI * 3) * 0.07 * sl; ctx.translate(cx, cy + bh * 0.5); ctx.scale(1 / b, b); ctx.translate(-cx, -(cy + bh * 0.5)); }   /* the bowl bounces as a fish lands */
   const shape = () => { ctx.beginPath(); ctx.moveTo(cx - bw * 0.38, cy - bh * 0.42); ctx.bezierCurveTo(cx - bw * 0.62, cy - bh * 0.1, cx - bw * 0.56, cy + bh * 0.52, cx, cy + bh * 0.5); ctx.bezierCurveTo(cx + bw * 0.56, cy + bh * 0.52, cx + bw * 0.62, cy - bh * 0.1, cx + bw * 0.38, cy - bh * 0.42); ctx.closePath(); };
   shape(); ctx.fillStyle = 'rgba(200,235,255,0.14)'; ctx.fill();
   ctx.save(); shape(); ctx.clip();
   const wl = cy + bh * 0.48 - (bh * 0.9) * (0.1 + 0.9 * k),   /* (13 Dec, Mark) full = right to the brim */ wave = Math.sin(now / 260) * bh * 0.03 + Math.sin(now / 90) * bh * 0.06 * sl;
   const wg = ctx.createLinearGradient(0, wl, 0, cy + bh * 0.5); wg.addColorStop(0, 'rgba(110,200,255,0.75)'); wg.addColorStop(1, 'rgba(30,110,200,0.85)');
   ctx.fillStyle = wg; ctx.beginPath(); ctx.moveTo(cx - bw, cy + bh); ctx.lineTo(cx - bw, wl - wave); ctx.quadraticCurveTo(cx, wl + wave * 2, cx + bw, wl - wave); ctx.lineTo(cx + bw, cy + bh); ctx.closePath(); ctx.fill();
-  const sk = SKINS[fcIdx()], cols = sk.colours;
+  const cols = FR_CFG.cols;   /* (13 Dec) bright colours */
   fish.forEach((f, n) => { const t = now / 1000, fx = cx + Math.sin(t * 0.9 + f.ph) * bw * 0.28, fy = Math.max(wl + bh * 0.12, cy + bh * 0.3 - (n % 4) * bh * 0.08) + Math.sin(t * 1.7 + f.ph) * bh * 0.03;
-    ctx.save(); ctx.translate(fx, fy); ctx.scale(Math.cos(t * 0.9 + f.ph) >= 0 ? 1 : -1, 1); drawFishOnly(ctx, g.c * 0.21, cols[(f.v - 1) % cols.length], t, f.seed); ctx.restore(); });
+    ctx.save(); ctx.translate(fx, fy); ctx.scale(Math.cos(t * 0.9 + f.ph) >= 0 ? 1 : -1, 1); drawFishOnly(ctx, g.c * 0.24, cols[(f.v - 1) % cols.length], t, f.seed); ctx.restore(); });
   ctx.restore();
   shape(); ctx.strokeStyle = 'rgba(235,250,255,0.85)'; ctx.lineWidth = Math.max(2, g.c * 0.06); ctx.stroke();
   ctx.beginPath(); ctx.ellipse(cx, cy - bh * 0.42, bw * 0.38, bh * 0.07, 0, 0, Math.PI * 2); ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = Math.max(1.5, g.c * 0.045); ctx.stroke();
@@ -5873,7 +5874,7 @@ function fcBowl(cx, cy, g, fish, sloshAt, now) {   // a big round glass bowl, op
   ctx.restore();
 }
 function fcRiver(g, now) {   // (13 Dec, Mark) a river along the top of the frame, flowing, with fish swimming in it
-  const x0 = g.T.x + g.c * 0.08, x1 = g.T.x + g.T.s - g.c * 0.08, y0 = g.rY, h = g.rH, t = now / 1000, cols = SKINS[fcIdx()].colours;
+  const x0 = g.T.x + g.c * 0.08, x1 = g.T.x + g.T.s - g.c * 0.08, y0 = g.rY, h = g.rH, t = now / 1000, cols = FR_CFG.cols;
   const edge = (y, a, ph) => { for (let x = x0; x <= x1 + 1; x += 6) ctx.lineTo(x, y + Math.sin(x / (g.c * 0.55) + t * 2.2 + ph) * a + Math.sin(x / (g.c * 0.23) - t * 3.1) * a * 0.4); };
   ctx.save();
   ctx.beginPath(); ctx.moveTo(x0, y0 + h * 0.12); edge(y0 + h * 0.12, h * 0.05, 0); ctx.lineTo(x1, y0 + h); for (let x = x1; x >= x0 - 1; x -= 6) ctx.lineTo(x, y0 + h - Math.sin(x / (g.c * 0.6) + t * 1.7) * h * 0.04); ctx.closePath();
@@ -5894,12 +5895,12 @@ function fcDraw(now, dt) {
   fcRiver(g, now);
   // the bowl first (fish fly in front of it)
   fcBowl(PL.x, g.botY, g, PL.bot, PL.slosh.bot, now);
-  const sk = SKINS[fcIdx()], cols = sk.colours;
+  const cols = FR_CFG.cols;
   for (const f of PL.fish) { if (f.done) continue; let x, y, rot, dir = f.tx >= f.ax ? 1 : -1, a = 1;
     if (f.miss) { const u = now - f.miss; if (u > 700) { f.done = true; continue; } x = f.tx + f.vx * u; y = f.ty + f.vy * u + 0.0000035 * g.c * 60 * u * u; rot = 1.1 * dir; a = 1 - u / 700; }
     else { const q = (now - f.t0) / f.dur; if (q >= 1) { fcLand(f, now); if (f.done) continue; x = f.tx; y = f.ty; rot = 1.1 * dir; }
       else { [x, y] = fcPos(f, q); rot = (q - 0.5) * 1.6 * dir; } }
-    ctx.save(); ctx.globalAlpha = a; ctx.translate(x, y); ctx.rotate(rot); ctx.scale(dir, 1); drawFishOnly(ctx, g.c * 0.45 * 0.66, cols[(f.v - 1) % cols.length], now / 1000, f.seed); ctx.restore(); }
+    ctx.save(); ctx.globalAlpha = a; ctx.translate(x, y); ctx.rotate(rot); ctx.scale(dir, 1); drawFishOnly(ctx, g.c * 0.4, cols[(f.v - 1) % cols.length], now / 1000, f.seed)   /* (13 Dec) bigger fish */; ctx.restore(); }
   PL.fish = PL.fish.filter(f => !f.done);
   if (now - PL.intro < 3200 && !(PL.top.length + PL.bot.length)) { ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.globalAlpha = Math.min(1, (3200 - (now - PL.intro)) / 500);
     ctx.font = `700 ${Math.round(g.c * 0.5)}px Fredoka, ui-rounded, system-ui, sans-serif`; ctx.fillStyle = '#fff'; ctx.shadowColor = 'rgba(0,30,80,0.7)'; ctx.shadowBlur = 8;
