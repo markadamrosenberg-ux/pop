@@ -927,7 +927,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">same as live</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">13 Dec, 10:20pm test</div>
       </div>
     </div>
   </div>
@@ -5409,7 +5409,7 @@ function newGame() {
   state.score = 0; state.combo = 0; state.sinceClear = 0; state.over = false; state.boardClears = 0; state.frameLines = 0; state.goldenFrames = []; state.bonusFrame = -1; state.helpFrames = []; nextGFrame(); rollGolden();
   state.mysteryLines = 0; state.mysteryCount = 0; state.mystAt = 0; state.mysteryPending = false; state.mysterySinceFrame = 0; state.rescueGiven = false; state.shelfStar = -1;
   state.golden = null; state.goldenDone = false; state.goldenDue = false; state.frameMoves = 0; rollGolden();
-  state.pid = new Array(N * N).fill(0); state.nextPid = 1; state.repo = CONFIG.reposition.enabled ? Store.get('freeMoves', 0) : 0; state.gameMoves = 0; state.lateStart = null; state.combosGame = 0;   // (3 Dec) free moves are saved between games state.rescue = false; state.continues = 0; state.tainted = false;
+  state.pid = new Array(N * N).fill(0); state.nextPid = 1; state.repo = 0; Store.set('freeMoves', 0); Store.set('pins', 0); Store.set('triplePins', 0); Store.set('pinSpare', 0); state.gameMoves = 0; state.lateStart = null; state.combosGame = 0;   // (13 Dec, Mark) every game starts fresh: Pops and free Moves no longer carry over state.rescue = false; state.continues = 0; state.tainted = false;
   Input.cancelRepo(); Input.cancelPin();
   state.skin = 0; state.lockSkin = null; state.easyTest = false; state.bgFrame = 0; state.swaps = 0; state.bgOffset = Math.floor(Math.random() * 1000);
   if (typeof Library !== 'undefined') Library.see(0);
