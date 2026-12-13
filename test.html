@@ -927,7 +927,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">13 Dec, 9:40pm test</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">13 Dec, 9:45pm test</div>
       </div>
     </div>
   </div>
@@ -5838,7 +5838,11 @@ function fcLaunch(now) {   // one fish leaps from a random bowl towards the top 
 function fcPos(f, q) { return [f.ax + (f.tx - f.ax) * q, f.ay + (f.ty - f.ay) * q - Math.sin(q * Math.PI) * f.H]; }
 function fcLand(f, now) {   // in the bowl, or a miss
   const g = fcGeo(), bowl = f.top ? PL.top : PL.bot, bx = PL.x, by = f.top ? g.topY : g.botY;
-  if (Math.abs(f.tx - bx) < g.bw * 0.46 && bowl.length < FC_CFG.cap) {
+  if (PL.phase !== 'run') {   /* (13 Dec, Mark) the bowl's already full: any fish still in the air just drops in with a little splash (it used to fall straight through the full bowl) */
+    f.done = true; if (Math.abs(f.tx - bx) < g.bw * 0.6) { bowl.push({ v: f.v, seed: f.seed, ph: Math.random() * 6.28, t0: now }); PL.slosh.bot = now; frSplash(f.tx, by - g.bh * 0.35, '#8fd8ff', g.c * 0.9, false); }
+    else for (let n = 0; n < 10; n++) SPARKS.push({ kind: 'spark', x: f.tx, y: f.ty, vx: (Math.random() - 0.5) * g.c * 3, vy: -g.c * Math.random() * 2, col: '#bfe9ff', t0: now, life: 400 });
+    return; }
+  if (Math.abs(f.tx - bx) < g.bw * 0.56 && bowl.length < FC_CFG.cap) {   /* (13 Dec) a fish that lands over the bowl is caught, even near the edge, so none slips through the glass */
     f.done = true; bowl.push({ v: f.v, seed: f.seed, ph: Math.random() * 6.28, t0: now }); PL.slosh[f.top ? 'top' : 'bot'] = now;
     { const pan = Math.max(-0.6, Math.min(0.6, (bx / frScreen().w - 0.5) * 1.2)); try { Sound.fishBowlSplash(pan); } catch (_) {} } Haptics.app('place');   /* (13 Dec, Mark) his own recorded splash */
     frSplash(f.tx, by - g.bh * 0.3, '#8fd8ff', g.c * 1.5, false); frSplash(f.tx, by - g.bh * 0.4, '#ffffff', g.c * 0.8, false);   /* (13 Dec) bigger splash */
