@@ -927,7 +927,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 15 Dec, 2:45am: no glasses line</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 15 Dec, 3:15am: full-frame Cascade Gardens</div>
       </div>
     </div>
   </div>
@@ -5963,11 +5963,13 @@ const PT_HOLES = [   /* each hole: a centreline the fairway follows (with a widt
     obs: [{ k: 'windmill', at: [0.54, 0.2] }, { k: 'sand', at: [0.16, 0.52], rx: 0.07, ry: 0.05, rot: 1 }], deco: [{ k: 'tree', at: [0.62, 0.62] }, { k: 'tree', at: [0.82, 0.8] }, { k: 'flowers', at: [0.45, 0.85] }, { k: 'pond', at: [0.7, 0.55], rx: 0.1, ry: 0.06 }] },
   { name: 'Windmill Hill', theme: 'windmill', par: 3, w: 0.22, line: [[0.86, 0.87], [0.5, 0.87], [0.5, 0.15], [0.13, 0.15]],
     obs: [{ k: 'windmill', at: [0.5, 0.52] }, { k: 'bump', at: [0.68, 0.82], r: 0.028 }], deco: [{ k: 'tree', at: [0.2, 0.55] }, { k: 'tree', at: [0.8, 0.4] }, { k: 'flowers', at: [0.22, 0.82] }, { k: 'flowers', at: [0.85, 0.12] }] },
-  { name: 'Lily Pond', theme: 'water', par: 4, premium: 1, smooth: 1,   /* (15 Dec, Mark) the first hole in the luxury resort style */
-    line: [[0.12, 0.84], [0.38, 0.9], [0.68, 0.87], [0.87, 0.68], [0.86, 0.38], [0.7, 0.17], [0.44, 0.12], [0.24, 0.2]], ws: [0.2, 0.19, 0.2, 0.21, 0.19, 0.2, 0.25, 0.32],
-    obs: [{ k: 'slide', at: [0.865, 0.52], ax: [1, 0], amp: 0.045, len: 0.08 }, { k: 'bump', at: [0.55, 0.82], r: 0.024 }],
-    deco: [{ k: 'groundcover', at: [0.05, 0.5], rx: 0.06, ry: 0.18 }, { k: 'groundcover', at: [0.96, 0.92], rx: 0.07, ry: 0.06 }, { k: 'pond', at: [0.47, 0.5], rx: 0.22, ry: 0.19 }, { k: 'falls', at: [0.32, 0.42] },
-      { k: 'rocks', at: [0.66, 0.67], n: 3 }, { k: 'grass', at: [0.05, 0.4], n: 2 }, { k: 'grass', at: [0.72, 0.4], n: 1 }, { k: 'tree', at: [0.05, 0.62], r: 0.5 }, { k: 'tree', at: [0.95, 0.06], r: 0.45 }, { k: 'grass', at: [0.97, 0.88], n: 1 }] },
+  { name: 'Cascade Gardens', theme: 'water', par: 5, premium: 1, smooth: 1, tall: 1,   /* (15 Dec, Mark) fills the whole frame: tee at the top, a long serpentine green winding across the full width, the cup at the bottom */
+    line: [[0.16, 0.05], [0.5, 0.06], [0.82, 0.11], [0.88, 0.22], [0.7, 0.3], [0.42, 0.33], [0.16, 0.4], [0.12, 0.52], [0.3, 0.6], [0.62, 0.62], [0.86, 0.68], [0.88, 0.8], [0.66, 0.88], [0.38, 0.92]],
+    ws: [0.17, 0.17, 0.22, 0.25, 0.17, 0.13, 0.2, 0.26, 0.2, 0.14, 0.2, 0.26, 0.26, 0.33],
+    obs: [{ k: 'bump', at: [0.58, 0.04], r: 0.022 }, { k: 'slide', at: [0.46, 0.605], ax: [0, 1], amp: 0.02, len: 0.06 }, { k: 'sand', at: [0.91, 0.76], rx: 0.045, ry: 0.03, rot: 1 }],
+    deco: [{ k: 'pond', at: [0.36, 0.19], rx: 0.22, ry: 0.06 }, { k: 'falls', at: [0.16, 0.2] }, { k: 'groundcover', at: [0.92, 0.45], rx: 0.07, ry: 0.08 },
+      { k: 'pond', at: [0.62, 0.47], rx: 0.2, ry: 0.06, lilies: 1 }, { k: 'groundcover', at: [0.25, 0.77], rx: 0.2, ry: 0.06 },
+      { k: 'tree', at: [0.62, 0.2], r: 0.42 }, { k: 'grass', at: [0.86, 0.47], n: 2 }, { k: 'rocks', at: [0.38, 0.47], n: 3 }, { k: 'tree', at: [0.2, 0.75], r: 0.5 }, { k: 'grass', at: [0.42, 0.76], n: 2 }, { k: 'rocks', at: [0.08, 0.86], n: 2 }, { k: 'grass', at: [0.94, 0.96], n: 1 }] },
   { name: 'Bridge Crossing', theme: 'water', par: 2, w: 0.3, line: [[0.1, 0.5], [0.36, 0.5], [0.44, 0.5], [0.56, 0.5], [0.64, 0.5], [0.9, 0.5]], ws: [0.3, 0.3, 0.13, 0.13, 0.3, 0.3],
     obs: [{ k: 'slide', at: [0.76, 0.5], ax: [0, 1], amp: 0.07, len: 0.07 }], deco: [{ k: 'pond', at: [0.5, 0.25], rx: 0.17, ry: 0.15 }, { k: 'pond', at: [0.5, 0.75], rx: 0.17, ry: 0.15, lilies: 1 }, { k: 'bridge', at: [0.5, 0.5] }] },
   { name: 'Bumper Alley', theme: 'pinball', par: 3, w: 0.5, line: [[0.5, 0.92], [0.5, 0.08]],
@@ -6012,7 +6014,8 @@ function ptSmoothCorridor(ctrl, ws) {   /* (15 Dec, Mark) organic holes: a smoot
     const e = t * t * (3 - 2 * t); wid.push(ws[i] + (ws[i + 1] - ws[i]) * e); }
   pts.push(ctrl[n - 1].slice()); wid.push(ws[n - 1]);
   const L = [], Rr = [], tan = i => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], m = Math.hypot(dx, dy) || 1; return [dx / m, dy / m]; };
-  pts.forEach((p, i) => { const [tx, ty] = tan(i), w = wid[i] / 2; L.push([p[0] - ty * w, p[1] + tx * w]); Rr.push([p[0] + ty * w, p[1] - tx * w]); });
+  const push = (arr, q, t) => { const pr = arr[arr.length - 1]; if (pr && (q[0] - pr[0]) * t[0] + (q[1] - pr[1]) * t[1] <= 0) return; arr.push(q); };   /* (15 Dec) on the inside of a tight bend an edge would fold back on itself: skip those points so the rail stays a smooth curve */
+  pts.forEach((p, i) => { const t = tan(i), [tx, ty] = t, w = wid[i] / 2; push(L, [p[0] - ty * w, p[1] + tx * w], t); push(Rr, [p[0] + ty * w, p[1] - tx * w], t); });
   const cap = (p, [tx, ty], w, end) => { const out = []; for (let k = 1; k < 8; k++) { const a = Math.PI * k / 8, ca = Math.cos(a), sa = Math.sin(a), nx = -ty, ny = tx;   /* a half circle round the end */
     out.push(end ? [p[0] + nx * w * ca + tx * w * sa, p[1] + ny * w * ca + ty * w * sa] : [p[0] - nx * w * ca - tx * w * sa, p[1] - ny * w * ca - ty * w * sa]); } return out; };
   const last = pts.length - 1, endCap = cap(pts[last], tan(last), wid[last] / 2, true), startCap = cap(pts[0], tan(0), wid[0] / 2, false);
@@ -6024,8 +6027,8 @@ function ptBlob(cx, cy, rx, ry, seed, n = 40) {   /* a natural, wobbly outline f
 function ptBakePremium(g, C, X, Y, s, c, rnd) {   /* luxury resort style: mulch garden beds, fine turf, curved timber edging, a pond with a waterfall, rocks, grasses and little trees, lit from the top left */
   const m0 = -0.06, shade = (col, a) => col.replace('A', a);
   const bed = g.createLinearGradient(X(0), Y(0), X(1), Y(1)); bed.addColorStop(0, '#2f2a1f'); bed.addColorStop(1, '#1f1b14');   /* the garden bed */
-  g.fillStyle = bed; g.beginPath(); g.roundRect(X(m0), Y(m0), s * (1 - 2 * m0), s * (1 - 2 * m0), c * 0.35); g.fill();
-  for (let k = 0; k < 1400; k++) { const v = rnd(); g.fillStyle = v < 0.5 ? 'rgba(90,70,45,0.35)' : v < 0.8 ? 'rgba(20,15,10,0.35)' : 'rgba(140,110,70,0.25)'; g.fillRect(X(m0 + rnd() * 1.12), Y(m0 + rnd() * 1.12), c * (0.03 + rnd() * 0.05), c * 0.03); }   /* bark mulch */
+  const A = C.A || 1; g.fillStyle = bed; g.beginPath(); g.roundRect(X(m0), Y(m0), s * (1 - 2 * m0), s * (A - 2 * m0), c * 0.35); g.fill();
+  for (let k = 0; k < 1400; k++) { const v = rnd(); g.fillStyle = v < 0.5 ? 'rgba(90,70,45,0.35)' : v < 0.8 ? 'rgba(20,15,10,0.35)' : 'rgba(140,110,70,0.25)'; g.fillRect(X(m0 + rnd() * 1.12), Y(m0 + rnd() * (A + 0.12)), c * (0.03 + rnd() * 0.05), c * 0.03); }   /* bark mulch */
   for (const gc of C.deco.filter(d => d.k === 'groundcover')) { const p = ptBlob(gc.at[0], gc.at[1], gc.rx, gc.ry, gc.at[0] * 9); g.fillStyle = '#243d1f'; g.beginPath(); p.forEach((q, i) => i ? g.lineTo(X(q[0]), Y(q[1])) : g.moveTo(X(q[0]), Y(q[1]))); g.closePath(); g.fill();
     for (let k = 0; k < 160; k++) { const a = rnd() * 6.28, r = Math.sqrt(rnd()); g.fillStyle = ['#2f5228', '#3a6330', '#1d3319'][k % 3]; g.beginPath(); g.arc(X(gc.at[0] + Math.cos(a) * gc.rx * r * 0.95), Y(gc.at[1] + Math.sin(a) * gc.ry * r * 0.95), c * (0.04 + rnd() * 0.05), 0, 6.28); g.fill(); } }
   for (const d of C.deco.filter(d => d.k === 'pond')) {   /* the pond: stone rim, deep water, lily pads */
@@ -6065,15 +6068,15 @@ function ptBakePremium(g, C, X, Y, s, c, rnd) {   /* luxury resort style: mulch 
   };
 }
 function ptTurf(g, C, X, Y, s, c, rnd, path) {   /* fine turf: soft mowing bands, thousands of tiny blades in varied greens, a lighter putting green round the cup and a darker fringe */
-  const [hx, hy] = C.cup;
+  const [hx, hy] = C.cup, A = C.A || 1;
   g.save(); g.shadowColor = 'rgba(0,0,0,0.6)'; g.shadowBlur = c * 0.4; g.shadowOffsetX = c * 0.08; g.shadowOffsetY = c * 0.14; g.fillStyle = '#3d7533'; path(); g.fill(); g.restore();
   g.save(); path(); g.clip();
-  g.fillStyle = '#457f38'; g.fillRect(X(-0.1), Y(-0.1), s * 1.2, s * 1.2);
-  g.save(); g.translate(X(0.5), Y(0.5)); g.rotate(-0.6); for (let k = -12; k < 12; k++) { g.fillStyle = k % 2 ? 'rgba(255,255,255,0.035)' : 'rgba(0,0,0,0.035)'; g.fillRect(k * s * 0.08, -s, s * 0.08, s * 2); } g.restore();   /* mowing bands */
-  for (let k = 0; k < 5200; k++) { const v = rnd(); g.fillStyle = v < 0.33 ? 'rgba(98,150,70,0.45)' : v < 0.66 ? 'rgba(40,85,35,0.4)' : 'rgba(130,170,90,0.3)'; g.fillRect(X(rnd() * 1.1 - 0.05), Y(rnd() * 1.1 - 0.05), Math.max(1, c * 0.02), c * 0.045); }
+  g.fillStyle = '#457f38'; g.fillRect(X(-0.1), Y(-0.1), s * 1.2, s * (A + 0.2));
+  g.save(); g.translate(X(0.5), Y(A / 2)); g.rotate(-0.6); for (let k = -20; k < 20; k++) { g.fillStyle = k % 2 ? 'rgba(255,255,255,0.035)' : 'rgba(0,0,0,0.035)'; g.fillRect(k * s * 0.08, -s * 1.6, s * 0.08, s * 3.2); } g.restore();   /* mowing bands */
+  for (let k = 0; k < Math.round(5200 * A); k++) { const v = rnd(); g.fillStyle = v < 0.33 ? 'rgba(98,150,70,0.45)' : v < 0.66 ? 'rgba(40,85,35,0.4)' : 'rgba(130,170,90,0.3)'; g.fillRect(X(rnd() * 1.1 - 0.05), Y(rnd() * (A + 0.1) - 0.05), Math.max(1, c * 0.02), c * 0.045); }
   const green = g.createRadialGradient(X(hx), Y(hy), 1, X(hx), Y(hy), s * 0.17); green.addColorStop(0, 'rgba(140,190,95,0.45)'); green.addColorStop(0.7, 'rgba(120,175,85,0.25)'); green.addColorStop(1, 'rgba(120,175,85,0)');
   g.fillStyle = green; g.fillRect(X(hx - 0.2), Y(hy - 0.2), s * 0.4, s * 0.4);
-  const lightG = g.createLinearGradient(X(0), Y(0), X(1), Y(1)); lightG.addColorStop(0, 'rgba(255,250,220,0.08)'); lightG.addColorStop(1, 'rgba(0,0,0,0.12)'); g.fillStyle = lightG; g.fillRect(X(-0.1), Y(-0.1), s * 1.2, s * 1.2);   /* late afternoon light */
+  const lightG = g.createLinearGradient(X(0), Y(0), X(1), Y(1)); lightG.addColorStop(0, 'rgba(255,250,220,0.08)'); lightG.addColorStop(1, 'rgba(0,0,0,0.12)'); g.fillStyle = lightG; g.fillRect(X(-0.1), Y(-0.1), s * 1.2, s * (A + 0.2));   /* late afternoon light */
   g.strokeStyle = 'rgba(20,45,18,0.55)'; g.lineWidth = c * 0.22; path(); g.stroke();   /* the fringe */
   g.strokeStyle = 'rgba(0,0,0,0.35)'; g.lineWidth = c * 0.1; path(); g.stroke();   /* the edging's shadow on the turf */
   g.restore();
@@ -6098,10 +6101,17 @@ function ptBuild(hole) {
     : { kind: 'bumper', cx: o.at[0], cy: o.at[1], r: o.r || 0.03, flash: 0, style: th.bump, boost: hole.theme === 'pinball' ? 1.35 : 1 });
   return { H: hole, th, poly, segs, tee, cup: hole0, obs, deco: hole.deco || [], max: hole.par + 4, centre: sm ? sm.centre : null };
 }
+function ptAreaA() {   /* (15 Dec, Mark) how tall the playing frame is, measured in board widths: the course fills it down to the status line */
+  const T = plTable(), c = L.c; return Math.max(1, Math.min(1.75, (L.H - 64 - c * 1.15 - T.y) / T.s));
+}
+function ptScale(h, A) {   /* a tall hole is drawn in a 1 by 1 box; stretch it to the frame's height */
+  if (!h.tall) return h; const y = p => [p[0], p[1] * A];
+  return { ...h, line: h.line.map(y), obs: h.obs.map(o => ({ ...o, at: y(o.at), ry: o.ry != null ? o.ry * A : o.ry })), deco: (h.deco || []).map(d => ({ ...d, at: y(d.at), ry: d.ry != null ? d.ry * A : d.ry })) };
+}
 function ptStart(replay = false) {
   let pick; const last = Store.get('ptLast', -1); do { pick = Math.floor(Math.random() * PT_HOLES.length); } while (pick === last && PT_HOLES.length > 1);
   if (window.PT_FORCE != null) pick = window.PT_FORCE; { const hm = /[?&]hole=(\d+)/.exec(location.search); if (hm && !replay) pick = Math.min(PT_HOLES.length - 1, +hm[1] - 1); } Store.set('ptLast', pick);
-  const C = ptBuild(PT_HOLES[pick]); C.idx = pick;
+  const A = PT_HOLES[pick].tall ? ptAreaA() : 1, C = ptBuild(ptScale(PT_HOLES[pick], A)); C.idx = pick; C.A = A;
   if (!replay) { const snap = { grid: state.grid.slice(), pid: state.pid.slice() }; state.grid = state.grid.map(() => 0); state.pid = state.pid.map(() => 0); state.mg = { kind: 'putt', prev: state.skin, left: C.max, pts: 0, snap }; state.mgGot = true; Store.set('miniGames', Store.get('miniGames', 0) + 1); }
   else Object.assign(state.mg, { replay: true, pts: 0, left: C.max });
   undoSnap = null;
@@ -6185,9 +6195,9 @@ function ptAimEnd(dx, dy) {   /* where the ball first meets a rail, for the aim 
   return Math.max(0, best - PT_CFG.R);
 }
 function ptBake(T, c) {   /* the still parts of the hole (rough, scenery, fairway, rails, cup) drawn once into a picture, redrawn only if the board changes size */
-  const C = PL.C, th = C.th, m = c * 0.4, dpr = Math.min(3, window.devicePixelRatio || 1), W = T.s + m * 2;
+  const C = PL.C, th = C.th, m = c * 0.4, dpr = Math.min(3, window.devicePixelRatio || 1), W = T.s + m * 2, Hh = T.s * (C.A || 1) + m * 2;
   if (PL.bake && PL.bake.s === T.s) return PL.bake;
-  const cv = document.createElement('canvas'); cv.width = Math.ceil(W * dpr); cv.height = Math.ceil(W * dpr); const g = cv.getContext('2d'); g.scale(dpr, dpr);
+  const cv = document.createElement('canvas'); cv.width = Math.ceil(W * dpr); cv.height = Math.ceil(Hh * dpr); const g = cv.getContext('2d'); g.scale(dpr, dpr);
   const s = T.s, X = u => m + u * s, Y = u => m + u * s, rnd = (k => () => (k = (k * 16807) % 2147483647) / 2147483647)(7 + C.idx * 131);
   if (C.H.premium) {   /* (15 Dec, Mark) the luxury resort look */
     const path = () => { g.beginPath(); C.poly.forEach((p, i) => i ? g.lineTo(X(p[0]), Y(p[1])) : g.moveTo(X(p[0]), Y(p[1]))); g.closePath(); };
@@ -6197,7 +6207,7 @@ function ptBake(T, c) {   /* the still parts of the hole (rough, scenery, fairwa
     g.fillStyle = '#e9e6dc'; g.beginPath(); g.arc(X(hx), Y(hy), hr * 1.07, 0, 6.28); g.fill();   /* the cup liner */
     const cg = g.createRadialGradient(X(hx) - hr * 0.3, Y(hy) - hr * 0.35, hr * 0.05, X(hx), Y(hy), hr); cg.addColorStop(0, '#000'); cg.addColorStop(0.7, '#0b0b0b'); cg.addColorStop(1, '#3a3a36'); g.fillStyle = cg; g.beginPath(); g.arc(X(hx), Y(hy), hr, 0, 6.28); g.fill(); g.restore();
     ptTimber(g, c, path); after(path);
-    PL.bake = { cv, s: T.s, m, W }; return PL.bake;
+    PL.bake = { cv, s: T.s, m, W, H: Hh }; return PL.bake;
   }
   g.fillStyle = th.rough; g.beginPath(); g.roundRect(m * 0.5, m * 0.5, s + m, s + m, c * 0.35); g.fill();   /* the rough */
   for (let k = 0; k < 260; k++) { g.fillStyle = `rgba(255,255,255,${0.015 + rnd() * 0.03})`; g.fillRect(X(rnd()), Y(rnd()), c * 0.04, c * 0.04); }
@@ -6228,7 +6238,7 @@ function ptBake(T, c) {   /* the still parts of the hole (rough, scenery, fairwa
   g.save(); g.translate(-c * 0.015, -c * 0.03); g.strokeStyle = th.border[2]; g.lineWidth = c * 0.05; g.globalAlpha = 0.8; path(); g.stroke(); g.restore();
   if (C.H.theme === 'pinball') { g.save(); g.shadowColor = '#ff6cf5'; g.shadowBlur = c * 0.3; g.strokeStyle = 'rgba(255,140,250,0.55)'; g.lineWidth = c * 0.04; path(); g.stroke(); g.restore(); }
   for (const d of C.deco) ptDeco(g, d, X, Y, s, c, rnd, th, 1);   /* things that sit over the fairway, like the bridge */
-  PL.bake = { cv, s: T.s, m, W }; return PL.bake;
+  PL.bake = { cv, s: T.s, m, W, H: Hh }; return PL.bake;
 }
 function ptDeco(g, d, X, Y, s, c, rnd, th, top) {   /* scenery: trees, flowers, ponds, lava, a volcano, planets, lollipops, sprinkles, flashing lights, a bridge */
   const x = X(d.at[0]), y = Y(d.at[1]);
@@ -6277,7 +6287,7 @@ function ptBumper(o, now, X, Y, s, c) {   /* each theme's bumper: a stump, a roc
 function ptSlider(sg, X, Y, s, c) {   /* each theme's sliding block: timber, a floating log, neon, basalt, a metal bar or a chocolate bar */
   const ax = X(sg.a[0]), ay = Y(sg.a[1]), bx = X(sg.b[0]), by = Y(sg.b[1]), th = sg.t * 2 * s, ang = Math.atan2(by - ay, bx - ax), len = Math.hypot(bx - ax, by - ay) + th, st = sg.slide.style;
   ctx.save(); ctx.translate((ax + bx) / 2, (ay + by) / 2); ctx.rotate(ang);
-  ctx.fillStyle = 'rgba(0,0,0,0.32)'; ctx.fillRect(-len / 2 + c * 0.05, -th / 2 + c * 0.08, len, th);
+  ctx.fillStyle = 'rgba(0,0,0,0.32)'; if (st === 'log') { ctx.beginPath(); ctx.roundRect(-len / 2 + c * 0.05, -th / 2 + c * 0.08, len, th, th / 2); ctx.fill(); } else ctx.fillRect(-len / 2 + c * 0.05, -th / 2 + c * 0.08, len, th);
   const body = { timber: '#a0662f', log: '#8a5a2b', neon: '#7a2bd6', basalt: '#2d2623', metal: '#8aa0bf', choc: '#5a2e14' }[st] || '#a0662f', line = { timber: '#6e4220', log: '#5e3b1a', neon: '#ff9cf7', basalt: '#ff6a1f', metal: '#dfe9ff', choc: '#3b1d0c' }[st] || '#6e4220';
   if (st === 'neon') { ctx.shadowColor = '#c040ff'; ctx.shadowBlur = c * 0.35; }
   ctx.fillStyle = body; if (st === 'log') { ctx.beginPath(); ctx.roundRect(-len / 2, -th / 2, len, th, th / 2); ctx.fill(); } else ctx.fillRect(-len / 2, -th / 2, len, th);
@@ -6299,8 +6309,8 @@ function ptBall(x, y, d, roll, alpha = 1) {   /* a proper golf ball: shaded whit
 function ptDraw(now, dt) {
   const T = plTable(), s = T.s, c = L.c, X = u => T.x + u * s, Y = u => T.y + u * s, C = PL.C, b = PL.balls[0], P = PT_CFG, th = C.th;
   const reveal = Math.min(1, (now - PL.intro) / 600), bk = ptBake(T, c);
-  ctx.save(); ctx.beginPath(); ctx.rect(T.x - bk.m, T.y - bk.m, bk.W, bk.W * reveal); ctx.clip();
-  ctx.drawImage(bk.cv, T.x - bk.m, T.y - bk.m, bk.W, bk.W);
+  ctx.save(); ctx.beginPath(); ctx.rect(T.x - bk.m, T.y - bk.m, bk.W, bk.H * reveal); ctx.clip();
+  ctx.drawImage(bk.cv, T.x - bk.m, T.y - bk.m, bk.W, bk.H);
   for (const d of C.deco) {   /* the living bits: water ripples, lava glow, twinkling stars */
     if (d.k === 'pond' && C.H.premium) { const pb = ptBlob(d.at[0], d.at[1], d.rx, d.ry, 3.1); ctx.save(); ctx.beginPath(); pb.forEach((q, i) => i ? ctx.lineTo(X(q[0]), Y(q[1])) : ctx.moveTo(X(q[0]), Y(q[1]))); ctx.closePath(); ctx.clip();   /* gentle light moving on the water */
       for (let k = 0; k < 9; k++) { const ph = now / 2600 + k * 0.7, px = X(d.at[0] + Math.sin(ph * 1.3 + k) * d.rx * 0.7), py = Y(d.at[1] + Math.cos(ph + k * 2) * d.ry * 0.7); ctx.strokeStyle = `rgba(200,235,255,${0.1 + 0.08 * Math.sin(ph * 3)})`; ctx.lineWidth = Math.max(1, c * 0.025); ctx.beginPath(); ctx.ellipse(px, py, c * (0.25 + 0.1 * Math.sin(ph * 2)), c * 0.06, -0.3, 0, 6.28); ctx.stroke(); }
@@ -6351,26 +6361,26 @@ function ptDraw(now, dt) {
     for (let k = 1; k <= 10; k++) ctx.lineTo(fx + fw * k / 10, top + wv(k / 10)); for (let k = 10; k >= 0; k--) ctx.lineTo(fx + fw * k / 10, top + fh + wv(k / 10)); ctx.closePath(); ctx.fill(); ctx.restore();
     for (let k = 0; k < 10; k++) { const sl = Math.cos(now / 520 - (k + 0.5) / 10 * 2.6); ctx.fillStyle = sl > 0 ? `rgba(0,0,0,${0.07 * sl})` : `rgba(255,255,255,${-0.15 * sl})`; ctx.beginPath(); ctx.moveTo(fx + fw * k / 10, top + wv(k / 10)); ctx.lineTo(fx + fw * (k + 1) / 10, top + wv((k + 1) / 10)); ctx.lineTo(fx + fw * (k + 1) / 10, top + fh + wv((k + 1) / 10)); ctx.lineTo(fx + fw * k / 10, top + fh + wv(k / 10)); ctx.closePath(); ctx.fill(); }   /* soft folds catching the light */
     ctx.save(); ctx.translate(fx, top + wv(0.5)); ctx.transform(1, (wv(0.7) - wv(0.3)) / (fw * 0.4), 0, 1, 0, 0);
-    const lg = c * 0.44, lx = c * 0.1, ly = (fh - lg) / 2;   /* the Popadop logo stitched on, with "Pop it up" beside it */
-    if (!window.PT_LOGO) { window.PT_LOGO = new Image(); try { window.PT_LOGO.src = document.querySelector('link[rel="apple-touch-icon"]').href; } catch (_) {} }
-    if (PT_LOGO.complete && PT_LOGO.naturalWidth) { ctx.save(); ctx.beginPath(); ctx.roundRect(lx, ly, lg, lg, lg * 0.22); ctx.clip(); ctx.drawImage(PT_LOGO, lx, ly, lg, lg); ctx.restore(); }
-    ctx.font = `800 ${Math.round(c * 0.17)}px Fredoka, ui-rounded, system-ui, sans-serif`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#2b2b33';
-    ctx.fillText('Pop it up', lx + lg + c * 0.09, fh / 2 + c * 0.01); ctx.restore(); ctx.restore(); }
+    ctx.font = `800 ${Math.round(c * 0.27)}px Fredoka, ui-rounded, system-ui, sans-serif`; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';   /* (15 Dec, Mark) POPADOP across the flag, each letter in the logo's colours */
+    const word = 'POPADOP', cols = ['#ff3d8b', '#ffb21f', '#22b8e6', '#8f4dff', '#ff3d8b', '#ffb21f', '#22b8e6'], ww = ctx.measureText(word).width; let px = (fw - ww) / 2;
+    for (let k = 0; k < word.length; k++) { const ch = word[k], cw = ctx.measureText(ch).width, yy = fh / 2 + c * 0.015 + (wv((px + cw / 2) / fw) - wv(0.5));
+      ctx.lineWidth = c * 0.05; ctx.strokeStyle = 'rgba(40,20,60,0.85)'; ctx.lineJoin = 'round'; ctx.strokeText(ch, px, yy); ctx.fillStyle = cols[k]; ctx.fillText(ch, px, yy); px += cw; }
+    ctx.restore(); ctx.restore(); }
   if (PL.phase === 'aim' && PL.aim && PL.aim.power > 0.04) {   /* the aim line to the first rail, and the putter drawn back with the power */
     const { dx, dy, power } = PL.aim, len = Math.min(ptAimEnd(dx, dy), 0.12 + power * 0.5);
     ctx.save(); ctx.setLineDash([c * 0.12, c * 0.1]); ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = c * 0.045; ctx.beginPath(); ctx.moveTo(X(b.x), Y(b.y)); ctx.lineTo(X(b.x + dx * len), Y(b.y + dy * len)); ctx.stroke(); ctx.setLineDash([]);
     const back = s * (P.R * 1.6 + power * 0.1), hx2 = X(b.x) - dx * back, hy2 = Y(b.y) - dy * back, px = -dy, py = dx;
     ctx.strokeStyle = '#2b2b2b'; ctx.lineWidth = c * 0.14; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(hx2 - px * c * 0.22, hy2 - py * c * 0.22); ctx.lineTo(hx2 + px * c * 0.22, hy2 + py * c * 0.22); ctx.stroke();
     ctx.strokeStyle = '#b9b9b9'; ctx.lineWidth = c * 0.05; ctx.beginPath(); ctx.moveTo(hx2, hy2); ctx.lineTo(hx2 - dx * s * 0.34 + px * c * 0.15, hy2 - dy * s * 0.34 + py * c * 0.15); ctx.stroke();
-    ctx.fillStyle = `hsl(${120 - power * 120},85%,55%)`; ctx.fillRect(T.x + s * 0.3, T.y + s + c * 0.25, s * 0.4 * power, c * 0.12); ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = 1; ctx.strokeRect(T.x + s * 0.3, T.y + s + c * 0.25, s * 0.4, c * 0.12);
+    const SA = s * (C.A || 1); ctx.fillStyle = `hsl(${120 - power * 120},85%,55%)`; ctx.fillRect(T.x + s * 0.3, T.y + SA + c * 0.25, s * 0.4 * power, c * 0.12); ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = 1; ctx.strokeRect(T.x + s * 0.3, T.y + SA + c * 0.25, s * 0.4, c * 0.12);
     ctx.restore(); }
   if (PL.phase === 'aim' && PL.guide && !PL.aim && now - PL.intro > 2000) {   /* first time: how to putt */
     const pulse = 0.75 + 0.25 * Math.sin(now / 300), tx = Math.max(T.x + c * 1.8, Math.min(T.x + s - c * 1.8, X(b.x))), ty = b.y > 0.5 ? Y(b.y) - c * 1.3 : Y(b.y) + c * 1.5;
     ctx.save(); ctx.font = `700 ${Math.round(c * 0.4)}px Fredoka, ui-rounded, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.shadowColor = '#000c'; ctx.shadowBlur = 8;
     ctx.globalAlpha = pulse; ctx.fillText('Putt!', tx, ty); ctx.font = `600 ${Math.round(c * 0.26)}px Fredoka, ui-rounded, system-ui, sans-serif`; ctx.fillText('Drag back, then let go', tx, ty + c * 0.38); ctx.restore(); }
   if (PL.phase !== 'done') { ctx.save(); ctx.font = `600 ${Math.round(c * 0.3)}px Fredoka, ui-rounded, system-ui, sans-serif`; ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(255,255,255,0.7)';
-    ctx.fillText(C.H.name + ' · Par ' + C.H.par + ' · Shot ' + Math.min(C.max, PL.shots + (PL.phase === 'aim' ? 1 : 0)), T.x, T.y + s + c * 0.78);
-    ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(255,255,255,0.45)'; const ask = PL.skipAsk && performance.now() - PL.skipAsk < 2500; if (ask) ctx.fillStyle = '#ffe9a8'; ctx.fillText(ask ? 'Tap again to skip' : 'Skip', T.x + s, T.y + s + c * 0.78); ctx.restore(); }
+    const SY = T.y + s * (C.A || 1) + c * 0.78; ctx.fillText(C.H.name + ' · Par ' + C.H.par + ' · Shot ' + Math.min(C.max, PL.shots + (PL.phase === 'aim' ? 1 : 0)), T.x, SY);
+    ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(255,255,255,0.45)'; const ask = PL.skipAsk && performance.now() - PL.skipAsk < 2500; if (ask) ctx.fillStyle = '#ffe9a8'; ctx.fillText(ask ? 'Tap again to skip' : 'Skip', T.x + s, SY); ctx.restore(); }
 }
 
 // ---- the end of a round ----
@@ -6485,7 +6495,7 @@ setTimeout(function mgInput() {   // set up once the page has finished loading (
     e.stopImmediatePropagation(); e.preventDefault(); Sound.unlock();
     const [x, y] = P(e), T = plTable();
     if (PL.kind === 'fish') { const { w, h } = frScreen(); if (x > w - 90 && y > h - 60 && PL.phase !== 'done') { mgSkipTap(); return; } PL.tx = Math.max(fcGeo().minX, Math.min(fcGeo().maxX, x)); drag = { id: e.pointerId, fish: true }; try { cv.setPointerCapture(e.pointerId); } catch (_) {} return; }   /* (13 Dec) slide the bowls */
-    if (PL.kind !== 'frenzy' && x > T.x + T.s - L.c * 1.4 && y > T.y + T.s + L.c * 0.35 && y < T.y + T.s + L.c * 1.1 && PL.phase !== 'done') { mgSkipTap(); return; }   // Skip (two taps): back to Popadop, nothing more scored
+    const TS = PL.kind === 'putt' && PL.C ? T.s * (PL.C.A || 1) : T.s; if (PL.kind !== 'frenzy' && x > T.x + T.s - L.c * 1.4 && y > T.y + TS + L.c * 0.35 && y < T.y + TS + L.c * 1.1 && PL.phase !== 'done') { mgSkipTap(); return; }   // Skip (two taps): back to Popadop, nothing more scored
     const u = (x - T.x) / T.s, v = (y - T.y) / T.s, now = performance.now();
     if (PL.kind === 'frenzy') { const { w, h } = frScreen(), skip = x > w - 90 && y > h - 60 && PL.phase !== 'done';
       if (PL.phase === 'ready') { if (Math.hypot(x - w / 2, y - h * 0.46) < Math.min(w, h) * 0.32) frBurst(); else if (skip) mgSkipTap(); return; }
