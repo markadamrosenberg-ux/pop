@@ -927,7 +927,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 15 Dec, 3:15am: full-frame Cascade Gardens</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 15 Dec, 7:45am: clapping only</div>
       </div>
     </div>
   </div>
@@ -6177,7 +6177,7 @@ function ptHoled(n) {
   floatText(msg, T.x + T.s / 2, T.y + T.s * 0.42, L.c * (big ? 0.62 : 0.5), big ? '#ffe066' : '#ffffff', 1600);
   floatText('+' + pts.toLocaleString(), T.x + T.s / 2, T.y + T.s * 0.42 + L.c * 0.7, L.c * 0.42, '#ffe9a8', 1500, 250);
   try { for (let k = 0; k < (big ? 5 : res === 'birdie' ? 3 : 2); k++) setTimeout(() => spawnSparks(T.x + hx * T.s, T.y + hy * T.s, 14, ['#ffd23f', '#ffffff', '#5ce08a', '#ff6fb5', '#6fd3ff'][k % 5]), k * 150); } catch (_) {}
-  try { [0, 2, 4, 7].forEach((k, j) => Sound.crystal(k + 7, 0, 0.9, j * 0.09)); if (res !== 'over' && res !== 'par') Sound.applause(); } catch (_) {} Haptics.app('gold');
+  try { Sound.applause(); } catch (_) {} Haptics.app('gold');   /* (15 Dec, Mark) no ding at the end: just the hand clapping */
   PL.flag = performance.now(); UI.update(true);
   setTimeout(() => { if (PL && PL.kind === 'putt') mgDone(); }, 1500);
 }
