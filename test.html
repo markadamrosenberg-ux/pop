@@ -927,7 +927,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 14 Dec, 8:20am: quieter hockey sticks</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 14 Dec, 9:30pm: Putt Putt</div>
       </div>
     </div>
   </div>
@@ -2030,7 +2030,7 @@ const Store = (() => {
   let data = {};
   try { data = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { data = {}; }
   // (4 Dec) test page only: ?fresh=1 starts over as a brand-new player (never touches the real game's save)
-  window.MINI_WANT = /[?&]fish=1/.test(location.search) ? 'fish' : /[?&]frenzy=1/.test(location.search) ? 'frenzy' : /[?&]pool=1/.test(location.search) ? 'pool' : /[?&]marbles=1/.test(location.search) ? 'play' : /[?&]mini=1/.test(location.search) ? 'card' : '';   // (11 Dec) test links for the Marbles mini-game
+  window.MINI_WANT = /[?&]fish=1/.test(location.search) ? 'fish' : /[?&]frenzy=1/.test(location.search) ? 'frenzy' : /[?&]pool=1/.test(location.search) ? 'pool' : /[?&]putt=1/.test(location.search) ? 'putt' : /[?&]marbles=1/.test(location.search) ? 'play' : /[?&]mini=1/.test(location.search) ? 'card' : '';   // (11 Dec) test links for the Marbles mini-game
   window.LOOK_WANT = (location.search.match(/[?&]look=([^&]+)/) || [])[1] || '';   // (8 Dec) read before the address is tidied
   if (/test/.test(KEY) && /[?&]fresh=1\b/.test(location.search)) { data = {}; try { localStorage.removeItem(KEY); } catch (e) {} try { history.replaceState(null, '', location.pathname); } catch (e) {} }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} };
@@ -2972,6 +2972,8 @@ const Sound = (() => {
       tone(t, { f: R(2400, 3000), type: 'sine', peak: 0.13 * v, attack: 0.001, decay: 0.045 }); tone(t, { f: R(5200, 6000), type: 'sine', peak: 0.04 * v, attack: 0.001, decay: 0.02 });
       noise(t, { type: 'highpass', f: 3000, q: 0.7, peak: 0.05 * v, attack: 0.001, decay: 0.012 });
     },
+    puttHit(p = 0.5) { if (!ok()) return; if (!playSample('golfputt', 0, 0.2 + 0.45 * p, 1)) this.ballClick(0.25 + 0.4 * p); },   // (14 Dec, Mark) Putt Putt: his recorded putt
+    puttCup() { if (!ok()) return; if (!playSample('golfcup', 0, 0.5)) this.pocket(); },   // the ball rattling into the cup
     pocket() {   // (30 Nov) a ball dropping into a pocket: Mark's real billiards recording
       if (!ok()) return; const t = ac.currentTime; if (t - (this._pk || 0) < 0.22) return; this._pk = t;
       if (playSample('poolpocket', 0, 0.5, R(0.96, 1.04))) return;
@@ -5449,6 +5451,7 @@ function newGame() {
       pick.forEach(([x, y], k) => { const i = y * N + x; if (!state.grid[i]) { state.grid[i] = 1 + (k % 5); state.pid[i] = -1; } }); }
     mbStart(); } catch (e) { logGlitch(e); } }, 2200);
   if (window.MINI_WANT === 'pool') setTimeout(() => { try { plStart(); } catch (e) { logGlitch(e); } }, 2200);
+  if (window.MINI_WANT === 'putt') setTimeout(() => { try { if (!state.mg) ptStart(); } catch (e) { logGlitch(e); } }, 2200);   // (14 Dec) TEST: ?putt=1
   if (window.MINI_WANT === 'frenzy') setTimeout(() => { try { frStart(); } catch (e) { logGlitch(e); } }, 2200);
   if (window.MINI_WANT === 'fish') setTimeout(() => { try { if (!state.mg) fcStart(); } catch (e) { logGlitch(e); } }, 2200);   // (11 Dec) TEST: ?frenzy=1   // (11 Dec) TEST: ?pool=1 opens straight onto the Pool table
   { const want = window.LOOK_WANT;   // (8 Dec, Mark) a link straight to one look: ?look=marbles
@@ -5625,7 +5628,7 @@ function mgWon(tries = 0) {   // after the frame celebration settles: "You've wo
   if (state.mg || state.over || mgIdx() < 0) return;
   if ((FX.waterfall || Celebrate.active() || UI.modalOpen()) && tries < 20) return setTimeout(() => mgWon(tries + 1), 400);
   const kind = Store.get('mgNextKind', 'marbles');
-  try { window.mgWinCard(() => { Store.set('mgNextKind', kind === 'marbles' ? 'pool' : kind === 'pool' ? 'frenzy' : 'marbles'); Store.set('mgFramesSince', 0); kind === 'pool' ? plStart() : kind === 'frenzy' ? frStart() : mbStart(false, true); }, kind); } catch (e) { logGlitch(e); }
+  try { window.mgWinCard(() => { Store.set('mgNextKind', kind === 'marbles' ? 'pool' : kind === 'pool' ? 'putt' : kind === 'putt' ? 'frenzy' : 'marbles'); Store.set('mgFramesSince', 0); kind === 'pool' ? plStart() : kind === 'putt' ? ptStart() : kind === 'frenzy' ? frStart() : mbStart(false, true);   /* (14 Dec, Mark) Putt Putt joins the turns: Marbles, Pool, Putt Putt, Frenzy */ }, kind); } catch (e) { logGlitch(e); }
 }
 function mgStart() { mbStart(); }   // older hook
 function mgEnd() { mgContinue(); }
@@ -5923,15 +5926,222 @@ function fcWon(tries = 0) {   // after the Fishbowls frame settles
   try { window.mgWinCard(() => fcStart(), 'fish'); } catch (e) { logGlitch(e); }
 }
 
+// ---- Putt Putt (14 Dec, Mark): the fourth mini-game. One short snaking hole on the board, the golf ball on a tee.
+// Drag back and let go to putt, like Pool. Banked corners carry the ball round the bends; a windmill, bumpers,
+// a sliding block or a sand trap on the way. A forgiving cup: slow and close, it drops in.
+// Hole in one 10,000, two 6,000, three 3,000, four 2,000, then 1,000. Six shots at most (then it's a gimme). ----
+const PT_CFG = { G: 5, R: 0.026, HR: 0.046, maxV: 2.7, fr: 0.8, lin: 1.0, sandFr: 3.2, e: 0.78, maxShots: 6 };
+const ptPts = n => n <= 1 ? 10000 : n === 2 ? 6000 : n === 3 ? 3000 : n === 4 ? 2000 : 1000;
+const golfIdx = () => SKINS.findIndex(k => k.golf);
+function ptLayout() {   // a snake through a 5x5 grid: straight runs of 2 or more, never touching itself, 7 to 10 cells long
+  const G = PT_CFG.G, D = [[1, 0], [-1, 0], [0, 1], [0, -1]], key = (x, y) => x + ',' + y;
+  for (let tries = 0; tries < 400; tries++) {
+    const want = 6 + Math.floor(Math.random() * 3), sx = Math.floor(Math.random() * G), sy = Math.random() < 0.5 ? G - 1 : Math.floor(Math.random() * G);
+    const path = [[sx, sy]], used = new Set([key(sx, sy)]); let dir = null, run = 0, ok = true;
+    while (path.length < want && ok) {
+      const [x, y] = path[path.length - 1];
+      const opts = D.filter(d => { if (dir && d[0] === -dir[0] && d[1] === -dir[1]) return false; if (dir && run < 2 && (d[0] !== dir[0] || d[1] !== dir[1])) return false;
+        const nx = x + d[0], ny = y + d[1]; if (nx < 0 || ny < 0 || nx >= G || ny >= G || used.has(key(nx, ny))) return false;
+        return !D.some(e => { const ax = nx + e[0], ay = ny + e[1]; return !(ax === x && ay === y) && used.has(key(ax, ay)); }); });   // no touching the earlier track
+      if (!opts.length) { ok = false; break; }
+      const straight = dir && opts.find(d => d[0] === dir[0] && d[1] === dir[1]), d = straight && Math.random() < 0.55 ? straight : opts[Math.floor(Math.random() * opts.length)];
+      run = dir && d[0] === dir[0] && d[1] === dir[1] ? run + 1 : 1; dir = d; const nx = x + d[0], ny = y + d[1]; path.push([nx, ny]); used.add(key(nx, ny));
+    }
+    if (!ok || path.length < want) continue;
+    let turns = 0; for (let i = 1; i < path.length - 1; i++) { const a = path[i - 1], b = path[i], c = path[i + 1]; if ((b[0] - a[0]) !== (c[0] - b[0]) || (b[1] - a[1]) !== (c[1] - b[1])) turns++; }
+    if (turns >= 1 && turns <= 3) return path;
+  }
+  return [[0, 4], [1, 4], [2, 4], [3, 4], [3, 3], [3, 2], [2, 2], [1, 2], [1, 1], [1, 0]];
+}
+function ptBuild() {   // walls, banked corners, the tee, the cup and the obstacles, all in table units (0 to 1)
+  const G = PT_CFG.G, w = 1 / G, path = ptLayout(), on = new Set(path.map(p => p[0] + ',' + p[1])), segs = [], cells = [];
+  const idx = (x, y) => path.findIndex(p => p[0] === x && p[1] === y);
+  path.forEach(([x, y], i) => {
+    const x0 = x * w, y0 = y * w, x1 = x0 + w, y1 = y0 + w, prev = path[i - 1], next = path[i + 1], link = (nx, ny) => (prev && prev[0] === nx && prev[1] === ny) || (next && next[0] === nx && next[1] === ny);
+    if (!link(x, y - 1)) segs.push({ a: [x0, y0], b: [x1, y0], t: 0.006, wall: 1 });
+    if (!link(x, y + 1)) segs.push({ a: [x0, y1], b: [x1, y1], t: 0.006, wall: 1 });
+    if (!link(x - 1, y)) segs.push({ a: [x0, y0], b: [x0, y1], t: 0.006, wall: 1 });
+    if (!link(x + 1, y)) segs.push({ a: [x1, y0], b: [x1, y1], t: 0.006, wall: 1 });
+    let kind = 'straight';
+    if (prev && next) { const din = [x - prev[0], y - prev[1]], dout = [next[0] - x, next[1] - y];
+      if (din[0] !== dout[0] || din[1] !== dout[1]) { kind = 'corner';   // a banked corner: a short diagonal across the outside corner turns the ball round the bend
+        const cx = din[0] > 0 || dout[0] < 0 ? x1 : x0, cy = din[1] > 0 || dout[1] < 0 ? y1 : y0, k = w * 0.42;
+        const ox = cx === x1 ? -1 : 1, oy = cy === y1 ? -1 : 1; segs.push({ a: [cx + ox * k, cy], b: [cx, cy + oy * k], t: 0.006, wall: 1, bank: 1 }); } }
+    cells.push({ x, y, x0, y0, w, i, kind, dir: next ? [next[0] - x, next[1] - y] : [x - prev[0], y - prev[1]] });
+  });
+  const tee = [path[0][0] * w + w / 2, path[0][1] * w + w / 2], last = path[path.length - 1], hole = [last[0] * w + w / 2, last[1] * w + w / 2];
+  const mid = cells.filter(c => c.kind === 'straight' && c.i >= 2 && c.i <= path.length - 3).sort(() => Math.random() - 0.5), kinds = ['windmill', 'bumpers', 'slider', 'sand'].sort(() => Math.random() - 0.5), obs = [];
+  const nObs = Math.min(mid.length, 2 + (Math.random() < 0.5 ? 1 : 0));
+  for (let k = 0; k < nObs; k++) { const c = mid[k], kind = kinds[k], cx = c.x0 + w / 2, cy = c.y0 + w / 2, across = [Math.abs(c.dir[1]), Math.abs(c.dir[0])];
+    if (kind === 'windmill') obs.push({ kind, cx, cy, len: w * 0.46, spin: (Math.random() < 0.5 ? 1 : -1) * (1.4 + Math.random() * 0.5), a0: Math.random() * 6 });
+    else if (kind === 'slider') obs.push({ kind, cx, cy, across, amp: w * 0.24, len: w * 0.42, per: 2.2 + Math.random() * 0.8, ph: Math.random() * 6 });
+    else if (kind === 'sand') obs.push({ kind, cx, cy, rx: w * 0.42, ry: w * 0.3, horiz: c.dir[0] !== 0 });
+    else { const s2 = Math.random() < 0.5 ? 1 : -1; obs.push({ kind: 'bumper', cx: cx + across[0] * w * 0.3 * s2, cy: cy + across[1] * w * 0.3 * s2, r: w * 0.12, flash: 0 });   /* to one side: the middle stays open */ } }
+  return { path, cells, segs, tee, hole, obs, w };
+}
+function ptStart(replay = false) {
+  const C = ptBuild();
+  if (!replay) { const snap = { grid: state.grid.slice(), pid: state.pid.slice() }; state.grid = state.grid.map(() => 0); state.pid = state.pid.map(() => 0); state.mg = { kind: 'putt', prev: state.skin, left: PT_CFG.maxShots, pts: 0, snap }; state.mgGot = true; Store.set('miniGames', Store.get('miniGames', 0) + 1); }
+  else Object.assign(state.mg, { replay: true, pts: 0, left: PT_CFG.maxShots });
+  undoSnap = null;
+  PL = { kind: 'putt', C, balls: [{ x: C.tee[0], y: C.tee[1], vx: 0, vy: 0, cue: true, roll: 0 }], phase: 'aim', intro: performance.now(), shots: 0, aim: null, guide: !replay, lastT: 0, hitT: 0, lastDir: null };
+  try { setTimeout(() => Sound.puttHit(0.15), 450); } catch (_) {}
+  saveGame(); UI.update(true);
+}
+function ptShoot(dx, dy, power) {
+  if (!PL || PL.kind !== 'putt' || PL.phase !== 'aim') return;
+  const b = PL.balls[0], v = PT_CFG.maxV * Math.max(0.08, power);
+  b.vx = dx * v; b.vy = dy * v; PL.phase = 'run'; PL.shots++; PL.guide = false; PL.from = [b.x, b.y];
+  state.mg.left = Math.max(0, PT_CFG.maxShots - PL.shots);
+  try { Sound.puttHit(power); } catch (_) {} Haptics.app('grab'); UI.update(true);
+}
+function ptObsSegs(now) {   // the moving pieces, as short thick walls, where they are right now
+  const out = [];
+  for (const o of PL.C.obs) {
+    if (o.kind === 'windmill') { const a = o.a0 + o.spin * now / 1000, ux = Math.cos(a) * o.len / 2, uy = Math.sin(a) * o.len / 2; out.push({ a: [o.cx - ux, o.cy - uy], b: [o.cx + ux, o.cy + uy], t: 0.009, mill: o }); }
+    else if (o.kind === 'slider') { const off = Math.sin(now / 1000 * Math.PI * 2 / o.per + o.ph) * o.amp, px = o.cx + o.across[0] * off, py = o.cy + o.across[1] * off, h = o.len / 4;
+      out.push({ a: [px - o.across[0] * h, py - o.across[1] * h], b: [px + o.across[0] * h, py + o.across[1] * h], t: 0.022, slide: o, px, py }); }
+  }
+  return out;
+}
+function ptStep(h, now) {
+  const P = PT_CFG, b = PL.balls[0], C = PL.C; if (b.in) return;
+  b.x += b.vx * h; b.y += b.vy * h;
+  let sp = Math.hypot(b.vx, b.vy);
+  const sand = C.obs.some(o => o.kind === 'sand' && ((b.x - o.cx) / o.rx) ** 2 + ((b.y - o.cy) / o.ry) ** 2 < 1);
+  if (sp > 0) { const ns = Math.max(0, sp - (sand ? P.sandFr : P.fr) * h - P.lin * sp * h); b.vx *= ns / sp; b.vy *= ns / sp; sp = ns; }
+  b.roll = (b.roll || 0) + sp * h * 40;
+  for (const s of C.segs.concat(ptObsSegs(now))) {   // walls, the bank on each corner, the windmill and the slider
+    const ax = s.a[0], ay = s.a[1], ex = s.b[0] - ax, ey = s.b[1] - ay, L2 = ex * ex + ey * ey || 1e-9, t = Math.max(0, Math.min(1, ((b.x - ax) * ex + (b.y - ay) * ey) / L2));
+    const qx = ax + ex * t, qy = ay + ey * t, dx = b.x - qx, dy = b.y - qy, d = Math.hypot(dx, dy), lim = P.R + s.t;
+    if (d >= lim || d === 0) continue;
+    const nx = dx / d, ny = dy / d; b.x = qx + nx * lim; b.y = qy + ny * lim;
+    const vn = b.vx * nx + b.vy * ny;
+    if (vn < 0) { const e = s.mill || s.slide ? 0.9 : P.e; b.vx -= (1 + e) * vn * nx; b.vy -= (1 + e) * vn * ny;
+      if (s.mill) { const kick = 0.35; b.vx += nx * kick; b.vy += ny * kick; }
+      const hit = -vn; if (hit > 0.12 && now - PL.hitT > 60) { PL.hitT = now; try { Sound.ballClick(Math.min(0.45, hit / 5)); } catch (_) {} if (hit > 0.6) Haptics.app('hit'); } }
+  }
+  for (const o of C.obs) if (o.kind === 'bumper') {   // bumpers ping the ball away a little faster than it came
+    const dx = b.x - o.cx, dy = b.y - o.cy, d = Math.hypot(dx, dy), lim = P.R + o.r; if (d >= lim || d === 0) continue;
+    const nx = dx / d, ny = dy / d; b.x = o.cx + nx * lim; b.y = o.cy + ny * lim; const vn = b.vx * nx + b.vy * ny;
+    if (vn < 0) { b.vx -= 2 * vn * nx; b.vy -= 2 * vn * ny; o.flash = now; try { Sound.marble(0.35); } catch (_) {} Haptics.app('hit');
+      const T = plTable(); try { spawnSparks(T.x + (o.cx + nx * o.r) * T.s, T.y + (o.cy + ny * o.r) * T.s, 6, '#ffd23f'); } catch (_) {} }
+  }
+  const [hx, hy] = C.hole, dh = Math.hypot(b.x - hx, b.y - hy);
+  if (dh < P.HR * 2.6 && sp < 1.2) { const pull = (1 - dh / (P.HR * 2.6)) * 2.6 * h; b.vx += (hx - b.x) / (dh || 1) * pull; b.vy += (hy - b.y) / (dh || 1) * pull; }   // the cup is a little magnetic
+  if (dh < P.HR * 0.9 && sp < 1.5) ptSink(now);
+  else if (dh < P.HR && sp >= 1.5) { const tx = -(b.y - hy) / (dh || 1), ty = (b.x - hx) / (dh || 1), k = 0.12 * sp; b.vx += tx * k; b.vy += ty * k; }   // too fast: it lips out
+}
+function ptSink(now) {
+  const b = PL.balls[0]; b.in = now; b.vx = b.vy = 0; PL.phase = 'sunk';
+  try { Sound.puttCup(); } catch (_) {} Haptics.app('place');
+  setTimeout(() => ptHoled(PL && PL.shots), 380);
+}
+function ptHoled(n) {
+  if (!PL || PL.kind !== 'putt' || !state.mg) return;
+  const pts = ptPts(n), T = plTable(), [hx, hy] = PL.C.hole;
+  state.mg.pts = pts; if (!state.mg.replay) { state.score += pts; shownTarget += pts; }
+  const msg = n === 1 ? 'HOLE IN ONE!' : n === 2 ? 'In two!' : n === 3 ? 'In three!' : 'In ' + n + '!';
+  floatText(msg, T.x + T.s / 2, T.y + T.s * 0.42, L.c * (n === 1 ? 0.62 : 0.5), n === 1 ? '#ffe066' : '#ffffff', 1600);
+  floatText('+' + pts.toLocaleString(), T.x + T.s / 2, T.y + T.s * 0.42 + L.c * 0.7, L.c * 0.42, '#ffe9a8', 1500, 250);
+  try { for (let k = 0; k < (n === 1 ? 4 : 2); k++) setTimeout(() => spawnSparks(T.x + hx * T.s, T.y + hy * T.s, 14, ['#ffd23f', '#ffffff', '#5ce08a', '#ff6fb5'][k % 4]), k * 160); } catch (_) {}
+  try { [0, 2, 4, 7].forEach((k, j) => Sound.crystal(k + 7, 0, 0.9, j * 0.09)); if (n <= 2) Sound.applause(); } catch (_) {} Haptics.app('gold');
+  PL.flag = performance.now(); UI.update(true);
+  setTimeout(() => { if (PL && PL.kind === 'putt') mgDone(); }, 1500);
+}
+function ptSettled() {
+  if (PL.shots >= PT_CFG.maxShots) {   // out of shots: a gimme, tapped in for the minimum
+    const b = PL.balls[0], T = plTable(); floatText('Gimme!', T.x + T.s / 2, T.y + T.s * 0.5, L.c * 0.45, '#ffffff', 1100);
+    PL.phase = 'gimme'; const [hx, hy] = PL.C.hole, x0 = b.x, y0 = b.y, t0 = performance.now();
+    const roll = () => { if (!PL || PL.kind !== 'putt') return; const u = Math.min(1, (performance.now() - t0) / 700), e = u * (2 - u); b.x = x0 + (hx - x0) * e; b.y = y0 + (hy - y0) * e; if (u < 1) requestAnimationFrame(roll); else { PL.shots = PT_CFG.maxShots; ptSink(performance.now()); } };
+    setTimeout(roll, 500); return;
+  }
+  PL.phase = 'aim'; saveGame(); UI.update(true);
+}
+function ptAimEnd(dx, dy) {   // where the ball first meets a wall, for the aim line
+  const b = PL.balls[0]; let best = 0.9;
+  for (const s of PL.C.segs) { const ax = s.a[0], ay = s.a[1], ex = s.b[0] - ax, ey = s.b[1] - ay, den = dx * ey - dy * ex; if (Math.abs(den) < 1e-9) continue;
+    const t = ((ax - b.x) * ey - (ay - b.y) * ex) / den, u = ((ax - b.x) * dy - (ay - b.y) * dx) / den; if (t > 0.001 && u >= 0 && u <= 1 && t < best) best = t; }
+  return Math.max(0, best - PT_CFG.R);
+}
+function ptDraw(now, dt) {
+  const T = plTable(), s = T.s, c = L.c, X = u => T.x + u * s, Y = u => T.y + u * s, C = PL.C, b = PL.balls[0], P = PT_CFG;
+  const reveal = Math.min(1, (now - PL.intro) / 600);
+  ctx.save(); ctx.beginPath(); ctx.rect(T.x - c * 0.3, T.y - c * 0.3, s + c * 0.6, (s + c * 0.6) * reveal); ctx.clip();
+  const rough = ctx.createLinearGradient(0, T.y, 0, T.y + s); rough.addColorStop(0, '#174d24'); rough.addColorStop(1, '#0f3b1b');   // the rough round the course
+  ctx.fillStyle = rough; ctx.beginPath(); ctx.roundRect(T.x - c * 0.2, T.y - c * 0.2, s + c * 0.4, s + c * 0.4, c * 0.3); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.025)'; for (let k = 0; k < 9; k++) if (k % 2) ctx.fillRect(T.x - c * 0.2, T.y + k * s / 9, s + c * 0.4, s / 9);
+  for (const cl of C.cells) {   // the fairway: freshly mown stripes
+    const g = ctx.createLinearGradient(X(cl.x0), Y(cl.y0), X(cl.x0 + cl.w), Y(cl.y0 + cl.w)); g.addColorStop(0, '#46b553'); g.addColorStop(1, '#3a9f47');
+    ctx.fillStyle = g; ctx.fillRect(X(cl.x0) - 0.5, Y(cl.y0) - 0.5, cl.w * s + 1, cl.w * s + 1);
+    ctx.fillStyle = 'rgba(255,255,255,0.06)'; for (let k = 0; k < 4; k += 2) { if (cl.dir[0]) ctx.fillRect(X(cl.x0 + k * cl.w / 4), Y(cl.y0), cl.w * s / 4, cl.w * s); else ctx.fillRect(X(cl.x0), Y(cl.y0 + k * cl.w / 4), cl.w * s, cl.w * s / 4); } }
+  for (const o of C.obs) if (o.kind === 'sand') {   // a sand trap: slows the ball right down
+    ctx.fillStyle = '#e8d29a'; ctx.beginPath(); ctx.ellipse(X(o.cx), Y(o.cy), o.rx * s, o.ry * s, o.horiz ? 0 : Math.PI / 2, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(150,110,50,0.35)'; for (let k = 0; k < 14; k++) { const a = k * 2.4, r = (k % 5) / 5; ctx.beginPath(); ctx.arc(X(o.cx) + Math.cos(a) * o.rx * s * r * 0.8, Y(o.cy) + Math.sin(a) * o.ry * s * r * 0.8, c * 0.03, 0, Math.PI * 2); ctx.fill(); } }
+  ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.beginPath(); ctx.roundRect(X(C.tee[0]) - c * 0.32, Y(C.tee[1]) - c * 0.32, c * 0.64, c * 0.64, c * 0.1); ctx.globalAlpha = 0.18; ctx.fill(); ctx.globalAlpha = 1;   // the tee mat
+  const [hx, hy] = C.hole, hr = P.HR * s;   // the cup
+  ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.beginPath(); ctx.arc(X(hx), Y(hy), hr * 1.35, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#f2f2ec'; ctx.beginPath(); ctx.arc(X(hx), Y(hy), hr * 1.08, 0, Math.PI * 2); ctx.fill();
+  const cup = ctx.createRadialGradient(X(hx) - hr * 0.2, Y(hy) - hr * 0.3, hr * 0.1, X(hx), Y(hy), hr); cup.addColorStop(0, '#000'); cup.addColorStop(0.8, '#0a0a0a'); cup.addColorStop(1, '#2c2c2c');
+  ctx.fillStyle = cup; ctx.beginPath(); ctx.arc(X(hx), Y(hy), hr, 0, Math.PI * 2); ctx.fill();
+  ctx.lineCap = 'round';
+  for (const sg of C.segs) {   // the rails: white timber, with a shadow
+    ctx.strokeStyle = 'rgba(0,0,0,0.3)'; ctx.lineWidth = c * 0.2; ctx.beginPath(); ctx.moveTo(X(sg.a[0]) + c * 0.03, Y(sg.a[1]) + c * 0.05); ctx.lineTo(X(sg.b[0]) + c * 0.03, Y(sg.b[1]) + c * 0.05); ctx.stroke();
+    ctx.strokeStyle = sg.bank ? '#ffe7a8' : '#f4efe2'; ctx.lineWidth = c * 0.16; ctx.beginPath(); ctx.moveTo(X(sg.a[0]), Y(sg.a[1])); ctx.lineTo(X(sg.b[0]), Y(sg.b[1])); ctx.stroke(); }
+  for (const o of C.obs) if (o.kind === 'bumper') {   // a round bumper that flashes when hit
+    const fl = Math.max(0, 1 - (now - o.flash) / 220), r = o.r * s * (1 + 0.12 * fl);
+    ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.arc(X(o.cx) + c * 0.04, Y(o.cy) + c * 0.06, r, 0, Math.PI * 2); ctx.fill();
+    const g = ctx.createRadialGradient(X(o.cx) - r * 0.3, Y(o.cy) - r * 0.35, r * 0.1, X(o.cx), Y(o.cy), r); g.addColorStop(0, fl ? '#fff6c2' : '#ff8a8a'); g.addColorStop(1, fl ? '#ffb300' : '#d8262f');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(X(o.cx), Y(o.cy), r, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = c * 0.06; ctx.beginPath(); ctx.arc(X(o.cx), Y(o.cy), r * 0.6, 0, Math.PI * 2); ctx.stroke(); }
+  for (const sg of ptObsSegs(now)) {
+    if (sg.mill) { const o = sg.mill;   // the windmill: a little house with sails turning over the fairway
+      ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.beginPath(); ctx.arc(X(o.cx) + c * 0.04, Y(o.cy) + c * 0.06, c * 0.24, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#7a4a24'; ctx.lineWidth = c * 0.2; ctx.beginPath(); ctx.moveTo(X(sg.a[0]), Y(sg.a[1])); ctx.lineTo(X(sg.b[0]), Y(sg.b[1])); ctx.stroke();
+      ctx.strokeStyle = '#f7f1e4'; ctx.lineWidth = c * 0.12; ctx.beginPath(); ctx.moveTo(X(sg.a[0]), Y(sg.a[1])); ctx.lineTo(X(sg.b[0]), Y(sg.b[1])); ctx.stroke();
+      ctx.fillStyle = '#c0392b'; ctx.beginPath(); ctx.arc(X(o.cx), Y(o.cy), c * 0.17, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.arc(X(o.cx), Y(o.cy), c * 0.07, 0, Math.PI * 2); ctx.fill(); }
+    else if (sg.slide) {   // the sliding block
+      ctx.strokeStyle = 'rgba(0,0,0,0.3)'; ctx.lineWidth = c * 0.42; ctx.beginPath(); ctx.moveTo(X(sg.a[0]) + c * 0.04, Y(sg.a[1]) + c * 0.06); ctx.lineTo(X(sg.b[0]) + c * 0.04, Y(sg.b[1]) + c * 0.06); ctx.stroke();
+      ctx.strokeStyle = '#2f7de1'; ctx.lineWidth = c * 0.38; ctx.beginPath(); ctx.moveTo(X(sg.a[0]), Y(sg.a[1])); ctx.lineTo(X(sg.b[0]), Y(sg.b[1])); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = c * 0.08; ctx.beginPath(); ctx.moveTo(X(sg.a[0]), Y(sg.a[1]) - c * 0.08); ctx.lineTo(X(sg.b[0]), Y(sg.b[1]) - c * 0.08); ctx.stroke(); } }
+  ctx.restore();
+  if (reveal < 1) return;
+  if (PL.phase === 'run') { const d = Math.min(0.033, dt / 1000); for (let k = 0; k < 8; k++) ptStep(d / 8, now);
+    if (PL.phase === 'run' && Math.hypot(b.vx, b.vy) < 0.02) { b.vx = b.vy = 0; PL.phase = 'still'; setTimeout(() => { if (PL && PL.kind === 'putt' && PL.phase === 'still') ptSettled(); }, 150); } }
+  const flagUp = PL.flag ? Math.min(1, (now - PL.flag) / 400) : 0, wave = Math.sin(now / 260) * 0.12;   // the flag: waves, and lifts out of the cup when the ball drops
+  { const fx = X(hx), fy = Y(hy) - flagUp * c * 0.5, top = fy - c * 1.35;
+    ctx.save(); ctx.strokeStyle = '#ddd'; ctx.lineWidth = c * 0.05; ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(fx, top); ctx.stroke();
+    ctx.fillStyle = '#e8263a'; ctx.beginPath(); ctx.moveTo(fx, top); ctx.quadraticCurveTo(fx + c * 0.35, top + c * (0.1 + wave), fx + c * 0.62, top + c * (0.2 + wave)); ctx.lineTo(fx, top + c * 0.42); ctx.closePath(); ctx.fill(); ctx.restore(); }
+  const gi = golfIdx(), bs = P.R * 2 * s * 1.12;   // the golf ball
+  if (b.in) { const u = Math.min(1, (now - b.in) / 320); if (u < 1) drawBubble(gi, 0, X(b.x + (hx - b.x) * u), Y(b.y + (hy - b.y) * u), bs * (1 - 0.55 * u), 1, 1, 1 - u * 0.6, 3, now); }
+  else { ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(X(b.x) + c * 0.04, Y(b.y) + c * 0.07, bs * 0.45, bs * 0.3, 0, 0, Math.PI * 2); ctx.fill();
+    if (gi >= 0) drawBubble(gi, 0, X(b.x), Y(b.y), bs, 1, 1, 1, 3, now); else { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(X(b.x), Y(b.y), bs / 2, 0, Math.PI * 2); ctx.fill(); } }
+  if (PL.phase === 'aim' && PL.aim && PL.aim.power > 0.04) {   // the aim line to the first rail, and the putter drawn back with the power
+    const { dx, dy, power } = PL.aim, len = Math.min(ptAimEnd(dx, dy), 0.12 + power * 0.5);
+    ctx.save(); ctx.setLineDash([c * 0.12, c * 0.1]); ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = c * 0.045; ctx.beginPath(); ctx.moveTo(X(b.x), Y(b.y)); ctx.lineTo(X(b.x + dx * len), Y(b.y + dy * len)); ctx.stroke(); ctx.setLineDash([]);
+    const back = s * (P.R * 1.6 + power * 0.1), hx2 = X(b.x) - dx * back, hy2 = Y(b.y) - dy * back, px = -dy, py = dx;
+    ctx.strokeStyle = '#2b2b2b'; ctx.lineWidth = c * 0.14; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(hx2 - px * c * 0.22, hy2 - py * c * 0.22); ctx.lineTo(hx2 + px * c * 0.22, hy2 + py * c * 0.22); ctx.stroke();   // putter head
+    ctx.strokeStyle = '#b9b9b9'; ctx.lineWidth = c * 0.05; ctx.beginPath(); ctx.moveTo(hx2, hy2); ctx.lineTo(hx2 - dx * s * 0.34 + px * c * 0.15, hy2 - dy * s * 0.34 + py * c * 0.15); ctx.stroke();   // shaft
+    ctx.fillStyle = `hsl(${120 - power * 120},85%,55%)`; ctx.fillRect(T.x + s * 0.3, T.y + s + c * 0.25, s * 0.4 * power, c * 0.12); ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = 1; ctx.strokeRect(T.x + s * 0.3, T.y + s + c * 0.25, s * 0.4, c * 0.12);   // power bar
+    ctx.restore(); }
+  if (PL.phase === 'aim' && PL.guide && !PL.aim) {   // first time: how to putt
+    const pulse = 0.75 + 0.25 * Math.sin(now / 300), tx = Math.max(T.x + c * 1.8, Math.min(T.x + s - c * 1.8, X(b.x))), ty = b.y > 0.5 ? Y(b.y) - c * 1.3 : Y(b.y) + c * 1.5;
+    ctx.save(); ctx.font = `700 ${Math.round(c * 0.4)}px Fredoka, ui-rounded, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.shadowColor = '#000c'; ctx.shadowBlur = 8;
+    ctx.globalAlpha = pulse; ctx.fillText('Putt!', tx, ty); ctx.font = `600 ${Math.round(c * 0.26)}px Fredoka, ui-rounded, system-ui, sans-serif`; ctx.fillText('Drag back, then let go', tx, ty + c * 0.38); ctx.restore(); }
+  if (PL.phase !== 'done') { ctx.save(); ctx.font = `600 ${Math.round(c * 0.3)}px Fredoka, ui-rounded, system-ui, sans-serif`; ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(255,255,255,0.7)';
+    ctx.fillText('Shot ' + Math.min(P.maxShots, PL.shots + (PL.phase === 'aim' ? 1 : 0)) + ' of ' + P.maxShots, T.x, T.y + s + c * 0.78);
+    ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(255,255,255,0.45)'; const ask = PL.skipAsk && performance.now() - PL.skipAsk < 2500; if (ask) ctx.fillStyle = '#ffe9a8'; ctx.fillText(ask ? 'Tap again to skip' : 'Skip', T.x + s, T.y + s + c * 0.78); ctx.restore(); }
+}
+
 // ---- the end of a round ----
 function mgDone() {
   PL.phase = 'done';
   if (PL.kind === 'pool') { const cp = plClearPts(PL.shots); if (!state.mg.replay) { state.score += cp; shownTarget += cp; } state.mg.pts = (state.mg.pts | 0) + cp;
     const T = plTable(); setTimeout(() => { floatText('Cleared in ' + PL.shots + ' shots! +' + cp.toLocaleString(), T.x + T.s / 2, T.y + T.s * 0.5, L.c * 0.42, '#ffe9a8', 1300);
     try { [0, 2, 4, 7].forEach((k, j) => Sound.crystal(k + 7, 0, 0.9, j * 0.09)); } catch (_) {} Haptics.app('gold'); }, 700); }
-  else { try { Sound.marbleRow(3); } catch (_) {} }
+  else if (PL.kind !== 'putt') { try { Sound.marbleRow(3); } catch (_) {} }
   const kind = PL.kind, again = !state.mg.replay; if (again) tally(kind + 'Offered');
-  setTimeout(() => { if (!state.mg) return; try { window.mgDoneCard(state.mg.pts | 0, again, () => { tally(kind + 'Again'); kind === 'pool' ? plStart(true) : kind === 'frenzy' ? frStart(true) : kind === 'fish' ? fcStart(true) : mbStart(true); }, mgContinue, kind); } catch (e) { logGlitch(e); mgContinue(); } }, kind === 'pool' ? 2300 : kind === 'fish' ? 600 : 1100);
+  setTimeout(() => { if (!state.mg) return; try { window.mgDoneCard(state.mg.pts | 0, again, () => { tally(kind + 'Again'); kind === 'pool' ? plStart(true) : kind === 'putt' ? ptStart(true) : kind === 'frenzy' ? frStart(true) : kind === 'fish' ? fcStart(true) : mbStart(true); }, mgContinue, kind); } catch (e) { logGlitch(e); mgContinue(); } }, kind === 'pool' ? 2300 : kind === 'fish' || kind === 'putt' ? 600 : 1100);
   UI.update(true);
 }
 function mgContinue() {   // back to Popadop: the next frame's board comes back exactly as it was
@@ -5963,6 +6173,7 @@ function mgDraw(now) {
     ctx.restore();
     if (reveal < 1) return;
   }
+  if (PL.kind === 'putt') { ptDraw(now, dt); return; }   // (14 Dec) Putt Putt draws and rolls itself
   const O = PL.kind === 'pool' ? PL_PHYS : MB_PHYS;
   if (PL.kind === 'frenzy') { frDraw(now, dt); if (MGR) { const u = (now - MGR.t0) / 1300; if (u >= 1) MGR = null; } return; }
   if (PL.kind === 'fish') { fcDraw(now, dt); if (MGR) { const u = (now - MGR.t0) / 1300; if (u >= 1) MGR = null; } return; }
@@ -6062,6 +6273,7 @@ setTimeout(function mgInput() {   // set up once the page has finished loading (
       let sp = Math.min(MB_CFG.maxV, dist / dtt * 0.9); sp = Math.max(0.9, sp);
       mbFlick(d.b, dx / dist * sp, dy / dist * sp); return; }
     const a = PL.aim; PL.aim = null; if (!a || a.power < 0.06) return;   // a tiny drag cancels
+    if (PL.kind === 'putt') { ptShoot(a.dx, a.dy, a.power); return; }
     plShoot(a.dx, a.dy, a.power);
   };
   window.addEventListener('pointerup', end); window.addEventListener('pointercancel', e => { if (drag && e.pointerId === drag.id) { drag = null; if (PL) { PL.aim = null; PL.drag = null; } } });
@@ -13302,7 +13514,7 @@ const UI = (() => {
     document.body.classList.toggle('mgOn', !!state.mg);   // (11 Dec) Marbles mini-game: its own clean screen
     { let mc = document.getElementById('mgCount'); const sl = document.querySelector('.subline');   // (11 Dec) the counter sits where the best score usually is
       if (!mc && sl) { mc = document.createElement('div'); mc.id = 'mgCount'; sl.appendChild(mc); }
-      if (mc && state.mg) { const n = state.mg.left, pts = state.mg.pts | 0, pool = state.mg.kind === 'pool', fz = state.mg.kind === 'frenzy', t = state.mg.kind === 'fish' ? 'Fish Catch · ' + n + ' to catch' + (pts ? ' · ' + pts + ' pts' : '') : (pool ? 'Pool · ' : fz ? 'Frenzy · ' : 'Glass Marbles · ') + n + (pool ? (n === 1 ? ' ball left' : ' balls left') : fz ? (n === 1 ? ' bubble left' : ' bubbles left') : (n === 1 ? ' marble left' : ' marbles left')) + (pts ? ' · ' + pts + ' pts' : ''); if (mc.textContent !== t) mc.textContent = t; } }
+      if (mc && state.mg) { const n = state.mg.left, pts = state.mg.pts | 0, pool = state.mg.kind === 'pool', fz = state.mg.kind === 'frenzy', t = state.mg.kind === 'putt' ? 'Putt Putt · ' + n + (n === 1 ? ' shot left' : ' shots left') + (pts ? ' · ' + pts.toLocaleString() + ' pts' : '') : state.mg.kind === 'fish' ? 'Fish Catch · ' + n + ' to catch' + (pts ? ' · ' + pts + ' pts' : '') : (pool ? 'Pool · ' : fz ? 'Frenzy · ' : 'Glass Marbles · ') + n + (pool ? (n === 1 ? ' ball left' : ' balls left') : fz ? (n === 1 ? ' bubble left' : ' bubbles left') : (n === 1 ? ' marble left' : ' marbles left')) + (pts ? ' · ' + pts + ' pts' : ''); if (mc.textContent !== t) mc.textContent = t; } }
     if (meterL.textContent !== lt) meterL.textContent = lt;
     if (meterR.textContent !== rt) meterR.textContent = rt;
     // bonus piece button: shown while you have one saved up
@@ -13334,7 +13546,7 @@ const UI = (() => {
     const npins = pc.pins + pc.triples + (pc.spare > 0 ? 1 : 0), pn = Input.pinMode() ? String(Input.pinShots()) : pops > 0 ? String(pops) : '';   /* (10 Dec, Mark) call them Pops: the badge counts pops */   // (8 Dec, Mark) the badge counts pins, not pops; while you're using one it counts its pops
     if ($('pinN').textContent !== pn) $('pinN').textContent = pn;
     // (2 Dec) the current look's name, quietly at the bottom
-    { const ln = $('lookName'), nfl = state.grid.reduce((a, v) => a + (v ? 1 : 0), 0), nm = state.mg ? 'Mini-game  ·  ' + (state.mg.kind === 'pool' ? 'Pool' : state.mg.kind === 'frenzy' ? 'Popadop Frenzy' : state.mg.kind === 'fish' ? 'Fish Catch' : 'Glass Marbles') : 'Frame ' + (state.boardClears + 1) + '  ·  ' + skin().name + (nfl > 0 && nfl <= 12 ? '  ·  ' + nfl + ' left' : '');   /* (11 Dec) mini-game counter */ if (ln.textContent !== nm) { ln.textContent = nm; if (!state.mg && nfl > 0 && nfl <= 12) { const sp = document.createElement('b'); sp.className = 'nleft'; sp.textContent = nfl + ' left'; ln.textContent = nm.slice(0, nm.lastIndexOf(nfl + ' left')); ln.appendChild(sp); } } }   // (7 Dec) which frame you're on; (11 Dec) the count near the end is brighter
+    { const ln = $('lookName'), nfl = state.grid.reduce((a, v) => a + (v ? 1 : 0), 0), nm = state.mg ? 'Mini-game  ·  ' + (state.mg.kind === 'pool' ? 'Pool' : state.mg.kind === 'putt' ? 'Putt Putt' : state.mg.kind === 'frenzy' ? 'Popadop Frenzy' : state.mg.kind === 'fish' ? 'Fish Catch' : 'Glass Marbles') : 'Frame ' + (state.boardClears + 1) + '  ·  ' + skin().name + (nfl > 0 && nfl <= 12 ? '  ·  ' + nfl + ' left' : '');   /* (11 Dec) mini-game counter */ if (ln.textContent !== nm) { ln.textContent = nm; if (!state.mg && nfl > 0 && nfl <= 12) { const sp = document.createElement('b'); sp.className = 'nleft'; sp.textContent = nfl + ' left'; ln.textContent = nm.slice(0, nm.lastIndexOf(nfl + ' left')); ln.appendChild(sp); } } }   // (7 Dec) which frame you're on; (11 Dec) the count near the end is brighter
     // (2 Dec) the shelf: star (this frame only) and New Look tokens
     { const sb = $('starBtn'), kb = $('skipBtn'), sh = $('shelf'), st2 = hasStar() && state.shelfStar === (state.boardClears | 0), lk = lookTokens();
       sb.classList.toggle('none', !st2); kb.classList.toggle('none', true); const kn = lk > 1 ? String(lk) : ''; if ($('skipN').textContent !== kn) $('skipN').textContent = kn;
@@ -13497,6 +13709,9 @@ const UI = (() => {
     if (fc) { lkIntro('Fish Catch'); $('lkEye').textContent = "You've won a mini-game!"; fcCardPic(); $('lkCount').innerHTML = '';
       lkSub('The fish are jumping! Slide the bowl to catch them. Fill it up!', 350); try { Sound.fishLeap(false); } catch (_) {}
       lkT(() => lkBig('', "Let's play", null, () => { $('lkEye').textContent = 'Out of room'; onPlay(); }), 650); return; }
+    if (kind === 'putt') { lkIntro('Putt Putt'); $('lkEye').textContent = "You've won a mini-game!"; ptCardPic(); $('lkCount').innerHTML = '';   /* (14 Dec, Mark) */
+      lkSub('Drag back to putt. Get round the course and sink it in as few shots as you can!', 350); try { Sound.puttHit(0.4); } catch (_) {}
+      lkT(() => lkBig('', "Let's play", null, () => { $('lkEye').textContent = 'Out of room'; onPlay(); }), 650); return; }
     lkIntro(pool ? 'Pool' : fz ? 'Popadop Frenzy' : 'Glass Marbles');
     $('lkEye').textContent = "You've won a mini-game!";
     if (pool) { const g = $('lkObj').getContext('2d'), W = $('lkObj').width; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, W); g.save(); g.translate(W / 2, W / 2); drawPoolBall(g, W * 0.3, 8, 0); g.restore(); }
@@ -13508,8 +13723,18 @@ const UI = (() => {
     lkT(() => lkBig('', "Let's play", null, () => { $('lkEye').textContent = 'Out of room'; onPlay(); }), 650);
   };
   function fcCardPic() { const g = $('lkObj').getContext('2d'), W = $('lkObj').width, fi = fcIdx(); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, W); g.save(); g.translate(W / 2, W / 2); g.rotate(-0.35); drawFishOnly(g, W * 0.28, SKINS[fi] ? SKINS[fi].colours[0] : '#ff8a1f', 0, 3); g.restore(); }
+  function ptCardPic() { const g = $('lkObj').getContext('2d'), W = $('lkObj').width, gi = SKINS.findIndex(k => k.golf); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, W);   /* (14 Dec) a golf ball by the flag */
+    g.fillStyle = '#3fae4a'; g.beginPath(); g.ellipse(W * 0.5, W * 0.8, W * 0.42, W * 0.12, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#111'; g.beginPath(); g.ellipse(W * 0.64, W * 0.79, W * 0.08, W * 0.03, 0, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = '#ddd'; g.lineWidth = W * 0.025; g.beginPath(); g.moveTo(W * 0.64, W * 0.78); g.lineTo(W * 0.64, W * 0.14); g.stroke(); g.fillStyle = '#e8263a'; g.beginPath(); g.moveTo(W * 0.64, W * 0.14); g.lineTo(W * 0.92, W * 0.23); g.lineTo(W * 0.64, W * 0.32); g.fill();
+    try { if (gi >= 0) { const sp = sprite(gi, 0), w = sp.box * (W * 0.3 / sp.size); g.drawImage(sp.canvas, W * 0.3 - w / 2, W * 0.68 - w / 2, w, w); } } catch (_) {} }
   window.mgDoneCard = function (pts, again, onAgain, onContinue, kind = 'marbles') {   // (11 Dec, Mark + ChatGPT)
     const pool = kind === 'pool', fz = kind === 'frenzy';
+    if (kind === 'putt') { const n = PL && PL.shots | 0; lkIntro((n === 1 ? 'Hole in one!' : 'In the hole!') + '|' + (again ? '+' + pts.toLocaleString() + ' points' : 'You scored ' + pts.toLocaleString() + ' just for fun')); $('lkEye').textContent = 'Putt Putt'; ptCardPic();   /* (14 Dec, Mark) */
+      const back = () => { $('lkEye').textContent = 'Out of room'; $('lkCount').innerHTML = ''; };
+      if (again) { lkSub('Fancy another hole?', 1300); lkT(() => lkBig('', 'Continue Popadop', null, () => { back(); onContinue(); }).classList.add('mgw'), 600); lkT(() => lkBig('', 'Play Putt Putt again', null, () => { back(); onAgain(); }).classList.add('two'), 650); }
+      else lkT(() => lkBig('', 'Continue Popadop', null, () => { back(); onContinue(); }), 600);
+      return; }
     if (kind === 'fish') { lkIntro('Bowl full!|' + (again ? '+' + pts.toLocaleString() + ' points' : 'You scored ' + pts.toLocaleString() + ' just for fun')); $('lkEye').textContent = 'Fish Catch'; fcCardPic();
       const back = () => { $('lkEye').textContent = 'Out of room'; $('lkCount').innerHTML = ''; };
       if (again) { lkSub('Fancy another round?', 1300); lkT(() => lkBig('', 'Continue Popadop', null, () => { back(); onContinue(); }).classList.add('mgw'), 600); lkT(() => lkBig('', 'Play Fish Catch again', null, () => { back(); onAgain(); }).classList.add('two'), 650); }
@@ -14574,5 +14799,6 @@ requestAnimationFrame(frame);
 showGlitch();
 </script>
 <script>/* (13 Dec) TEST: ?fish=1 opens Fish Catch even when a saved game is resumed */ if (/[?&]fish=1/.test(location.search)) setTimeout(() => { try { if (!state.mg && !state.over) fcStart(); } catch (e) {} }, 3200);</script>
+<script>/* (14 Dec) TEST: ?putt=1 opens Putt Putt even when a saved game is resumed */ if (/[?&]putt=1/.test(location.search)) setTimeout(() => { try { if (!state.mg && !state.over) ptStart(); } catch (e) {} }, 3200);</script>
 </body>
 </html>
