@@ -14799,6 +14799,7 @@ requestAnimationFrame(frame);
 showGlitch();
 </script>
 <script>/* (13 Dec) TEST: ?fish=1 opens Fish Catch even when a saved game is resumed */ if (/[?&]fish=1/.test(location.search)) setTimeout(() => { try { if (!state.mg && !state.over) fcStart(); } catch (e) {} }, 3200);</script>
+<script>/* (14 Dec) TEST: ?marbles=1, ?pool=1 and ?frenzy=1 open their mini-game even when a saved game is resumed */ setTimeout(() => { try { if (state.mg || state.over) return; const q = location.search; if (/[?&]marbles=1/.test(q)) mbStart(false, true); else if (/[?&]pool=1/.test(q)) plStart(); else if (/[?&]frenzy=1/.test(q)) frStart(); } catch (e) {} }, 3200);</script>
 <script>/* (14 Dec) TEST: ?putt=1 opens Putt Putt even when a saved game is resumed */ if (/[?&]putt=1/.test(location.search)) setTimeout(() => { try { if (!state.mg && !state.over) ptStart(); } catch (e) {} }, 3200);</script>
 </body>
 </html>
