@@ -927,7 +927,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 15 Dec, 8:10am: Skip mini-game button</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 15 Dec, 9:00am: Lava Run rebuilt</div>
       </div>
     </div>
   </div>
@@ -5983,8 +5983,12 @@ const PT_HOLES = [   /* each hole: a centreline the fairway follows (with a widt
     obs: [{ k: 'bump', at: [0.5, 0.62], r: 0.04 }, { k: 'bump', at: [0.37, 0.46], r: 0.04 }, { k: 'bump', at: [0.63, 0.46], r: 0.04 }, { k: 'bump', at: [0.5, 0.3], r: 0.035 }], deco: [{ k: 'lights', at: [0.12, 0.5] }, { k: 'lights', at: [0.88, 0.5] }] },
   { name: 'Pinball Wizard', theme: 'pinball', par: 3, w: 0.28, line: [[0.2, 0.89], [0.2, 0.5], [0.8, 0.5], [0.8, 0.11]],
     obs: [{ k: 'bump', at: [0.43, 0.45], r: 0.035 }, { k: 'bump', at: [0.6, 0.56], r: 0.035 }, { k: 'bump', at: [0.2, 0.7], r: 0.03 }], deco: [{ k: 'lights', at: [0.62, 0.84] }, { k: 'lights', at: [0.38, 0.16] }] },
-  { name: 'Lava Run', theme: 'volcano', par: 4, w: 0.2, line: [[0.12, 0.88], [0.5, 0.88], [0.5, 0.5], [0.88, 0.5], [0.88, 0.12]],
-    obs: [{ k: 'slide', at: [0.5, 0.68], ax: [1, 0], amp: 0.045, len: 0.09 }, { k: 'bump', at: [0.7, 0.54], r: 0.028 }], deco: [{ k: 'lava', at: [0.24, 0.6], rx: 0.11, ry: 0.13 }, { k: 'lava', at: [0.75, 0.8], rx: 0.13, ry: 0.08 }, { k: 'volcano', at: [0.3, 0.22] }] },
+  { name: 'Lava Run', theme: 'volcano', env: 'volcano', par: 5, premium: 1, smooth: 1, tall: 1,   /* (15 Dec, Mark) rebuilt to the Cascade Gardens standard: a green winding between lava pools and a smoking volcano */
+    line: [[0.84, 0.05], [0.5, 0.06], [0.2, 0.11], [0.12, 0.22], [0.32, 0.3], [0.62, 0.32], [0.86, 0.4], [0.84, 0.53], [0.6, 0.59], [0.3, 0.62], [0.12, 0.72], [0.2, 0.84], [0.48, 0.9], [0.7, 0.93]],
+    ws: [0.17, 0.16, 0.22, 0.25, 0.18, 0.13, 0.22, 0.26, 0.18, 0.14, 0.24, 0.24, 0.28, 0.33],
+    obs: [{ k: 'bump', at: [0.5, 0.025], r: 0.02 }, { k: 'slide', at: [0.34, 0.3], ax: [0, 1], amp: 0.025, len: 0.07 }, { k: 'bump', at: [0.42, 0.655], r: 0.02 }],
+    deco: [{ k: 'lava', at: [0.62, 0.19], rx: 0.22, ry: 0.05 }, { k: 'volcano', at: [0.36, 0.46], r: 1.5 }, { k: 'lava', at: [0.66, 0.465], rx: 0.11, ry: 0.035 }, { k: 'lava', at: [0.62, 0.76], rx: 0.21, ry: 0.05 },
+      { k: 'rocks', at: [0.9, 0.2], n: 3 }, { k: 'grass', at: [0.14, 0.45], n: 2 }, { k: 'rocks', at: [0.06, 0.6], n: 2 }, { k: 'grass', at: [0.9, 0.7], n: 2 }, { k: 'rocks', at: [0.92, 0.84], n: 2 }, { k: 'grass', at: [0.08, 0.95], n: 1 }] },
   { name: 'The Crater', theme: 'volcano', par: 2, w: 0.25, line: [[0.15, 0.85], [0.85, 0.15]],
     obs: [{ k: 'slide', at: [0.5, 0.5], ax: [0.707, 0.707], amp: 0.06, len: 0.09 }, { k: 'bump', at: [0.33, 0.62], r: 0.026 }], deco: [{ k: 'volcano', at: [0.76, 0.74] }, { k: 'lava', at: [0.22, 0.24], rx: 0.13, ry: 0.1 }] },
   { name: 'Moon Walk', theme: 'space', par: 3, w: 0.22, line: [[0.85, 0.88], [0.85, 0.5], [0.15, 0.5], [0.15, 0.12]],
@@ -6033,9 +6037,9 @@ function ptBlob(cx, cy, rx, ry, seed, n = 40) {   /* a natural, wobbly outline f
 }
 function ptBakePremium(g, C, X, Y, s, c, rnd) {   /* luxury resort style: mulch garden beds, fine turf, curved timber edging, a pond with a waterfall, rocks, grasses and little trees, lit from the top left */
   const m0 = -0.06, shade = (col, a) => col.replace('A', a);
-  const bed = g.createLinearGradient(X(0), Y(0), X(1), Y(1)); bed.addColorStop(0, '#2f2a1f'); bed.addColorStop(1, '#1f1b14');   /* the garden bed */
+  const vol = C.H.env === 'volcano', bed = g.createLinearGradient(X(0), Y(0), X(1), Y(1)); bed.addColorStop(0, vol ? '#221d1b' : '#2f2a1f'); bed.addColorStop(1, vol ? '#0c0a09' : '#1f1b14');   /* the garden bed, or black volcanic ground */
   const A = C.A || 1; g.fillStyle = bed; g.beginPath(); g.roundRect(X(m0), Y(m0), s * (1 - 2 * m0), s * (A - 2 * m0), c * 0.35); g.fill();
-  for (let k = 0; k < 1400; k++) { const v = rnd(); g.fillStyle = v < 0.5 ? 'rgba(90,70,45,0.35)' : v < 0.8 ? 'rgba(20,15,10,0.35)' : 'rgba(140,110,70,0.25)'; g.fillRect(X(m0 + rnd() * 1.12), Y(m0 + rnd() * (A + 0.12)), c * (0.03 + rnd() * 0.05), c * 0.03); }   /* bark mulch */
+  for (let k = 0; k < 1400; k++) { const v = rnd(); g.fillStyle = vol ? (v < 0.45 ? 'rgba(90,85,82,0.35)' : v < 0.9 ? 'rgba(5,4,4,0.45)' : 'rgba(255,90,30,0.35)') : v < 0.5 ? 'rgba(90,70,45,0.35)' : v < 0.8 ? 'rgba(20,15,10,0.35)' : 'rgba(140,110,70,0.25)'; g.fillRect(X(m0 + rnd() * 1.12), Y(m0 + rnd() * (A + 0.12)), c * (0.03 + rnd() * 0.05), c * 0.03); }   /* bark mulch */
   for (const gc of C.deco.filter(d => d.k === 'groundcover')) { const p = ptBlob(gc.at[0], gc.at[1], gc.rx, gc.ry, gc.at[0] * 9); g.fillStyle = '#243d1f'; g.beginPath(); p.forEach((q, i) => i ? g.lineTo(X(q[0]), Y(q[1])) : g.moveTo(X(q[0]), Y(q[1]))); g.closePath(); g.fill();
     for (let k = 0; k < 160; k++) { const a = rnd() * 6.28, r = Math.sqrt(rnd()); g.fillStyle = ['#2f5228', '#3a6330', '#1d3319'][k % 3]; g.beginPath(); g.arc(X(gc.at[0] + Math.cos(a) * gc.rx * r * 0.95), Y(gc.at[1] + Math.sin(a) * gc.ry * r * 0.95), c * (0.04 + rnd() * 0.05), 0, 6.28); g.fill(); } }
   for (const d of C.deco.filter(d => d.k === 'pond')) {   /* the pond: stone rim, deep water, lily pads */
@@ -6051,6 +6055,24 @@ function ptBakePremium(g, C, X, Y, s, c, rnd) {   /* luxury resort style: mulch 
       g.fillStyle = k % 3 ? '#3f6e2f' : '#4c7d36'; g.beginPath(); g.arc(lx, ly, lr, rot + 0.3, rot + 6.0); g.lineTo(lx, ly); g.fill();
       if (k % 3 === 0) { g.fillStyle = '#f2d7e2'; g.beginPath(); g.arc(lx, ly, lr * 0.35, 0, 6.28); g.fill(); g.fillStyle = '#e6b84a'; g.beginPath(); g.arc(lx, ly, lr * 0.12, 0, 6.28); g.fill(); } }
   }
+  for (const d of C.deco.filter(d => d.k === 'lava')) {   /* (15 Dec, Mark) a lava pool: a crust of black rock round a molten middle, cracked plates floating on it */
+    const p = ptBlob(d.at[0], d.at[1], d.rx, d.ry, d.at[1] * 7), path = sc => { g.beginPath(); p.forEach((q, i) => { const x = d.at[0] + (q[0] - d.at[0]) * sc, y = d.at[1] + (q[1] - d.at[1]) * sc; i ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y)); }); g.closePath(); };
+    g.save(); g.shadowColor = 'rgba(255,90,20,0.8)'; g.shadowBlur = c * 0.9; g.fillStyle = '#2a1712'; path(1.12); g.fill(); g.restore();
+    const lg = g.createRadialGradient(X(d.at[0]), Y(d.at[1]), 1, X(d.at[0]), Y(d.at[1]), s * Math.max(d.rx, d.ry)); lg.addColorStop(0, '#ffe28a'); lg.addColorStop(0.35, '#ff9a2e'); lg.addColorStop(0.75, '#e2471a'); lg.addColorStop(1, '#8e1c0b');
+    g.fillStyle = lg; path(1); g.fill();
+    g.save(); path(1); g.clip(); for (let k = 0; k < 16; k++) { const px = X(d.at[0] + (rnd() - 0.5) * d.rx * 1.8), py = Y(d.at[1] + (rnd() - 0.5) * d.ry * 1.8), r = c * (0.15 + rnd() * 0.22); g.fillStyle = `rgba(40,18,10,${0.55 + rnd() * 0.3})`; g.beginPath();
+      for (let q = 0; q < 6; q++) { const a = q / 6 * 6.28 + rnd() * 0.5, rr = r * (0.7 + rnd() * 0.4); q ? g.lineTo(px + Math.cos(a) * rr, py + Math.sin(a) * rr * 0.7) : g.moveTo(px + Math.cos(a) * rr, py + Math.sin(a) * rr * 0.7); } g.closePath(); g.fill(); } g.restore();
+    p.forEach((q, i) => { if (i % 2) return; const x = d.at[0] + (q[0] - d.at[0]) * 1.08, y = d.at[1] + (q[1] - d.at[1]) * 1.08, r = c * (0.1 + rnd() * 0.1);   /* black rocks on the rim */
+      const sg = g.createRadialGradient(X(x) - r * 0.3, Y(y) - r * 0.35, r * 0.1, X(x), Y(y), r); sg.addColorStop(0, '#5a4f4a'); sg.addColorStop(1, '#141010'); g.fillStyle = sg; g.beginPath(); g.ellipse(X(x), Y(y), r * 1.2, r, rnd() * 3, 0, 6.28); g.fill(); });
+  }
+  for (const d of C.deco.filter(d => d.k === 'volcano')) {   /* the volcano: a dark cone, ridges, a glowing crater and a lava stream down its side */
+    const x = X(d.at[0]), y = Y(d.at[1]), r = c * (d.r || 1.6);
+    g.fillStyle = 'rgba(0,0,0,0.45)'; g.beginPath(); g.ellipse(x + r * 0.25, y + r * 0.3, r * 1.1, r * 0.9, 0, 0, 6.28); g.fill();
+    const cg = g.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r); cg.addColorStop(0, '#6a5a52'); cg.addColorStop(0.6, '#352b27'); cg.addColorStop(1, '#141010'); g.fillStyle = cg; g.beginPath(); g.arc(x, y, r, 0, 6.28); g.fill();
+    g.strokeStyle = 'rgba(0,0,0,0.35)'; g.lineWidth = Math.max(1, c * 0.04); for (let k = 0; k < 14; k++) { const a = k / 14 * 6.28 + rnd() * 0.2; g.beginPath(); g.moveTo(x + Math.cos(a) * r * 0.38, y + Math.sin(a) * r * 0.38); g.lineTo(x + Math.cos(a + 0.1) * r * 0.97, y + Math.sin(a + 0.1) * r * 0.97); g.stroke(); }
+    g.save(); g.shadowColor = '#ff6a1f'; g.shadowBlur = c * 0.4; g.strokeStyle = '#ff7a22'; g.lineWidth = c * 0.14; g.lineCap = 'round'; g.beginPath(); g.moveTo(x + r * 0.2, y + r * 0.25); g.quadraticCurveTo(x + r * 0.55, y + r * 0.45, x + r * 0.62, y + r * 0.85); g.stroke(); g.restore();
+    const cr = g.createRadialGradient(x, y, 1, x, y, r * 0.38); cr.addColorStop(0, '#ffe08a'); cr.addColorStop(0.5, '#ff7a22'); cr.addColorStop(1, '#3a120a'); g.fillStyle = cr; g.beginPath(); g.ellipse(x, y, r * 0.36, r * 0.3, 0, 0, 6.28); g.fill();
+  }
   for (const d of C.deco.filter(d => d.k === 'falls')) {   /* the waterfall's rock cascade */
     const x = X(d.at[0]), y = Y(d.at[1]);
     for (const [ox, oy, r] of [[-0.55, -0.45, 0.42], [0.5, -0.4, 0.38], [-0.7, 0.15, 0.34], [0.68, 0.18, 0.32], [0, -0.75, 0.5], [-0.3, -0.85, 0.3], [0.35, -0.9, 0.32]]) {
@@ -6063,7 +6085,7 @@ function ptBakePremium(g, C, X, Y, s, c, rnd) {   /* luxury resort style: mulch 
       const x = X(d.at[0]), y = Y(d.at[1]);
       if (d.k === 'rocks') for (let k = 0; k < (d.n || 3); k++) { const rx = x + (rnd() - 0.5) * c * 1.1, ry = y + (rnd() - 0.5) * c * 0.8, r = c * (0.16 + rnd() * 0.18);
         g.save(); g.shadowColor = 'rgba(0,0,0,0.55)'; g.shadowBlur = c * 0.22; g.shadowOffsetX = c * 0.07; g.shadowOffsetY = c * 0.1;
-        const sg = g.createRadialGradient(rx - r * 0.35, ry - r * 0.4, r * 0.1, rx, ry, r); sg.addColorStop(0, '#a29e90'); sg.addColorStop(1, '#45433c'); g.fillStyle = sg; g.beginPath(); g.ellipse(rx, ry, r * 1.25, r, rnd() * 3, 0, 6.28); g.fill(); g.restore(); }
+        const sg = g.createRadialGradient(rx - r * 0.35, ry - r * 0.4, r * 0.1, rx, ry, r); sg.addColorStop(0, vol ? '#5e5450' : '#a29e90'); sg.addColorStop(1, vol ? '#120e0d' : '#45433c'); g.fillStyle = sg; g.beginPath(); g.ellipse(rx, ry, r * 1.25, r, rnd() * 3, 0, 6.28); g.fill(); g.restore(); }
       else if (d.k === 'grass') for (let t = 0; t < (d.n || 3); t++) { const gx = x + (rnd() - 0.5) * c * 1.2, gy = y + (rnd() - 0.5) * c * 0.8;   /* ornamental grass tufts */
         g.fillStyle = 'rgba(0,0,0,0.3)'; g.beginPath(); g.ellipse(gx + c * 0.08, gy + c * 0.1, c * 0.3, c * 0.22, 0, 0, 6.28); g.fill();
         for (let k = 0; k < 18; k++) { const a = k / 18 * 6.28 + rnd() * 0.3, l = c * (0.25 + rnd() * 0.18); g.strokeStyle = ['#8a8a4a', '#a39a5a', '#6f7a3c', '#c2b070'][k % 4]; g.lineWidth = Math.max(1, c * 0.025); g.beginPath(); g.moveTo(gx, gy); g.quadraticCurveTo(gx + Math.cos(a) * l * 0.5, gy + Math.sin(a) * l * 0.5 - c * 0.05, gx + Math.cos(a) * l, gy + Math.sin(a) * l); g.stroke(); } }
@@ -6080,13 +6102,26 @@ function ptTurf(g, C, X, Y, s, c, rnd, path) {   /* fine turf: soft mowing bands
   g.save(); path(); g.clip();
   g.fillStyle = '#457f38'; g.fillRect(X(-0.1), Y(-0.1), s * 1.2, s * (A + 0.2));
   g.save(); g.translate(X(0.5), Y(A / 2)); g.rotate(-0.6); for (let k = -20; k < 20; k++) { g.fillStyle = k % 2 ? 'rgba(255,255,255,0.035)' : 'rgba(0,0,0,0.035)'; g.fillRect(k * s * 0.08, -s * 1.6, s * 0.08, s * 3.2); } g.restore();   /* mowing bands */
-  for (let k = 0; k < Math.round(5200 * A); k++) { const v = rnd(); g.fillStyle = v < 0.33 ? 'rgba(98,150,70,0.45)' : v < 0.66 ? 'rgba(40,85,35,0.4)' : 'rgba(130,170,90,0.3)'; g.fillRect(X(rnd() * 1.1 - 0.05), Y(rnd() * (A + 0.1) - 0.05), Math.max(1, c * 0.02), c * 0.045); }
+  for (let k = 0; k < Math.round(46 * A); k++) { const px = X(rnd()), py = Y(rnd() * A), r = s * (0.05 + rnd() * 0.12), dk = rnd() < 0.5, pg = g.createRadialGradient(px, py, 1, px, py, r);   /* (15 Dec, Mark) soft patches of light and shade, like real turf */
+    pg.addColorStop(0, dk ? 'rgba(20,50,15,0.13)' : 'rgba(170,210,120,0.1)'); pg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = pg; g.fillRect(px - r, py - r, r * 2, r * 2); }
+  for (let k = 0; k < Math.round(9000 * A); k++) { const v = rnd(), x0 = X(rnd() * 1.1 - 0.05), y0 = Y(rnd() * (A + 0.1) - 0.05), l = c * (0.035 + rnd() * 0.035), a = -1.2 + rnd() * 0.5;   /* blades leaning the same way, with lit tips */
+    g.strokeStyle = v < 0.3 ? 'rgba(105,155,72,0.5)' : v < 0.6 ? 'rgba(38,82,32,0.45)' : v < 0.85 ? 'rgba(78,128,55,0.45)' : 'rgba(170,205,120,0.35)'; g.lineWidth = Math.max(0.6, c * 0.012);
+    g.beginPath(); g.moveTo(x0, y0); g.lineTo(x0 + Math.cos(a) * l * 0.4, y0 + Math.sin(a) * l); g.stroke(); }
   const green = g.createRadialGradient(X(hx), Y(hy), 1, X(hx), Y(hy), s * 0.17); green.addColorStop(0, 'rgba(140,190,95,0.45)'); green.addColorStop(0.7, 'rgba(120,175,85,0.25)'); green.addColorStop(1, 'rgba(120,175,85,0)');
   g.fillStyle = green; g.fillRect(X(hx - 0.2), Y(hy - 0.2), s * 0.4, s * 0.4);
   const lightG = g.createLinearGradient(X(0), Y(0), X(1), Y(1)); lightG.addColorStop(0, 'rgba(255,250,220,0.08)'); lightG.addColorStop(1, 'rgba(0,0,0,0.12)'); g.fillStyle = lightG; g.fillRect(X(-0.1), Y(-0.1), s * 1.2, s * (A + 0.2));   /* late afternoon light */
   g.strokeStyle = 'rgba(20,45,18,0.55)'; g.lineWidth = c * 0.22; path(); g.stroke();   /* the fringe */
   g.strokeStyle = 'rgba(0,0,0,0.35)'; g.lineWidth = c * 0.1; path(); g.stroke();   /* the edging's shadow on the turf */
   g.restore();
+}
+function ptStone(g, c, path, C, X, Y, rnd) {   /* (15 Dec, Mark) a dry-stone wall of dark basalt blocks following the curves */
+  g.lineJoin = 'round'; g.lineCap = 'round';
+  g.save(); g.shadowColor = 'rgba(0,0,0,0.7)'; g.shadowBlur = c * 0.35; g.shadowOffsetX = c * 0.07; g.shadowOffsetY = c * 0.12; g.strokeStyle = '#120f0e'; g.lineWidth = c * 0.26; path(); g.stroke(); g.restore();
+  const P = C.poly, step = c * 0.2;
+  for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], ax = X(a[0]), ay = Y(a[1]), bx = X(b[0]), by = Y(b[1]), len = Math.hypot(bx - ax, by - ay), ang = Math.atan2(by - ay, bx - ax);
+    for (let d = 0; d < len; d += step) { const x = ax + (bx - ax) * d / len, y = ay + (by - ay) * d / len, w = step * (0.9 + rnd() * 0.5), h = c * (0.16 + rnd() * 0.06), sh = 35 + rnd() * 30;
+      g.save(); g.translate(x, y); g.rotate(ang + (rnd() - 0.5) * 0.15); const sg = g.createLinearGradient(0, -h / 2, 0, h / 2); sg.addColorStop(0, `rgb(${sh + 45},${sh + 38},${sh + 34})`); sg.addColorStop(1, `rgb(${sh - 15},${sh - 18},${sh - 20})`);
+      g.fillStyle = sg; g.beginPath(); g.roundRect(-w / 2, -h / 2, w, h, h * 0.35); g.fill(); g.strokeStyle = 'rgba(0,0,0,0.45)'; g.lineWidth = Math.max(0.6, c * 0.012); g.stroke(); g.restore(); } }
 }
 function ptTimber(g, c, path) {   /* curved timber edging: dark underside, warm wood, grain, a lit top edge */
   g.lineJoin = 'round'; g.lineCap = 'round';
@@ -6213,7 +6248,7 @@ function ptBake(T, c) {   /* the still parts of the hole (rough, scenery, fairwa
     const [hx, hy] = C.cup, hr = PT_CFG.HR * s; g.fillStyle = 'rgba(0,0,0,0.25)'; g.beginPath(); g.arc(X(hx) + hr * 0.12, Y(hy) + hr * 0.18, hr * 1.25, 0, 6.28); g.fill();
     g.fillStyle = '#e9e6dc'; g.beginPath(); g.arc(X(hx), Y(hy), hr * 1.07, 0, 6.28); g.fill();   /* the cup liner */
     const cg = g.createRadialGradient(X(hx) - hr * 0.3, Y(hy) - hr * 0.35, hr * 0.05, X(hx), Y(hy), hr); cg.addColorStop(0, '#000'); cg.addColorStop(0.7, '#0b0b0b'); cg.addColorStop(1, '#3a3a36'); g.fillStyle = cg; g.beginPath(); g.arc(X(hx), Y(hy), hr, 0, 6.28); g.fill(); g.restore();
-    ptTimber(g, c, path); after(path);
+    if (C.H.env === 'volcano') ptStone(g, c, path, C, X, Y, rnd); else ptTimber(g, c, path); after(path);
     PL.bake = { cv, s: T.s, m, W, H: Hh }; return PL.bake;
   }
   g.fillStyle = th.rough; g.beginPath(); g.roundRect(m * 0.5, m * 0.5, s + m, s + m, c * 0.35); g.fill();   /* the rough */
@@ -6282,7 +6317,8 @@ function ptBumper(o, now, X, Y, s, c) {   /* each theme's bumper: a stump, a roc
   else if (st === 'rock' || st === 'lavarock') { ctx.fillStyle = grad(st === 'rock' ? '#b9bec4' : '#5a4a44', st === 'rock' ? '#5d646c' : '#1d1513'); ctx.beginPath();
     for (let k = 0; k < 14; k++) { const a = k / 14 * 6.283, rr = r * (0.88 + 0.08 * Math.sin(k * 2.7 + o.cx * 40) + 0.05 * Math.sin(k * 5.1 + o.cy * 30)); k ? ctx.lineTo(x + Math.cos(a) * rr * 1.12, y + Math.sin(a) * rr) : ctx.moveTo(x + Math.cos(a) * rr * 1.12, y + Math.sin(a) * rr); } ctx.closePath(); ctx.fill();
     ctx.fillStyle = 'rgba(255,255,255,0.18)'; ctx.beginPath(); ctx.ellipse(x - r * 0.3, y - r * 0.35, r * 0.4, r * 0.22, -0.5, 0, 6.28); ctx.fill();   /* (15 Dec) rounder, more natural, with a sheen */
-    if (st === 'lavarock') { ctx.strokeStyle = `rgba(255,110,30,${0.6 + 0.4 * Math.sin(now / 300 + o.cx * 9)})`; ctx.lineWidth = Math.max(1, c * 0.035); ctx.beginPath(); ctx.moveTo(x - r * 0.5, y - r * 0.1); ctx.lineTo(x, y + r * 0.2); ctx.lineTo(x + r * 0.45, y - r * 0.2); ctx.stroke(); } }
+    if (st === 'lavarock') { ctx.save(); ctx.globalAlpha = 0.55 + 0.35 * Math.sin(now / 420 + o.cx * 9); ctx.strokeStyle = '#ff7a22'; ctx.shadowColor = '#ff6a1f'; ctx.shadowBlur = c * 0.15; ctx.lineWidth = Math.max(0.8, c * 0.02);   /* (15 Dec) fine glowing fissures */
+      ctx.beginPath(); ctx.moveTo(x - r * 0.55, y + r * 0.05); ctx.lineTo(x - r * 0.15, y - r * 0.1); ctx.lineTo(x + r * 0.1, y + r * 0.25); ctx.moveTo(x - r * 0.15, y - r * 0.1); ctx.lineTo(x + r * 0.05, y - r * 0.5); ctx.moveTo(x + r * 0.1, y + r * 0.25); ctx.lineTo(x + r * 0.55, y + r * 0.1); ctx.stroke(); ctx.restore(); } }
   else if (st === 'pinball') { ctx.save(); ctx.shadowColor = fl ? '#fff59d' : '#ff4fd8'; ctx.shadowBlur = c * (0.2 + fl * 0.5); ctx.fillStyle = grad(fl ? '#fffbe0' : '#ff8a8a', fl ? '#ffb300' : '#d11a2a'); ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.restore();
     ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = c * 0.07; ctx.beginPath(); ctx.arc(x, y, r * 0.95, 0, Math.PI * 2); ctx.stroke(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, r * 0.35, 0, Math.PI * 2); ctx.fill(); }
   else if (st === 'planet') { ctx.fillStyle = grad('#8fe3ff', '#2557a8'); ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = Math.max(1, c * 0.03);
@@ -6295,6 +6331,10 @@ function ptSlider(sg, X, Y, s, c) {   /* each theme's sliding block: timber, a f
   const ax = X(sg.a[0]), ay = Y(sg.a[1]), bx = X(sg.b[0]), by = Y(sg.b[1]), th = sg.t * 2 * s, ang = Math.atan2(by - ay, bx - ax), len = Math.hypot(bx - ax, by - ay) + th, st = sg.slide.style;
   ctx.save(); ctx.translate((ax + bx) / 2, (ay + by) / 2); ctx.rotate(ang);
   ctx.fillStyle = 'rgba(0,0,0,0.32)'; if (st === 'log') { ctx.beginPath(); ctx.roundRect(-len / 2 + c * 0.05, -th / 2 + c * 0.08, len, th, th / 2); ctx.fill(); } else ctx.fillRect(-len / 2 + c * 0.05, -th / 2 + c * 0.08, len, th);
+  if (st === 'basalt') {   /* (15 Dec) a slab of black basalt with lava glowing in its cracks */
+    ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.beginPath(); ctx.roundRect(-len / 2 + c * 0.05, -th / 2 + c * 0.08, len, th, th * 0.3); ctx.fill();
+    const bg = ctx.createLinearGradient(0, -th / 2, 0, th / 2); bg.addColorStop(0, '#4a403c'); bg.addColorStop(1, '#141010'); ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect(-len / 2, -th / 2, len, th, th * 0.3); ctx.fill();
+    ctx.save(); ctx.globalAlpha = 0.6 + 0.3 * Math.sin(performance.now() / 450); ctx.strokeStyle = '#ff7a22'; ctx.shadowColor = '#ff6a1f'; ctx.shadowBlur = c * 0.15; ctx.lineWidth = Math.max(0.8, c * 0.02); ctx.beginPath(); ctx.moveTo(-len * 0.35, -th * 0.1); ctx.lineTo(-len * 0.05, th * 0.15); ctx.lineTo(len * 0.2, -th * 0.12); ctx.lineTo(len * 0.38, th * 0.08); ctx.stroke(); ctx.restore(); ctx.restore(); return; }
   const body = { timber: '#a0662f', log: '#8a5a2b', neon: '#7a2bd6', basalt: '#2d2623', metal: '#8aa0bf', choc: '#5a2e14' }[st] || '#a0662f', line = { timber: '#6e4220', log: '#5e3b1a', neon: '#ff9cf7', basalt: '#ff6a1f', metal: '#dfe9ff', choc: '#3b1d0c' }[st] || '#6e4220';
   if (st === 'neon') { ctx.shadowColor = '#c040ff'; ctx.shadowBlur = c * 0.35; }
   ctx.fillStyle = body; if (st === 'log') { ctx.beginPath(); ctx.roundRect(-len / 2, -th / 2, len, th, th / 2); ctx.fill(); } else ctx.fillRect(-len / 2, -th / 2, len, th);
@@ -6320,14 +6360,32 @@ function ptDraw(now, dt) {
   ctx.drawImage(bk.cv, T.x - bk.m, T.y - bk.m, bk.W, bk.H);
   for (const d of C.deco) {   /* the living bits: water ripples, lava glow, twinkling stars */
     if (d.k === 'pond' && C.H.premium) { const pb = ptBlob(d.at[0], d.at[1], d.rx, d.ry, 3.1); ctx.save(); ctx.beginPath(); pb.forEach((q, i) => i ? ctx.lineTo(X(q[0]), Y(q[1])) : ctx.moveTo(X(q[0]), Y(q[1]))); ctx.closePath(); ctx.clip();   /* gentle light moving on the water */
-      for (let k = 0; k < 9; k++) { const ph = now / 2600 + k * 0.7, px = X(d.at[0] + Math.sin(ph * 1.3 + k) * d.rx * 0.7), py = Y(d.at[1] + Math.cos(ph + k * 2) * d.ry * 0.7); ctx.strokeStyle = `rgba(200,235,255,${0.1 + 0.08 * Math.sin(ph * 3)})`; ctx.lineWidth = Math.max(1, c * 0.025); ctx.beginPath(); ctx.ellipse(px, py, c * (0.25 + 0.1 * Math.sin(ph * 2)), c * 0.06, -0.3, 0, 6.28); ctx.stroke(); }
+      for (let k = 0; k < 9; k++) { const ph = now / 2600 + k * 0.7, px = X(d.at[0] + Math.sin(ph * 1.3 + k) * d.rx * 0.7), py = Y(d.at[1] + Math.cos(ph + k * 2) * d.ry * 0.7); ctx.strokeStyle = `rgba(200,235,255,${0.16 + 0.1 * Math.sin(ph * 3)})`; ctx.lineWidth = Math.max(1, c * 0.03); ctx.beginPath(); ctx.ellipse(px, py, c * (0.3 + 0.12 * Math.sin(ph * 2)), c * 0.07, -0.3, 0, 6.28); ctx.stroke(); }
+      for (let k = 0; k < 4; k++) { const cyc = 2600, t0 = (now + k * cyc / 4 + d.at[0] * 5000) % cyc, u = t0 / cyc, seed = Math.floor((now + k * cyc / 4) / cyc) * 7 + k * 13 + d.at[0] * 100;   /* (15 Dec, Mark) rings spreading gently across the pond */
+        const rx = X(d.at[0] + (((Math.sin(seed) * 1e4) % 1 + 1) % 1 - 0.5) * d.rx * 1.2), ry = Y(d.at[1] + (((Math.sin(seed * 1.7) * 1e4) % 1 + 1) % 1 - 0.5) * d.ry * 1.2);
+        for (const lag of [0, 0.18]) { const uu = u - lag; if (uu <= 0) continue; ctx.strokeStyle = `rgba(220,242,255,${0.35 * (1 - uu)})`; ctx.lineWidth = Math.max(1, c * 0.025); ctx.beginPath(); ctx.ellipse(rx, ry, c * (0.05 + uu * 0.55), c * (0.02 + uu * 0.22), 0, 0, 6.28); ctx.stroke(); } }
       const fl = C.deco.find(e => e.k === 'falls'); if (fl) { const fx = X(fl.at[0]), fy = Y(fl.at[1]); for (let k = 0; k < 4; k++) { const r = ((now / 900 + k / 4) % 1); ctx.strokeStyle = `rgba(230,245,255,${0.45 * (1 - r)})`; ctx.lineWidth = Math.max(1, c * 0.03); ctx.beginPath(); ctx.ellipse(fx + c * 0.1, fy + c * 0.45, c * (0.15 + r * 0.6), c * (0.06 + r * 0.25), 0, 0, 6.28); ctx.stroke(); } }
       ctx.restore(); }
-    else if (d.k === 'falls') { const x = X(d.at[0]), y = Y(d.at[1]); ctx.save();   /* the waterfall: white water spilling over the rocks */
-      for (let k = 0; k < 9; k++) { const ox = (k - 4) * c * 0.06, ph = (now / 420 + k * 0.37) % 1; ctx.strokeStyle = `rgba(235,248,255,${0.35 + 0.35 * (1 - ph)})`; ctx.lineWidth = Math.max(1, c * (0.03 + 0.02 * (k % 2))); ctx.beginPath(); ctx.moveTo(x + ox * 0.6, y - c * 0.55); ctx.quadraticCurveTo(x + ox, y - c * 0.1, x + ox * 1.3 + c * 0.05, y + c * 0.25 + ph * c * 0.2); ctx.stroke(); }
+    else if (d.k === 'falls') { const x = X(d.at[0]), y = Y(d.at[1]); ctx.save();   /* (15 Dec, Mark) the waterfall: a sheet of water pouring over the rocks, streaks racing down, mist at the bottom */
+      const sheet = ctx.createLinearGradient(0, y - c * 0.6, 0, y + c * 0.35); sheet.addColorStop(0, 'rgba(150,205,235,0.55)'); sheet.addColorStop(1, 'rgba(225,245,255,0.75)');
+      ctx.fillStyle = sheet; ctx.beginPath(); ctx.moveTo(x - c * 0.28, y - c * 0.58); ctx.lineTo(x + c * 0.26, y - c * 0.58); ctx.quadraticCurveTo(x + c * 0.36, y - c * 0.1, x + c * 0.4, y + c * 0.32); ctx.lineTo(x - c * 0.36, y + c * 0.32); ctx.quadraticCurveTo(x - c * 0.34, y - c * 0.1, x - c * 0.28, y - c * 0.58); ctx.fill();
+      for (let k = 0; k < 16; k++) { const ox = (k / 15 - 0.5) * c * 0.6, ph = (now / 340 + k * 0.29) % 1, len = c * (0.18 + (k % 3) * 0.06); ctx.strokeStyle = `rgba(255,255,255,${0.75 * (1 - ph * 0.6)})`; ctx.lineWidth = Math.max(1, c * (0.022 + 0.014 * (k % 2)));
+        const yy = y - c * 0.58 + ph * c * 0.9; ctx.beginPath(); ctx.moveTo(x + ox * (1 + ph * 0.25), yy); ctx.lineTo(x + ox * (1 + ph * 0.3), Math.min(y + c * 0.32, yy + len)); ctx.stroke(); }
+      for (let k = 0; k < 10; k++) { const a = now / 520 + k * 1.9, rr = c * (0.12 + 0.06 * Math.sin(a * 1.7)); ctx.fillStyle = `rgba(245,252,255,${0.25 + 0.15 * Math.sin(a * 2.3)})`; ctx.beginPath(); ctx.arc(x + Math.sin(a) * c * 0.38, y + c * 0.36 + Math.cos(a * 1.3) * c * 0.08, rr, 0, 6.28); ctx.fill(); }   /* mist */
       ctx.fillStyle = 'rgba(240,250,255,0.55)'; for (let k = 0; k < 7; k++) { const a = now / 300 + k; ctx.beginPath(); ctx.arc(x + c * 0.1 + Math.sin(a) * c * 0.3, y + c * 0.4 + Math.cos(a * 1.3) * c * 0.08, c * (0.05 + 0.03 * Math.sin(a * 2)), 0, 6.28); ctx.fill(); } ctx.restore(); }
     else if (d.k === 'pond') { ctx.save(); ctx.beginPath(); ctx.ellipse(X(d.at[0]), Y(d.at[1]), d.rx * s, d.ry * s, 0, 0, Math.PI * 2); ctx.clip(); ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = Math.max(1, c * 0.03);
       for (let k = 0; k < 5; k++) { const yy = Y(d.at[1]) + (k - 2) * d.ry * s * 0.4, ph = now / 700 + k; ctx.beginPath(); ctx.moveTo(X(d.at[0]) - d.rx * s + ((ph * 20) % 30), yy); for (let q = 0; q < 6; q++) ctx.quadraticCurveTo(X(d.at[0]) - d.rx * s + q * d.rx * s / 3 + d.rx * s / 6, yy + Math.sin(ph + q) * c * 0.06, X(d.at[0]) - d.rx * s + (q + 1) * d.rx * s / 3, yy); ctx.stroke(); } ctx.restore(); }
+    else if (d.k === 'lava' && C.H.premium) { const pb = ptBlob(d.at[0], d.at[1], d.rx, d.ry, d.at[1] * 7); ctx.save(); ctx.beginPath(); pb.forEach((q, i) => i ? ctx.lineTo(X(q[0]), Y(q[1])) : ctx.moveTo(X(q[0]), Y(q[1]))); ctx.closePath(); ctx.clip();   /* the lava breathes and flows */
+      ctx.globalAlpha = 0.18 + 0.14 * Math.sin(now / 700 + d.at[0] * 9); const gl = ctx.createRadialGradient(X(d.at[0]), Y(d.at[1]), 1, X(d.at[0]), Y(d.at[1]), s * d.rx); gl.addColorStop(0, '#fff3b0'); gl.addColorStop(1, 'rgba(255,120,30,0)'); ctx.fillStyle = gl; ctx.fillRect(X(d.at[0] - d.rx), Y(d.at[1] - d.ry), d.rx * 2 * s, d.ry * 2 * s);
+      ctx.globalAlpha = 1; ctx.strokeStyle = 'rgba(255,225,140,0.3)'; ctx.lineWidth = Math.max(1, c * 0.06); ctx.lineCap = 'round'; ctx.setLineDash([c * 0.6, c * 0.9]); ctx.lineDashOffset = -now / 60;
+      for (let k = -1; k <= 1; k++) { ctx.beginPath(); ctx.moveTo(X(d.at[0] - d.rx), Y(d.at[1] + k * d.ry * 0.45)); ctx.bezierCurveTo(X(d.at[0] - d.rx * 0.3), Y(d.at[1] + k * d.ry * 0.45 - d.ry * 0.3), X(d.at[0] + d.rx * 0.3), Y(d.at[1] + k * d.ry * 0.45 + d.ry * 0.3), X(d.at[0] + d.rx), Y(d.at[1] + k * d.ry * 0.45)); ctx.stroke(); }
+      ctx.setLineDash([]); ctx.restore();
+      for (let k = 0; k < 4; k++) { const u = ((now / 1600 + k / 4 + d.at[0]) % 1), ex = X(d.at[0] + Math.sin(k * 7 + d.at[1] * 20) * d.rx * 0.6), ey = Y(d.at[1]) - u * c * 1.2;   /* embers drifting up */
+        ctx.fillStyle = `rgba(255,${150 + 60 * (1 - u)},60,${0.8 * (1 - u)})`; ctx.beginPath(); ctx.arc(ex + Math.sin(u * 9 + k) * c * 0.12, ey, c * 0.035 * (1 - u * 0.5), 0, 6.28); ctx.fill(); } }
+    else if (d.k === 'volcano' && C.H.premium) { const x = X(d.at[0]), y = Y(d.at[1]), r = c * (d.r || 1.6);   /* the crater glows and smoke drifts off */
+      ctx.save(); ctx.globalAlpha = 0.25 + 0.2 * Math.sin(now / 500); const gl = ctx.createRadialGradient(x, y, 1, x, y, r * 0.5); gl.addColorStop(0, '#fff0a0'); gl.addColorStop(1, 'rgba(255,110,30,0)'); ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(x, y, r * 0.5, 0, 6.28); ctx.fill(); ctx.restore();
+      for (let k = 0; k < 6; k++) { const u = ((now / 3200 + k / 6) % 1), px = x + Math.sin(u * 4 + k) * r * 0.25 + u * r * 0.6, py = y - u * r * 1.3, rr = r * (0.12 + u * 0.45);
+        ctx.fillStyle = `rgba(${120 - u * 40},${115 - u * 40},${112 - u * 40},${0.38 * (1 - u)})`; ctx.beginPath(); ctx.arc(px, py, rr, 0, 6.28); ctx.fill(); } }
     else if (d.k === 'lava') { ctx.save(); ctx.globalAlpha = 0.25 + 0.2 * Math.sin(now / 400 + d.at[0] * 10); ctx.fillStyle = '#ffd36b'; ctx.beginPath(); ctx.ellipse(X(d.at[0]), Y(d.at[1]), d.rx * s * 0.6, d.ry * s * 0.6, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
   }
   if (C.H.theme === 'space') { ctx.fillStyle = '#fff'; for (let k = 0; k < 10; k++) { const tw = 0.5 + 0.5 * Math.sin(now / 300 + k * 1.7); ctx.globalAlpha = tw; ctx.beginPath(); ctx.arc(X(((k * 0.37) % 1)), Y(((k * 0.61 + 0.13) % 1)), c * 0.05 * tw, 0, Math.PI * 2); ctx.fill(); } ctx.globalAlpha = 1; }
@@ -6362,11 +6420,11 @@ function ptDraw(now, dt) {
     ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(0,0,0,0.28)'; ctx.lineWidth = c * 0.06; ctx.beginPath(); ctx.moveTo(fx + c * 0.04, fy); ctx.lineTo(fx + c * 0.55, top + c * 0.65); ctx.stroke();   /* its shadow */
     const pole = ctx.createLinearGradient(fx - c * 0.03, 0, fx + c * 0.03, 0); pole.addColorStop(0, '#f4f4f0'); pole.addColorStop(1, '#9a9a94'); ctx.strokeStyle = pole; ctx.lineWidth = c * 0.055; ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(fx, top - c * 0.06); ctx.stroke();
     ctx.fillStyle = '#e8c547'; ctx.beginPath(); ctx.arc(fx, top - c * 0.08, c * 0.06, 0, 6.28); ctx.fill();
-    const wv = k => Math.sin(now / 520 - k * 2.6) * c * 0.05 * k + Math.sin(now / 230 - k * 5) * c * 0.012 * k;   /* (15 Dec, Mark) a premium white fabric flag, gently fluttering in the breeze */
+    const wv = k => Math.sin(now / 300 - k * 3.4) * c * 0.085 * k + Math.sin(now / 140 - k * 7) * c * 0.025 * k + Math.sin(now / 900) * c * 0.03 * k;   /* (15 Dec, Mark) a livelier flutter, gusting now and then */   /* (15 Dec, Mark) a premium white fabric flag, gently fluttering in the breeze */
     const cl = ctx.createLinearGradient(fx, top, fx + fw, top + fh); cl.addColorStop(0, '#ffffff'); cl.addColorStop(1, '#e6e6df');
     ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = c * 0.12; ctx.shadowOffsetY = c * 0.04; ctx.fillStyle = cl; ctx.beginPath(); ctx.moveTo(fx, top);
     for (let k = 1; k <= 10; k++) ctx.lineTo(fx + fw * k / 10, top + wv(k / 10)); for (let k = 10; k >= 0; k--) ctx.lineTo(fx + fw * k / 10, top + fh + wv(k / 10)); ctx.closePath(); ctx.fill(); ctx.restore();
-    for (let k = 0; k < 10; k++) { const sl = Math.cos(now / 520 - (k + 0.5) / 10 * 2.6); ctx.fillStyle = sl > 0 ? `rgba(0,0,0,${0.07 * sl})` : `rgba(255,255,255,${-0.15 * sl})`; ctx.beginPath(); ctx.moveTo(fx + fw * k / 10, top + wv(k / 10)); ctx.lineTo(fx + fw * (k + 1) / 10, top + wv((k + 1) / 10)); ctx.lineTo(fx + fw * (k + 1) / 10, top + fh + wv((k + 1) / 10)); ctx.lineTo(fx + fw * k / 10, top + fh + wv(k / 10)); ctx.closePath(); ctx.fill(); }   /* soft folds catching the light */
+    for (let k = 0; k < 10; k++) { const sl = Math.cos(now / 300 - (k + 0.5) / 10 * 3.4); ctx.fillStyle = sl > 0 ? `rgba(0,0,0,${0.07 * sl})` : `rgba(255,255,255,${-0.15 * sl})`; ctx.beginPath(); ctx.moveTo(fx + fw * k / 10, top + wv(k / 10)); ctx.lineTo(fx + fw * (k + 1) / 10, top + wv((k + 1) / 10)); ctx.lineTo(fx + fw * (k + 1) / 10, top + fh + wv((k + 1) / 10)); ctx.lineTo(fx + fw * k / 10, top + fh + wv(k / 10)); ctx.closePath(); ctx.fill(); }   /* soft folds catching the light */
     ctx.save(); ctx.translate(fx, top + wv(0.5)); ctx.transform(1, (wv(0.7) - wv(0.3)) / (fw * 0.4), 0, 1, 0, 0);
     ctx.font = `800 ${Math.round(c * 0.27)}px Fredoka, ui-rounded, system-ui, sans-serif`; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';   /* (15 Dec, Mark) POPADOP across the flag, each letter in the logo's colours */
     const word = 'POPADOP', cols = ['#ff3d8b', '#ffb21f', '#22b8e6', '#8f4dff', '#ff3d8b', '#ffb21f', '#22b8e6'], ww = ctx.measureText(word).width; let px = (fw - ww) / 2;
