@@ -927,7 +927,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 15 Dec, 2:30am: Lily Pond resort style</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 15 Dec, 2:45am: no glasses line</div>
       </div>
     </div>
   </div>
@@ -13566,8 +13566,7 @@ const Input = (() => {
       return;
     }
     const c = pieceCentreFor(d, now);
-    if (pv && pv.onBoard) { Sound.invalid();   // (12 Dec, Mark) only when you miss: now and then, at most once a frame
-      if (missQuip._f !== state.boardClears && Math.random() < 0.4) { missQuip._f = state.boardClears; try { Quip.show("SHOULD'VE WORN GLASSES!", L.bx + L.B / 2, L.by + L.B * 0.3); } catch (_) {} } }
+    if (pv && pv.onBoard) { Sound.invalid(); }   /* (15 Dec, Mark) the "Should've worn glasses" line is gone */
     pv = null;
     const [tx, ty] = slotCentre(d.slot);
     ret = { piece: d.piece, fx: c.x, fy: c.y, fs: c.size, tx, ty, ts: d.piece.mystery ? L.tc : trayCell(d.piece), t0: now, slot: d.slot };
