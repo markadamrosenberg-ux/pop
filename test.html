@@ -927,7 +927,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 14 Dec, 9:30pm: Putt Putt</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 15 Dec, 12:40am: Putt Putt S courses</div>
       </div>
     </div>
   </div>
@@ -5929,29 +5929,19 @@ function fcWon(tries = 0) {   // after the Fishbowls frame settles
 // ---- Putt Putt (14 Dec, Mark): the fourth mini-game. One short snaking hole on the board, the golf ball on a tee.
 // Drag back and let go to putt, like Pool. Banked corners carry the ball round the bends; a windmill, bumpers,
 // a sliding block or a sand trap on the way. A forgiving cup: slow and close, it drops in.
-// Hole in one 10,000, two 6,000, three 3,000, four 2,000, then 1,000. Six shots at most (then it's a gimme). ----
-const PT_CFG = { G: 5, R: 0.026, HR: 0.046, maxV: 2.7, fr: 0.8, lin: 1.0, sandFr: 3.2, e: 0.78, maxShots: 6 };
-const ptPts = n => n <= 1 ? 10000 : n === 2 ? 6000 : n === 3 ? 3000 : n === 4 ? 2000 : 1000;
+// Hole in one 10,000, two 6,000, three 3,000, four 2,000, then 1,000. Eight shots at most (then it's a gimme). ----
+const PT_CFG = { G: 5, R: 0.026, HR: 0.046, maxV: 3.2, fr: 0.8, lin: 1.0, sandFr: 3.2, e: 0.78, maxShots: 8 };   /* (15 Dec) longer S courses: 8 shots */
+const ptPts = n => n <= 2 ? 10000 : n === 3 ? 6000 : n === 4 ? 3000 : n === 5 ? 2000 : 1000;   /* (15 Dec) par 4 on the S courses: 2 shots 10,000, 3 shots 6,000, 4 shots 3,000, 5 shots 2,000, then 1,000 */
 const golfIdx = () => SKINS.findIndex(k => k.golf);
-function ptLayout() {   // a snake through a 5x5 grid: straight runs of 2 or more, never touching itself, 7 to 10 cells long
-  const G = PT_CFG.G, D = [[1, 0], [-1, 0], [0, 1], [0, -1]], key = (x, y) => x + ',' + y;
-  for (let tries = 0; tries < 400; tries++) {
-    const want = 6 + Math.floor(Math.random() * 3), sx = Math.floor(Math.random() * G), sy = Math.random() < 0.5 ? G - 1 : Math.floor(Math.random() * G);
-    const path = [[sx, sy]], used = new Set([key(sx, sy)]); let dir = null, run = 0, ok = true;
-    while (path.length < want && ok) {
-      const [x, y] = path[path.length - 1];
-      const opts = D.filter(d => { if (dir && d[0] === -dir[0] && d[1] === -dir[1]) return false; if (dir && run < 2 && (d[0] !== dir[0] || d[1] !== dir[1])) return false;
-        const nx = x + d[0], ny = y + d[1]; if (nx < 0 || ny < 0 || nx >= G || ny >= G || used.has(key(nx, ny))) return false;
-        return !D.some(e => { const ax = nx + e[0], ay = ny + e[1]; return !(ax === x && ay === y) && used.has(key(ax, ay)); }); });   // no touching the earlier track
-      if (!opts.length) { ok = false; break; }
-      const straight = dir && opts.find(d => d[0] === dir[0] && d[1] === dir[1]), d = straight && Math.random() < 0.55 ? straight : opts[Math.floor(Math.random() * opts.length)];
-      run = dir && d[0] === dir[0] && d[1] === dir[1] ? run + 1 : 1; dir = d; const nx = x + d[0], ny = y + d[1]; path.push([nx, ny]); used.add(key(nx, ny));
-    }
-    if (!ok || path.length < want) continue;
-    let turns = 0; for (let i = 1; i < path.length - 1; i++) { const a = path[i - 1], b = path[i], c = path[i + 1]; if ((b[0] - a[0]) !== (c[0] - b[0]) || (b[1] - a[1]) !== (c[1] - b[1])) turns++; }
-    if (turns >= 1 && turns <= 3) return path;
-  }
-  return [[0, 4], [1, 4], [2, 4], [3, 4], [3, 3], [3, 2], [2, 2], [1, 2], [1, 1], [1, 0]];
+function ptLayout() {   // (15 Dec, Mark) an S: three long runs joined by two bends, turned and flipped at random so every hole looks different
+  const G = PT_CFG.G, full = Math.random() < 0.5, W = full ? 5 : 4, off = full ? 0 : Math.floor(Math.random() * 2), p = [];
+  for (let x = 0; x < W; x++) p.push([x, 0]); p.push([W - 1, 1]);
+  for (let x = W - 1; x >= 0; x--) p.push([x, 2]); p.push([0, 3]);
+  for (let x = 0; x < W; x++) p.push([x, 4]);
+  const rot = Math.floor(Math.random() * 4), flip = Math.random() < 0.5, back = Math.random() < 0.5;
+  let out = p.map(([x, y]) => { x += off; if (flip) x = G - 1 - x; for (let r = 0; r < rot; r++) [x, y] = [G - 1 - y, x]; return [x, y]; });
+  if (back) out.reverse();
+  return out;
 }
 function ptBuild() {   // walls, banked corners, the tee, the cup and the obstacles, all in table units (0 to 1)
   const G = PT_CFG.G, w = 1 / G, path = ptLayout(), on = new Set(path.map(p => p[0] + ',' + p[1])), segs = [], cells = [];
@@ -5970,10 +5960,10 @@ function ptBuild() {   // walls, banked corners, the tee, the cup and the obstac
     cells.push({ x, y, x0, y0, w, i, kind, dir: next ? [next[0] - x, next[1] - y] : [x - prev[0], y - prev[1]] });
   });
   const tee = [path[0][0] * w + w / 2, path[0][1] * w + w / 2], last = path[path.length - 1], hole = [last[0] * w + w / 2, last[1] * w + w / 2];
-  const mid = cells.filter(c => c.kind === 'straight' && c.i >= 2 && c.i <= path.length - 3).sort(() => Math.random() - 0.5), kinds = ['windmill', 'bumpers', 'slider', 'sand'].sort(() => Math.random() - 0.5), obs = [];
-  const nObs = Math.min(mid.length, 2 + (Math.random() < 0.5 ? 1 : 0));
+  const mid = cells.filter(c => c.kind === 'straight' && c.i >= 2 && c.i <= path.length - 3).sort(() => Math.random() - 0.5).filter((c, k, arr) => arr.slice(0, k).every(d => Math.abs(d.i - c.i) > 1)), kinds = ['windmill', 'bumpers', 'slider', 'sand'].sort(() => Math.random() - 0.5), obs = [];
+  const nObs = Math.min(mid.length, 3);
   for (let k = 0; k < nObs; k++) { const c = mid[k], kind = kinds[k], cx = c.x0 + w / 2, cy = c.y0 + w / 2, across = [Math.abs(c.dir[1]), Math.abs(c.dir[0])];
-    if (kind === 'windmill') obs.push({ kind, cx, cy, len: w * 0.46, spin: (Math.random() < 0.5 ? 1 : -1) * (1.4 + Math.random() * 0.5), a0: Math.random() * 6 });
+    if (kind === 'windmill') obs.push({ kind, cx, cy, len: w * 0.62, spin: (Math.random() < 0.5 ? 1 : -1) * (1.0 + Math.random() * 0.3), a0: Math.random() * 6 });
     else if (kind === 'slider') obs.push({ kind, cx, cy, across, amp: w * 0.24, len: w * 0.42, per: 2.2 + Math.random() * 0.8, ph: Math.random() * 6 });
     else if (kind === 'sand') obs.push({ kind, cx, cy, rx: w * 0.42, ry: w * 0.3, horiz: c.dir[0] !== 0 });
     else { const s2 = Math.random() < 0.5 ? 1 : -1; obs.push({ kind: 'bumper', cx: cx + across[0] * w * 0.3 * s2, cy: cy + across[1] * w * 0.3 * s2, r: w * 0.12, flash: 0 });   /* to one side: the middle stays open */ } }
@@ -5998,7 +5988,7 @@ function ptShoot(dx, dy, power) {
 function ptObsSegs(now) {   // the moving pieces, as short thick walls, where they are right now
   const out = [];
   for (const o of PL.C.obs) {
-    if (o.kind === 'windmill') { const a = o.a0 + o.spin * now / 1000, ux = Math.cos(a) * o.len / 2, uy = Math.sin(a) * o.len / 2; out.push({ a: [o.cx - ux, o.cy - uy], b: [o.cx + ux, o.cy + uy], t: 0.009, mill: o }); }
+    if (o.kind === 'windmill') { const a = o.a0 + o.spin * now / 1000, ux = Math.cos(a) * o.len * 0.29, uy = Math.sin(a) * o.len * 0.29;   /* (15 Dec) the sails only block the middle: a ball down either side gets past */ out.push({ a: [o.cx - ux, o.cy - uy], b: [o.cx + ux, o.cy + uy], t: 0.009, mill: o }); }
     else if (o.kind === 'slider') { const off = Math.sin(now / 1000 * Math.PI * 2 / o.per + o.ph) * o.amp, px = o.cx + o.across[0] * off, py = o.cy + o.across[1] * off, h = o.len / 4;
       out.push({ a: [px - o.across[0] * h, py - o.across[1] * h], b: [px + o.across[0] * h, py + o.across[1] * h], t: 0.022, slide: o, px, py }); }
   }
@@ -6017,8 +6007,7 @@ function ptStep(h, now) {
     if (d >= lim || d === 0) continue;
     const nx = dx / d, ny = dy / d; b.x = qx + nx * lim; b.y = qy + ny * lim;
     const vn = b.vx * nx + b.vy * ny;
-    if (vn < 0) { const e = s.mill || s.slide ? 0.9 : P.e; b.vx -= (1 + e) * vn * nx; b.vy -= (1 + e) * vn * ny;
-      if (s.mill) { const kick = 0.35; b.vx += nx * kick; b.vy += ny * kick; }
+    if (vn < 0) { const e = s.mill ? 0.45 : s.slide ? 0.8 : P.e; b.vx -= (1 + e) * vn * nx; b.vy -= (1 + e) * vn * ny;
       const hit = -vn; if (hit > 0.12 && now - PL.hitT > 60) { PL.hitT = now; try { Sound.ballClick(Math.min(0.45, hit / 5)); } catch (_) {} if (hit > 0.6) Haptics.app('hit'); } }
   }
   for (const o of C.obs) if (o.kind === 'bumper') {   // bumpers ping the ball away a little faster than it came
@@ -6041,11 +6030,11 @@ function ptHoled(n) {
   if (!PL || PL.kind !== 'putt' || !state.mg) return;
   const pts = ptPts(n), T = plTable(), [hx, hy] = PL.C.hole;
   state.mg.pts = pts; if (!state.mg.replay) { state.score += pts; shownTarget += pts; }
-  const msg = n === 1 ? 'HOLE IN ONE!' : n === 2 ? 'In two!' : n === 3 ? 'In three!' : 'In ' + n + '!';
-  floatText(msg, T.x + T.s / 2, T.y + T.s * 0.42, L.c * (n === 1 ? 0.62 : 0.5), n === 1 ? '#ffe066' : '#ffffff', 1600);
+  const msg = n === 1 ? 'HOLE IN ONE!' : n === 2 ? 'EAGLE! In two!' : n === 3 ? 'Birdie! In three' : n === 4 ? 'Par! In four' : 'In ' + n + '!';
+  floatText(msg, T.x + T.s / 2, T.y + T.s * 0.42, L.c * (n <= 2 ? 0.58 : 0.5), n <= 2 ? '#ffe066' : '#ffffff', 1600);
   floatText('+' + pts.toLocaleString(), T.x + T.s / 2, T.y + T.s * 0.42 + L.c * 0.7, L.c * 0.42, '#ffe9a8', 1500, 250);
-  try { for (let k = 0; k < (n === 1 ? 4 : 2); k++) setTimeout(() => spawnSparks(T.x + hx * T.s, T.y + hy * T.s, 14, ['#ffd23f', '#ffffff', '#5ce08a', '#ff6fb5'][k % 4]), k * 160); } catch (_) {}
-  try { [0, 2, 4, 7].forEach((k, j) => Sound.crystal(k + 7, 0, 0.9, j * 0.09)); if (n <= 2) Sound.applause(); } catch (_) {} Haptics.app('gold');
+  try { for (let k = 0; k < (n <= 2 ? 4 : 2); k++) setTimeout(() => spawnSparks(T.x + hx * T.s, T.y + hy * T.s, 14, ['#ffd23f', '#ffffff', '#5ce08a', '#ff6fb5'][k % 4]), k * 160); } catch (_) {}
+  try { [0, 2, 4, 7].forEach((k, j) => Sound.crystal(k + 7, 0, 0.9, j * 0.09)); if (n <= 3) Sound.applause(); } catch (_) {} Haptics.app('gold');
   PL.flag = performance.now(); UI.update(true);
   setTimeout(() => { if (PL && PL.kind === 'putt') mgDone(); }, 1500);
 }
@@ -6053,7 +6042,8 @@ function ptSettled() {
   if (PL.shots >= PT_CFG.maxShots) {   // out of shots: a gimme, tapped in for the minimum
     const b = PL.balls[0], T = plTable(); floatText('Gimme!', T.x + T.s / 2, T.y + T.s * 0.5, L.c * 0.45, '#ffffff', 1100);
     PL.phase = 'gimme'; const [hx, hy] = PL.C.hole, x0 = b.x, y0 = b.y, t0 = performance.now();
-    const roll = () => { if (!PL || PL.kind !== 'putt') return; const u = Math.min(1, (performance.now() - t0) / 700), e = u * (2 - u); b.x = x0 + (hx - x0) * e; b.y = y0 + (hy - y0) * e; if (u < 1) requestAnimationFrame(roll); else { PL.shots = PT_CFG.maxShots; ptSink(performance.now()); } };
+    const far = Math.hypot(hx - x0, hy - y0) > 0.18;   /* (15 Dec) a long way off: the ball hops into the cup instead of rolling through the rails */
+    const roll = () => { if (!PL || PL.kind !== 'putt') return; const u = Math.min(1, (performance.now() - t0 - 500) / 700), e = u * (2 - u); if (far) { if (u >= 0) { b.x = hx; b.y = hy; } } else if (u >= 0) { b.x = x0 + (hx - x0) * e; b.y = y0 + (hy - y0) * e; } if (u < 1) requestAnimationFrame(roll); else { PL.shots = PT_CFG.maxShots; ptSink(performance.now()); } };
     setTimeout(roll, 500); return;
   }
   PL.phase = 'aim'; saveGame(); UI.update(true);
@@ -6088,22 +6078,31 @@ function ptDraw(now, dt) {
   for (const sg of C.segs) {   // the rails: white timber, with a shadow
     ctx.strokeStyle = 'rgba(0,0,0,0.3)'; ctx.lineWidth = c * 0.2; ctx.beginPath(); ctx.moveTo(X(sg.a[0]) + c * 0.03, Y(sg.a[1]) + c * 0.05); ctx.lineTo(X(sg.b[0]) + c * 0.03, Y(sg.b[1]) + c * 0.05); ctx.stroke();
     ctx.strokeStyle = sg.bank ? '#ffe7a8' : '#f4efe2'; ctx.lineWidth = c * 0.16; ctx.beginPath(); ctx.moveTo(X(sg.a[0]), Y(sg.a[1])); ctx.lineTo(X(sg.b[0]), Y(sg.b[1])); ctx.stroke(); }
-  for (const o of C.obs) if (o.kind === 'bumper') {   // a round bumper that flashes when hit
-    const fl = Math.max(0, 1 - (now - o.flash) / 220), r = o.r * s * (1 + 0.12 * fl);
-    ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.arc(X(o.cx) + c * 0.04, Y(o.cy) + c * 0.06, r, 0, Math.PI * 2); ctx.fill();
-    const g = ctx.createRadialGradient(X(o.cx) - r * 0.3, Y(o.cy) - r * 0.35, r * 0.1, X(o.cx), Y(o.cy), r); g.addColorStop(0, fl ? '#fff6c2' : '#ff8a8a'); g.addColorStop(1, fl ? '#ffb300' : '#d8262f');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(X(o.cx), Y(o.cy), r, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#fff'; ctx.lineWidth = c * 0.06; ctx.beginPath(); ctx.arc(X(o.cx), Y(o.cy), r * 0.6, 0, Math.PI * 2); ctx.stroke(); }
+  for (const o of C.obs) if (o.kind === 'bumper') {   // (15 Dec, Mark) a tree stump: clearly part of the course, nothing like a ball. It wobbles when hit
+    const fl = Math.max(0, 1 - (now - o.flash) / 260), r = o.r * s * (1 + 0.08 * fl * Math.sin(now / 25)), x = X(o.cx), y = Y(o.cy);
+    ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(x + c * 0.05, y + c * 0.07, r * 1.05, r * 0.9, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#6b4226'; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();   // bark
+    ctx.fillStyle = '#d9a86c'; ctx.beginPath(); ctx.arc(x, y, r * 0.8, 0, Math.PI * 2); ctx.fill();   // cut top
+    ctx.strokeStyle = 'rgba(120,72,34,0.6)'; ctx.lineWidth = Math.max(1, c * 0.025); for (const k of [0.55, 0.32, 0.12]) { ctx.beginPath(); ctx.arc(x + r * 0.05, y - r * 0.03, r * k, 0, Math.PI * 2); ctx.stroke(); }
+  }
   for (const sg of ptObsSegs(now)) {
-    if (sg.mill) { const o = sg.mill;   // the windmill: a little house with sails turning over the fairway
-      ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.beginPath(); ctx.arc(X(o.cx) + c * 0.04, Y(o.cy) + c * 0.06, c * 0.24, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = '#7a4a24'; ctx.lineWidth = c * 0.2; ctx.beginPath(); ctx.moveTo(X(sg.a[0]), Y(sg.a[1])); ctx.lineTo(X(sg.b[0]), Y(sg.b[1])); ctx.stroke();
-      ctx.strokeStyle = '#f7f1e4'; ctx.lineWidth = c * 0.12; ctx.beginPath(); ctx.moveTo(X(sg.a[0]), Y(sg.a[1])); ctx.lineTo(X(sg.b[0]), Y(sg.b[1])); ctx.stroke();
-      ctx.fillStyle = '#c0392b'; ctx.beginPath(); ctx.arc(X(o.cx), Y(o.cy), c * 0.17, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.arc(X(o.cx), Y(o.cy), c * 0.07, 0, Math.PI * 2); ctx.fill(); }
-    else if (sg.slide) {   // the sliding block
-      ctx.strokeStyle = 'rgba(0,0,0,0.3)'; ctx.lineWidth = c * 0.42; ctx.beginPath(); ctx.moveTo(X(sg.a[0]) + c * 0.04, Y(sg.a[1]) + c * 0.06); ctx.lineTo(X(sg.b[0]) + c * 0.04, Y(sg.b[1]) + c * 0.06); ctx.stroke();
-      ctx.strokeStyle = '#2f7de1'; ctx.lineWidth = c * 0.38; ctx.beginPath(); ctx.moveTo(X(sg.a[0]), Y(sg.a[1])); ctx.lineTo(X(sg.b[0]), Y(sg.b[1])); ctx.stroke();
-      ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = c * 0.08; ctx.beginPath(); ctx.moveTo(X(sg.a[0]), Y(sg.a[1]) - c * 0.08); ctx.lineTo(X(sg.b[0]), Y(sg.b[1]) - c * 0.08); ctx.stroke(); } }
+    if (sg.mill) { const o = sg.mill, x = X(o.cx), y = Y(o.cy), ang = Math.atan2(sg.b[1] - sg.a[1], sg.b[0] - sg.a[0]), L2 = o.len * s / 2;   // (15 Dec, Mark) a proper windmill: a little house, sails turning across the fairway
+      ctx.save(); ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.beginPath(); ctx.ellipse(x + c * 0.05, y + c * 0.08, c * 0.3, c * 0.22, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#f3e6c8'; ctx.fillRect(x - c * 0.2, y - c * 0.12, c * 0.4, c * 0.3);   // the house
+      ctx.fillStyle = '#c0392b'; ctx.beginPath(); ctx.moveTo(x - c * 0.26, y - c * 0.1); ctx.lineTo(x, y - c * 0.36); ctx.lineTo(x + c * 0.26, y - c * 0.1); ctx.closePath(); ctx.fill();   // the roof
+      ctx.fillStyle = '#5a3a1e'; ctx.fillRect(x - c * 0.06, y + c * 0.02, c * 0.12, c * 0.16);   // the door
+      ctx.translate(x, y - c * 0.05); ctx.rotate(ang);
+      for (const sd of [-1, 1]) { ctx.fillStyle = '#fffaf0'; ctx.strokeStyle = '#7a4a24'; ctx.lineWidth = Math.max(1, c * 0.03);   // two sails, lattice and all
+        ctx.beginPath(); ctx.rect(sd > 0 ? c * 0.06 : -L2, -c * 0.07, L2 - c * 0.06, c * 0.14); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); for (let k = 1; k < 4; k++) { const xx = sd * (c * 0.06 + (L2 - c * 0.06) * k / 4); ctx.moveTo(xx, -c * 0.07); ctx.lineTo(xx, c * 0.07); } ctx.stroke(); }
+      ctx.fillStyle = '#7a4a24'; ctx.beginPath(); ctx.arc(0, 0, c * 0.06, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
+    else if (sg.slide) {   // (15 Dec) a sliding timber block, square-ended, with planks
+      const ax = X(sg.a[0]), ay = Y(sg.a[1]), bx = X(sg.b[0]), by = Y(sg.b[1]), th = sg.t * 2 * s, ang = Math.atan2(by - ay, bx - ax), len = Math.hypot(bx - ax, by - ay) + th;
+      ctx.save(); ctx.translate((ax + bx) / 2, (ay + by) / 2); ctx.rotate(ang);
+      ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.fillRect(-len / 2 + c * 0.05, -th / 2 + c * 0.07, len, th);
+      ctx.fillStyle = '#a0662f'; ctx.fillRect(-len / 2, -th / 2, len, th);
+      ctx.strokeStyle = '#6e4220'; ctx.lineWidth = Math.max(1, c * 0.03); ctx.strokeRect(-len / 2, -th / 2, len, th); ctx.beginPath(); ctx.moveTo(-len / 2, 0); ctx.lineTo(len / 2, 0); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.18)'; ctx.fillRect(-len / 2, -th / 2, len, th * 0.25); ctx.restore(); } }
   ctx.restore();
   if (reveal < 1) return;
   if (PL.phase === 'run') { const d = Math.min(0.033, dt / 1000); for (let k = 0; k < 8; k++) ptStep(d / 8, now);
@@ -13730,7 +13729,7 @@ const UI = (() => {
     try { if (gi >= 0) { const sp = sprite(gi, 0), w = sp.box * (W * 0.3 / sp.size); g.drawImage(sp.canvas, W * 0.3 - w / 2, W * 0.68 - w / 2, w, w); } } catch (_) {} }
   window.mgDoneCard = function (pts, again, onAgain, onContinue, kind = 'marbles') {   // (11 Dec, Mark + ChatGPT)
     const pool = kind === 'pool', fz = kind === 'frenzy';
-    if (kind === 'putt') { const n = PL && PL.shots | 0; lkIntro((n === 1 ? 'Hole in one!' : 'In the hole!') + '|' + (again ? '+' + pts.toLocaleString() + ' points' : 'You scored ' + pts.toLocaleString() + ' just for fun')); $('lkEye').textContent = 'Putt Putt'; ptCardPic();   /* (14 Dec, Mark) */
+    if (kind === 'putt') { const n = PL && PL.shots | 0; lkIntro((n === 1 ? 'Hole in one!' : n === 2 ? 'Eagle!' : n === 3 ? 'Birdie!' : n === 4 ? 'Par!' : 'In the hole!') + '|' + (again ? '+' + pts.toLocaleString() + ' points' : 'You scored ' + pts.toLocaleString() + ' just for fun')); $('lkEye').textContent = 'Putt Putt'; ptCardPic();   /* (14 Dec, Mark) */
       const back = () => { $('lkEye').textContent = 'Out of room'; $('lkCount').innerHTML = ''; };
       if (again) { lkSub('Fancy another hole?', 1300); lkT(() => lkBig('', 'Continue Popadop', null, () => { back(); onContinue(); }).classList.add('mgw'), 600); lkT(() => lkBig('', 'Play Putt Putt again', null, () => { back(); onAgain(); }).classList.add('two'), 650); }
       else lkT(() => lkBig('', 'Continue Popadop', null, () => { back(); onContinue(); }), 600);
