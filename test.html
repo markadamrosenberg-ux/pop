@@ -927,7 +927,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 15 Dec, 5:45pm: faster spaceships pay more</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 15 Dec, 5:50pm: softer birds, poured Fizzy drink</div>
       </div>
     </div>
   </div>
@@ -2123,6 +2123,13 @@ const Sound = (() => {
     if (pan && ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, pan)); p.connect(out); d = p; }
     g.connect(d); src.start(ac.currentTime + Math.max(0, at)); return true;
   }
+  function softSample(name, t, gain, rate, lpF) {   /* (15 Dec) a recording made gentle: rounded top end, faded in, through the warm path */
+    const b = sample(name); if (!b) return false;
+    const src = ac.createBufferSource(), lp = ac.createBiquadFilter(), g = ac.createGain(); src.buffer = b; src.playbackRate.value = rate;
+    lp.type = 'lowpass'; lp.frequency.value = lpF; lp.Q.value = 0.4;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + 0.25); g.gain.setValueAtTime(gain, t + Math.max(0.3, b.duration / rate - 0.8)); g.gain.linearRampToValueAtTime(0, t + b.duration / rate);
+    src.connect(lp); lp.connect(g); g.connect(out); src.start(t); return true;
+  }
   function playSample(name, at = 0, gain = 1, rate = 1, raw = false) {
     const b = sample(name); if (!b) return false;
     const src = ac.createBufferSource(), g = ac.createGain(); src.buffer = b; g.gain.value = gain; src.playbackRate.value = rate;
@@ -2249,10 +2256,18 @@ const Sound = (() => {
       if (playSample('squeak' + (1 + Math.floor(Math.random() * 5)), 0, 0.5, R(1.25, 1.5))) return;
       tone(t, { f: R(1100, 1300), f2: R(1700, 1900), peak: 0.08, attack: 0.008, decay: 0.12, pan });
     },
+    pour(t) {   /* (15 Dec, Mark) pouring a drink: a soft glug of liquid whose note rises as the glass fills */
+      const len = 1.1, src = ac.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+      const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 5; bp.frequency.setValueAtTime(380, t); bp.frequency.exponentialRampToValueAtTime(1150, t + len);
+      const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1800;
+      const wob = ac.createOscillator(), wg = ac.createGain(); wob.frequency.value = 9; wg.gain.value = 60; wob.connect(wg); wg.connect(bp.frequency);   // the glug-glug
+      const g = ac.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.22, t + 0.12); g.gain.setValueAtTime(0.22, t + len - 0.35); g.gain.linearRampToValueAtTime(0, t + len);
+      src.connect(bp); bp.connect(lp); lp.connect(g); g.connect(out); src.start(t); src.stop(t + len + 0.05); wob.start(t); wob.stop(t + len + 0.05);
+    },
     fizz(I = 1) {
       if (!ok()) return; const t = ac.currentTime;
       if (t - (this._fz || 0) < 0.12) return; this._fz = t;
-      if (t - (this._fzS || 0) > 0.6 && playSample('fizz', 0, 0.12, 1, true)) { this._fzS = t; return; }   // the recorded fizz, once per clear
+      if (t - (this._fzS || 0) > 0.6 && sample('fizz')) { this._fzS = t; this.pour(t); softSample('fizz', t + 0.35, 0.07, 0.94, 2600); return; }   /* (15 Dec, Mark) softer: a drink being poured, then the fizz, mellowed (was the raw recording) */
       if (sample('fizz')) return;   // recorded fizz already playing: don't pile synth on top
       const k = Math.min(1.6, I);
       noise(t, { type: 'bandpass', f: 5200, f2: 2600, q: 0.7, peak: 0.07 * k, attack: 0.004, decay: 0.28, pan: R(-0.3, 0.3) });
@@ -2424,7 +2439,7 @@ const Sound = (() => {
     // a little sizzle when a Fizzy piece lands
     sizzle() {
       if (!ok()) return; const t = ac.currentTime;
-      if (playSample('fizzShort', 0, 0.45, 1, true)) return;   // a short burst of the recorded fizz
+      if (sample('fizzShort')) { softSample('fizzShort', ac.currentTime, 0.18, 0.95, 2800); return; }   /* (15 Dec, Mark) a short, soft, mellow fizz (was raw and loud) */
       noise(t, { type: 'highpass', f: 6500, q: 0.5, peak: 0.018, attack: 0.01, decay: 0.45 });
       for (let i = 0; i < 12; i++) noise(t + 0.6 * Math.pow(Math.random(), 1.6), { type: 'bandpass', f: R(4000, 9000), q: 4, peak: R(0.008, 0.018), attack: 0.0005, decay: 0.006, pan: R(-0.7, 0.7) });
     },
@@ -2916,7 +2931,7 @@ const Sound = (() => {
       if (!ok()) return; const t = ac.currentTime; if (t - (this._tw || 0) < 0.5) return; this._tw = t;
       let k; do { k = Math.floor(Math.random() * 5); } while (k === this._twk); this._twk = k;
       for (let n = 0; n < 5; n++) sample('tw' + n);   // have them all ready
-      playSample('tw' + k, 0.02, 0.2, R(0.95, 1.06));
+      playSample('tw' + k, 0.02, 0.1, R(0.95, 1.06));   /* (15 Dec, Mark) birds half as loud */
     },
     rustle(pan = 0) {   // (7 Dec, Mark) squeezing a tree: his own paper rustle, as recorded, quietly
       if (!ok()) return; const t = ac.currentTime; if (t - (this._ru || 0) < 0.3) return; this._ru = t;
@@ -2929,7 +2944,7 @@ const Sound = (() => {
       for (let n = 0; n < 6; n++) { sample('ru' + n); sample('tw' + n % 5); }
       playSample('ru' + Math.floor(Math.random() * 6), 0, 0.3, 1);
       const order = [0, 1, 2, 3, 4].sort(() => Math.random() - 0.5), n = 2 + Math.min(2, lines);
-      for (let k = 0; k < n; k++) playSample('tw' + order[k], 0.15 + k * R(0.18, 0.3), 0.13, R(0.95, 1.06));
+      for (let k = 0; k < n; k++) playSample('tw' + order[k], 0.15 + k * R(0.18, 0.3), 0.065, R(0.95, 1.06));   /* (15 Dec) half as loud */
     },
     rowThunder() {   // (2 Dec) a row of clouds clears with a clap of thunder (one at a time)
       if (!ok()) return; const t = ac.currentTime; if (t - (this._rt || 0) < 0.8) return; this._rt = t;
