@@ -927,7 +927,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">same as live</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 15 Dec, 5:30pm: soft Fizzy squish, Squish me every frame</div>
       </div>
     </div>
   </div>
@@ -11527,7 +11527,7 @@ const SquishMe = (() => {
   const special = sk => !!(sk.space || sk.tree || SPECIAL_HINT[sk.name] || sk.dry || sk.bounce || sk.chomp || sk.fountain || sk.singer || sk.fish || sk.hatch || sk.morph || sk.eye || sk.hit);
   const done = new Set(Store.get('squishDone2', []));   // (6 Dec) a fresh start, so everyone sees the new show-me squish
   const testAll = /[?&]test=squish\b/.test(location.search);
-  let fr = -1, asked = new Set(), lastF = -99;
+  let fr = -1, asked = new Set(), lastF = -99, sqF = -1;   /* sqF: the frame you last squished in */
   // (6 Dec, Mark) don't write what it does, SHOW it: the glove squishes a ball twice, for real, so you see and hear the trick
   function pick() { const cells = []; state.grid.forEach((v, i) => { if (v && Math.floor(i / N) > 0) cells.push(i); }); return cells.length ? cells[Math.floor(Math.random() * cells.length)] : -1; }
   async function demo() {
@@ -11579,6 +11579,13 @@ const SquishMe = (() => {
     }
     if (!(res.lines > 0) || asked.has(f)) return;
     const sk = skin(), nm = sk.name;
+    /* (15 Dec, Mark) "I'm not squashing them any more": every frame, after its second line, if you haven't squished one yet in that frame,
+       the glove shows a squish again (sound and all). Squish one yourself and it leaves you alone until the next frame. A brand-new player's first frame stays quiet. */
+    if (!state.tutorial && sqF !== f && (state.frameLines | 0) >= 2 && !(f === 0 && !(Store.get('squishCount', 0) | 0)) && !(special(sk) && !done.has(nm))) {
+      asked.add(f); lastF = f; let tries = 0;
+      const go = () => { if (state.over || sqF === f || fr !== f) return; if (busy() && tries++ < 6) { setTimeout(go, 1500); return; } demo(); };
+      setTimeout(go, 1200); return;
+    }
     if (sk.tree) { asked.add(f); setTimeout(() => demo(), 1200); return; }   // (8 Dec, Mark) every Trees frame: after the first line, a tree is hugged for you, it shakes, and it says Hug me!   // (7 Dec, Mark) Trees: "Hug me!" pops up every once in a while (the sign on the cat tree is gone)
     if (special(sk)) {   // (6 Dec, Mark) every time a look with its own squish sound comes up: show it within the first few lines of that frame (until you've squished one yourself)
       if (done.has(nm) || asked.has(nm) || (state.frameLines | 0) > 4) return;
@@ -11591,7 +11598,7 @@ const SquishMe = (() => {
     asked.add(f); lastF = f; Store.set('squishHints', (Store.get('squishHints', 0) | 0) + 1);
     setTimeout(() => show(firstEver ? 'Squish me, just for fun!' : 'Squish me!'), 1500);
   }
-  function squished() { if (window._demoSq) return; const nm = skin().name; if (skin().singer && fingers.size >= 2) Store.set('chords', (Store.get('chords', 0) | 0) + 1);   /* (8 Dec, Mark) a chord: two or more singers held at once */ Store.set('squishCount', (Store.get('squishCount', 0) | 0) + 1); if (!done.has(nm)) { done.add(nm); Store.set('squishDone2', [...done]); } hintHide(document.getElementById('squishMe')); }
+  function squished() { if (window._demoSq) return; sqF = fr; const nm = skin().name; if (skin().singer && fingers.size >= 2) Store.set('chords', (Store.get('chords', 0) | 0) + 1);   /* (8 Dec, Mark) a chord: two or more singers held at once */ Store.set('squishCount', (Store.get('squishCount', 0) | 0) + 1); if (!done.has(nm)) { done.add(nm); Store.set('squishDone2', [...done]); } hintHide(document.getElementById('squishMe')); }
   window.addEventListener('pointerdown', () => { if (!window._demoSq) hintHide(document.getElementById('squishMe')); }, { passive: true });
   return { touch, placed, squished };
 })();
@@ -13540,7 +13547,7 @@ const Input = (() => {
             if (skin().wheel) { const wi = Logic.idx(gx, gy); WHEEL_ANG.set(wi, Math.random() * Math.PI * 2); POPT.set(wi, performance.now()); }   // (28 Nov) touch a wheel and it spins   // (28 Nov) juice squirts out, and the finger smears it from here
             if (sn === 'Tennis Balls') spawnFluff(bx, by, col); else if (sn === 'Donuts') spawnSprinkles(bx, by, 8); else if (skin().hatch && eggKind() === 'chick') spawnFeathers(bx, by - L.c * 0.15, 9, 0.75); else if (skin().hatch && eggKind() === 'easter') spawnSprinkles(bx, by, 8); else if (skin().hatch) yolkSquirt(bx, by); else if (skin().slot) moneySquirt(bx, by); else if (skin().soapy) bubbleSquirt(bx, by); else if (skin().dandelion) dandeSquish(bx, by); else if (skin().rasp) noteBurst(bx, by, col); else if (skin().cloud) { const ci = window._sqIdx != null && state.grid[window._sqIdx] ? (state.grid[window._sqIdx] - 1) % 4 : 0; cloudWeather(bx, by, CLOUD_KIND[ci]); } else if (skin().space) { const si = Logic.idx(gx, gy); spaceSquish(bx, by, state.grid[si] ? (state.grid[si] - 1) % 4 : 0, si); } else if (skin().tree) { const ti = Logic.idx(gx, gy); treeShake(bx, by, state.grid[ti] ? state.grid[ti] - 1 : 0); } else if (skin().fish) fishHop(gx, gy, performance.now()); else squishDrops(bx, by, col); }   // chicks: a puff of feathers; Easter eggs: sprinkles; fried eggs: yolk
           try { SquishMe.squished(); } catch (_) {}
-          if (state.mg) {}   /* (11 Dec, Mark) Marbles mini-game: no squish sound, the flick makes the marble sound */ else if (skin().fizz) Sound.fizz(0.7); else if (skin().jamdonut || skin().blueberry) Sound.gooSquish(((x - L.ix) / (L.c * N)) * 2 - 1); else if (skin().sneeze) Sound.honk(((x - L.ix) / (L.c * N)) * 2 - 1); else if (skin().candle) Sound.flare(((x - L.ix) / (L.c * N)) * 2 - 1); else Sound.squish(((x - L.ix) / (L.c * N)) * 2 - 1); Haptics.pulse(8);
+          if (state.mg) {}   /* (11 Dec, Mark) Marbles mini-game: no squish sound, the flick makes the marble sound */   /* (15 Dec, Mark) Fizzy: back to the soft squish (the fizz recording on every squish was harsh) */ else if (skin().jamdonut || skin().blueberry) Sound.gooSquish(((x - L.ix) / (L.c * N)) * 2 - 1); else if (skin().sneeze) Sound.honk(((x - L.ix) / (L.c * N)) * 2 - 1); else if (skin().candle) Sound.flare(((x - L.ix) / (L.c * N)) * 2 - 1); else Sound.squish(((x - L.ix) / (L.c * N)) * 2 - 1); Haptics.pulse(8);
         }
         return;
       }
