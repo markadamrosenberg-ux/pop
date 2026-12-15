@@ -927,7 +927,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Version 15 Dec, 5:00pm</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Version 15 Dec, 8:15pm</div>
       </div>
     </div>
   </div>
@@ -2123,6 +2123,13 @@ const Sound = (() => {
     if (pan && ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, pan)); p.connect(out); d = p; }
     g.connect(d); src.start(ac.currentTime + Math.max(0, at)); return true;
   }
+  function softSample(name, t, gain, rate, lpF) {   /* (15 Dec) a recording made gentle: rounded top end, faded in, through the warm path */
+    const b = sample(name); if (!b) return false;
+    const src = ac.createBufferSource(), lp = ac.createBiquadFilter(), g = ac.createGain(); src.buffer = b; src.playbackRate.value = rate;
+    lp.type = 'lowpass'; lp.frequency.value = lpF; lp.Q.value = 0.4;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + 0.25); g.gain.setValueAtTime(gain, t + Math.max(0.3, b.duration / rate - 0.8)); g.gain.linearRampToValueAtTime(0, t + b.duration / rate);
+    src.connect(lp); lp.connect(g); g.connect(out); src.start(t); return true;
+  }
   function playSample(name, at = 0, gain = 1, rate = 1, raw = false) {
     const b = sample(name); if (!b) return false;
     const src = ac.createBufferSource(), g = ac.createGain(); src.buffer = b; g.gain.value = gain; src.playbackRate.value = rate;
@@ -2249,10 +2256,18 @@ const Sound = (() => {
       if (playSample('squeak' + (1 + Math.floor(Math.random() * 5)), 0, 0.5, R(1.25, 1.5))) return;
       tone(t, { f: R(1100, 1300), f2: R(1700, 1900), peak: 0.08, attack: 0.008, decay: 0.12, pan });
     },
+    pour(t) {   /* (15 Dec, Mark) pouring a drink: a soft glug of liquid whose note rises as the glass fills */
+      const len = 1.1, src = ac.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+      const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 5; bp.frequency.setValueAtTime(380, t); bp.frequency.exponentialRampToValueAtTime(1150, t + len);
+      const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1800;
+      const wob = ac.createOscillator(), wg = ac.createGain(); wob.frequency.value = 9; wg.gain.value = 60; wob.connect(wg); wg.connect(bp.frequency);   // the glug-glug
+      const g = ac.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.22, t + 0.12); g.gain.setValueAtTime(0.22, t + len - 0.35); g.gain.linearRampToValueAtTime(0, t + len);
+      src.connect(bp); bp.connect(lp); lp.connect(g); g.connect(out); src.start(t); src.stop(t + len + 0.05); wob.start(t); wob.stop(t + len + 0.05);
+    },
     fizz(I = 1) {
       if (!ok()) return; const t = ac.currentTime;
       if (t - (this._fz || 0) < 0.12) return; this._fz = t;
-      if (t - (this._fzS || 0) > 0.6 && playSample('fizz', 0, 0.12, 1, true)) { this._fzS = t; return; }   // the recorded fizz, once per clear
+      if (t - (this._fzS || 0) > 0.6 && sample('fizz')) { this._fzS = t; this.pour(t); softSample('fizz', t + 0.35, 0.07, 0.94, 2600); return; }   /* (15 Dec, Mark) softer: a drink being poured, then the fizz, mellowed (was the raw recording) */
       if (sample('fizz')) return;   // recorded fizz already playing: don't pile synth on top
       const k = Math.min(1.6, I);
       noise(t, { type: 'bandpass', f: 5200, f2: 2600, q: 0.7, peak: 0.07 * k, attack: 0.004, decay: 0.28, pan: R(-0.3, 0.3) });
@@ -2424,7 +2439,7 @@ const Sound = (() => {
     // a little sizzle when a Fizzy piece lands
     sizzle() {
       if (!ok()) return; const t = ac.currentTime;
-      if (playSample('fizzShort', 0, 0.45, 1, true)) return;   // a short burst of the recorded fizz
+      if (sample('fizzShort')) { softSample('fizzShort', ac.currentTime, 0.18, 0.95, 2800); return; }   /* (15 Dec, Mark) a short, soft, mellow fizz (was raw and loud) */
       noise(t, { type: 'highpass', f: 6500, q: 0.5, peak: 0.018, attack: 0.01, decay: 0.45 });
       for (let i = 0; i < 12; i++) noise(t + 0.6 * Math.pow(Math.random(), 1.6), { type: 'bandpass', f: R(4000, 9000), q: 4, peak: R(0.008, 0.018), attack: 0.0005, decay: 0.006, pan: R(-0.7, 0.7) });
     },
@@ -2767,7 +2782,7 @@ const Sound = (() => {
     gooSquish(pan = 0) {   // (3 Dec) Mark's squishy sounds for Jam Donuts and Blueberries
       if (!ok()) return; if (this._gs && ac.currentTime - this._gs < 0.08) return; this._gs = ac.currentTime;
       let k; do { k = 1 + Math.floor(Math.random() * 5); } while (k === this._gk); this._gk = k;
-      playSample('goo' + k, 0, skin().jamdonut ? 0.63 : 0.9, R(0.94, 1.06)); },   // (10 Dec, Mark) Jam Donuts 30% quieter
+      playSample('goo' + k, 0, skin().jamdonut ? 0.63 : 0.45, R(0.94, 1.06)); },   /* (15 Dec, Mark) Blueberries half as loud */   // (10 Dec, Mark) Jam Donuts 30% quieter
     honk(pan = 0) {   // (2 Dec) Mark's honks: squeeze a Sneezer's big nose
       if (!ok()) return; if (this._hk && ac.currentTime - this._hk < 0.12) return; this._hk = ac.currentTime;
       playSample('honk' + (1 + Math.floor(Math.random() * 2)), 0, 0.9, R(0.94, 1.08)); },
@@ -2898,17 +2913,25 @@ const Sound = (() => {
       else if (kind === 'thunder') { noise(t, { type: 'lowpass', f: 180, q: 0.7, peak: 0.24, attack: 0.12, decay: 1.6 }); noise(t + 0.5, { type: 'lowpass', f: 130, q: 0.7, peak: 0.18, attack: 0.1, decay: 1.2 }); }
       else { this.choir(0.7); for (let k = 0; k < 3; k++) { const at = t + 0.35 + k * 0.22; tone(at, { f: R(2600, 3000), f2: R(3800, 4400), type: 'sine', peak: 0.035, attack: 0.005, decay: 0.08 }); tone(at + 0.09, { f: R(3600, 4000), f2: R(2800, 3100), type: 'sine', peak: 0.03, attack: 0.005, decay: 0.07 }); } }
     },
-    cosmic(k = 1, pan = 0) {   // (7 Dec) Space: a dreamy sci-fi woo for the Moon, a rocket whoosh for the Earth, a ringing shimmer for Saturn
+    cosmic(k = 1, pan = 0) {   // (7 Dec) Space: a dreamy sci-fi woo for the Moon; (15 Dec) a warm glow for the Sun, a wobble for the Earth, humming rings for Saturn
       if (!ok()) return; const t = ac.currentTime; if (t - (this._co || 0) < 0.2) return; this._co = t;
       if (k === 1) { tone(t, { f: 520, f2: 880, type: 'sine', peak: 0.07, attack: 0.08, decay: 0.7, pan }); tone(t + 0.05, { f: 780, f2: 1320, type: 'sine', peak: 0.04, attack: 0.1, decay: 0.6, pan }); }
-      else if (k === 2) { noise(t, { type: 'bandpass', f: 500, f2: 3000, q: 0.8, peak: 0.12, attack: 0.05, decay: 0.7, pan }); tone(t, { f: 90, f2: 60, type: 'sine', peak: 0.1, attack: 0.02, decay: 0.5 }); }
-      else for (let n = 0; n < 4; n++) tone(t + n * 0.07, { f: [1320, 1760, 2093, 2637][n], type: 'sine', peak: 0.035, attack: 0.004, decay: 0.5, pan });
+      /* (15 Dec, Mark) "subtle, like the Moon, but different, quirky": */
+      else if (k === 0) {   // the Sun: a warm low glow swelling up, "hmmm-mm", with a soft fifth on top
+        tone(t, { f: 196, f2: 262, type: 'sine', peak: 0.09, attack: 0.12, decay: 0.75, pan }); tone(t + 0.06, { f: 294, f2: 392, type: 'sine', peak: 0.035, attack: 0.14, decay: 0.6, pan });
+        tone(t + 0.04, { f: 588, f2: 784, type: 'sine', peak: 0.012, attack: 0.15, decay: 0.5, pan }); }
+      else if (k === 2) {   // the Earth: a little wobble on its axis, "bloop-bwip"
+        tone(t, { f: 620, f2: 400, type: 'sine', peak: 0.07, attack: 0.02, decay: 0.22, pan }); tone(t + 0.17, { f: 430, f2: 700, type: 'sine', peak: 0.06, attack: 0.03, decay: 0.32, pan });
+        tone(t + 0.17, { f: 860, f2: 1400, type: 'sine', peak: 0.015, attack: 0.04, decay: 0.25, pan }); }
+      else {   // Saturn: its rings humming round, two close notes beating against each other, sliding gently down
+        tone(t, { f: 740, f2: 560, type: 'sine', peak: 0.05, attack: 0.1, decay: 0.8, pan: pan - 0.2 }); tone(t, { f: 747, f2: 566, type: 'sine', peak: 0.05, attack: 0.1, decay: 0.8, pan: pan + 0.2 });
+        tone(t + 0.08, { f: 1480, f2: 1120, type: 'sine', peak: 0.012, attack: 0.12, decay: 0.6, pan }); }
     },
     tweet() {   // (7 Dec, Mark) birds flying out: his own whistles, pitched well up and layered into a little chorus
       if (!ok()) return; const t = ac.currentTime; if (t - (this._tw || 0) < 0.5) return; this._tw = t;
       let k; do { k = Math.floor(Math.random() * 5); } while (k === this._twk); this._twk = k;
       for (let n = 0; n < 5; n++) sample('tw' + n);   // have them all ready
-      playSample('tw' + k, 0.02, 0.2, R(0.95, 1.06));
+      playSample('tw' + k, 0.02, 0.1, R(0.95, 1.06));   /* (15 Dec, Mark) birds half as loud */
     },
     rustle(pan = 0) {   // (7 Dec, Mark) squeezing a tree: his own paper rustle, as recorded, quietly
       if (!ok()) return; const t = ac.currentTime; if (t - (this._ru || 0) < 0.3) return; this._ru = t;
@@ -2921,7 +2944,7 @@ const Sound = (() => {
       for (let n = 0; n < 6; n++) { sample('ru' + n); sample('tw' + n % 5); }
       playSample('ru' + Math.floor(Math.random() * 6), 0, 0.3, 1);
       const order = [0, 1, 2, 3, 4].sort(() => Math.random() - 0.5), n = 2 + Math.min(2, lines);
-      for (let k = 0; k < n; k++) playSample('tw' + order[k], 0.15 + k * R(0.18, 0.3), 0.13, R(0.95, 1.06));
+      for (let k = 0; k < n; k++) playSample('tw' + order[k], 0.15 + k * R(0.18, 0.3), 0.065, R(0.95, 1.06));   /* (15 Dec) half as loud */
     },
     rowThunder() {   // (2 Dec) a row of clouds clears with a clap of thunder (one at a time)
       if (!ok()) return; const t = ac.currentTime; if (t - (this._rt || 0) < 0.8) return; this._rt = t;
@@ -3211,7 +3234,7 @@ const Sound = (() => {
       if (typeof skin === "function" && skin().cloud) { const ci = window._sqIdx != null && state.grid[window._sqIdx] ? (state.grid[window._sqIdx] - 1) % 4 : 0; this.weather(CLOUD_KIND[ci]); return; }   // (30 Nov) each cloud's own weather
       if (typeof skin === "function" && skin().tree) { this.rustle(pan); return; }
       if (typeof skin === "function" && skin().hit === 'marble') { if (this._held) this.squishUp(); if (t - (this._mbs || 0) > 0.25) { this._mbs = t; for (let n = 0; n < 5; n++) sample('mbs' + n); let k; do { k = Math.floor(Math.random() * 5); } while (k === this._mbsk); this._mbsk = k; playSample('mbs' + k, 0, 0.36, 1); } return; }   // (8 Dec, Mark) squeezing marbles: his marbles pressing and clicking together
-      if (typeof skin === "function" && skin().space) { const k = window._sqIdx != null && state.grid[window._sqIdx] ? (state.grid[window._sqIdx] - 1) % 4 : 0; if (k === 1 || k === 3) { this.cosmic(k, pan); return; } }   // (7 Dec, Mark) the Sun and the Earth just squish, softly   // (7 Dec) Space   // (7 Dec) hug a tree: its leaves rustle
+      if (typeof skin === "function" && skin().space) { const k = window._sqIdx != null && state.grid[window._sqIdx] ? (state.grid[window._sqIdx] - 1) % 4 : 0; this.cosmic(k, pan); return; }   /* (15 Dec, Mark) all four now have their own soft sound, in the Moon's family */   // (7 Dec, Mark) the Sun and the Earth just squish, softly   // (7 Dec) Space   // (7 Dec) hug a tree: its leaves rustle
       if (typeof skin === "function" && skin().guitar) { this.strum(0.7); if (window._sqIdx != null) GVIB.set(window._sqIdx, performance.now()); return; }   // (30 Nov) touch a sound hole and it strums
       if (typeof skin === "function" && skin().bee) { this.buzz(1); return; }   // (2 Dec) just the buzz, pitched up   // (30 Nov) a sleepy buzz and a sticky plip
       if (typeof skin === "function" && skin().hockey) { this.iceSlide(0.5); return; }   // (30 Nov) a puck spins with a little skid
@@ -9562,7 +9585,8 @@ const isSun = () => { try { return flowerKind() === 'sunflower'; } catch (_) { r
 function ufoSign(now) {   // drawn on top of the planets, so it's never hidden
   if (state.mg) return;
   const U = ufoFly; if (!U.f || !U.pos) return; const u = U.u || 0, { x, y, w } = U.pos, c = L.c;
-  if (u > 0.55 && u < 0.97) { const q = Math.min(1, (u - 0.55) / 0.08, (0.97 - u) / 0.06), bx = x, by = y - w * 0.62;   // (8 Dec, Mark) late in its run: a little sign, "Shoot me!"
+  const s0 = U.f.D < 3000 ? 0.15 : 0.55;   /* (15 Dec) a fast one shows its sign almost straight away, or you'd never see it */
+  if (u > s0 && u < 0.97) { const q = Math.min(1, (u - s0) / 0.08, (0.97 - u) / 0.06), bx = x, by = y - w * 0.62;   // (8 Dec, Mark) late in its run: a little sign, "Shoot me!"
     ctx.save(); ctx.globalAlpha = q; ctx.font = `800 ${Math.round(c * 0.3)}px Fredoka, system-ui, sans-serif`; const tw = ctx.measureText('Shoot me!').width + c * 0.3;
     ctx.fillStyle = 'rgba(255,255,255,0.95)'; ctx.beginPath(); ctx.roundRect(bx - tw / 2, by - c * 0.25, tw, c * 0.42, c * 0.2); ctx.fill();
     ctx.beginPath(); ctx.moveTo(bx - c * 0.08, by + c * 0.17); ctx.lineTo(bx + c * 0.08, by + c * 0.17); ctx.lineTo(bx, by + c * 0.3); ctx.fill();
@@ -9573,7 +9597,7 @@ function ufoFly(now) {
   const U = ufoFly; if (!U.next || now - (U.seen || 0) > 3000) U.next = now + 6000 + Math.random() * 6000;   // first one soon after Space appears
   U.seen = now;
   if (!U.pr) { U.pr = 1; } try { Sound.prime('ufo'); } catch (_) {}
-  if (!U.f && now >= U.next) { U.f = { t0: now, dir: Math.random() < 0.5 ? 1 : -1, y: L.by + L.B * (0.12 + Math.random() * 0.76), D: 5000 }; U.next = now + 22000 + Math.random() * 16000; try { Sound.ufo(U.f.dir, 5); } catch (_) {} }
+  if (!U.f && now >= U.next) { U.f = { t0: now, dir: Math.random() < 0.5 ? 1 : -1, y: L.by + L.B * (0.12 + Math.random() * 0.76), D: 1800 + Math.random() * 3200 }; U.next = now + 30000 + Math.random() * 30000; try { Sound.ufo(U.f.dir, U.f.D / 1000); } catch (_) {} }   /* (15 Dec, Mark) every 30 seconds to a minute, some slow (5s across), some fast (under 2s) */
   const f = U.f; if (!f) return; const u = (now - f.t0) / f.D; if (u > 1) { U.f = null; return; }
   const W = ctx.canvas.width / (window.devicePixelRatio || 1), c = L.c, w = c * 1.15, x = f.dir > 0 ? -w + u * (W + 2 * w) : W + w - u * (W + 2 * w), y = f.y + Math.sin(now / 420) * c * 0.12;
   U.pos = { x, y, w };
@@ -11526,7 +11550,7 @@ const SquishMe = (() => {
   const special = sk => !!(sk.space || sk.tree || SPECIAL_HINT[sk.name] || sk.dry || sk.bounce || sk.chomp || sk.fountain || sk.singer || sk.fish || sk.hatch || sk.morph || sk.eye || sk.hit);
   const done = new Set(Store.get('squishDone2', []));   // (6 Dec) a fresh start, so everyone sees the new show-me squish
   const testAll = /[?&]test=squish\b/.test(location.search);
-  let fr = -1, asked = new Set(), lastF = -99;
+  let fr = -1, asked = new Set(), lastF = -99, sqF = -1;   /* sqF: the frame you last squished in */
   // (6 Dec, Mark) don't write what it does, SHOW it: the glove squishes a ball twice, for real, so you see and hear the trick
   function pick() { const cells = []; state.grid.forEach((v, i) => { if (v && Math.floor(i / N) > 0) cells.push(i); }); return cells.length ? cells[Math.floor(Math.random() * cells.length)] : -1; }
   async function demo() {
@@ -11578,6 +11602,13 @@ const SquishMe = (() => {
     }
     if (!(res.lines > 0) || asked.has(f)) return;
     const sk = skin(), nm = sk.name;
+    /* (15 Dec, Mark) "I'm not squashing them any more": every frame, after its second line, if you haven't squished one yet in that frame,
+       the glove shows a squish again (sound and all). Squish one yourself and it leaves you alone until the next frame. A brand-new player's first frame stays quiet. */
+    if (!state.tutorial && sqF !== f && (state.frameLines | 0) >= 2 && !(f === 0 && !(Store.get('squishCount', 0) | 0)) && !(special(sk) && !done.has(nm))) {
+      asked.add(f); lastF = f; let tries = 0;
+      const go = () => { if (state.over || sqF === f || fr !== f) return; if (busy() && tries++ < 6) { setTimeout(go, 1500); return; } demo(); };
+      setTimeout(go, 1200); return;
+    }
     if (sk.tree) { asked.add(f); setTimeout(() => demo(), 1200); return; }   // (8 Dec, Mark) every Trees frame: after the first line, a tree is hugged for you, it shakes, and it says Hug me!   // (7 Dec, Mark) Trees: "Hug me!" pops up every once in a while (the sign on the cat tree is gone)
     if (special(sk)) {   // (6 Dec, Mark) every time a look with its own squish sound comes up: show it within the first few lines of that frame (until you've squished one yourself)
       if (done.has(nm) || asked.has(nm) || (state.frameLines | 0) > 4) return;
@@ -11590,7 +11621,7 @@ const SquishMe = (() => {
     asked.add(f); lastF = f; Store.set('squishHints', (Store.get('squishHints', 0) | 0) + 1);
     setTimeout(() => show(firstEver ? 'Squish me, just for fun!' : 'Squish me!'), 1500);
   }
-  function squished() { if (window._demoSq) return; const nm = skin().name; if (skin().singer && fingers.size >= 2) Store.set('chords', (Store.get('chords', 0) | 0) + 1);   /* (8 Dec, Mark) a chord: two or more singers held at once */ Store.set('squishCount', (Store.get('squishCount', 0) | 0) + 1); if (!done.has(nm)) { done.add(nm); Store.set('squishDone2', [...done]); } hintHide(document.getElementById('squishMe')); }
+  function squished() { if (window._demoSq) return; sqF = fr; const nm = skin().name; if (skin().singer && fingers.size >= 2) Store.set('chords', (Store.get('chords', 0) | 0) + 1);   /* (8 Dec, Mark) a chord: two or more singers held at once */ Store.set('squishCount', (Store.get('squishCount', 0) | 0) + 1); if (!done.has(nm)) { done.add(nm); Store.set('squishDone2', [...done]); } hintHide(document.getElementById('squishMe')); }
   window.addEventListener('pointerdown', () => { if (!window._demoSq) hintHide(document.getElementById('squishMe')); }, { passive: true });
   return { touch, placed, squished };
 })();
@@ -13539,7 +13570,7 @@ const Input = (() => {
             if (skin().wheel) { const wi = Logic.idx(gx, gy); WHEEL_ANG.set(wi, Math.random() * Math.PI * 2); POPT.set(wi, performance.now()); }   // (28 Nov) touch a wheel and it spins   // (28 Nov) juice squirts out, and the finger smears it from here
             if (sn === 'Tennis Balls') spawnFluff(bx, by, col); else if (sn === 'Donuts') spawnSprinkles(bx, by, 8); else if (skin().hatch && eggKind() === 'chick') spawnFeathers(bx, by - L.c * 0.15, 9, 0.75); else if (skin().hatch && eggKind() === 'easter') spawnSprinkles(bx, by, 8); else if (skin().hatch) yolkSquirt(bx, by); else if (skin().slot) moneySquirt(bx, by); else if (skin().soapy) bubbleSquirt(bx, by); else if (skin().dandelion) dandeSquish(bx, by); else if (skin().rasp) noteBurst(bx, by, col); else if (skin().cloud) { const ci = window._sqIdx != null && state.grid[window._sqIdx] ? (state.grid[window._sqIdx] - 1) % 4 : 0; cloudWeather(bx, by, CLOUD_KIND[ci]); } else if (skin().space) { const si = Logic.idx(gx, gy); spaceSquish(bx, by, state.grid[si] ? (state.grid[si] - 1) % 4 : 0, si); } else if (skin().tree) { const ti = Logic.idx(gx, gy); treeShake(bx, by, state.grid[ti] ? state.grid[ti] - 1 : 0); } else if (skin().fish) fishHop(gx, gy, performance.now()); else squishDrops(bx, by, col); }   // chicks: a puff of feathers; Easter eggs: sprinkles; fried eggs: yolk
           try { SquishMe.squished(); } catch (_) {}
-          if (state.mg) {}   /* (11 Dec, Mark) Marbles mini-game: no squish sound, the flick makes the marble sound */ else if (skin().fizz) Sound.fizz(0.7); else if (skin().jamdonut || skin().blueberry) Sound.gooSquish(((x - L.ix) / (L.c * N)) * 2 - 1); else if (skin().sneeze) Sound.honk(((x - L.ix) / (L.c * N)) * 2 - 1); else if (skin().candle) Sound.flare(((x - L.ix) / (L.c * N)) * 2 - 1); else Sound.squish(((x - L.ix) / (L.c * N)) * 2 - 1); Haptics.pulse(8);
+          if (state.mg) {}   /* (11 Dec, Mark) Marbles mini-game: no squish sound, the flick makes the marble sound */   /* (15 Dec, Mark) Fizzy: back to the soft squish (the fizz recording on every squish was harsh) */ else if (skin().jamdonut || skin().blueberry) Sound.gooSquish(((x - L.ix) / (L.c * N)) * 2 - 1); else if (skin().sneeze) Sound.honk(((x - L.ix) / (L.c * N)) * 2 - 1); else if (skin().candle) Sound.flare(((x - L.ix) / (L.c * N)) * 2 - 1); else Sound.squish(((x - L.ix) / (L.c * N)) * 2 - 1); Haptics.pulse(8);
         }
         return;
       }
@@ -13698,7 +13729,7 @@ const Input = (() => {
     const U = ufoFly, f = U.f, q = U.pos; if (!f || !q || !skin().space || state.over || f.hit) return;
     const [x, y] = pos(e); if (Math.hypot(x - q.x, (y - q.y) * 1.6) > q.w * 0.62) return;
     e.stopImmediatePropagation(); e.preventDefault(); f.hit = 1; U.f = null;
-    const pts = Math.round(1000 * frameMult() * diffMult()); state.score += pts; saveGame(); setTimeout(() => { shownTarget += pts; }, 350);
+    const pts = Math.round((1000 + 4000 * Math.max(0, Math.min(1, (5000 - f.D) / 3200))) / 500) * 500;   /* (15 Dec, Mark) the faster it flies, the more it's worth: 1,000 slow up to 5,000 fast */ state.score += pts; saveGame(); setTimeout(() => { shownTarget += pts; }, 350);
     for (const col of ['#ffffff', '#ffd23f', '#ff7a1a', '#7be36a', '#5dd6ff']) spawnSparks(q.x, q.y, 14, col);
     floatText('💥', q.x, q.y, L.c * 1.6, '#ffffff', 650);
     floatText('UFO! +' + pts.toLocaleString(), q.x, q.y - L.c * 0.7, L.c * 0.5, '#7be36a', 1300, 250);
