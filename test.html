@@ -927,7 +927,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 15 Dec, 5:30pm: soft Fizzy squish, Squish me every frame</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 15 Dec, 5:40pm: new Sun, Earth and Saturn sounds</div>
       </div>
     </div>
   </div>
@@ -2898,11 +2898,19 @@ const Sound = (() => {
       else if (kind === 'thunder') { noise(t, { type: 'lowpass', f: 180, q: 0.7, peak: 0.24, attack: 0.12, decay: 1.6 }); noise(t + 0.5, { type: 'lowpass', f: 130, q: 0.7, peak: 0.18, attack: 0.1, decay: 1.2 }); }
       else { this.choir(0.7); for (let k = 0; k < 3; k++) { const at = t + 0.35 + k * 0.22; tone(at, { f: R(2600, 3000), f2: R(3800, 4400), type: 'sine', peak: 0.035, attack: 0.005, decay: 0.08 }); tone(at + 0.09, { f: R(3600, 4000), f2: R(2800, 3100), type: 'sine', peak: 0.03, attack: 0.005, decay: 0.07 }); } }
     },
-    cosmic(k = 1, pan = 0) {   // (7 Dec) Space: a dreamy sci-fi woo for the Moon, a rocket whoosh for the Earth, a ringing shimmer for Saturn
+    cosmic(k = 1, pan = 0) {   // (7 Dec) Space: a dreamy sci-fi woo for the Moon; (15 Dec) a warm glow for the Sun, a wobble for the Earth, humming rings for Saturn
       if (!ok()) return; const t = ac.currentTime; if (t - (this._co || 0) < 0.2) return; this._co = t;
       if (k === 1) { tone(t, { f: 520, f2: 880, type: 'sine', peak: 0.07, attack: 0.08, decay: 0.7, pan }); tone(t + 0.05, { f: 780, f2: 1320, type: 'sine', peak: 0.04, attack: 0.1, decay: 0.6, pan }); }
-      else if (k === 2) { noise(t, { type: 'bandpass', f: 500, f2: 3000, q: 0.8, peak: 0.12, attack: 0.05, decay: 0.7, pan }); tone(t, { f: 90, f2: 60, type: 'sine', peak: 0.1, attack: 0.02, decay: 0.5 }); }
-      else for (let n = 0; n < 4; n++) tone(t + n * 0.07, { f: [1320, 1760, 2093, 2637][n], type: 'sine', peak: 0.035, attack: 0.004, decay: 0.5, pan });
+      /* (15 Dec, Mark) "subtle, like the Moon, but different, quirky": */
+      else if (k === 0) {   // the Sun: a warm low glow swelling up, "hmmm-mm", with a soft fifth on top
+        tone(t, { f: 196, f2: 262, type: 'sine', peak: 0.09, attack: 0.12, decay: 0.75, pan }); tone(t + 0.06, { f: 294, f2: 392, type: 'sine', peak: 0.035, attack: 0.14, decay: 0.6, pan });
+        tone(t + 0.04, { f: 588, f2: 784, type: 'sine', peak: 0.012, attack: 0.15, decay: 0.5, pan }); }
+      else if (k === 2) {   // the Earth: a little wobble on its axis, "bloop-bwip"
+        tone(t, { f: 620, f2: 400, type: 'sine', peak: 0.07, attack: 0.02, decay: 0.22, pan }); tone(t + 0.17, { f: 430, f2: 700, type: 'sine', peak: 0.06, attack: 0.03, decay: 0.32, pan });
+        tone(t + 0.17, { f: 860, f2: 1400, type: 'sine', peak: 0.015, attack: 0.04, decay: 0.25, pan }); }
+      else {   // Saturn: its rings humming round, two close notes beating against each other, sliding gently down
+        tone(t, { f: 740, f2: 560, type: 'sine', peak: 0.05, attack: 0.1, decay: 0.8, pan: pan - 0.2 }); tone(t, { f: 747, f2: 566, type: 'sine', peak: 0.05, attack: 0.1, decay: 0.8, pan: pan + 0.2 });
+        tone(t + 0.08, { f: 1480, f2: 1120, type: 'sine', peak: 0.012, attack: 0.12, decay: 0.6, pan }); }
     },
     tweet() {   // (7 Dec, Mark) birds flying out: his own whistles, pitched well up and layered into a little chorus
       if (!ok()) return; const t = ac.currentTime; if (t - (this._tw || 0) < 0.5) return; this._tw = t;
@@ -3211,7 +3219,7 @@ const Sound = (() => {
       if (typeof skin === "function" && skin().cloud) { const ci = window._sqIdx != null && state.grid[window._sqIdx] ? (state.grid[window._sqIdx] - 1) % 4 : 0; this.weather(CLOUD_KIND[ci]); return; }   // (30 Nov) each cloud's own weather
       if (typeof skin === "function" && skin().tree) { this.rustle(pan); return; }
       if (typeof skin === "function" && skin().hit === 'marble') { if (this._held) this.squishUp(); if (t - (this._mbs || 0) > 0.25) { this._mbs = t; for (let n = 0; n < 5; n++) sample('mbs' + n); let k; do { k = Math.floor(Math.random() * 5); } while (k === this._mbsk); this._mbsk = k; playSample('mbs' + k, 0, 0.36, 1); } return; }   // (8 Dec, Mark) squeezing marbles: his marbles pressing and clicking together
-      if (typeof skin === "function" && skin().space) { const k = window._sqIdx != null && state.grid[window._sqIdx] ? (state.grid[window._sqIdx] - 1) % 4 : 0; if (k === 1 || k === 3) { this.cosmic(k, pan); return; } }   // (7 Dec, Mark) the Sun and the Earth just squish, softly   // (7 Dec) Space   // (7 Dec) hug a tree: its leaves rustle
+      if (typeof skin === "function" && skin().space) { const k = window._sqIdx != null && state.grid[window._sqIdx] ? (state.grid[window._sqIdx] - 1) % 4 : 0; this.cosmic(k, pan); return; }   /* (15 Dec, Mark) all four now have their own soft sound, in the Moon's family */   // (7 Dec, Mark) the Sun and the Earth just squish, softly   // (7 Dec) Space   // (7 Dec) hug a tree: its leaves rustle
       if (typeof skin === "function" && skin().guitar) { this.strum(0.7); if (window._sqIdx != null) GVIB.set(window._sqIdx, performance.now()); return; }   // (30 Nov) touch a sound hole and it strums
       if (typeof skin === "function" && skin().bee) { this.buzz(1); return; }   // (2 Dec) just the buzz, pitched up   // (30 Nov) a sleepy buzz and a sticky plip
       if (typeof skin === "function" && skin().hockey) { this.iceSlide(0.5); return; }   // (30 Nov) a puck spins with a little skid
