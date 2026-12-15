@@ -927,7 +927,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 15 Dec, 5:40pm: new Sun, Earth and Saturn sounds</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 15 Dec, 5:45pm: faster spaceships pay more</div>
       </div>
     </div>
   </div>
@@ -9571,7 +9571,8 @@ const isSun = () => { try { return flowerKind() === 'sunflower'; } catch (_) { r
 function ufoSign(now) {   // drawn on top of the planets, so it's never hidden
   if (state.mg) return;
   const U = ufoFly; if (!U.f || !U.pos) return; const u = U.u || 0, { x, y, w } = U.pos, c = L.c;
-  if (u > 0.55 && u < 0.97) { const q = Math.min(1, (u - 0.55) / 0.08, (0.97 - u) / 0.06), bx = x, by = y - w * 0.62;   // (8 Dec, Mark) late in its run: a little sign, "Shoot me!"
+  const s0 = U.f.D < 3000 ? 0.15 : 0.55;   /* (15 Dec) a fast one shows its sign almost straight away, or you'd never see it */
+  if (u > s0 && u < 0.97) { const q = Math.min(1, (u - s0) / 0.08, (0.97 - u) / 0.06), bx = x, by = y - w * 0.62;   // (8 Dec, Mark) late in its run: a little sign, "Shoot me!"
     ctx.save(); ctx.globalAlpha = q; ctx.font = `800 ${Math.round(c * 0.3)}px Fredoka, system-ui, sans-serif`; const tw = ctx.measureText('Shoot me!').width + c * 0.3;
     ctx.fillStyle = 'rgba(255,255,255,0.95)'; ctx.beginPath(); ctx.roundRect(bx - tw / 2, by - c * 0.25, tw, c * 0.42, c * 0.2); ctx.fill();
     ctx.beginPath(); ctx.moveTo(bx - c * 0.08, by + c * 0.17); ctx.lineTo(bx + c * 0.08, by + c * 0.17); ctx.lineTo(bx, by + c * 0.3); ctx.fill();
@@ -9582,7 +9583,7 @@ function ufoFly(now) {
   const U = ufoFly; if (!U.next || now - (U.seen || 0) > 3000) U.next = now + 6000 + Math.random() * 6000;   // first one soon after Space appears
   U.seen = now;
   if (!U.pr) { U.pr = 1; } try { Sound.prime('ufo'); } catch (_) {}
-  if (!U.f && now >= U.next) { U.f = { t0: now, dir: Math.random() < 0.5 ? 1 : -1, y: L.by + L.B * (0.12 + Math.random() * 0.76), D: 5000 }; U.next = now + 22000 + Math.random() * 16000; try { Sound.ufo(U.f.dir, 5); } catch (_) {} }
+  if (!U.f && now >= U.next) { U.f = { t0: now, dir: Math.random() < 0.5 ? 1 : -1, y: L.by + L.B * (0.12 + Math.random() * 0.76), D: 1800 + Math.random() * 3200 }; U.next = now + 30000 + Math.random() * 30000; try { Sound.ufo(U.f.dir, U.f.D / 1000); } catch (_) {} }   /* (15 Dec, Mark) every 30 seconds to a minute, some slow (5s across), some fast (under 2s) */
   const f = U.f; if (!f) return; const u = (now - f.t0) / f.D; if (u > 1) { U.f = null; return; }
   const W = ctx.canvas.width / (window.devicePixelRatio || 1), c = L.c, w = c * 1.15, x = f.dir > 0 ? -w + u * (W + 2 * w) : W + w - u * (W + 2 * w), y = f.y + Math.sin(now / 420) * c * 0.12;
   U.pos = { x, y, w };
@@ -13714,7 +13715,7 @@ const Input = (() => {
     const U = ufoFly, f = U.f, q = U.pos; if (!f || !q || !skin().space || state.over || f.hit) return;
     const [x, y] = pos(e); if (Math.hypot(x - q.x, (y - q.y) * 1.6) > q.w * 0.62) return;
     e.stopImmediatePropagation(); e.preventDefault(); f.hit = 1; U.f = null;
-    const pts = Math.round(1000 * frameMult() * diffMult()); state.score += pts; saveGame(); setTimeout(() => { shownTarget += pts; }, 350);
+    const pts = Math.round((1000 + 4000 * Math.max(0, Math.min(1, (5000 - f.D) / 3200))) / 500) * 500;   /* (15 Dec, Mark) the faster it flies, the more it's worth: 1,000 slow up to 5,000 fast */ state.score += pts; saveGame(); setTimeout(() => { shownTarget += pts; }, 350);
     for (const col of ['#ffffff', '#ffd23f', '#ff7a1a', '#7be36a', '#5dd6ff']) spawnSparks(q.x, q.y, 14, col);
     floatText('💥', q.x, q.y, L.c * 1.6, '#ffffff', 650);
     floatText('UFO! +' + pts.toLocaleString(), q.x, q.y - L.c * 0.7, L.c * 0.5, '#7be36a', 1300, 250);
