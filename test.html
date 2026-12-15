@@ -927,7 +927,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 15 Dec, 9:00am: Lava Run rebuilt</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">same as live</div>
       </div>
     </div>
   </div>
@@ -5171,7 +5171,7 @@ function restoreGame() {
   state.mysteryLines = g.mysteryLines | 0; state.mysteryCount = g.mysteryCount | 0; state.mystAt = g.mystAt || 0; state.mysteryPending = g.mysteryPending || false; state.mysterySinceFrame = g.mysterySinceFrame | 0; state.rescueGiven = !!g.rescueGiven;
   state.score = g.score | 0; state.combo = g.combo | 0; state.sinceClear = g.sinceClear | 0;
   state._eggKind = g.eggKind || null; state._eggFrame = g.eggFrame; state._flowerKind = g.flowerKind || null; state._lastPaletteSkin = g.skin | 0;   // a reload keeps the same surprise
-  state.skin = g.skin | 0; state.skinOrder = Array.isArray(g.skinOrder) ? g.skinOrder : null; state.bgOffset = g.bgOffset | 0; state.tutorial = !!g.tutorial; state.bgFrame = g.boardClears | 0; state.easyTest = !!g.easyTest; state.swaps = g.swaps == null ? 3 : g.swaps | 0; state.luckUsed = !!g.luckUsed; state.mgPending = !!g.mgPending; if (g.mg && g.mg.snap) { state.grid = g.mg.snap.grid; state.pid = g.mg.snap.pid; } state.mg = null;   /* (11 Dec) a mini-game cut off by closing the app: the board comes back */ if (g.mg && !state.mg) state.skin = g.mg.prev | 0; state.boardClears = g.boardClears | 0; state.frameLines = g.frameLines | 0; state.over = false; state.wasOver = !!g.over; state.skipReport = !!g.reported;
+  state.skin = g.skin | 0; state.skinOrder = Array.isArray(g.skinOrder) ? g.skinOrder : null; state.bgOffset = g.bgOffset | 0; state.tutorial = !!g.tutorial; state.bgFrame = g.boardClears | 0; state.easyTest = !!g.easyTest; state.swaps = g.swaps == null ? 3 : g.swaps | 0; state.luckUsed = !!g.luckUsed; state.mgPending = !!g.mgPending; if (g.mg && g.mg.snap) { state.grid = g.mg.snap.grid; state.pid = g.mg.snap.pid; } state.mg = null;   /* (11 Dec) a mini-game cut off by closing the app: the board comes back */ if (g.mg && !state.mg) state.skin = g.mg.prev | 0; state.boardClears = g.boardClears | 0; state.frameLines = g.frameLines | 0; state.over = false; state.wasOver = !!g.over; state.mgCounted = !!g.over;   /* a finished game reopened was already counted */ state.skipReport = !!g.reported;
   applyPalette();
   // older saves have no piece ids: their bubbles are fixed, new placements are tracked normally
   state.pid = validPids(g.pid, state.grid) ? g.pid.slice() : fixedPids(state.grid);
@@ -5422,7 +5422,7 @@ function nextSkin() {
   return n;
 }
 function newGame() {
-  state.streakLines = 0; state.luckUsed = false; state.pinHintDone = false; state.mg = null; MGA = null; MGG = null; PL = null; state.mgGot = false; state.mgPending = false;
+  state.streakLines = 0; state.luckUsed = false; state.pinHintDone = false; state.mg = null; MGA = null; MGG = null; PL = null; state.mgGot = false; state.mgPending = false; state.mgCounted = false; state.mgEnd = false;
   state.pinsGame = 0; state.goldenEarned = false;   // (8 Dec) the gold-ball count starts again each game
   try { APPLES.length = 0; } catch (_) {}   // (7 Dec) a fresh game starts with no apples on the ground
   try { if (typeof Quip !== 'undefined') Quip.reset(); } catch (_) {}   // no repeated lines within a run
@@ -5648,14 +5648,37 @@ function mgEarned(nowClearing) {
 }
 function mgFrameDone() {
   Store.set('mgFramesSince', Store.get('mgFramesSince', 0) + 1);
-  if (skin().fish && !state.mg && !state.over && mgSpaced()) { setTimeout(() => fcWon(), 2500); return; }   /* (13 Dec, Mark) at least 10 frames since the last mini-game */   /* (13 Dec, Mark) clear the Fishbowls frame: Fish Catch. Any other mini-game waits for the next frame */
-  if (state.mgPending && !state.mg) { state.mgPending = false; setTimeout(() => mgWon(), 2500); }
+  /* (15 Dec, Mark) mini-games now come only at the end of a game, so nothing triggers here */   /* (13 Dec, Mark) at least 10 frames since the last mini-game */   /* (13 Dec, Mark) clear the Fishbowls frame: Fish Catch. Any other mini-game waits for the next frame */
+  state.mgPending = false;
 }
 function mgWon(tries = 0) {   // after the frame celebration settles: "You've won a mini-game!" 
   if (state.mg || state.over || mgIdx() < 0) return;
   if ((FX.waterfall || Celebrate.active() || UI.modalOpen()) && tries < 20) return setTimeout(() => mgWon(tries + 1), 400);
   const kind = Store.get('mgNextKind', 'marbles');
   try { window.mgWinCard(() => { Store.set('mgNextKind', kind === 'marbles' ? 'pool' : kind === 'pool' ? 'putt' : kind === 'putt' ? 'frenzy' : 'marbles'); Store.set('mgFramesSince', 0); kind === 'pool' ? plStart() : kind === 'putt' ? ptStart() : kind === 'frenzy' ? frStart() : mbStart(false, true);   /* (14 Dec, Mark) Putt Putt joins the turns: Marbles, Pool, Putt Putt, Frenzy */ }, kind); } catch (e) { logGlitch(e); }
+}
+/* (15 Dec, Mark) a mini-game every 10 to 15 games, at the end of a game, never in the middle: one card, "You've won a mini-game!",
+   with Play the mini-game or Skip. They take turns: Marbles, Pool, Putt Putt, Fish Catch, Frenzy. Points won are added to that game's final score. */
+const MG_NEXT = { marbles: 'pool', pool: 'putt', putt: 'fish', fish: 'frenzy', frenzy: 'marbles' };
+function mgEndDue() {
+  if (state.mgCounted || state.tutorial || state.tainted) return false; state.mgCounted = true;
+  if (!Store.get('mgGap', 0)) Store.set('mgGap', 10 + Math.floor(Math.random() * 6));
+  const n = Store.get('mgGames', 0) + 1; Store.set('mgGames', n);
+  return n >= Store.get('mgGap', 12);
+}
+function mgEndOffer(back) {
+  Store.set('mgGames', 0); Store.set('mgGap', 10 + Math.floor(Math.random() * 6));
+  const kind = MG_NEXT[Store.get('mgNextKind', 'marbles')] ? Store.get('mgNextKind', 'marbles') : 'marbles';
+  try { window.mgWinCard(() => {
+    Store.set('mgNextKind', MG_NEXT[kind]); Store.set('mgFramesSince', 0);
+    state.mgEnd = true; state.over = false; FX.gameOverAt = 0;
+    try { kind === 'pool' ? plStart() : kind === 'putt' ? ptStart() : kind === 'fish' ? fcStart() : kind === 'frenzy' ? frStart() : mbStart(false, true); } catch (e) { logGlitch(e); mgEndBack(); }
+  }, kind, back); } catch (e) { logGlitch(e); back(); }
+}
+function mgEndBack() {   /* the mini-game is over: back to the end of the game, the bonus counted on the ladder */
+  state.mgEnd = false; state.over = true; FX.gameOverAt = performance.now(); saveGame();
+  if (!state.tainted) { try { noteWeekScore(state.score); Net.report(state.score, false); } catch (_) {} }
+  setTimeout(() => { try { window.showGameOverCardNow(); } catch (e) { logGlitch(e); } }, 350);
 }
 function mgStart() { mbStart(); }   // older hook
 function mgEnd() { mgContinue(); }
@@ -6462,6 +6485,7 @@ function mgDone() {
 function mgContinue() {   // back to Popadop: the next frame's board comes back exactly as it was
   PL = null; MGG = null; if (!state.mg) return; const snap = state.mg.snap; if (state.mg.kind === 'fish') { state.skin = state.mg.prev; try { applyPalette(); } catch (_) {} FISH_NEXT = 0; } state.mg = null; undoSnap = null;
   if (snap) { state.grid = snap.grid; state.pid = snap.pid; const now = performance.now(); state.grid.forEach((v, i) => { if (v) FX.settle.set(i, { t0: now + i * 8, amp: CONFIG.feel.landAmp * 0.8 }); }); }
+  if (state.mgEnd) { UI.update(true); return mgEndBack(); }   /* (15 Dec) it was an end-of-game mini-game */
   saveGame(); UI.update(true);
 }
 
@@ -11772,7 +11796,7 @@ function maybeGiftMoves() {
 }
 function playResult(res, pointerGesture) {
   { const need = !Store.get('miniGames', 0) || ((state.boardClears | 0) >= 14 && !state.mgGot) ? 3 : MG_CFG.winLines;   /* (11 Dec, Mark) easier the first time (3 lines at once), and from frame 15 if you haven't had one this game; never before frame 11 */
-    if (res.lines >= need && !res.repo && !state.mg && !state.mgPending && !state.tutorial && (state.boardClears | 0) >= MG_CFG.fromFrame && mgSpaced()) mgEarned(res.waterfall); }   // (11 Dec, Mark) not in the first 10 frames: it arrives as relief once things get harder   // (11 Dec, Mark) 4 lines in one move wins the Marbles mini-game
+    if (false && res.lines >= need && !res.repo && !state.mg && !state.mgPending && !state.tutorial && (state.boardClears | 0) >= MG_CFG.fromFrame && mgSpaced()) mgEarned(res.waterfall); }   // (11 Dec, Mark) not in the first 10 frames: it arrives as relief once things get harder   // (11 Dec, Mark) 4 lines in one move wins the Marbles mini-game
   try { state.gameMoves = (state.gameMoves | 0) + 1; if (state.lateStart == null && !early()) state.lateStart = state.gameMoves; maybeGiftMoves(); } catch (e) { logGlitch(e); }
   const now = performance.now();
   const T = CONFIG.timing;
@@ -13923,7 +13947,9 @@ const UI = (() => {
     const bt = $('goBeat'); bt.textContent = b || ''; bt.classList.remove('on'); clearTimeout(goBeatT);
     if (b) goBeatT = setTimeout(() => bt.classList.add('on'), 1300);
   }
+  window.showGameOverCardNow = () => showGameOverCard();
   function showGameOverCard() {
+    if (mgEndDue()) { lkClear(); return mgEndOffer(() => showGameOverCard()); }   /* (15 Dec, Mark) every 10 to 15 games: a mini-game first */
     goLine();
     const sc = $('goScore'), txt = state.score.toLocaleString(); sc.textContent = txt; sc.dataset.v = txt;
     const best = Store.get('best', 0), nb = $('goNew');
@@ -14018,14 +14044,14 @@ const UI = (() => {
     lkT(() => lkAlt('End game', () => { state.over = true; showGameOverCard(); }), 650);
   }
   // (11 Dec, Mark + ChatGPT) "You've won a mini-game!"
-  window.mgWinCard = function (onPlay, kind = 'marbles') {
-    const pool = kind === 'pool', fz = kind === 'frenzy', fc = kind === 'fish';
+  window.mgWinCard = function (onPlay, kind = 'marbles', onSkip = null) {
+    const pool = kind === 'pool', fz = kind === 'frenzy', fc = kind === 'fish', go = onSkip ? 'Play the mini-game' : "Let's play";
     if (fc) { lkIntro('Fish Catch'); $('lkEye').textContent = "You've won a mini-game!"; fcCardPic(); $('lkCount').innerHTML = '';
       lkSub('The fish are jumping! Slide the bowl to catch them. Fill it up!', 350); try { Sound.fishLeap(false); } catch (_) {}
-      lkT(() => lkBig('', "Let's play", null, () => { $('lkEye').textContent = 'Out of room'; onPlay(); }), 650); return; }
+      lkT(() => { lkBig('', go, null, () => { $('lkEye').textContent = 'Out of room'; onPlay(); }); if (onSkip) lkAlt('Skip', () => { $('lkEye').textContent = 'Out of room'; onSkip(); }, true); }, 650);   /* (15 Dec, Mark) end of game: Skip too */ return; }
     if (kind === 'putt') { lkIntro('Putt Putt'); $('lkEye').textContent = "You've won a mini-game!"; ptCardPic(); $('lkCount').innerHTML = '';   /* (14 Dec, Mark) */
       lkSub('Drag back to putt. Get round the course and sink it in as few shots as you can!', 350); try { Sound.puttHit(0.4); } catch (_) {}
-      lkT(() => lkBig('', "Let's play", null, () => { $('lkEye').textContent = 'Out of room'; onPlay(); }), 650); return; }
+      lkT(() => { lkBig('', go, null, () => { $('lkEye').textContent = 'Out of room'; onPlay(); }); if (onSkip) lkAlt('Skip', () => { $('lkEye').textContent = 'Out of room'; onSkip(); }, true); }, 650);   /* (15 Dec, Mark) end of game: Skip too */ return; }
     lkIntro(pool ? 'Pool' : fz ? 'Popadop Frenzy' : 'Glass Marbles');
     $('lkEye').textContent = "You've won a mini-game!";
     if (pool) { const g = $('lkObj').getContext('2d'), W = $('lkObj').width; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, W); g.save(); g.translate(W / 2, W / 2); drawPoolBall(g, W * 0.3, 8, 0); g.restore(); }
@@ -14034,7 +14060,7 @@ const UI = (() => {
     $('lkCount').innerHTML = '';
     lkSub(pool ? 'Break, then sink all six balls!' : fz ? 'Twenty bubbles, zooming round. Pop them all!' : 'Flick the marbles off the board. Clear them all!', 350);
     try { if (pool) { Sound.ballClick(0.5); setTimeout(() => Sound.ballClick(0.3), 140); } else { Sound.marble(0.35); setTimeout(() => Sound.marble(0.25), 160); } } catch (_) {}
-    lkT(() => lkBig('', "Let's play", null, () => { $('lkEye').textContent = 'Out of room'; onPlay(); }), 650);
+    lkT(() => { lkBig('', go, null, () => { $('lkEye').textContent = 'Out of room'; onPlay(); }); if (onSkip) lkAlt('Skip', () => { $('lkEye').textContent = 'Out of room'; onSkip(); }, true); }, 650);   /* (15 Dec, Mark) end of game: Skip too */
   };
   function fcCardPic() { const g = $('lkObj').getContext('2d'), W = $('lkObj').width, fi = fcIdx(); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, W); g.save(); g.translate(W / 2, W / 2); g.rotate(-0.35); drawFishOnly(g, W * 0.28, SKINS[fi] ? SKINS[fi].colours[0] : '#ff8a1f', 0, 3); g.restore(); }
   function ptCardPic() { const g = $('lkObj').getContext('2d'), W = $('lkObj').width, gi = SKINS.findIndex(k => k.golf); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, W);   /* (14 Dec) a golf ball by the flag */
