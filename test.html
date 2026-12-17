@@ -927,7 +927,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 17 Dec, 6:20pm: snow flies out of the snow globes</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 17 Dec, 6:25pm: Squish me on Fishbowls and Snow Globes</div>
       </div>
     </div>
   </div>
@@ -11618,6 +11618,13 @@ const SquishMe = (() => {
     }
     if (!(res.lines > 0) || asked.has(f)) return;
     const sk = skin(), nm = sk.name;
+    /* (17 Dec, Mark) "that's cool": Fishbowls and Snow Globes show the squish every time they come up, after the frame's first line,
+       however many you've squished before (unless you've already squished one in this frame) */
+    if ((sk.fish || nm === 'Snow Globes') && !state.tutorial && sqF !== f) {
+      asked.add(f); lastF = f; let tries = 0;
+      const go = () => { if (state.over || sqF === f || fr !== f) return; if (busy() && tries++ < 6) { setTimeout(go, 1500); return; } demo(); };
+      setTimeout(go, 1200); return;
+    }
     /* (15 Dec, Mark) "I'm not squashing them any more": every frame, after its second line, if you haven't squished one yet in that frame,
        the glove shows a squish again (sound and all). Squish one yourself and it leaves you alone until the next frame. A brand-new player's first frame stays quiet. */
     if (!state.tutorial && sqF !== f && (state.frameLines | 0) >= 2 && !(f === 0 && !(Store.get('squishCount', 0) | 0)) && !(special(sk) && !done.has(nm))) {
