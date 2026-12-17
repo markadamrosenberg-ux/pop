@@ -927,7 +927,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">same as live</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 17 Dec, 6:20pm: snow flies out of the snow globes</div>
       </div>
     </div>
   </div>
@@ -2256,6 +2256,11 @@ const Sound = (() => {
       if (playSample('squeak' + (1 + Math.floor(Math.random() * 5)), 0, 0.5, R(1.25, 1.5))) return;
       tone(t, { f: R(1100, 1300), f2: R(1700, 1900), peak: 0.08, attack: 0.008, decay: 0.12, pan });
     },
+    snowTinkle() {   /* (17 Dec, Mark) snow globe: a soft little glassy tinkle as the snow flies */
+      if (!ok()) return; const t = ac.currentTime; if (t - (this._snt || 0) < 0.25) return; this._snt = t;
+      const ns = [2093, 2637, 3136, 2349, 2794].sort(() => Math.random() - 0.5);
+      for (let n = 0; n < 3; n++) tone(t + n * 0.06 + Math.random() * 0.02, { f: ns[n], type: 'sine', peak: 0.018, attack: 0.003, decay: 0.45 });
+    },
     pour(t) {   /* (15 Dec, Mark) pouring a drink: a soft glug of liquid whose note rises as the glass fills */
       const len = 1.1, src = ac.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
       const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 5; bp.frequency.setValueAtTime(380, t); bp.frequency.exponentialRampToValueAtTime(1150, t + len);
@@ -3579,6 +3584,16 @@ function animFizz(ctx, s, c, i, t, seed) {
   }
 }
 // (6 Dec, Mark) squish a Fizzy Bubble: a stream of little bubbles rises out of the top, with a fizz
+/* (17 Dec, Mark) squish a snow globe and the snow flies out of it, then drifts down */
+function snowSquish(x, y) {
+  const P = FX.particles, c = L.c;
+  if (!settings.reduced && P.length < 700) for (let k = 0; k < 32; k++) {
+    const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.6, v = c * (1.8 + Math.random() * 3.4);
+    P.push({ k: 'snowf', x: x + (Math.random() - 0.5) * c * 0.3, y: y - c * 0.2, vx: Math.cos(a) * v, vy: Math.sin(a) * v,
+      r: c * (0.03 + Math.random() * 0.05), flake: Math.random() < 0.35, life: 0, max: 1.6 + Math.random() * 1.2, ph: Math.random() * 6, rot: Math.random() * 3 });
+  }
+  try { Sound.snowTinkle(); } catch (_) {}
+}
 function fizzSquish(x, y, colourHex) {
   const P = FX.particles, c = L.c;
   if (!settings.reduced && P.length < 700) for (let k = 0; k < 18; k++) {
@@ -12128,6 +12143,7 @@ function updateFX(now, dt) {
       if (p.y > p.floor && p.vy > 0 && p.bounces < 3) { p.y = p.floor; p.vy *= -0.62; p.vx *= 0.9; p.bounces++; p.squashT = p.life; }
     }
     if (p.k === 'puff') { if (p.life < 0) continue; p.vx *= 1 - 1.8 * dt; p.vy = p.vy * (1 - 1.5 * dt) - L.c * 0.5 * dt; p.x += (p.vx + Math.sin(p.life * 3 + p.ph) * L.c * 0.15) * dt; p.y += p.vy * dt; }
+    if (p.k === 'snowf') { p.vx *= 1 - 2.6 * dt; p.vy = p.vy * (1 - 2.8 * dt) + L.c * 0.55 * dt; p.x += (p.vx + Math.sin(p.life * 2.4 + p.ph) * L.c * 0.3) * dt; p.y += p.vy * dt; p.rot += dt; }   /* bursts out, then floats down, swaying */
     if (p.k === 'fizz') { p.vx *= 1 - 2.2 * dt; p.vy = p.vy * (1 - 1.6 * dt) - g * 0.06 * dt; p.x += (p.vx + Math.sin(p.life * 14 + p.ph) * L.c * 0.6) * dt; p.y += p.vy * dt; }
     if (p.k === 'sprinkle' || p.k === 'crumb') { p.vy += g * 0.7 * dt; p.vx *= 1 - 0.6 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.spin * dt; }
     if (p.k === 'fluff') { p.vx *= 1 - 2.4 * dt; p.vy = p.vy * (1 - 2.6 * dt) + L.c * 0.9 * dt; p.x += (p.vx + Math.sin(p.life * 3.2 + p.ph) * L.c * 0.35) * dt; p.y += p.vy * dt; p.rot += p.spin * dt; }
@@ -12670,6 +12686,11 @@ function draw(now) {
       const sqz = p.squashT != null ? Math.max(0, 1 - (p.life - p.squashT) / 0.12) * 0.25 : 0;
       ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.life * p.spin); ctx.translate(-p.x, -p.y);
       drawBall(p.skin, p.colour, p.x, p.y, c * 0.92, 1 + sqz, 1 - sqz, Math.min(1, a * 3)); ctx.restore();
+    } else if (p.k === 'snowf') {   /* (17 Dec) snow from a snow globe: soft white dots, a few little six-pointed flakes */
+      const al = Math.min(1, (p.max - p.life) / 0.6) * 0.95;
+      if (p.flake) { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.strokeStyle = `rgba(255,255,255,${al})`; ctx.lineWidth = Math.max(1, c * 0.016); ctx.beginPath();
+        for (let q = 0; q < 3; q++) { const an = q * Math.PI / 3, R2 = p.r * 1.8; ctx.moveTo(-Math.cos(an) * R2, -Math.sin(an) * R2); ctx.lineTo(Math.cos(an) * R2, Math.sin(an) * R2); } ctx.stroke(); ctx.restore(); }
+      else { ctx.fillStyle = `rgba(255,255,255,${al})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill(); }
     } else if (p.k === 'fizz') {
       const grow = 1 + p.life / p.max * 0.6, pop = p.life > p.max * 0.85;
       ctx.strokeStyle = p.tint ? rgba(p.tint, 0.9 * a + 0.1) : `rgba(255,255,255,${0.9 * a + 0.1})`; ctx.lineWidth = Math.max(1, c * 0.018);
@@ -13565,6 +13586,7 @@ const Input = (() => {
             if (skin().candle || skin().sneeze) FLARE.set(Logic.idx(gx, gy), performance.now());
             if (skin().morph) PEEK.set(Logic.idx(gx, gy), performance.now());   // (2 Dec) Sneezers: the nose squashes with the honk
             if (skin().fizz) fizzSquish(bx, by, col);
+            if (sn === 'Snow Globes') snowSquish(bx, by);
             if (skin().jamdonut) jamSquish(bx, by, col);   // (1 Dec) the jam oozes out   // (30 Nov) squeeze a bee: a drop of honey
             if (skin().slot) { const si = Logic.idx(gx, gy); SLOT_NUM.set(si, Math.floor(Math.random() * FRUITS)); SLOT_SPIN.set(si, { t0: performance.now(), D: 700 }); Sound.slotCoins(); }   // (28 Nov) touch a reel and it spins
             if (skin().spin) LOLLY.set(Logic.idx(gx, gy), performance.now());   // (10 Dec, Mark) lollipops whizz round
