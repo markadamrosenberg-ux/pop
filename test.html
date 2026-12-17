@@ -927,7 +927,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 17 Dec, 6:25pm: Squish me on Fishbowls and Snow Globes</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 17 Dec, 6:30pm: caterpillars flap, quieter Blueberries</div>
       </div>
     </div>
   </div>
@@ -2787,7 +2787,7 @@ const Sound = (() => {
     gooSquish(pan = 0) {   // (3 Dec) Mark's squishy sounds for Jam Donuts and Blueberries
       if (!ok()) return; if (this._gs && ac.currentTime - this._gs < 0.08) return; this._gs = ac.currentTime;
       let k; do { k = 1 + Math.floor(Math.random() * 5); } while (k === this._gk); this._gk = k;
-      playSample('goo' + k, 0, skin().jamdonut ? 0.63 : 0.45, R(0.94, 1.06)); },   /* (15 Dec, Mark) Blueberries half as loud */   // (10 Dec, Mark) Jam Donuts 30% quieter
+      playSample('goo' + k, 0, skin().jamdonut ? 0.63 : 0.29, R(0.94, 1.06)); },   /* (15 Dec, Mark) Blueberries half as loud; (17 Dec) then 35% quieter again */   // (10 Dec, Mark) Jam Donuts 30% quieter
     honk(pan = 0) {   // (2 Dec) Mark's honks: squeeze a Sneezer's big nose
       if (!ok()) return; if (this._hk && ac.currentTime - this._hk < 0.12) return; this._hk = ac.currentTime;
       playSample('honk' + (1 + Math.floor(Math.random() * 2)), 0, 0.9, R(0.94, 1.08)); },
@@ -3075,7 +3075,7 @@ const Sound = (() => {
       if (!playSample('wings', Math.max(0, delay), 0.4 * big, R(1.1, 1.25))) this.flutter(delay, 0, 1.4);
     },
     flap(delay = 0, big = 1) {   // one wing flap as a caterpillar turns into a butterfly
-      if (!ok()) return;
+      if (!ok()) return; if (ac.currentTime - (this._fl || 0) < 0.12) return; this._fl = ac.currentTime;
       if (!playSample(Math.random() < 0.5 ? 'flap1' : 'flap2', Math.max(0, delay), 1.0 * big, R(1.15, 1.4))) this.flutter(delay, 0, 1.2);
     },
     // Butterflies (26 Nov): a soft papery flutter
@@ -3232,6 +3232,7 @@ const Sound = (() => {
     // a soft, low squelch when you poke a bubble on the board
     squish(pan = 0) {
       if (!ok()) return; const t = ac.currentTime;
+      if (typeof skin === 'function' && skin().morph) { this.flap(0, 0.6); return; }   /* (17 Dec, Mark) caterpillars: the wings flick, so a wing flap, not water */
       if (typeof skin === 'function' && skin().diamond) { this.shimmer(pan); if (this._held) this.squishUp(); return; }
       if (typeof skin === 'function' && skin().gold) { this.warmGold(); this.ting(pan, 0.6); return; }   // same volume as the rest   // (10 Dec, Mark) metal, not water   // (10 Dec, Mark) diamonds: a shimmer, not water
       if (typeof skin === "function" && skin().rasp) { this.raspSing(pan); return; }
@@ -13600,7 +13601,7 @@ const Input = (() => {
             if (skin().wheel) { const wi = Logic.idx(gx, gy); WHEEL_ANG.set(wi, Math.random() * Math.PI * 2); POPT.set(wi, performance.now()); }   // (28 Nov) touch a wheel and it spins   // (28 Nov) juice squirts out, and the finger smears it from here
             if (sn === 'Tennis Balls') spawnFluff(bx, by, col); else if (sn === 'Donuts') spawnSprinkles(bx, by, 8); else if (skin().hatch && eggKind() === 'chick') spawnFeathers(bx, by - L.c * 0.15, 9, 0.75); else if (skin().hatch && eggKind() === 'easter') spawnSprinkles(bx, by, 8); else if (skin().hatch) yolkSquirt(bx, by); else if (skin().slot) moneySquirt(bx, by); else if (skin().soapy) bubbleSquirt(bx, by); else if (skin().dandelion) dandeSquish(bx, by); else if (skin().rasp) noteBurst(bx, by, col); else if (skin().cloud) { const ci = window._sqIdx != null && state.grid[window._sqIdx] ? (state.grid[window._sqIdx] - 1) % 4 : 0; cloudWeather(bx, by, CLOUD_KIND[ci]); } else if (skin().space) { const si = Logic.idx(gx, gy); spaceSquish(bx, by, state.grid[si] ? (state.grid[si] - 1) % 4 : 0, si); } else if (skin().tree) { const ti = Logic.idx(gx, gy); treeShake(bx, by, state.grid[ti] ? state.grid[ti] - 1 : 0); } else if (skin().fish) fishHop(gx, gy, performance.now()); else squishDrops(bx, by, col); }   // chicks: a puff of feathers; Easter eggs: sprinkles; fried eggs: yolk
           try { SquishMe.squished(); } catch (_) {}
-          if (state.mg) {}   /* (11 Dec, Mark) Marbles mini-game: no squish sound, the flick makes the marble sound */   /* (15 Dec, Mark) Fizzy: back to the soft squish (the fizz recording on every squish was harsh) */ else if (skin().jamdonut || skin().blueberry) Sound.gooSquish(((x - L.ix) / (L.c * N)) * 2 - 1); else if (skin().sneeze) Sound.honk(((x - L.ix) / (L.c * N)) * 2 - 1); else if (skin().candle) Sound.flare(((x - L.ix) / (L.c * N)) * 2 - 1); else Sound.squish(((x - L.ix) / (L.c * N)) * 2 - 1); Haptics.pulse(8);
+          if (state.mg) {}   /* (11 Dec, Mark) Marbles mini-game: no squish sound, the flick makes the marble sound */   /* (15 Dec, Mark) Fizzy: back to the soft squish (the fizz recording on every squish was harsh) */ else if (skin().morph) Sound.flap(0, 0.6);   /* (17 Dec, Mark) a squeezed caterpillar flicks its wings: his wing-flap recording, not a water squish */ else if (skin().jamdonut || skin().blueberry) Sound.gooSquish(((x - L.ix) / (L.c * N)) * 2 - 1); else if (skin().sneeze) Sound.honk(((x - L.ix) / (L.c * N)) * 2 - 1); else if (skin().candle) Sound.flare(((x - L.ix) / (L.c * N)) * 2 - 1); else Sound.squish(((x - L.ix) / (L.c * N)) * 2 - 1); Haptics.pulse(8);
         }
         return;
       }
