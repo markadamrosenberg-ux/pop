@@ -5686,7 +5686,7 @@ function mgEarned(nowClearing) {
   if (!nowClearing) { try { floatText('🎁 Mini-game unlocked! Clear the board to play it', L.bx + L.B / 2, L.by + L.B * 0.3, L.c * 0.36, '#ffe9a8', 2200); } catch (_) {} try { Sound.marble(0.3); } catch (_) {} }
 }
 function mgFrameDone() {
-  Store.set('mgFramesSince', Store.get('mgFramesSince', 0) + 1);
+  if (!state.tutorial && !state.tainted) Store.set('mgFramesSince', Store.get('mgFramesSince', 0) + 1);
   /* (15 Dec, Mark) mini-games now come only at the end of a game, so nothing triggers here */   /* (13 Dec, Mark) at least 10 frames since the last mini-game */   /* (13 Dec, Mark) clear the Fishbowls frame: Fish Catch. Any other mini-game waits for the next frame */
   state.mgPending = false;
 }
@@ -5701,12 +5701,12 @@ function mgWon(tries = 0) {   // after the frame celebration settles: "You've wo
 const MG_NEXT = { marbles: 'pool', pool: 'putt', putt: 'fish', fish: 'frenzy', frenzy: 'marbles' };
 function mgEndDue() {
   if (state.mgCounted || state.tutorial || state.tainted) return false; state.mgCounted = true;
-  if (!Store.get('mgGap', 0)) Store.set('mgGap', 10 + Math.floor(Math.random() * 6));
-  const n = Store.get('mgGames', 0) + 1; Store.set('mgGames', n);
-  return n >= Store.get('mgGap', 12);
+  /* (18 Dec, Mark) "every 8 to 12 frames, not games": frames cleared add up across games; once you're past 8 to 12, the next game over offers one */
+  if (!Store.get('mgGapF', 0)) Store.set('mgGapF', 8 + Math.floor(Math.random() * 5));
+  return (Store.get('mgFramesSince', 0) | 0) >= Store.get('mgGapF', 10);
 }
 function mgEndOffer(back) {
-  Store.set('mgGames', 0); Store.set('mgGap', 10 + Math.floor(Math.random() * 6));
+  Store.set('mgFramesSince', 0); Store.set('mgGapF', 8 + Math.floor(Math.random() * 5));   /* played or skipped, the count starts again */
   const kind = MG_NEXT[Store.get('mgNextKind', 'marbles')] ? Store.get('mgNextKind', 'marbles') : 'marbles';
   try { window.mgWinCard(() => {
     Store.set('mgNextKind', MG_NEXT[kind]); Store.set('mgFramesSince', 0);
