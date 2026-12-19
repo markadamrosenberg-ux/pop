@@ -927,7 +927,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">same as live</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 20 Dec, 9:35am: lighter Bubble Wand bubbles</div>
       </div>
     </div>
   </div>
@@ -8739,9 +8739,12 @@ function drawSoap(x, r, tint, t, seed, alpha = 1) {
   const R0 = r * 0.92;
   x.save(); x.globalAlpha *= alpha;
   // almost clear inside, with a faint tint and the rim catching colour
-  const g = x.createRadialGradient(0, 0, R0 * 0.55, 0, 0, R0); g.addColorStop(0, rgba(tint, 0.06)); g.addColorStop(0.8, rgba(tint, 0.18)); g.addColorStop(0.96, rgba(tint, 0.55)); g.addColorStop(1, 'rgba(255,255,255,0.15)');
+  const g = x.createRadialGradient(0, 0, R0 * 0.55, 0, 0, R0); g.addColorStop(0, rgba(tint, 0.1)); g.addColorStop(0.8, rgba(tint, 0.26)); g.addColorStop(0.96, rgba(tint, 0.65)); g.addColorStop(1, 'rgba(255,255,255,0.3)');
   x.fillStyle = g; x.beginPath(); x.arc(0, 0, R0, 0, Math.PI * 2); x.fill();
-  x.strokeStyle = 'rgba(255,255,255,0.35)'; x.lineWidth = Math.max(0.6, r * 0.025); x.beginPath(); x.arc(0, 0, R0 * 0.985, 0, Math.PI * 2); x.stroke();
+  /* (20 Dec, Mark) "a bit dark, whiten the bubbles a bit": a soft milky white film, lighter at the top */
+  const w = x.createRadialGradient(-R0 * 0.25, -R0 * 0.3, 0, 0, 0, R0); w.addColorStop(0, 'rgba(255,255,255,0.22)'); w.addColorStop(0.7, 'rgba(255,255,255,0.12)'); w.addColorStop(1, 'rgba(255,255,255,0.2)');
+  x.fillStyle = w; x.beginPath(); x.arc(0, 0, R0, 0, Math.PI * 2); x.fill();
+  x.strokeStyle = 'rgba(255,255,255,0.6)'; x.lineWidth = Math.max(0.6, r * 0.025); x.beginPath(); x.arc(0, 0, R0 * 0.985, 0, Math.PI * 2); x.stroke();
   // the window reflection and a little glint
   x.fillStyle = 'rgba(255,255,255,0.55)'; x.beginPath(); x.ellipse(-R0 * 0.42, -R0 * 0.44, R0 * 0.22, R0 * 0.11, -0.75, 0, Math.PI * 2); x.fill();
   x.fillStyle = 'rgba(255,255,255,0.9)'; x.beginPath(); x.arc(-R0 * 0.5, -R0 * 0.3, R0 * 0.05, 0, Math.PI * 2); x.fill();
