@@ -927,7 +927,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Version 19 Dec, 2:20pm</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Version 27 Dec, 3:40am</div>
       </div>
     </div>
   </div>
@@ -3031,9 +3031,15 @@ const Sound = (() => {
     poolSink() { if (!ok()) return; if (this._psk) { try { this._psk.stop(); } catch (e) {} } this._psk = playSample('poolsink', 0, 0.6, 1); },
     breakShot() { if (!ok()) return; const t = ac.currentTime; if (playSample('poolbreak', 0, 0.7, 1)) return; this.ballClick(1.6); noise(t, { type: 'bandpass', f: 2400, q: 0.7, peak: 0.12, attack: 0.001, decay: 0.08 }); },
     ballRollSnd() { if (!ok()) return; const t = ac.currentTime; noise(t, { type: 'lowpass', f: 500, q: 0.6, peak: 0.06, attack: 0.03, decay: 0.3 }); },
+    crunch(pan = 0, bright = 1) {   /* (27 Dec, Mark) toast and apples: a crisp crunch, dry and crackly for toast, brighter and juicier for apples */
+      if (!ok()) return; const t = ac.currentTime;
+      for (let j = 0; j < 10; j++) noise(t + j * R(0.006, 0.016), { type: 'bandpass', f: R(1500, 3200) * bright, q: 1.4, peak: R(0.04, 0.08), attack: 0.001, decay: R(0.01, 0.028), pan });
+      noise(t, { type: 'lowpass', f: 700 * bright, q: 0.7, peak: 0.06, attack: 0.003, decay: 0.08, pan });
+    },
     munch(pan = 0) {   // (29 Nov) a crunchy little bite: crust crackle and a soft chomp
       if (!ok()) return; const t = ac.currentTime, k = R(0.9, 1.15);
-      if (t - (this._mnAt || 0) < 0.12) return; this._mnAt = t;   // (30 Nov) two or more rows at once: bites that land together share one munch, so it never gets louder
+      if (t - (this._mnAt || 0) < 0.12) return; this._mnAt = t;
+      try { const sk = skin(); if (sk.toast || sk.apple) this.crunch(pan, sk.apple ? 1.35 : 1); } catch (_) {}   // (30 Nov) two or more rows at once: bites that land together share one munch, so it never gets louder
       { let n; do { n = 1 + Math.floor(Math.random() * 11); } while (n === this._mnLast); this._mnLast = n; if (playSample('munch' + n, 0, 0.1, R(0.95, 1.08))) return; }   // (30 Nov) a real bite from the eating recording Mark sent; the made-up crunch below only until it loads
       tone(t, { f: 150 * k, f2: 90 * k, type: 'sine', peak: 0.14, attack: 0.004, decay: 0.09, pan });
       for (let j = 0; j < 6; j++) noise(t + j * R(0.008, 0.018), { type: 'bandpass', f: R(1800, 3600) * k, q: 1.2, peak: R(0.05, 0.09), attack: 0.001, decay: R(0.012, 0.03), pan });
@@ -3232,7 +3238,8 @@ const Sound = (() => {
     // a soft, low squelch when you poke a bubble on the board
     squish(pan = 0) {
       if (!ok()) return; const t = ac.currentTime;
-      if (typeof skin === 'function' && skin().morph) { this.flap(0, 0.6); return; }   /* (17 Dec, Mark) caterpillars: the wings flick, so a wing flap, not water */
+      if (typeof skin === 'function' && skin().morph) { this.flap(0, 0.6); return; }
+      if (typeof skin === 'function' && (skin().toast || skin().apple)) { this.crunch(pan, skin().apple ? 1.35 : 1); return; }   /* (27 Dec) toast and apples crunch when you squeeze them */   /* (17 Dec, Mark) caterpillars: the wings flick, so a wing flap, not water */
       if (typeof skin === 'function' && skin().diamond) { this.shimmer(pan); if (this._held) this.squishUp(); return; }
       if (typeof skin === 'function' && skin().gold) { this.warmGold(); this.ting(pan, 0.6); return; }   // same volume as the rest   // (10 Dec, Mark) metal, not water   // (10 Dec, Mark) diamonds: a shimmer, not water
       if (typeof skin === "function" && skin().rasp) { this.raspSing(pan); return; }
@@ -4387,6 +4394,27 @@ const NEW_SKINS = [
       cellTop: 'rgba(255,190,200,0.18)', cellBot: 'rgba(220,120,140,0.26)', cellStroke: 'rgba(255,200,210,0.45)', boardFill: 'rgba(90,30,45,0.7)', border: '#e8a0b0', ink: 'rgba(255,235,240,0.8)', ballShadow: 0 },
     draw(ctx, s, c, i) { drawJamDonut(ctx, s * 0.5, c, i); },
   },
+  { name: 'Toast', toast: true, chomp: true, still: true, dry: true, squish: 1, fixedColours: true, colours: ['#b3121f', '#3a2266', '#e9871b', '#f6d06a', '#2a1406'],   // (27 Dec, Mark) strawberry, blueberry, apricot, butter, Vegemite and butter
+    crumbs: ['#e8b25a', '#c37a30', '#f4d27a', '#9a561b'],
+    /* (27 Dec, Mark) on the standard black board */
+    draw(ctx, s, c, i) { drawToast(ctx, s * 0.5, i); },
+  },
+  { name: 'Apples', apple: true, chomp: true, still: true, dry: true, squish: 1, fixedColours: true, colours: ['#d0141f', '#6fbf2a', '#c81d22', '#7fd14a', '#e0423a'],   // (27 Dec, Mark) red and green, some bitten to the core, some with a worm
+    crumbs: ['#fffbe6', '#f5ecc0', '#d0141f', '#6fbf2a'],
+    /* (27 Dec, Mark) on the standard black board */
+    draw(ctx, s, c, i) { drawApple(ctx, s * 0.5, i); },
+    anim(ctx, s, c, i, t, seed) { const K = APPLE_KINDS[i % APPLE_KINDS.length], R = s * 0.5 * 0.95; if (K.worm) appleWorm(ctx, R, K, t, seed); if (!HAND && window._animPos && NIBBLE.size) { const n = NIBBLE.get(dandeCell(window._animPos[0], window._animPos[1])); if (n) appleNibbles(ctx, R, n); } },
+  },  { name: 'Hamburgers', burger: true, chomp: true, still: true, dry: true, squish: 1.2, fixedColours: true, colours: ['#c8141c', '#f7b11e', '#c0145e', '#ffe27a', '#fff6dc'],   // (27 Dec, Mark) classic, cheeseburger, beetroot, pineapple, mayo
+    crumbs: ['#f6c272', '#d98a35', '#fff4d6', '#6dbb2c'],
+    /* on the standard black board */
+    draw(ctx, s, c, i) { drawBurger(ctx, s * 0.5, i); },
+  },  { name: 'Pineapples', pine: true, chomp: true, still: true, dry: true, squish: 1.1, fixedColours: true, colours: ['#e8a12a', '#d97b1c', '#cf8e20', '#d9a630', '#c9761e'],   // (27 Dec, Mark) tall whole pineapples, golden to amber, spiky crowns
+    crumbs: ['#ffe27a', '#ffd24a', '#f0a818', '#4f9a2e'],
+    /* on the standard black board */
+    draw(ctx, s, c, i) { drawPine(ctx, s * 0.5, i); },
+  },
+
+
   { name: 'Bumblebees', bee: true, still: true, quietClear: true, dry: true, squish: 0.4, fixedColours: true, colours: ['#f7c531', '#f4b928', '#f9cc3a', '#f2b020', '#f8c22e', '#f6c02c'],   // (2 Dec) one colour per bee picture
     theme: { bgEdge: '#140c02', glow: ['#3a2508', '#1e1304', '#0a0602'], glowAlpha: 1, blobs: [], pool: 0,
       cellTop: 'rgba(250,190,60,0.30)', cellBot: 'rgba(210,130,20,0.42)', cellStroke: 'rgba(255,210,110,0.55)',
@@ -8292,8 +8320,8 @@ function drawEaten(ctx, x, y, r, colour, seed, bites, skinIdx) {   // (2 Dec) re
   ctx.drawImage(cv, x - S / 2, y - S / 2);
 }
 const CRUMBS = [];
-function crumbBurst(x, y) { const now = performance.now(); for (let k = 0; k < 12; k++) { const a = Math.random() * Math.PI * 2, sp = L.c * (0.6 + Math.random() * 1.6);
-  CRUMBS.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - L.c * 1.2, t0: now, life: 600 + Math.random() * 400, r: L.c * (0.025 + Math.random() * 0.035), col: ['#e8b25a', '#d9893a', '#f4d27a', '#c8452f'][k % 4] }); } }
+function crumbBurst(x, y, cols = null) { const now = performance.now();   /* (27 Dec) cols: a look's own crumbs (toast, apple) */ for (let k = 0; k < 12; k++) { const a = Math.random() * Math.PI * 2, sp = L.c * (0.6 + Math.random() * 1.6);
+  CRUMBS.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - L.c * 1.2, t0: now, life: 600 + Math.random() * 400, r: L.c * (0.025 + Math.random() * 0.035), col: (cols || ['#e8b25a', '#d9893a', '#f4d27a', '#c8452f'])[k % (cols ? cols.length : 4)] }); } }
 function drawCrumbs(now, dt) { for (let i = CRUMBS.length - 1; i >= 0; i--) { const q = CRUMBS[i], u = (now - q.t0) / q.life; if (u >= 1) { CRUMBS.splice(i, 1); continue; }
   q.vy += L.c * 6 * dt / 1000; q.x += q.vx * dt / 1000; q.y += q.vy * dt / 1000; ctx.globalAlpha = 1 - u; ctx.fillStyle = q.col; ctx.beginPath(); ctx.arc(q.x, q.y, q.r, 0, Math.PI * 2); ctx.fill(); } ctx.globalAlpha = 1; }
 // (30 Nov) ICE HOCKEY: black rubber pucks on an ice rink. They glide in across the ice and settle where you drop them;
@@ -8738,9 +8766,12 @@ function drawSoap(x, r, tint, t, seed, alpha = 1) {
   const R0 = r * 0.92;
   x.save(); x.globalAlpha *= alpha;
   // almost clear inside, with a faint tint and the rim catching colour
-  const g = x.createRadialGradient(0, 0, R0 * 0.55, 0, 0, R0); g.addColorStop(0, rgba(tint, 0.06)); g.addColorStop(0.8, rgba(tint, 0.18)); g.addColorStop(0.96, rgba(tint, 0.55)); g.addColorStop(1, 'rgba(255,255,255,0.15)');
+  const g = x.createRadialGradient(0, 0, R0 * 0.55, 0, 0, R0); g.addColorStop(0, rgba(tint, 0.1)); g.addColorStop(0.8, rgba(tint, 0.26)); g.addColorStop(0.96, rgba(tint, 0.65)); g.addColorStop(1, 'rgba(255,255,255,0.3)');
   x.fillStyle = g; x.beginPath(); x.arc(0, 0, R0, 0, Math.PI * 2); x.fill();
-  x.strokeStyle = 'rgba(255,255,255,0.35)'; x.lineWidth = Math.max(0.6, r * 0.025); x.beginPath(); x.arc(0, 0, R0 * 0.985, 0, Math.PI * 2); x.stroke();
+  /* (20 Dec, Mark) "a bit dark, whiten the bubbles a bit": a soft milky white film, lighter at the top */
+  const w = x.createRadialGradient(-R0 * 0.25, -R0 * 0.3, 0, 0, 0, R0); w.addColorStop(0, 'rgba(255,255,255,0.22)'); w.addColorStop(0.7, 'rgba(255,255,255,0.12)'); w.addColorStop(1, 'rgba(255,255,255,0.2)');
+  x.fillStyle = w; x.beginPath(); x.arc(0, 0, R0, 0, Math.PI * 2); x.fill();
+  x.strokeStyle = 'rgba(255,255,255,0.6)'; x.lineWidth = Math.max(0.6, r * 0.025); x.beginPath(); x.arc(0, 0, R0 * 0.985, 0, Math.PI * 2); x.stroke();
   // the window reflection and a little glint
   x.fillStyle = 'rgba(255,255,255,0.55)'; x.beginPath(); x.ellipse(-R0 * 0.42, -R0 * 0.44, R0 * 0.22, R0 * 0.11, -0.75, 0, Math.PI * 2); x.fill();
   x.fillStyle = 'rgba(255,255,255,0.9)'; x.beginPath(); x.arc(-R0 * 0.5, -R0 * 0.3, R0 * 0.05, 0, Math.PI * 2); x.fill();
@@ -9419,6 +9450,388 @@ function drawDumpling(x, r, col, seed) {
   dumpChive(x, -R * 0.2, -R * 0.02, -0.5, r); dumpChive(x, R * 0.2, R * 0.0, 0.45, r); dumpChive(x, R * 0.02, -R * 0.2, 0.05, r);
 }
 // (1 Dec) JAM DONUTS: golden, sugar-rolled, with a peek of jam at the side. Squeeze one and the jam oozes out
+/* (27 Dec, Mark) Toast: a slice of fluffy toasted bread with a spread: strawberry, blueberry, apricot, butter, Vegemite and butter.
+   Drawn once per spread and size into its own little picture, so a board full of toast costs nothing to draw. */
+const TOAST_IMG = new Map();
+const TOAST_SPREADS = [
+  { name: 'Strawberry jam', base: '#b3121f', deep: '#5e0510', lite: '#ff5a5f', bits: ['#7a0812', '#d92b35', '#f6e7a1'], jam: true, seeds: true },
+  { name: 'Blueberry jam', base: '#3a2266', deep: '#140a2c', lite: '#7d63c4', bits: ['#1f1145', '#5b3d9a', '#2c1a55'], jam: true },
+  { name: 'Apricot jam', base: '#e9871b', deep: '#9a4606', lite: '#ffc36a', bits: ['#c9650c', '#f7a640', '#ffd38a'], jam: true },
+  { name: 'Butter', butter: true },
+  { name: 'Vegemite and butter', vegemite: true },
+];
+function toastPath(x, R) {   // a classic sandwich-loaf slice: flat bottom, straight sides, a soft domed top with a little dip in the middle
+  const w = R * 0.82, b = R * 0.86, cr = R * 0.16;
+  x.beginPath(); x.moveTo(-w + cr, b); x.lineTo(w - cr, b); x.quadraticCurveTo(w, b, w, b - cr); x.lineTo(w, -R * 0.22);
+  x.bezierCurveTo(w + R * 0.14, -R * 0.46, w + R * 0.02, -R * 0.92, R * 0.42, -R * 0.93);
+  x.bezierCurveTo(R * 0.2, -R * 0.94, R * 0.1, -R * 0.86, 0, -R * 0.86);
+  x.bezierCurveTo(-R * 0.1, -R * 0.86, -R * 0.2, -R * 0.94, -R * 0.42, -R * 0.93);
+  x.bezierCurveTo(-w - R * 0.02, -R * 0.92, -w - R * 0.14, -R * 0.46, -w, -R * 0.22);
+  x.lineTo(-w, b - cr); x.quadraticCurveTo(-w, b, -w + cr, b); x.closePath();
+}
+function blobPath(x, cx, cy, rx, ry, rnd, n = 18, jag = 0.16) {   // a smooth, uneven spread of something, as a knife leaves it
+  const pts = []; for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2, m = 1 - jag / 2 + rnd() * jag + Math.sin(a * 3 + rnd()) * jag * 0.4; pts.push([cx + Math.cos(a) * rx * m, cy + Math.sin(a) * ry * m]); }
+  x.beginPath(); const mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; let s = mid(pts[n - 1], pts[0]); x.moveTo(s[0], s[1]);
+  for (let k = 0; k < n; k++) { const p = pts[k], m2 = mid(p, pts[(k + 1) % n]); x.quadraticCurveTo(p[0], p[1], m2[0], m2[1]); } x.closePath();
+}
+function paintToast(x, r, idx) {
+  const R = r * 0.98, rnd = seeded(907 + idx * 131), sp = TOAST_SPREADS[idx % TOAST_SPREADS.length];
+  // shadow on the plate
+  x.fillStyle = 'rgba(0,0,0,0.28)'; x.beginPath(); x.ellipse(R * 0.04, R * 0.9, R * 0.8, R * 0.12, 0, 0, Math.PI * 2); x.fill();
+  // the crust: deep golden brown, darker at the edges, a little sheen on the top
+  const cg = x.createLinearGradient(0, -R, 0, R); cg.addColorStop(0, '#9a5a22'); cg.addColorStop(0.5, '#7c4116'); cg.addColorStop(1, '#5f300f');
+  x.fillStyle = cg; toastPath(x, R); x.fill();
+  x.save(); toastPath(x, R); x.clip();
+  for (let k = 0; k < 60; k++) { x.fillStyle = rnd() < 0.5 ? 'rgba(60,25,5,0.35)' : 'rgba(190,120,55,0.35)'; x.beginPath(); x.arc((rnd() - 0.5) * R * 1.9, (rnd() - 0.5) * R * 1.9, R * (0.01 + rnd() * 0.025), 0, Math.PI * 2); x.fill(); }
+  x.restore();
+  x.strokeStyle = 'rgba(255,210,150,0.25)'; x.lineWidth = R * 0.03; toastPath(x, R * 0.985); x.stroke();
+  // the crumb: soft and fluffy, toasted golden, browner towards the crust
+  x.save(); x.translate(0, R * 0.01); const C = R * 0.86;
+  const tg = x.createRadialGradient(-C * 0.1, -C * 0.05, C * 0.1, 0, 0, C * 1.05); tg.addColorStop(0, '#f2c57c'); tg.addColorStop(0.55, '#e0a453'); tg.addColorStop(0.85, '#c37a30'); tg.addColorStop(1, '#9a561b');
+  x.fillStyle = tg; toastPath(x, C); x.fill();
+  x.save(); toastPath(x, C); x.clip();
+  for (let k = 0; k < 9; k++) { const g = x.createRadialGradient(0, 0, 0, 0, 0, C * (0.25 + rnd() * 0.3)); g.addColorStop(0, 'rgba(150,80,20,0.22)'); g.addColorStop(1, 'rgba(150,80,20,0)');   // uneven toasting
+    x.save(); x.translate((rnd() - 0.5) * C * 1.5, (rnd() - 0.5) * C * 1.5); x.fillStyle = g; x.fillRect(-C, -C, C * 2, C * 2); x.restore(); }
+  for (let k = 0; k < 150; k++) { const px = (rnd() - 0.5) * C * 1.75, py = (rnd() - 0.5) * C * 1.85, s = C * (0.012 + rnd() * 0.035);   // the airy holes of the crumb
+    x.fillStyle = 'rgba(120,62,18,0.42)'; x.beginPath(); x.ellipse(px, py, s * (1 + rnd()), s, rnd() * 3, 0, Math.PI * 2); x.fill();
+    x.fillStyle = 'rgba(255,236,190,0.45)'; x.beginPath(); x.ellipse(px - s * 0.3, py - s * 0.4, s * 0.7, s * 0.45, 0, 0, Math.PI * 2); x.fill(); }
+  x.restore();
+  // the spread
+  if (sp.jam) {
+    const jx = C * 0.02, jy = C * 0.04;
+    x.save(); x.shadowColor = 'rgba(70,20,0,0.35)'; x.shadowBlur = C * 0.06; x.shadowOffsetY = C * 0.03;
+    const jg = x.createRadialGradient(jx - C * 0.2, jy - C * 0.25, C * 0.05, jx, jy, C * 0.75); jg.addColorStop(0, sp.lite); jg.addColorStop(0.45, sp.base); jg.addColorStop(1, sp.deep);
+    x.fillStyle = jg; blobPath(x, jx, jy, C * 0.76, C * 0.78, rnd, 24, 0.12); x.fill(); x.restore();
+    x.save(); blobPath(x, jx, jy, C * 0.76, C * 0.78, seeded(907 + idx * 131), 24, 0.12); x.clip();
+    for (let k = 0; k < 14; k++) { const px = jx + (rnd() - 0.5) * C * 1.1, py = jy + (rnd() - 0.5) * C * 1.0, s = C * (0.05 + rnd() * 0.08);   // chunks of fruit in the jam
+      x.fillStyle = sp.bits[k % sp.bits.length]; x.globalAlpha = 0.55; x.beginPath(); x.ellipse(px, py, s, s * (0.6 + rnd() * 0.4), rnd() * 3, 0, Math.PI * 2); x.fill(); }
+    x.globalAlpha = 1;
+    if (sp.seeds) for (let k = 0; k < 26; k++) { x.fillStyle = '#f3d98a'; x.beginPath(); x.ellipse(jx + (rnd() - 0.5) * C * 1.1, jy + (rnd() - 0.5) * C, C * 0.018, C * 0.011, rnd() * 3, 0, Math.PI * 2); x.fill(); }
+    const gl = x.createLinearGradient(jx - C * 0.5, jy - C * 0.5, jx + C * 0.2, jy + C * 0.2); gl.addColorStop(0, 'rgba(255,255,255,0.55)'); gl.addColorStop(1, 'rgba(255,255,255,0)');   // the wet glossy shine
+    x.fillStyle = gl; x.beginPath(); x.ellipse(jx - C * 0.22, jy - C * 0.24, C * 0.32, C * 0.13, -0.6, 0, Math.PI * 2); x.fill();
+    x.fillStyle = 'rgba(255,255,255,0.85)'; x.beginPath(); x.ellipse(jx - C * 0.3, jy - C * 0.3, C * 0.07, C * 0.03, -0.6, 0, Math.PI * 2); x.fill();
+    x.fillStyle = 'rgba(255,255,255,0.5)'; x.beginPath(); x.arc(jx + C * 0.3, jy + C * 0.25, C * 0.025, 0, Math.PI * 2); x.fill();
+    x.restore();
+  } else {
+    // butter: melted into golden glossy pools, soaking the toast darker where it's run in
+    x.save(); toastPath(x, C); x.clip();
+    for (let k = 0; k < 5; k++) { const px = (rnd() - 0.5) * C * 0.9, py = (rnd() - 0.5) * C * 0.9, s = C * (0.2 + rnd() * 0.18);
+      const bg = x.createRadialGradient(px, py, 0, px, py, s * 1.4); bg.addColorStop(0, 'rgba(176,104,22,0.45)'); bg.addColorStop(1, 'rgba(176,104,22,0)'); x.fillStyle = bg; x.fillRect(px - s * 1.5, py - s * 1.5, s * 3, s * 3); }
+    if (sp.vegemite) {
+      // a thin smear of Vegemite: dark, glossy, with the toast showing through where it's scraped thin, and streaks of butter
+      const vx = C * 0.02, vy = C * 0.03;
+      const vg = x.createRadialGradient(vx - C * 0.2, vy - C * 0.2, 0, vx, vy, C * 0.8); vg.addColorStop(0, 'rgba(70,34,8,0.92)'); vg.addColorStop(0.7, 'rgba(38,16,3,0.94)'); vg.addColorStop(1, 'rgba(25,10,2,0.9)');
+      x.fillStyle = vg; blobPath(x, vx, vy, C * 0.8, C * 0.82, rnd, 24, 0.1); x.fill();
+      x.lineCap = 'round';
+      for (let k = 0; k < 7; k++) { const y0 = vy + (k - 3) * C * 0.17 + (rnd() - 0.5) * C * 0.05, x0 = vx - C * (0.45 + rnd() * 0.15);   // knife strokes where it's spread thin
+        x.strokeStyle = `rgba(140,76,24,${0.12 + rnd() * 0.16})`; x.lineWidth = C * (0.02 + rnd() * 0.05);
+        x.beginPath(); x.moveTo(x0, y0); x.bezierCurveTo(x0 + C * 0.3, y0 - C * 0.06, x0 + C * 0.6, y0 + C * 0.05, x0 + C * (0.8 + rnd() * 0.2), y0 - C * 0.02); x.stroke(); }
+      for (let k = 0; k < 4; k++) { x.fillStyle = 'rgba(250,214,120,0.55)'; x.beginPath(); x.ellipse(vx + (rnd() - 0.5) * C * 0.9, vy + (rnd() - 0.5) * C * 0.9, C * (0.05 + rnd() * 0.06), C * 0.025, rnd() * 3, 0, Math.PI * 2); x.fill(); }   // butter peeking through
+      x.fillStyle = 'rgba(255,255,255,0.4)'; x.beginPath(); x.ellipse(vx - C * 0.25, vy - C * 0.28, C * 0.28, C * 0.08, -0.5, 0, Math.PI * 2); x.fill();
+      x.fillStyle = 'rgba(255,255,255,0.8)'; x.beginPath(); x.ellipse(vx - C * 0.33, vy - C * 0.32, C * 0.06, C * 0.025, -0.5, 0, Math.PI * 2); x.fill();
+    } else {
+      // a pat of butter melting in the middle, its edges soft and running
+      const bx = C * 0.05, by = -C * 0.02;
+      const pool = x.createRadialGradient(bx, by, 0, bx, by, C * 0.6); pool.addColorStop(0, 'rgba(255,214,90,0.8)'); pool.addColorStop(0.6, 'rgba(240,180,50,0.5)'); pool.addColorStop(1, 'rgba(240,180,50,0.12)');
+      x.fillStyle = pool; blobPath(x, bx, by, C * 0.8, C * 0.78, rnd, 20, 0.3); x.fill();
+      for (let k = 0; k < 6; k++) { x.fillStyle = 'rgba(255,250,215,0.4)'; x.beginPath(); x.ellipse(bx + (rnd() - 0.5) * C, by + (rnd() - 0.5) * C, C * (0.05 + rnd() * 0.1), C * 0.025, -0.5, 0, Math.PI * 2); x.fill(); }   /* glossy melted streaks */
+      x.save(); x.translate(bx, by); x.rotate(-0.25);
+      const s = C * 0.3; const pg = x.createLinearGradient(-s, -s, s, s); pg.addColorStop(0, '#fff3b8'); pg.addColorStop(0.6, '#fbdc6e'); pg.addColorStop(1, '#e9b93c');
+      x.fillStyle = pg; x.beginPath(); x.moveTo(-s * 0.9, -s * 0.75); x.quadraticCurveTo(-s, -s, -s * 0.6, -s * 0.95); x.lineTo(s * 0.8, -s * 0.85); x.quadraticCurveTo(s * 1.05, -s * 0.8, s, -s * 0.5);
+      x.lineTo(s * 0.92, s * 0.7); x.quadraticCurveTo(s * 0.85, s * 1.02, s * 0.5, s); x.lineTo(-s * 0.75, s * 0.88); x.quadraticCurveTo(-s * 1.02, s * 0.8, -s, s * 0.45); x.closePath(); x.fill();
+      x.fillStyle = 'rgba(255,255,255,0.75)'; x.beginPath(); x.ellipse(-s * 0.35, -s * 0.45, s * 0.35, s * 0.12, -0.3, 0, Math.PI * 2); x.fill();
+      x.restore();
+      x.fillStyle = 'rgba(255,255,255,0.35)'; x.beginPath(); x.ellipse(-C * 0.32, C * 0.3, C * 0.14, C * 0.04, -0.4, 0, Math.PI * 2); x.fill();
+    }
+    x.restore();
+  }
+  x.restore();
+}
+function drawToast(x, r, idx) {
+  const key = (idx % TOAST_SPREADS.length) + '|' + Math.round(r * 2);
+  let im = TOAST_IMG.get(key);
+  if (!im) { const S = Math.ceil(r * 2.3) * 2, cv = document.createElement('canvas'); cv.width = S; cv.height = S; const g = cv.getContext('2d'); g.scale(2, 2); g.translate(S / 4, S / 4); paintToast(g, r, idx); im = cv; if (TOAST_IMG.size > 60) TOAST_IMG.clear(); TOAST_IMG.set(key, im); }
+  x.drawImage(im, -im.width / 4, -im.height / 4, im.width / 2, im.height / 2);
+}
+
+/* (27 Dec, Mark) Apples: shiny 3D red and green apples with a stem and leaf. Some have a bite out of them showing the core and pips,
+   and some have a little worm poking out to say hello. Drawn once per kind and size, like the toast. */
+const APPLE_IMG = new Map();
+const APPLE_KINDS = [
+  { skin: ['#ff5a4e', '#d0141f', '#7a0610'] },                        // red
+  { skin: ['#c9f07a', '#6fbf2a', '#2f6e10'] },                        // green
+  { skin: ['#ff5a4e', '#d0141f', '#7a0610'], worm: true },            // red, with a worm
+  { skin: ['#c9f07a', '#6fbf2a', '#2f6e10'], bite: true, worm: true },// green, bitten, a worm in the core
+  { skin: ['#ff6f52', '#c81d22', '#6e0710'], bite: true },            // red, bitten to the core
+];
+function applePath(x, R) {   // two soft shoulders with a dip at the stem, tapering to a narrower bottom
+  x.beginPath(); x.moveTo(0, -R * 0.62);
+  x.bezierCurveTo(R * 0.3, -R * 0.9, R * 0.98, -R * 0.82, R * 0.95, -R * 0.12);
+  x.bezierCurveTo(R * 0.93, R * 0.5, R * 0.55, R * 0.92, R * 0.22, R * 0.86);
+  x.bezierCurveTo(R * 0.1, R * 0.84, -R * 0.1, R * 0.84, -R * 0.22, R * 0.86);
+  x.bezierCurveTo(-R * 0.55, R * 0.92, -R * 0.93, R * 0.5, -R * 0.95, -R * 0.12);
+  x.bezierCurveTo(-R * 0.98, -R * 0.82, -R * 0.3, -R * 0.9, 0, -R * 0.62); x.closePath();
+}
+function paintApple(x, r, idx, live = true) {
+  const R = r * 0.95, K = APPLE_KINDS[idx % APPLE_KINDS.length], rnd = seeded(331 + idx * 97), [hi, mid, lo] = K.skin;
+  x.fillStyle = 'rgba(0,0,0,0.3)'; x.beginPath(); x.ellipse(0, R * 0.86, R * 0.7, R * 0.12, 0, 0, Math.PI * 2); x.fill();
+  // the body: lit from the top left, deep and rich on the shaded side
+  const g = x.createRadialGradient(-R * 0.35, -R * 0.35, R * 0.05, 0, R * 0.05, R * 1.05); g.addColorStop(0, hi); g.addColorStop(0.5, mid); g.addColorStop(1, lo);
+  x.fillStyle = g; applePath(x, R); x.fill();
+  x.save(); applePath(x, R); x.clip();
+  for (let k = 0; k < 7; k++) { const a = -0.3 + k * 0.1; x.strokeStyle = idx % 2 ? 'rgba(255,240,120,0.12)' : 'rgba(255,210,90,0.13)'; x.lineWidth = R * 0.06;   // faint streaks running down the skin
+    x.beginPath(); x.moveTo(Math.sin(a) * R * 0.3, -R * 0.6); x.quadraticCurveTo(Math.sin(a) * R * 1.6, 0, Math.sin(a) * R * 0.9, R * 0.85); x.stroke(); }
+  for (let k = 0; k < 40; k++) { x.fillStyle = idx % 2 ? 'rgba(255,255,200,0.35)' : 'rgba(255,230,170,0.35)'; x.beginPath(); x.arc((rnd() - 0.5) * R * 1.7, (rnd() - 0.45) * R * 1.5, R * 0.012, 0, Math.PI * 2); x.fill(); }   // little freckles
+  const rim = x.createRadialGradient(0, 0, R * 0.7, 0, 0, R * 1.05); rim.addColorStop(0, 'rgba(0,0,0,0)'); rim.addColorStop(1, 'rgba(0,0,0,0.3)'); x.fillStyle = rim; x.fillRect(-R, -R, R * 2, R * 2);
+  // the dimple where the stem sits
+  const dg = x.createRadialGradient(0, -R * 0.6, 0, 0, -R * 0.6, R * 0.25); dg.addColorStop(0, 'rgba(60,20,0,0.5)'); dg.addColorStop(1, 'rgba(60,20,0,0)'); x.fillStyle = dg; x.fillRect(-R * 0.3, -R * 0.9, R * 0.6, R * 0.6);
+  if (K.bite) {   // a big bite out of the right side: crisp white flesh, the core and its pips
+    const bx = R * 0.62, by = R * 0.05, br = R * 0.62;
+    x.fillStyle = lo; x.beginPath(); x.arc(bx, by, br * 1.04, 0, Math.PI * 2); x.fill();   // the skin's cut edge
+    const fg = x.createRadialGradient(bx - br * 0.3, by - br * 0.3, 0, bx, by, br); fg.addColorStop(0, '#fffbe6'); fg.addColorStop(0.7, '#f5ecc0'); fg.addColorStop(1, '#e2d38e');
+    x.fillStyle = fg; x.beginPath();
+    for (let k = 0; k <= 14; k++) { const a = Math.PI * 0.5 + k / 14 * Math.PI, rr = br * (0.96 + (k % 2) * 0.05), px = bx + Math.cos(a) * rr, py = by + Math.sin(a) * rr * 1.15; k ? x.lineTo(px, py) : x.moveTo(px, py); }   // tooth marks
+    x.lineTo(bx + br, by - br); x.lineTo(bx + br, by + br); x.closePath(); x.fill();
+    x.fillStyle = 'rgba(200,170,90,0.35)'; x.beginPath(); x.ellipse(bx - br * 0.35, by, br * 0.2, br * 0.5, 0, 0, Math.PI * 2); x.fill();   // the core
+    for (let k = 0; k < 3; k++) { const py = by - br * 0.28 + k * br * 0.28; x.fillStyle = '#4a2408'; x.beginPath(); x.ellipse(bx - br * 0.35, py, br * 0.06, br * 0.1, 0, 0, Math.PI * 2); x.fill();
+      x.fillStyle = 'rgba(255,220,180,0.5)'; x.beginPath(); x.ellipse(bx - br * 0.37, py - br * 0.03, br * 0.02, br * 0.035, 0, 0, Math.PI * 2); x.fill(); }   // shiny brown pips
+    x.fillStyle = 'rgba(255,255,255,0.5)'; for (let k = 0; k < 6; k++) { x.beginPath(); x.arc(bx - br * 0.6 + rnd() * br * 0.3, by + (rnd() - 0.5) * br * 1.2, R * 0.015, 0, Math.PI * 2); x.fill(); }   // juicy glints
+  }
+  x.restore();
+  // the shine
+  x.fillStyle = 'rgba(255,255,255,0.55)'; x.beginPath(); x.ellipse(-R * 0.45, -R * 0.32, R * 0.16, R * 0.3, 0.5, 0, Math.PI * 2); x.fill();
+  x.fillStyle = 'rgba(255,255,255,0.9)'; x.beginPath(); x.ellipse(-R * 0.5, -R * 0.42, R * 0.05, R * 0.09, 0.5, 0, Math.PI * 2); x.fill();
+  x.fillStyle = 'rgba(255,255,255,0.18)'; x.beginPath(); x.ellipse(R * 0.45, R * 0.4, R * 0.12, R * 0.22, -0.5, 0, Math.PI * 2); x.fill();
+  // stem and leaf
+  x.strokeStyle = '#4a2a10'; x.lineWidth = R * 0.08; x.lineCap = 'round'; x.beginPath(); x.moveTo(0, -R * 0.58); x.quadraticCurveTo(R * 0.04, -R * 0.82, R * 0.14, -R * 0.98); x.stroke();
+  x.strokeStyle = '#8a5a2a'; x.lineWidth = R * 0.025; x.beginPath(); x.moveTo(-R * 0.01, -R * 0.62); x.quadraticCurveTo(R * 0.03, -R * 0.82, R * 0.12, -R * 0.96); x.stroke();
+  x.save(); x.translate(R * 0.1, -R * 0.84); x.rotate(-0.5);
+  const lg = x.createLinearGradient(0, -R * 0.15, 0, R * 0.15); lg.addColorStop(0, '#8fe05a'); lg.addColorStop(1, '#2e8a1c');
+  x.fillStyle = lg; x.beginPath(); x.moveTo(0, 0); x.quadraticCurveTo(R * 0.25, -R * 0.24, R * 0.55, 0); x.quadraticCurveTo(R * 0.25, R * 0.2, 0, 0); x.fill();
+  x.strokeStyle = 'rgba(20,80,10,0.6)'; x.lineWidth = R * 0.015; x.beginPath(); x.moveTo(0, 0); x.lineTo(R * 0.5, 0); x.stroke(); x.restore();
+  if (K.worm && !K.bite) { const wx = R * 0.42, wy = R * 0.18; x.fillStyle = '#3a1a08'; x.beginPath(); x.ellipse(wx, wy, R * 0.11, R * 0.08, 0, 0, Math.PI * 2); x.fill(); }   // the hole
+  if (K.worm && live) appleWorm(x, R, K, 0, 0);
+}
+/* (27 Dec, Mark) "have the worm moving around a bit": it sways, bobs its head, and now and then ducks back into the apple */
+function appleWorm(x, R, K, t, seed) {
+  {
+    const wx = K.bite ? R * 0.27 : R * 0.42, wy = K.bite ? R * 0.1 : R * 0.18;
+    const cyc = (t * 0.22 + seed * 0.37) % 1, out = cyc < 0.82 ? 1 : cyc < 0.88 ? 1 - (cyc - 0.82) / 0.06 : cyc < 0.94 ? 0 : (cyc - 0.94) / 0.06;   // pops back in for a moment
+    if (out <= 0.02) return;
+    x.save(); x.translate(wx, wy); x.scale(out, out);
+    const sw = Math.sin(t * 2.6 + seed) * 0.5, bob = Math.sin(t * 5.2 + seed * 2) * R * 0.025;
+    const seg = [[0, 0], [R * (0.06 + sw * 0.03), -R * 0.12], [R * (0.16 + sw * 0.08), -R * 0.2 + bob * 0.5], [R * (0.28 + sw * 0.12), -R * 0.22 + bob]];
+    seg.forEach(([sx, sy], k) => { const sr = R * (0.085 + k * 0.006); const wg = x.createRadialGradient(sx - sr * 0.3, sy - sr * 0.3, 0, sx, sy, sr); wg.addColorStop(0, '#ffd1dc'); wg.addColorStop(1, '#e27a96');
+      x.fillStyle = wg; x.beginPath(); x.arc(sx, sy, sr, 0, Math.PI * 2); x.fill(); });
+    const [hx, hy] = seg[3];
+    x.fillStyle = '#fff'; x.beginPath(); x.arc(hx - R * 0.03, hy - R * 0.03, R * 0.035, 0, Math.PI * 2); x.arc(hx + R * 0.045, hy - R * 0.03, R * 0.035, 0, Math.PI * 2); x.fill();
+    x.fillStyle = '#111'; x.beginPath(); x.arc(hx - R * 0.02, hy - R * 0.025, R * 0.018, 0, Math.PI * 2); x.arc(hx + R * 0.055, hy - R * 0.025, R * 0.018, 0, Math.PI * 2); x.fill();
+    x.strokeStyle = '#7a2a3a'; x.lineWidth = R * 0.015; x.beginPath(); x.arc(hx + R * 0.01, hy + R * 0.02, R * 0.03, 0.2, Math.PI - 0.2); x.stroke();   // a smile
+    x.restore();
+  }
+}
+/* (27 Dec, Mark) "one per few rows climbs slowly from apple to apple taking tiny bites along the way":
+   every 2 to 4 rows cleared on Apples, a worm comes out and inches its way across the board, apple to apple (mostly upwards),
+   taking a tiny bite out of each one it crosses, then burrows into the last. Never more than one at a time. */
+const NIBBLE = new Map();   // board cell -> the little bites taken out of that apple
+let CRAWL = null, crawlRows = 0, crawlNext = 3;
+function appleNibbles(x, R, list) {
+  list.forEach(a => { const bx = Math.cos(a) * R * 0.82, by = Math.sin(a) * R * 0.78;
+    x.fillStyle = '#f7efc6'; x.beginPath(); x.arc(bx, by, R * 0.21, 0, Math.PI * 2); x.fill();
+    x.strokeStyle = 'rgba(120,80,20,0.5)'; x.lineWidth = R * 0.02; x.beginPath(); x.arc(bx, by, R * 0.21, a + 1.6, a + 4.7); x.stroke();
+    x.fillStyle = '#1e1e1e'; x.beginPath(); x.arc(bx + Math.cos(a) * R * 0.12, by + Math.sin(a) * R * 0.12, R * 0.17, 0, Math.PI * 2); x.fill(); });   // a bite-shaped notch
+}
+function crawlRowsCleared(n) {
+  if (!n || !skin().apple || settings.reduced) return;
+  crawlRows += n; if (crawlRows < crawlNext || CRAWL) return;
+  crawlRows = 0; crawlNext = 2 + Math.floor(Math.random() * 3);
+  const filled = []; for (let i = 0; i < N * N; i++) if (state.grid[i]) filled.push(i);
+  if (filled.length < 3) return;
+  let best = null;
+  for (let tries = 0; tries < 12; tries++) {   // find a winding path of touching apples, favouring up and sideways
+    const path = [filled[Math.floor(Math.random() * filled.length)]], seen = new Set(path);
+    while (path.length < 6) { const c = path[path.length - 1], gx = c % N, gy = Math.floor(c / N);
+      const nb = [[0, -1, 3], [1, 0, 2], [-1, 0, 2], [0, 1, 1]].map(([dx, dy, w]) => [gx + dx, gy + dy, w]).filter(([x2, y2]) => x2 >= 0 && y2 >= 0 && x2 < N && y2 < N && state.grid[y2 * N + x2] && !seen.has(y2 * N + x2));
+      if (!nb.length) break; let tot = nb.reduce((a, q) => a + q[2], 0), pick = Math.random() * tot, ch = nb[0]; for (const q of nb) { pick -= q[2]; if (pick <= 0) { ch = q; break; } }
+      const ni = ch[1] * N + ch[0]; path.push(ni); seen.add(ni); }
+    if (!best || path.length > best.length) best = path;
+  }
+  if (best.length < 2) return;
+  CRAWL = { path: best, t0: performance.now() + 900, per: 2200, done: -1 };
+}
+function drawCrawl(now) {
+  if (NIBBLE.size) for (const k of NIBBLE.keys()) if (!state.grid[k]) NIBBLE.delete(k);   // a fresh apple in that square is whole
+  const C = CRAWL; if (!C) return; if (!skin().apple || state.over) { CRAWL = null; return; }
+  const n = C.path.length, u = (now - C.t0) / C.per; if (u < 0) return;
+  const end = n - 1 + 0.9; if (u > end) { CRAWL = null; return; }
+  const k = Math.min(n - 1, Math.floor(u));
+  if (k > C.done) { C.done = k; const ci = C.path[k];   // arrived on an apple: a tiny bite
+    if (!state.grid[ci]) { CRAWL = null; return; }
+    const list = NIBBLE.get(ci) || []; if (list.length < 3) { list.push(Math.random() * Math.PI * 2); NIBBLE.set(ci, list); }
+    try { Sound.crunch(((ci % N) - 3.5) / 3.5 * 0.6, 1.6); } catch (_) {} }
+  const at = v => { const kk = Math.max(0, Math.min(n - 1, v)), a = Math.floor(kk), b = Math.min(n - 1, a + 1), f = kk - a, e = f * f * (3 - 2 * f);
+    const [ax, ay] = cellCentre(C.path[a] % N, Math.floor(C.path[a] / N)), [bx, by] = cellCentre(C.path[b] % N, Math.floor(C.path[b] / N)); return [ax + (bx - ax) * e, ay + (by - ay) * e]; };
+  const R = L.c * 0.5, burrow = u > n - 1 ? 1 - (u - (n - 1)) / 0.9 : 1, emerge = Math.min(1, u / 0.5), sz = Math.max(0.01, Math.min(burrow, emerge));
+  const pts = []; for (let j = 0; j < 7; j++) { const v = u - j * 0.09, [px, py] = at(v), inch = Math.max(0, Math.sin((u * 2 - j * 0.14) * Math.PI)) * R * 0.12 * (j > 1 && j < 6 ? 1 : 0.3); pts.push([px, py - inch - R * 0.05]); }
+  ctx.save();
+  for (let j = pts.length - 1; j >= 0; j--) { const [px, py] = pts[j], sr = R * (0.21 - j * 0.013) * sz;
+    const wg = ctx.createRadialGradient(px - sr * 0.3, py - sr * 0.3, 0, px, py, sr); wg.addColorStop(0, '#ffd1dc'); wg.addColorStop(1, '#d9708e');
+    ctx.fillStyle = wg; ctx.beginPath(); ctx.arc(px, py, sr, 0, Math.PI * 2); ctx.fill(); }
+  const [hx, hy] = pts[0], dir = pts[0][0] >= pts[2][0] ? 1 : -1, e = R * 0.07 * sz;
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(hx + dir * e * 0.6, hy - e, e, 0, Math.PI * 2); ctx.arc(hx + dir * e * 2.6, hy - e, e, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(hx + dir * e * 0.9, hy - e * 0.9, e * 0.5, 0, Math.PI * 2); ctx.arc(hx + dir * e * 2.9, hy - e * 0.9, e * 0.5, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+function drawApple(x, r, idx) {
+  const key = (idx % APPLE_KINDS.length) + '|' + Math.round(r * 2);
+  let im = APPLE_IMG.get(key);
+  if (!im) { const S = Math.ceil(r * 2.3) * 2, cv = document.createElement('canvas'); cv.width = S; cv.height = S; const g = cv.getContext('2d'); g.scale(2, 2); g.translate(S / 4, S / 4); paintApple(g, r, idx, false); im = cv; if (APPLE_IMG.size > 60) APPLE_IMG.clear(); APPLE_IMG.set(key, im); }
+  x.drawImage(im, -im.width / 4, -im.height / 4, im.width / 2, im.height / 2);
+}
+
+/* (27 Dec, Mark) Hamburgers: sesame seed buns, two beef patties, cheese, lettuce, pickles and sauce;
+   some with beetroot, some with pineapple, some with mayo, and one with the lot. Drawn once per kind and size. */
+const BURGER_IMG = new Map();
+const BURGER_KINDS = [
+  ['patty', 'cheese', 'patty', 'cheese', 'pickles', 'sauce', 'lettuce'],    // classic, with tomato sauce
+  ['patty', 'cheese', 'sauce'],                                             // just a cheeseburger
+  ['patty', 'cheese', 'patty', 'beetroot', 'tomato', 'lettuce'],            // with beetroot
+  ['patty', 'cheese', 'patty', 'pineapple', 'sauce', 'lettuce'],            // with pineapple
+  ['patty', 'cheese', 'patty', 'pickles', 'tomato', 'mayo', 'lettuce'],     // with mayo
+];
+const BURGER_H = { patty: 0.24, cheese: 0.045, pickles: 0.08, sauce: 0.045, mayo: 0.05, lettuce: 0.11, beetroot: 0.09, pineapple: 0.1, tomato: 0.09 };
+function wavy(x, x0, x1, y, amp, n, rnd) { for (let k = 0; k <= n; k++) { const px = x0 + (x1 - x0) * k / n; x.lineTo(px, y + Math.sin(k * 1.7 + rnd() * 2) * amp); } }
+function paintBurger(x, r, idx) {
+  const R = r * 0.98, rnd = seeded(77 + idx * 59), L = BURGER_KINDS[idx % BURGER_KINDS.length], W = R * 0.76;
+  // squeeze the stack to fit: bottom bun 0.2R, top bun 0.62R, fillings in between
+  const fill = L.reduce((a, k) => a + BURGER_H[k], 0), avail = 1.72 - 0.2 - 0.48, sc = Math.min(1, avail / fill);
+  x.fillStyle = 'rgba(0,0,0,0.3)'; x.beginPath(); x.ellipse(0, R * 0.86, W * 0.95, R * 0.1, 0, 0, Math.PI * 2); x.fill();
+  // bottom bun
+  let y = R * 0.82; const bb = R * 0.2;
+  const bg = x.createLinearGradient(0, y - bb, 0, y); bg.addColorStop(0, '#f3d08c'); bg.addColorStop(0.35, '#d99a48'); bg.addColorStop(1, '#a8601f');
+  x.fillStyle = bg; x.beginPath(); x.moveTo(-W * 0.92, y - bb); x.lineTo(W * 0.92, y - bb); x.quadraticCurveTo(W, y - bb, W * 0.96, y - bb * 0.4); x.quadraticCurveTo(W * 0.85, y, W * 0.6, y);
+  x.lineTo(-W * 0.6, y); x.quadraticCurveTo(-W * 0.85, y, -W * 0.96, y - bb * 0.4); x.quadraticCurveTo(-W, y - bb, -W * 0.92, y - bb); x.fill();
+  x.fillStyle = 'rgba(255,240,200,0.5)'; x.fillRect(-W * 0.9, y - bb, W * 1.8, R * 0.025);   // the soft cut face
+  y -= bb;
+  for (const k of L) {
+    const h = BURGER_H[k] * R * sc, top = y - h;
+    if (k === 'patty') {
+      const pg = x.createLinearGradient(0, top, 0, y); pg.addColorStop(0, '#6b3a1c'); pg.addColorStop(0.5, '#4a2410'); pg.addColorStop(1, '#2e1608');
+      x.fillStyle = pg; x.beginPath(); x.moveTo(-W * 1.02, top + h * 0.3); wavy(x, -W * 1.0, W * 1.0, top + h * 0.12, h * 0.08, 10, rnd); x.quadraticCurveTo(W * 1.08, top + h * 0.5, W * 1.0, y - h * 0.08);
+      wavy(x, W * 1.0, -W * 1.0, y, h * 0.06, 10, rnd); x.quadraticCurveTo(-W * 1.08, top + h * 0.5, -W * 1.02, top + h * 0.3); x.fill();
+      for (let j = 0; j < 30; j++) { x.fillStyle = rnd() < 0.5 ? 'rgba(140,80,40,0.55)' : 'rgba(20,8,2,0.5)'; x.beginPath(); x.arc((rnd() - 0.5) * W * 1.9, top + h * (0.2 + rnd() * 0.7), R * (0.01 + rnd() * 0.02), 0, Math.PI * 2); x.fill(); }   // chargrilled, crumbly
+      x.fillStyle = 'rgba(255,200,150,0.18)'; x.fillRect(-W * 0.9, top + h * 0.12, W * 1.8, h * 0.12);
+    } else if (k === 'cheese') {
+      x.fillStyle = '#f7b11e'; x.beginPath(); x.moveTo(-W * 0.98, top); x.lineTo(W * 0.98, top); x.lineTo(W * 1.0, y);
+      x.lineTo(W * 0.82, y + h * 2.6); x.lineTo(W * 0.62, y); x.lineTo(-W * 0.3, y); x.lineTo(-W * 0.48, y + h * 3.2); x.lineTo(-W * 0.68, y); x.lineTo(-W * 1.0, y); x.closePath(); x.fill();   // melted corners hanging down
+      x.fillStyle = 'rgba(255,230,140,0.7)'; x.fillRect(-W * 0.95, top, W * 1.9, h * 0.35);
+    } else if (k === 'pickles') {
+      for (let j = 0; j < 4; j++) { const px = -W * 0.75 + j * W * 0.5 + (rnd() - 0.5) * W * 0.1; const pg = x.createRadialGradient(px, y - h * 0.5, 0, px, y - h * 0.5, R * 0.14);
+        pg.addColorStop(0, '#c3d96a'); pg.addColorStop(0.7, '#7a9a2a'); pg.addColorStop(1, '#4d6a16'); x.fillStyle = pg; x.beginPath(); x.ellipse(px, y - h * 0.5, R * 0.15, h * 0.62, 0, 0, Math.PI * 2); x.fill(); }
+    } else if (k === 'beetroot') {
+      const g = x.createLinearGradient(0, top, 0, y); g.addColorStop(0, '#c0145e'); g.addColorStop(1, '#6e0533');
+      x.fillStyle = g; x.beginPath(); x.ellipse(0, top + h / 2, W * 1.02, h * 0.55, 0, 0, Math.PI * 2); x.fill();
+      x.fillStyle = 'rgba(255,120,180,0.35)'; x.beginPath(); x.ellipse(-W * 0.2, top + h * 0.35, W * 0.6, h * 0.15, 0, 0, Math.PI * 2); x.fill();
+      x.fillStyle = 'rgba(140,0,60,0.6)'; x.beginPath(); x.arc(W * 0.9, y + h * 0.3, R * 0.03, 0, Math.PI * 2); x.fill();   // a drip of beetroot juice
+    } else if (k === 'pineapple') {
+      const g = x.createLinearGradient(0, top, 0, y); g.addColorStop(0, '#ffe27a'); g.addColorStop(1, '#e8a51a');
+      x.fillStyle = g; x.beginPath(); x.ellipse(0, top + h / 2, W * 0.98, h * 0.6, 0, 0, Math.PI * 2); x.fill();
+      x.fillStyle = 'rgba(200,130,10,0.6)'; for (let j = -4; j <= 4; j++) { x.fillRect(j * W * 0.2, top + h * 0.15, R * 0.012, h * 0.7); }   // the fibres
+      x.fillStyle = 'rgba(255,250,210,0.6)'; x.beginPath(); x.ellipse(-W * 0.3, top + h * 0.3, W * 0.35, h * 0.14, 0, 0, Math.PI * 2); x.fill();
+    } else if (k === 'tomato') {
+      const g = x.createLinearGradient(0, top, 0, y); g.addColorStop(0, '#ff5a3c'); g.addColorStop(1, '#b81c10');
+      x.fillStyle = g; x.beginPath(); x.ellipse(-W * 0.38, top + h / 2, W * 0.6, h * 0.55, 0, 0, Math.PI * 2); x.ellipse(W * 0.4, top + h / 2, W * 0.6, h * 0.55, 0, 0, Math.PI * 2); x.fill();
+      x.fillStyle = 'rgba(255,200,170,0.6)'; for (let j = 0; j < 5; j++) { x.beginPath(); x.ellipse(-W * 0.8 + j * W * 0.4, top + h * 0.5, R * 0.03, h * 0.2, 0, 0, Math.PI * 2); x.fill(); }   // seeds
+    } else if (k === 'sauce' || k === 'mayo') {
+      const c1 = k === 'sauce' ? '#c8141c' : '#fff6dc', c2 = k === 'sauce' ? '#7e060c' : '#e9d9a8';
+      x.fillStyle = c1; x.beginPath(); x.moveTo(-W * 0.95, top); wavy(x, -W * 0.95, W * 0.95, top, h * 0.2, 8, rnd); x.lineTo(W * 0.95, y);
+      for (let j = 4; j >= 0; j--) { const px = -W * 0.8 + j * W * 0.4, d = h * (1.5 + rnd() * 2.5); x.lineTo(px + R * 0.05, y); x.quadraticCurveTo(px + R * 0.05, y + d, px, y + d); x.quadraticCurveTo(px - R * 0.05, y + d, px - R * 0.05, y); }   // drips running down
+      x.lineTo(-W * 0.95, y); x.closePath(); x.fill();
+      x.strokeStyle = c2; x.lineWidth = R * 0.012; x.beginPath(); x.moveTo(-W * 0.9, y); x.lineTo(W * 0.9, y); x.stroke();
+      x.fillStyle = 'rgba(255,255,255,0.6)'; x.beginPath(); x.ellipse(-W * 0.3, top + h * 0.4, W * 0.25, h * 0.18, 0, 0, Math.PI * 2); x.fill();
+    } else if (k === 'lettuce') {
+      const g = x.createLinearGradient(0, top - h * 0.2, 0, y + h * 0.3); g.addColorStop(0, '#c9f07a'); g.addColorStop(0.6, '#6dbb2c'); g.addColorStop(1, '#3f8a1a');
+      x.fillStyle = g; x.beginPath(); x.moveTo(-W * 1.08, y);
+      for (let j = 0; j <= 12; j++) { const px = -W * 1.08 + j * W * 2.16 / 12; x.quadraticCurveTo(px - W * 0.09, y + h * (0.6 + rnd() * 0.6), px, y + h * (0.1 + rnd() * 0.25)); }   // frilly edge hanging out
+      x.lineTo(W * 1.0, top); x.lineTo(-W * 1.0, top); x.closePath(); x.fill();
+      x.strokeStyle = 'rgba(235,255,200,0.6)'; x.lineWidth = R * 0.012; for (let j = 0; j < 5; j++) { x.beginPath(); x.moveTo(-W * 0.8 + j * W * 0.4, top + h * 0.2); x.lineTo(-W * 0.85 + j * W * 0.4, y + h * 0.4); x.stroke(); }   // veins
+    }
+    y = top;
+  }
+  // the top bun: a big golden dome with sesame seeds
+  const top = Math.max(-R * 0.9, y - R * 0.62);
+  const tg = x.createRadialGradient(-W * 0.3, top + (y - top) * 0.25, R * 0.05, 0, y, W * 1.15); tg.addColorStop(0, '#f6c272'); tg.addColorStop(0.5, '#d98a35'); tg.addColorStop(1, '#9a5318');
+  x.fillStyle = tg; x.beginPath(); x.moveTo(-W * 1.02, y + R * 0.02); x.bezierCurveTo(-W * 1.08, top - R * 0.05, W * 1.08, top - R * 0.05, W * 1.02, y + R * 0.02); x.quadraticCurveTo(0, y + R * 0.07, -W * 1.02, y + R * 0.02); x.fill();
+  x.save(); x.beginPath(); x.moveTo(-W * 1.02, y + R * 0.02); x.bezierCurveTo(-W * 1.08, top - R * 0.05, W * 1.08, top - R * 0.05, W * 1.02, y + R * 0.02); x.closePath(); x.clip();
+  for (let j = 0; j < 22; j++) { const a = rnd() * Math.PI, d = rnd(), sx = Math.cos(a) * W * 0.88 * d * 1.05, sy = y - (y - top) * (0.25 + 0.7 * Math.sin(a) * (1 - d * 0.5));   // sesame seeds
+    x.save(); x.translate(sx, sy); x.rotate((rnd() - 0.5) * 1.6); x.fillStyle = '#fff4d6'; x.beginPath(); x.ellipse(0, 0, R * 0.045, R * 0.022, 0, 0, Math.PI * 2); x.fill();
+    x.fillStyle = 'rgba(180,120,50,0.5)'; x.beginPath(); x.ellipse(R * 0.008, R * 0.008, R * 0.04, R * 0.014, 0, 0, Math.PI * 2); x.fill(); x.restore(); }
+  x.restore();
+  x.fillStyle = 'rgba(255,240,210,0.45)'; x.beginPath(); x.ellipse(-W * 0.38, top + (y - top) * 0.28, W * 0.3, (y - top) * 0.12, -0.25, 0, Math.PI * 2); x.fill();   // the shine on the bun
+}
+function drawBurger(x, r, idx) {
+  const key = (idx % BURGER_KINDS.length) + '|' + Math.round(r * 2);
+  let im = BURGER_IMG.get(key);
+  if (!im) { const S = Math.ceil(r * 2.3) * 2, cv = document.createElement('canvas'); cv.width = S; cv.height = S; const g = cv.getContext('2d'); g.scale(2, 2); g.translate(S / 4, S / 4); paintBurger(g, r, idx); im = cv; if (BURGER_IMG.size > 60) BURGER_IMG.clear(); BURGER_IMG.set(key, im); }
+  x.drawImage(im, -im.width / 4, -im.height / 4, im.width / 2, im.height / 2);
+}
+
+/* (27 Dec, Mark) Pineapples: tall, whole, golden pineapples with a big spiky crown. Drawn once per kind and size. */
+const PINE_IMG = new Map();
+const PINE_KINDS = [
+  ['#ffd866', '#e8a12a', '#8a4f0c'],   // golden
+  ['#ffbf55', '#d97b1c', '#7a3a06'],   // ripe, more orange
+  ['#ffcf5a', '#cf8e20', '#6e4208'],   // deep gold
+  ['#f7dc6a', '#d9a630', '#7a5a10'],   // bright yellow-gold
+  ['#ffc870', '#c9761e', '#6a3006'],   // amber
+];
+function paintPine(x, r, idx) {
+  const R = r * 0.98, C = PINE_KINDS[idx % PINE_KINDS.length], rnd = seeded(211 + idx * 41);
+  const bw = R * 0.44, bh = R * 0.56, cy = R * 0.36, top = cy - bh;
+  x.fillStyle = 'rgba(0,0,0,0.32)'; x.beginPath(); x.ellipse(0, cy + bh * 0.97, bw * 1.05, R * 0.07, 0, 0, Math.PI * 2); x.fill();
+  // the crown: (27 Dec, Mark: a few less) long, stiff, pointed leaves, the back ones darker, the outer ones curving out
+  const leaf = (a, len, w, dark) => {
+    const bx = Math.cos(a) * bw * 0.18, by = top + bh * 0.06, tx = bx + Math.cos(a) * len, ty = by + Math.sin(a) * len, nx = -Math.sin(a), ny = Math.cos(a);
+    const bend = (Math.cos(a) > 0 ? 1 : -1) * len * 0.12 * Math.abs(Math.cos(a));
+    const lg = x.createLinearGradient(bx, by, tx, ty); lg.addColorStop(0, dark ? '#1e4a2a' : '#2f6a3c'); lg.addColorStop(0.55, dark ? '#3c7a4c' : '#5a9a5e'); lg.addColorStop(1, dark ? '#7aa87a' : '#a9cf8e');
+    x.fillStyle = lg; x.beginPath(); x.moveTo(bx + nx * w, by + ny * w);
+    x.quadraticCurveTo((bx + tx) / 2 + nx * w * 0.6 + bend, (by + ty) / 2 + ny * w * 0.6 + Math.abs(bend) * 0.4, tx, ty);
+    x.quadraticCurveTo((bx + tx) / 2 - nx * w * 0.6 + bend, (by + ty) / 2 - ny * w * 0.6 + Math.abs(bend) * 0.4, bx - nx * w, by - ny * w); x.closePath(); x.fill();
+    x.strokeStyle = 'rgba(15,45,20,0.45)'; x.lineWidth = Math.max(0.5, R * 0.008); x.stroke();   // the fine serrated edge
+    x.strokeStyle = 'rgba(210,240,190,0.35)'; x.lineWidth = Math.max(0.4, R * 0.008); x.beginPath(); x.moveTo(bx, by); x.quadraticCurveTo((bx + tx) / 2 + bend, (by + ty) / 2 + Math.abs(bend) * 0.4, tx, ty); x.stroke();
+  };
+  const back = [], front = [];
+  for (let k = 0; k < 8; k++) { const u = k / 7 - 0.5; back.push([-Math.PI / 2 + u * 2.3 + (rnd() - 0.5) * 0.1, R * (0.5 + (1 - Math.abs(u) * 1.5) * 0.24 + rnd() * 0.06), R * 0.05]); }
+  for (let k = 0; k < 5; k++) { const u = k / 4 - 0.5; front.push([-Math.PI / 2 + u * 1.9 + (rnd() - 0.5) * 0.1, R * (0.36 + (1 - Math.abs(u) * 1.4) * 0.2 + rnd() * 0.05), R * 0.06]); }
+  back.forEach(([a, l, w]) => leaf(a, l, w, true)); front.forEach(([a, l, w]) => leaf(a, l, w, false));
+  // the body: rounded, a touch narrower at the top
+  const body = () => { x.beginPath(); x.moveTo(0, top); x.bezierCurveTo(bw * 0.85, top, bw * 1.05, cy - bh * 0.3, bw, cy + bh * 0.2); x.bezierCurveTo(bw * 0.95, cy + bh * 0.85, bw * 0.5, cy + bh, 0, cy + bh);
+    x.bezierCurveTo(-bw * 0.5, cy + bh, -bw * 0.95, cy + bh * 0.85, -bw, cy + bh * 0.2); x.bezierCurveTo(-bw * 1.05, cy - bh * 0.3, -bw * 0.85, top, 0, top); x.closePath(); };
+  const g = x.createRadialGradient(-bw * 0.3, cy - bh * 0.25, R * 0.03, 0, cy, bw * 1.35); g.addColorStop(0, C[0]); g.addColorStop(0.55, C[1]); g.addColorStop(1, C[2]);
+  x.fillStyle = g; body(); x.fill();
+  x.save(); body(); x.clip();
+  // the scales: rows of raised diamond eyes, squeezed at the sides so the fruit looks round, each with a dark centre and a little spike
+  const rows = 9, cols = 5, sy = bh * 2 / rows;
+  for (let row = 0; row <= rows; row++) for (let col = -cols; col <= cols; col++) {
+    const v = (col + (row % 2 ? 0.5 : 0)) / cols, ey = top + row * sy + sy * 0.3; if (Math.abs(v) > 1.05) continue;
+    const ex = Math.sin(v * Math.PI / 2) * bw * 1.02, sq = Math.max(0.2, Math.cos(v * Math.PI / 2)), w = bw / cols * 1.05 * sq, h = sy * 0.62;
+    const sg = x.createRadialGradient(ex - w * 0.3, ey - h * 0.35, 0, ex, ey, Math.max(w, h)); sg.addColorStop(0, rgba(C[0], 0.9)); sg.addColorStop(0.6, rgba(C[1], 0.6)); sg.addColorStop(1, rgba(C[2], 0.85));
+    x.fillStyle = sg; x.beginPath(); x.moveTo(ex, ey - h); x.lineTo(ex + w, ey); x.lineTo(ex, ey + h); x.lineTo(ex - w, ey); x.closePath(); x.fill();
+    x.strokeStyle = rgba(C[2], 0.75); x.lineWidth = Math.max(0.5, R * 0.012); x.stroke();
+    x.fillStyle = 'rgba(70,35,5,0.75)'; x.beginPath(); x.ellipse(ex, ey + h * 0.1, w * 0.28, h * 0.22, 0, 0, Math.PI * 2); x.fill();   // the eye
+    x.fillStyle = 'rgba(60,30,5,0.85)'; x.beginPath(); x.moveTo(ex - w * 0.12, ey - h * 0.05); x.lineTo(ex, ey - h * 0.55); x.lineTo(ex + w * 0.12, ey - h * 0.05); x.fill();   // the little spike
+  }
+  const rim = x.createRadialGradient(0, cy, bw * 0.55, 0, cy, bw * 1.15); rim.addColorStop(0, 'rgba(0,0,0,0)'); rim.addColorStop(1, 'rgba(50,20,0,0.5)'); x.fillStyle = rim; x.fillRect(-bw * 1.2, top, bw * 2.4, bh * 2.1);
+  x.restore();
+  x.fillStyle = 'rgba(255,250,220,0.28)'; x.beginPath(); x.ellipse(-bw * 0.42, cy - bh * 0.2, bw * 0.15, bh * 0.38, 0.12, 0, Math.PI * 2); x.fill();   // the light catching one side
+}
+function drawPine(x, r, idx) {
+  const key = (idx % PINE_KINDS.length) + '|' + Math.round(r * 2);
+  let im = PINE_IMG.get(key);
+  if (!im) { const S = Math.ceil(r * 2.3) * 2, cv = document.createElement('canvas'); cv.width = S; cv.height = S; const g = cv.getContext('2d'); g.scale(2, 2); g.translate(S / 4, S / 4); paintPine(g, r, idx); im = cv; if (PINE_IMG.size > 60) PINE_IMG.clear(); PINE_IMG.set(key, im); }
+  x.drawImage(im, -im.width / 4, -im.height / 4, im.width / 2, im.height / 2);
+}
+
 function drawJamDonut(x, r, col, seed) {   // (1 Dec, v2) a plump bakery jam donut: a fluffy golden ball rolled in sugar, jam bulging out of the piping hole
   const R0 = r * 0.9, rnd = seeded(53 + seed * 11);
   x.fillStyle = 'rgba(0,0,0,0.22)'; x.beginPath(); x.ellipse(0, R0 * 0.72, R0 * 0.8, R0 * 0.22, 0, 0, Math.PI * 2); x.fill();
@@ -11863,6 +12276,7 @@ function playResult(res, pointerGesture) {
   const placed = new Set(res.piece.shape.cells.map(([x, y]) => Logic.idx(res.gx + x, res.gy + y)));
   if (DANDE_KEEP.size) { placed.forEach(i => DANDE_KEEP.delete(i)); (res.cleared || []).forEach(c2 => DANDE_KEEP.delete(c2.y * N + c2.x)); }
   if (POOL_CELL.size) (res.cleared || []).forEach(c2 => POOL_CELL.delete(c2.y * N + c2.x));   // fresh dandelions are full; cleared ones are gone
+  try { crawlRowsCleared(res.lines | 0); } catch (_) {}   /* (27 Dec) Apples: a worm sets off every few rows */
   try { SquishMe.placed(res); } catch (_) {}   // (28 Nov) "Squish me!" once a row is done, if they haven't squished this look yet
   FX.land.push({ t0: now, cells: res.piece.shape.cells.map(([x, y]) => cellCentre(res.gx + x, res.gy + y)) });
   for (const [x, y] of res.piece.shape.cells) FX.settle.set(Logic.idx(res.gx + x, res.gy + y), { t0: now + (x + y) * CONFIG.feel.rippleMs, amp: CONFIG.feel.landAmp });
@@ -12105,7 +12519,7 @@ function updateFX(now, dt) {
     if (!g.burst && now >= g.t0 + CONFIG.pin.swellMs) {
       g.burst = true;
       const [x, y] = cellCentre(g.gx, g.gy), sk = SKINS[g.skin % SKINS.length], col = sk.colours[g.colour % sk.colours.length];
-      if (SKINS[g.skin % SKINS.length].pizza || SKINS[g.skin % SKINS.length].chomp) { for (let k = 0; k < 3; k++) crumbBurst(x + (Math.random() - 0.5) * L.c, y + (Math.random() - 0.5) * L.c); Sound.munch(0); }   // (2 Dec) pizza: crumbs and a chomp, no watery splash
+      if (SKINS[g.skin % SKINS.length].pizza || SKINS[g.skin % SKINS.length].chomp) { for (let k = 0; k < 3; k++) crumbBurst(x + (Math.random() - 0.5) * L.c, y + (Math.random() - 0.5) * L.c, SKINS[g.skin % SKINS.length].crumbs); Sound.munch(0); }   // (2 Dec) pizza: crumbs and a chomp, no watery splash
       else if (SKINS[g.skin % SKINS.length].face) { const em = SKINS[g.skin % SKINS.length].emoji; fireworkBurst(x, y, em ? 0.55 : 1.2, em); if (em) laughFaces(20); }   /* (11 Dec, ChatGPT) softer sparkles on the Emojis */ else if (SKINS[g.skin % SKINS.length].fizz) { fizzBurst(x, y, col, 1.3, 0); } else {   // (9 Dec, Mark) half the size: the lead-in, not the main event
       spawnSplash(x, y, col, 1.4, 0); spawnSplash(x, y, '#ffffff', 0.6, 0);
       spawnGoo(x, y, col);
@@ -12587,7 +13001,7 @@ function draw(now) {
         if (bites >= 1 && !p.b1) { p.b1 = 1; Sound.munch(((p.gx - 3.5) / 3.5) * 0.6); }
         if (bites >= 2 && !p.b2) { p.b2 = 1; Sound.munch(((p.gx - 3.5) / 3.5) * 0.6); }
         drawEaten(ctx, x, y, c * 0.48, p.colour, p.gx * 3 + p.gy * 5, bites, p.skin); }
-      else if (!p.cr) { p.cr = 1; crumbBurst(x, y); }
+      else if (!p.cr) { p.cr = 1; crumbBurst(x, y, SKINS[p.skin % SKINS.length].crumbs); }
       continue; }
     if (now < p.t0 && SKINS[p.skin % SKINS.length].vinyl) { const sk = SKINS[p.skin % SKINS.length], col = sk.colours[p.colour % sk.colours.length];
       ctx.save(); ctx.translate(x, y); drawRecord(ctx, c * 0.48, col, p.colour, now / 1000 * 9); drawTonearm(ctx, c * 0.48, Math.max(0, Math.min(1, (p.t0 - now) / 300))); ctx.restore(); continue; }   /* spins up fast, the arm lifts away */
@@ -12773,7 +13187,7 @@ function draw(now) {
   if (SKINS[state.skin % SKINS.length].lights) drawWires(now);
   try { lastFew(now); drawDiamondSparkles(now); } catch (_) {}
   try { if (MGA || MGG || MGR || state.mg) mgDraw(now); } catch (e) { logGlitch(e); }
-  { const dtp = Math.min(50, now - petalLast); petalLast = now; if (PETALS.length) drawPetals(now, dtp); if (TREEFALL.length) drawTreeFall(now); try { if (skin().space) ufoSign(now); if (skin().cloud) cloudIdle(now); if (skin().hit === 'marble' && !(draw._mbp > now)) { draw._mbp = now + 2000; for (let n = 0; n < 8; n++) Sound.prime('mb' + n); for (let n = 0; n < 3; n++) Sound.prime('mbr' + n); for (let n = 0; n < 5; n++) Sound.prime('mbs' + n); } } catch (_) {}   /* (8 Dec) have the marble clinks ready before the first piece lands */ try { if (skin().tree) { if (APPLES.length) drawApplePile(now); treeCritter(now); treeHop(now); }   /* (7 Dec, Mark) the dog's gone */ else if (APPLES.length) APPLES.length = 0; } catch (_) {} if (SPARKS.length) drawSparks(now, dtp); if (DETS.length) drawDets(now); if (FLIERS.length) drawFliers(now, dtp); if (SEEDS.length) drawSeeds(now, dtp); if (SLICES.length) drawSlices(now); if (SHARDS.length) drawShards(now, dtp); if (SMOKE.length) drawSmoke(now); if (FOUNT.length) drawFountains(now); fishJumps(now); drawStain(now); if (WINS.length) drawWins(now); if (SLOTWINS.length) drawSlotWins(now); if (DISCS.length) drawDiscs(now, dtp); if (STREAMS.length) drawStreams(now, dtp); if (SOAPS.length) drawSoaps(now, dtp); if (MONEY.length) drawMoney(now, dtp); if (NOTESP.length) drawNotesP(now, dtp); if (CRUMBS.length) drawCrumbs(now, dtp); HOOP.draw(now, 'back'); if (FLYERS2.length) drawFlyers2(now); HOOP.draw(now, 'front'); if (FOOD.length) drawFood(now, dtp2()); if (WEATHER.length) drawWeather(now); if (skin().pool || PoolBreak.active()) { PoolBreak.check(); PoolBreak.draw(now, dtp); } }
+  { const dtp = Math.min(50, now - petalLast); petalLast = now; if (PETALS.length) drawPetals(now, dtp); if (TREEFALL.length) drawTreeFall(now); try { if (skin().apple || NIBBLE.size) drawCrawl(now); if (skin().space) ufoSign(now); if (skin().cloud) cloudIdle(now); if (skin().hit === 'marble' && !(draw._mbp > now)) { draw._mbp = now + 2000; for (let n = 0; n < 8; n++) Sound.prime('mb' + n); for (let n = 0; n < 3; n++) Sound.prime('mbr' + n); for (let n = 0; n < 5; n++) Sound.prime('mbs' + n); } } catch (_) {}   /* (8 Dec) have the marble clinks ready before the first piece lands */ try { if (skin().tree) { if (APPLES.length) drawApplePile(now); treeCritter(now); treeHop(now); }   /* (7 Dec, Mark) the dog's gone */ else if (APPLES.length) APPLES.length = 0; } catch (_) {} if (SPARKS.length) drawSparks(now, dtp); if (DETS.length) drawDets(now); if (FLIERS.length) drawFliers(now, dtp); if (SEEDS.length) drawSeeds(now, dtp); if (SLICES.length) drawSlices(now); if (SHARDS.length) drawShards(now, dtp); if (SMOKE.length) drawSmoke(now); if (FOUNT.length) drawFountains(now); fishJumps(now); drawStain(now); if (WINS.length) drawWins(now); if (SLOTWINS.length) drawSlotWins(now); if (DISCS.length) drawDiscs(now, dtp); if (STREAMS.length) drawStreams(now, dtp); if (SOAPS.length) drawSoaps(now, dtp); if (MONEY.length) drawMoney(now, dtp); if (NOTESP.length) drawNotesP(now, dtp); if (CRUMBS.length) drawCrumbs(now, dtp); HOOP.draw(now, 'back'); if (FLYERS2.length) drawFlyers2(now); HOOP.draw(now, 'front'); if (FOOD.length) drawFood(now, dtp2()); if (WEATHER.length) drawWeather(now); if (skin().pool || PoolBreak.active()) { PoolBreak.check(); PoolBreak.draw(now, dtp); } }
   // dragged piece on top
   const d = Input.dragDraw();
   if (d) {
@@ -13600,6 +14014,7 @@ const Input = (() => {
             if (skin().morph) PEEK.set(Logic.idx(gx, gy), performance.now());   // (2 Dec) Sneezers: the nose squashes with the honk
             if (skin().fizz) fizzSquish(bx, by, col);
             if (sn === 'Snow Globes') snowSquish(bx, by);
+            if (skin().toast || skin().apple || skin().burger || skin().pine) crumbBurst(bx, by, skin().crumbs);   /* (27 Dec) a few crumbs */
             if (skin().jamdonut) jamSquish(bx, by, col);   // (1 Dec) the jam oozes out   // (30 Nov) squeeze a bee: a drop of honey
             if (skin().slot) { const si = Logic.idx(gx, gy); SLOT_NUM.set(si, Math.floor(Math.random() * FRUITS)); SLOT_SPIN.set(si, { t0: performance.now(), D: 700 }); Sound.slotCoins(); }   // (28 Nov) touch a reel and it spins
             if (skin().spin) LOLLY.set(Logic.idx(gx, gy), performance.now());   // (10 Dec, Mark) lollipops whizz round
