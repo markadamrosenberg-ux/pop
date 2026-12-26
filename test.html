@@ -927,7 +927,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 27 Dec, 3:20am: Toast and Apples</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 27 Dec, 3:25am: Toast and Apples on black</div>
       </div>
     </div>
   </div>
@@ -4396,14 +4396,12 @@ const NEW_SKINS = [
   },
   { name: 'Toast', toast: true, chomp: true, still: true, dry: true, squish: 1, fixedColours: true, colours: ['#b3121f', '#3a2266', '#e9871b', '#f6d06a', '#2a1406'],   // (27 Dec, Mark) strawberry, blueberry, apricot, butter, Vegemite and butter
     crumbs: ['#e8b25a', '#c37a30', '#f4d27a', '#9a561b'],
-    theme: { bgEdge: '#140a04', glow: ['#3a2410', '#1e1208', '#0a0603'], glowAlpha: 1, blobs: [], pool: 0,
-      cellTop: 'rgba(255,215,160,0.16)', cellBot: 'rgba(210,150,90,0.24)', cellStroke: 'rgba(255,215,170,0.42)', boardFill: 'rgba(70,40,18,0.72)', border: '#d9a46a', ink: 'rgba(255,240,220,0.8)', ballShadow: 0 },
+    /* (27 Dec, Mark) on the standard black board */
     draw(ctx, s, c, i) { drawToast(ctx, s * 0.5, i); },
   },
   { name: 'Apples', apple: true, chomp: true, still: true, dry: true, squish: 1, fixedColours: true, colours: ['#d0141f', '#6fbf2a', '#c81d22', '#7fd14a', '#e0423a'],   // (27 Dec, Mark) red and green, some bitten to the core, some with a worm
     crumbs: ['#fffbe6', '#f5ecc0', '#d0141f', '#6fbf2a'],
-    theme: { bgEdge: '#07100a', glow: ['#173a1c', '#0c1f10', '#040a05'], glowAlpha: 1, blobs: [], pool: 0,
-      cellTop: 'rgba(190,240,170,0.15)', cellBot: 'rgba(120,190,110,0.22)', cellStroke: 'rgba(200,245,190,0.4)', boardFill: 'rgba(25,55,30,0.72)', border: '#9fd88a', ink: 'rgba(235,255,230,0.8)', ballShadow: 0 },
+    /* (27 Dec, Mark) on the standard black board */
     draw(ctx, s, c, i) { drawApple(ctx, s * 0.5, i); },
   },
   { name: 'Bumblebees', bee: true, still: true, quietClear: true, dry: true, squish: 0.4, fixedColours: true, colours: ['#f7c531', '#f4b928', '#f9cc3a', '#f2b020', '#f8c22e', '#f6c02c'],   // (2 Dec) one colour per bee picture
