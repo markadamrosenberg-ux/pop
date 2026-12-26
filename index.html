@@ -927,7 +927,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Version 27 Dec, 3:40am</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Version 27 Dec, 4:00am</div>
       </div>
     </div>
   </div>
@@ -4412,7 +4412,23 @@ const NEW_SKINS = [
     crumbs: ['#ffe27a', '#ffd24a', '#f0a818', '#4f9a2e'],
     /* on the standard black board */
     draw(ctx, s, c, i) { drawPine(ctx, s * 0.5, i); },
+  },  { name: 'Snails', snail: true, still: true, dry: true, squish: 0.9, fixedColours: true, colours: ['#a8682a', '#c88a1a', '#b0501c', '#c8b088', '#64381c'],   // (27 Dec, Mark) caramel, golden, rusty, creamy, chocolate shells
+    /* on the standard black board; squeeze one and it tucks into its shell for a moment */
+    draw(ctx, s, c, i) { drawSnailShell(ctx, s * 0.5, i); },
+    anim(ctx, s, c, i, t, seed) { let hid = 0;
+      if (!HAND && window._animPos && SNAIL_HIDE.size) { const k = dandeCell(window._animPos[0], window._animPos[1]), t0 = SNAIL_HIDE.get(k);
+        if (t0 != null) { const u = (performance.now() - t0) / 1000; if (u > 2.6) SNAIL_HIDE.delete(k); else hid = u < 0.25 ? u / 0.25 : u < 2.0 ? 1 : 1 - (u - 2.0) / 0.6; } }
+      drawSnailLive(ctx, s * 0.5, i, t, seed, hid); },
+  },  { name: 'Turtles', turtle: true, still: true, dry: true, squish: 0.9, fixedColours: true, colours: ['#5a7a26', '#3a6a2a', '#7a5226', '#a06a1c', '#2a7064'],   // (27 Dec, Mark) olive, forest, brown, tortoiseshell, sea green
+    /* on the standard black board; heads poke out and look around; squeeze one and it tucks its head in */
+    draw(ctx, s, c, i) { ctx.save(); ctx.translate(0, -s * 0.06); drawTurtleBody(ctx, s * 0.57, i); ctx.restore(); },   /* a bit bigger to fill the square */
+    anim(ctx, s, c, i, t, seed) { let hid = 0;
+      if (!HAND && window._animPos && TURTLE_HIDE.size) { const k = dandeCell(window._animPos[0], window._animPos[1]), t0 = TURTLE_HIDE.get(k);
+        if (t0 != null) { const u = (performance.now() - t0) / 1000; if (u > 3) TURTLE_HIDE.delete(k); else hid = u < 0.2 ? u / 0.2 : u < 2.2 ? 1 : 1 - (u - 2.2) / 0.8; } }
+      ctx.save(); ctx.translate(0, -s * 0.06); drawTurtleHead(ctx, s * 0.57, i, t, seed, hid); ctx.restore(); },
   },
+
+
 
 
   { name: 'Bumblebees', bee: true, still: true, quietClear: true, dry: true, squish: 0.4, fixedColours: true, colours: ['#f7c531', '#f4b928', '#f9cc3a', '#f2b020', '#f8c22e', '#f6c02c'],   // (2 Dec) one colour per bee picture
@@ -9832,6 +9848,157 @@ function drawPine(x, r, idx) {
   x.drawImage(im, -im.width / 4, -im.height / 4, im.width / 2, im.height / 2);
 }
 
+/* (27 Dec, Mark) Snails: spiral shells in five colours on a soft slimy body, eye stalks waving.
+   Squeeze one and it pulls back into its shell for a moment. The shell is the ball; the body and eyes are drawn live on top. */
+const SNAIL_IMG = new Map(), SNAIL_HIDE = new Map();
+const SNAIL_SHELLS = [
+  ['#e0b070', '#a8682a', '#5a3010', '#f4d8a0'],   // caramel
+  ['#f2c84a', '#c88a1a', '#6a4206', '#fff0b0'],   // golden
+  ['#e88a4a', '#b0501c', '#5a2206', '#ffc89a'],   // rusty orange
+  ['#f4ead0', '#c8b088', '#6a5230', '#ffffff'],   // creamy with bands
+  ['#9a6a4a', '#64381c', '#2a1406', '#d8a880'],   // chocolate
+];
+const SNAIL_SHELL_C = R => [-R * 0.1, -R * 0.14, R * 0.72];   // centre x, centre y, radius (27 Dec, Mark: much bigger and rounder)
+function paintSnailShell(x, R, idx) {   // (27 Dec, Mark: "more 3D") lit like a ball from the top left, the spiral raised, a rim of light and a deep shadow underneath
+  const [sx, sy, sr] = SNAIL_SHELL_C(R), C = SNAIL_SHELLS[idx % SNAIL_SHELLS.length];
+  const g = x.createRadialGradient(sx - sr * 0.4, sy - sr * 0.45, sr * 0.02, sx + sr * 0.1, sy + sr * 0.12, sr * 1.1);
+  g.addColorStop(0, C[3]); g.addColorStop(0.22, C[0]); g.addColorStop(0.6, C[1]); g.addColorStop(0.9, C[2]); g.addColorStop(1, '#1a0c04');
+  x.fillStyle = g; x.beginPath(); x.arc(sx, sy, sr, 0, Math.PI * 2); x.fill();
+  x.save(); x.beginPath(); x.arc(sx, sy, sr, 0, Math.PI * 2); x.clip();
+  // the spiral, its centre turned a little towards us, each coil raised: a dark groove below, a light edge above
+  const turns = 2.7, steps = 160, ox = sx + sr * 0.18, oy = sy + sr * 0.06;
+  const spiral = (dx, dy) => { x.beginPath(); for (let k = 0; k <= steps; k++) { const u = k / steps, a = u * turns * Math.PI * 2 + 0.4, rr = sr * Math.pow(1 - u, 0.92) * 1.02;
+    const px = ox + dx + Math.cos(a) * rr * (1 - 0.18 * u), py = oy + dy + Math.sin(a) * rr * 0.96; k ? x.lineTo(px, py) : x.moveTo(px, py); } };
+  x.lineCap = 'round';
+  x.strokeStyle = rgba(C[2], 0.28); x.lineWidth = sr * 0.2; spiral(sr * 0.04, sr * 0.05); x.stroke();   // the shading inside each coil
+  x.strokeStyle = 'rgba(20,8,2,0.55)'; x.lineWidth = Math.max(1, sr * 0.05); spiral(sr * 0.015, sr * 0.02); x.stroke();   // the groove
+  x.strokeStyle = rgba(C[3], 0.75); x.lineWidth = Math.max(0.7, sr * 0.025); spiral(-sr * 0.02, -sr * 0.025); x.stroke();   // the raised edge catching the light
+  for (let k = 0; k < 34; k++) { const a = k / 34 * Math.PI * 2; x.strokeStyle = rgba(C[2], 0.16); x.lineWidth = Math.max(0.5, sr * 0.01);   // fine growth lines
+    x.beginPath(); x.moveTo(ox + Math.cos(a) * sr * 0.45, oy + Math.sin(a) * sr * 0.45); x.quadraticCurveTo(ox + Math.cos(a + 0.15) * sr * 0.8, oy + Math.sin(a + 0.15) * sr * 0.8, ox + Math.cos(a + 0.1) * sr * 1.1, oy + Math.sin(a + 0.1) * sr * 1.1); x.stroke(); }
+  const sh = x.createRadialGradient(sx - sr * 0.35, sy - sr * 0.4, sr * 0.5, sx, sy, sr * 1.05); sh.addColorStop(0, 'rgba(0,0,0,0)'); sh.addColorStop(0.75, 'rgba(20,8,0,0.15)'); sh.addColorStop(1, 'rgba(20,8,0,0.6)');
+  x.fillStyle = sh; x.fillRect(sx - sr, sy - sr, sr * 2, sr * 2);   // the shadow side, so it reads as a ball
+  x.restore();
+  x.strokeStyle = 'rgba(255,245,220,0.45)'; x.lineWidth = Math.max(0.8, sr * 0.03); x.beginPath(); x.arc(sx, sy, sr * 0.97, Math.PI * 0.95, Math.PI * 1.55); x.stroke();   // a rim of light on the top left
+  const sp = x.createRadialGradient(sx - sr * 0.42, sy - sr * 0.48, 0, sx - sr * 0.42, sy - sr * 0.48, sr * 0.38); sp.addColorStop(0, 'rgba(255,255,255,0.6)'); sp.addColorStop(1, 'rgba(255,255,255,0)');
+  x.fillStyle = sp; x.beginPath(); x.arc(sx - sr * 0.42, sy - sr * 0.48, sr * 0.38, 0, Math.PI * 2); x.fill();   // a soft glow of reflected light
+  x.fillStyle = 'rgba(255,255,255,0.92)'; x.beginPath(); x.ellipse(sx - sr * 0.46, sy - sr * 0.5, sr * 0.11, sr * 0.055, -0.7, 0, Math.PI * 2); x.fill();   // the sharp glint
+  x.fillStyle = 'rgba(255,255,255,0.25)'; x.beginPath(); x.ellipse(sx + sr * 0.55, sy + sr * 0.5, sr * 0.12, sr * 0.05, -0.8, 0, Math.PI * 2); x.fill();   // light bouncing off the ground
+}
+function paintSnailBody(x, R) {   // the soft foot and head, with the shell's circle cut out so it sits behind
+  const [sx, sy, sr] = SNAIL_SHELL_C(R);
+  x.fillStyle = 'rgba(0,0,0,0.25)'; x.beginPath(); x.ellipse(0, R * 0.74, R * 0.9, R * 0.08, 0, 0, Math.PI * 2); x.fill();
+  const bg = x.createLinearGradient(0, R * 0.2, 0, R * 0.75); bg.addColorStop(0, '#d9c8b0'); bg.addColorStop(0.5, '#b8a088'); bg.addColorStop(1, '#8a7258');
+  x.fillStyle = bg; x.beginPath();
+  x.moveTo(-R * 0.92, R * 0.66); x.quadraticCurveTo(-R * 0.7, R * 0.42, -R * 0.2, R * 0.42); x.lineTo(R * 0.42, R * 0.4);
+  x.bezierCurveTo(R * 0.5, R * 0.05, R * 0.62, -R * 0.18, R * 0.78, -R * 0.12);   // the neck rising to the head
+  x.bezierCurveTo(R * 0.98, -R * 0.05, R * 0.95, R * 0.3, R * 0.88, R * 0.5);
+  x.quadraticCurveTo(R * 0.84, R * 0.72, R * 0.5, R * 0.72); x.lineTo(-R * 0.75, R * 0.72); x.quadraticCurveTo(-R * 0.95, R * 0.72, -R * 0.92, R * 0.66); x.fill();
+  x.fillStyle = 'rgba(255,255,255,0.35)'; x.beginPath(); x.ellipse(R * 0.7, -R * 0.02, R * 0.08, R * 0.04, -0.4, 0, Math.PI * 2); x.fill();   // a slimy shine
+  x.fillStyle = 'rgba(255,255,255,0.22)'; x.fillRect(-R * 0.7, R * 0.47, R * 1.3, R * 0.03);
+  for (let k = 0; k < 12; k++) { x.fillStyle = 'rgba(90,70,50,0.25)'; x.beginPath(); x.arc(-R * 0.6 + k * R * 0.12, R * 0.6, R * 0.02, 0, Math.PI * 2); x.fill(); }   // its bumpy skin
+  x.fillStyle = 'rgba(200,220,230,0.25)'; x.beginPath(); x.ellipse(-R * 0.95, R * 0.72, R * 0.18, R * 0.03, 0, 0, Math.PI * 2); x.fill();   // a trail of slime
+  { const ao = x.createRadialGradient(sx + sr * 0.1, sy + sr * 0.9, 0, sx + sr * 0.1, sy + sr * 0.9, sr * 0.7); ao.addColorStop(0, 'rgba(30,15,5,0.55)'); ao.addColorStop(1, 'rgba(30,15,5,0)'); x.fillStyle = ao; x.fillRect(sx - sr, sy, sr * 2.2, sr * 1.6); }   // the shell's shadow on its body
+  x.save(); x.globalCompositeOperation = 'destination-out'; x.beginPath(); x.arc(sx, sy, sr * 0.985, 0, Math.PI * 2); x.fill(); x.restore();
+}
+function snailImg(kind, r, idx) {
+  const key = kind + (idx % SNAIL_SHELLS.length) + '|' + Math.round(r * 2); let im = SNAIL_IMG.get(key);
+  if (!im) { const S = Math.ceil(r * 2.3) * 2, cv = document.createElement('canvas'); cv.width = S; cv.height = S; const g = cv.getContext('2d'); g.scale(2, 2); g.translate(S / 4, S / 4);
+    if (kind === 's') paintSnailShell(g, r * 0.98, idx); else paintSnailBody(g, r * 0.98); im = cv; if (SNAIL_IMG.size > 80) SNAIL_IMG.clear(); SNAIL_IMG.set(key, im); }
+  return im;
+}
+function drawSnailShell(x, r, idx) { const im = snailImg('s', r, idx); x.drawImage(im, -im.width / 4, -im.height / 4, im.width / 2, im.height / 2); }
+function drawSnailLive(x, r, idx, t, seed, hidden) {   // the body and eye stalks: out and waving, or tucked away
+  if (hidden >= 1) return; const R = r * 0.98, k = 1 - hidden;
+  x.save(); x.globalAlpha *= k; const im = snailImg('b', r, idx), sl = (1 - k) * R * 0.3; x.translate(-sl, 0); x.drawImage(im, -im.width / 4, -im.height / 4, im.width / 2, im.height / 2);
+  // two long eye stalks and two little feelers, swaying slowly (27 Dec, Mark: slow), each on its own time
+  const hx = R * 0.8, hy = -R * 0.1;
+  [[-0.35, 0.55, 0], [0.15, 0.6, 1.7]].forEach(([lean, len, ph]) => { const a = -Math.PI / 2 + lean + (Math.sin(t * 0.6 + seed + ph) * 0.2 + Math.sin(t * 0.23 + seed * 2 + ph) * 0.08), L = R * len * k;
+    const ex = hx + Math.cos(a) * L, ey = hy + Math.sin(a) * L;
+    x.strokeStyle = '#a89078'; x.lineWidth = R * 0.07; x.lineCap = 'round'; x.beginPath(); x.moveTo(hx, hy); x.quadraticCurveTo(hx + Math.cos(a) * L * 0.5 + R * 0.05, hy + Math.sin(a) * L * 0.5, ex, ey); x.stroke();
+    x.fillStyle = '#3a2a1e'; x.beginPath(); x.arc(ex, ey, R * 0.065, 0, Math.PI * 2); x.fill();
+    x.fillStyle = 'rgba(255,255,255,0.8)'; x.beginPath(); x.arc(ex - R * 0.02, ey - R * 0.02, R * 0.02, 0, Math.PI * 2); x.fill(); });
+  [[0.5, 0.2, 0.9], [0.85, 0.18, 2.3]].forEach(([lean, len, ph]) => { const a = -Math.PI / 2 + lean + Math.sin(t * 0.8 + seed + ph) * 0.22, L = R * len * k;
+    x.strokeStyle = '#a89078'; x.lineWidth = R * 0.045; x.beginPath(); x.moveTo(hx + R * 0.08, hy + R * 0.12); x.lineTo(hx + R * 0.08 + Math.cos(a) * L, hy + R * 0.12 + Math.sin(a) * L); x.stroke(); });
+  x.fillStyle = '#4a3828'; x.beginPath(); x.arc(hx + R * 0.12, hy + R * 0.2, R * 0.025, 0, Math.PI * 2); x.fill();   // a little smile-ish mouth
+  x.restore();
+}
+
+/* (27 Dec, Mark) Turtles: domed shells with scutes, stubby legs, and a head that slowly pokes out, looks around and pulls back in.
+   Squeeze one and it tucks its head right in for a moment. The shell is the ball; the head is drawn live. */
+const TURTLE_IMG = new Map(), TURTLE_HIDE = new Map();
+const TURTLE_SHELLS = [
+  ['#8fae4a', '#5a7a26', '#2e4410', '#c8d888'],   // olive
+  ['#5f9a4a', '#3a6a2a', '#1a3a12', '#a8d090'],   // forest green
+  ['#b08048', '#7a5226', '#3e2610', '#e0b880'],   // brown
+  ['#d8a040', '#a06a1c', '#4e300a', '#f4d090'],   // tortoiseshell gold
+  ['#4aa090', '#2a7064', '#103a32', '#9ad8c8'],   // sea green
+];
+const TURTLE_SKIN = ['#9cb070', '#6e8a48', '#3e5428'];
+const TDOME = R => [-R * 0.05, R * 0.44, R * 0.84, R * 1.06];   // (27 Dec, Mark: more shell) base centre x, y, half width, height
+function turtleDome(x, R) { const [cx, cy, a, b] = TDOME(R); x.beginPath(); x.ellipse(cx, cy, a, b, 0, Math.PI, Math.PI * 2); x.closePath(); }
+function paintTurtle(x, r, idx) {   // shell, legs and tail (the head is live)
+  const R = r * 0.98, C = TURTLE_SHELLS[idx % TURTLE_SHELLS.length], S = TURTLE_SKIN, rnd = seeded(503 + idx * 29);
+  x.fillStyle = 'rgba(0,0,0,0.3)'; x.beginPath(); x.ellipse(0, R * 0.76, R * 0.85, R * 0.08, 0, 0, Math.PI * 2); x.fill();
+  const leg = (lx, back) => { const lg = x.createLinearGradient(lx, R * 0.35, lx, R * 0.75); lg.addColorStop(0, S[0]); lg.addColorStop(1, S[2]);
+    x.fillStyle = lg; x.beginPath(); x.moveTo(lx - R * 0.13, R * 0.38); x.lineTo(lx + R * 0.13, R * 0.38); x.quadraticCurveTo(lx + R * 0.16, R * 0.62, lx + R * (back ? 0.08 : 0.2), R * 0.73);
+    x.lineTo(lx - R * (back ? 0.2 : 0.08), R * 0.73); x.quadraticCurveTo(lx - R * 0.17, R * 0.6, lx - R * 0.13, R * 0.38); x.fill();
+    x.fillStyle = 'rgba(40,50,20,0.35)'; for (let k = 0; k < 5; k++) { x.beginPath(); x.arc(lx + (rnd() - 0.5) * R * 0.18, R * (0.48 + rnd() * 0.2), R * 0.02, 0, Math.PI * 2); x.fill(); }
+    x.fillStyle = '#e8e0c0'; for (let k = -1; k <= 1; k++) { x.beginPath(); x.arc(lx + k * R * 0.06 + (back ? -R * 0.06 : R * 0.06), R * 0.73, R * 0.022, 0, Math.PI * 2); x.fill(); } };   // little claws
+  leg(-R * 0.5, true); leg(R * 0.42, false);
+  x.fillStyle = S[1]; x.beginPath(); x.moveTo(-R * 0.74, R * 0.3); x.quadraticCurveTo(-R * 0.98, R * 0.38, -R * 0.95, R * 0.48); x.quadraticCurveTo(-R * 0.82, R * 0.44, -R * 0.7, R * 0.42); x.fill();   // tail
+  // the shell: a tall dome of real scutes. A band of small plates round the rim, four big ones up the side, the ridge plates on top;
+  // each plate pale in the middle with its growth rings, dark in the seams, and the whole dome shaded like a ball (27 Dec, Mark: more realistic)
+  const [cx, cy, A, B] = TDOME(R), P = (th, sc) => [cx + Math.cos(th) * A * sc, cy - Math.sin(th) * B * sc];
+  x.fillStyle = C[2]; x.beginPath(); x.ellipse(cx, cy, A * 1.01, R * 0.08, 0, 0, Math.PI * 2); x.fill();   // the underside's edge
+  x.fillStyle = 'rgba(230,210,150,0.55)'; x.beginPath(); x.ellipse(cx, cy + R * 0.03, A * 0.9, R * 0.045, 0, 0, Math.PI); x.fill();
+  x.fillStyle = C[1]; turtleDome(x, R); x.fill();
+  const cell = (t1, t2, s1, s2) => { const pts = [], n = 10; for (let k = 0; k <= n; k++) pts.push(P(t1 + (t2 - t1) * k / n, s1)); for (let k = n; k >= 0; k--) pts.push(P(t1 + (t2 - t1) * k / n, s2)); return pts; };
+  const plate = (pts, light) => { const mx = pts.reduce((q, p) => q + p[0], 0) / pts.length, my = pts.reduce((q, p) => q + p[1], 0) / pts.length;
+    const path = (k) => { x.beginPath(); pts.forEach(([px, py], j) => { const qx = mx + (px - mx) * k, qy = my + (py - my) * k; j ? x.lineTo(qx, qy) : x.moveTo(qx, qy); }); x.closePath(); };
+    const sz = Math.max(...pts.map(([px, py]) => Math.hypot(px - mx, py - my)));
+    const pg = x.createRadialGradient(mx - sz * 0.15, my - sz * 0.2, 0, mx, my, sz * 1.05); pg.addColorStop(0, light ? C[3] : C[0]); pg.addColorStop(0.55, C[0]); pg.addColorStop(1, C[1]);
+    x.fillStyle = pg; path(0.96); x.fill();
+    x.strokeStyle = rgba(C[2], 0.35); x.lineWidth = Math.max(0.5, R * 0.01); [0.78, 0.6, 0.42].forEach(k => { path(k); x.stroke(); });   // growth rings
+    x.fillStyle = rgba(C[3], 0.5); path(0.22); x.fill();   // the pale centre of each plate
+    if (idx === 3) { x.fillStyle = 'rgba(70,30,0,0.35)'; for (let j = 0; j < 4; j++) { x.beginPath(); x.ellipse(mx + (rnd() - 0.5) * sz, my + (rnd() - 0.5) * sz * 0.8, sz * 0.25, sz * 0.12, rnd() * 3, 0, Math.PI * 2); x.fill(); } }   // tortoiseshell mottling
+    x.strokeStyle = 'rgba(25,12,2,0.85)'; x.lineWidth = Math.max(0.8, R * 0.028); path(1); x.stroke(); };   // the dark seam round it
+  x.save(); turtleDome(x, R); x.clip(); x.lineJoin = 'round';
+  for (let k = 0; k < 9; k++) { const t1 = Math.PI * k / 9, t2 = Math.PI * (k + 1) / 9; plate(cell(t1, t2, 1.02, 0.86), false); }   // the rim plates
+  const cos = [0, 0.27, 0.5, 0.73, 1]; for (let k = 0; k < 4; k++) plate(cell(Math.PI * cos[k], Math.PI * cos[k + 1], 0.86, 0.5), true);   // the big side plates
+  const ver = [0, 0.36, 0.64, 1]; for (let k = 0; k < 3; k++) plate(cell(Math.PI * ver[k], Math.PI * ver[k + 1], 0.5, 0.0), true);   // the ridge plates on top
+  const sh = x.createRadialGradient(cx - A * 0.3, cy - B * 0.6, B * 0.15, cx, cy - B * 0.25, B * 1.05); sh.addColorStop(0, 'rgba(255,250,220,0.18)'); sh.addColorStop(0.55, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(15,8,0,0.55)');
+  x.fillStyle = sh; x.fillRect(cx - A, cy - B, A * 2, B);   // round, lit from the top left
+  x.restore();
+  x.strokeStyle = 'rgba(255,245,210,0.35)'; x.lineWidth = Math.max(0.8, R * 0.025); x.beginPath(); x.ellipse(cx, cy, A * 0.985, B * 0.985, 0, Math.PI * 1.08, Math.PI * 1.45); x.stroke();   // rim light
+  x.fillStyle = 'rgba(255,255,255,0.4)'; x.beginPath(); x.ellipse(cx - A * 0.38, cy - B * 0.68, A * 0.22, B * 0.07, -0.45, 0, Math.PI * 2); x.fill();   // the shine
+  x.fillStyle = 'rgba(255,255,255,0.85)'; x.beginPath(); x.ellipse(cx - A * 0.42, cy - B * 0.7, A * 0.06, B * 0.025, -0.45, 0, Math.PI * 2); x.fill();
+}
+function drawTurtleBody(x, r, idx) {
+  const key = (idx % TURTLE_SHELLS.length) + '|' + Math.round(r * 2); let im = TURTLE_IMG.get(key);
+  if (!im) { const S = Math.ceil(r * 2.3) * 2, cv = document.createElement('canvas'); cv.width = S; cv.height = S; const g = cv.getContext('2d'); g.scale(2, 2); g.translate(S / 4, S / 4); paintTurtle(g, r, idx); im = cv; if (TURTLE_IMG.size > 60) TURTLE_IMG.clear(); TURTLE_IMG.set(key, im); }
+  x.drawImage(im, -im.width / 4, -im.height / 4, im.width / 2, im.height / 2);
+}
+function drawTurtleHead(x, r, idx, t, seed, hidden) {   // the head slowly pokes out, looks up and down, and pulls back in now and then
+  const R = r * 0.98, S = TURTLE_SKIN;
+  const cyc = (t * 0.09 + seed * 0.29) % 1, peek = cyc < 0.8 ? 1 : cyc < 0.85 ? 1 - (cyc - 0.8) / 0.05 : cyc < 0.93 ? 0 : (cyc - 0.93) / 0.07;   // tucks in every so often
+  const out = Math.max(0, Math.min(1, (0.55 + 0.45 * Math.sin(t * 0.5 + seed)) * peek * (1 - hidden)));
+  if (out < 0.04) return;
+  const pitch = Math.sin(t * 0.37 + seed * 1.3) * 0.3 - 0.15, nx = R * 0.68, ny = R * 0.3, len = R * (0.12 + 0.3 * out);
+  const hx = nx + Math.cos(pitch) * len, hy = ny + Math.sin(pitch) * len;
+  x.save();
+  x.strokeStyle = S[1]; x.lineWidth = R * 0.2; x.lineCap = 'round'; x.beginPath(); x.moveTo(nx + R * 0.03, ny + R * 0.03); x.lineTo(hx, hy); x.stroke();   // the neck
+  x.strokeStyle = 'rgba(40,50,20,0.3)'; x.lineWidth = R * 0.015; for (let k = 1; k <= 3; k++) { const u = k / 4, px = nx + (hx - nx) * u, py = ny + (hy - ny) * u; x.beginPath(); x.arc(px, py, R * 0.08, Math.PI * 0.6, Math.PI * 1.4); x.stroke(); }   // wrinkles
+  x.translate(hx, hy); x.rotate(pitch);
+  const hg = x.createRadialGradient(-R * 0.02, -R * 0.06, 0, 0, 0, R * 0.2); hg.addColorStop(0, S[0]); hg.addColorStop(1, S[1]);
+  x.fillStyle = hg; x.beginPath(); x.ellipse(R * 0.06, 0, R * 0.19, R * 0.14, 0, 0, Math.PI * 2); x.fill();
+  x.fillStyle = 'rgba(60,80,30,0.35)'; for (let k = 0; k < 5; k++) { x.beginPath(); x.arc(R * (-0.02 + k * 0.04), -R * (0.06 - (k % 2) * 0.03), R * 0.018, 0, Math.PI * 2); x.fill(); }   // speckles
+  const blink = (t * 0.7 + seed) % 4 < 0.12;
+  if (blink) { x.strokeStyle = '#1e2a10'; x.lineWidth = R * 0.02; x.beginPath(); x.moveTo(R * 0.07, -R * 0.04); x.lineTo(R * 0.15, -R * 0.04); x.stroke(); }
+  else { x.fillStyle = '#121a08'; x.beginPath(); x.arc(R * 0.11, -R * 0.04, R * 0.045, 0, Math.PI * 2); x.fill(); x.fillStyle = 'rgba(255,255,255,0.9)'; x.beginPath(); x.arc(R * 0.095, -R * 0.055, R * 0.016, 0, Math.PI * 2); x.fill(); }
+  x.strokeStyle = '#2e3e16'; x.lineWidth = R * 0.016; x.beginPath(); x.moveTo(R * 0.13, R * 0.05); x.quadraticCurveTo(R * 0.2, R * 0.08, R * 0.24, R * 0.03); x.stroke();   // a little smile
+  x.restore();
+}
+
 function drawJamDonut(x, r, col, seed) {   // (1 Dec, v2) a plump bakery jam donut: a fluffy golden ball rolled in sugar, jam bulging out of the piping hole
   const R0 = r * 0.9, rnd = seeded(53 + seed * 11);
   x.fillStyle = 'rgba(0,0,0,0.22)'; x.beginPath(); x.ellipse(0, R0 * 0.72, R0 * 0.8, R0 * 0.22, 0, 0, Math.PI * 2); x.fill();
@@ -14014,6 +14181,8 @@ const Input = (() => {
             if (skin().morph) PEEK.set(Logic.idx(gx, gy), performance.now());   // (2 Dec) Sneezers: the nose squashes with the honk
             if (skin().fizz) fizzSquish(bx, by, col);
             if (sn === 'Snow Globes') snowSquish(bx, by);
+            if (skin().turtle) { const ti = Logic.idx(gx, gy), t0 = TURTLE_HIDE.get(ti); if (t0 == null || performance.now() - t0 > 2200) TURTLE_HIDE.set(ti, performance.now()); }   /* (27 Dec) the turtle tucks its head in */
+            if (skin().snail) { const si = Logic.idx(gx, gy), t0 = SNAIL_HIDE.get(si); if (t0 == null || performance.now() - t0 > 2000) SNAIL_HIDE.set(si, performance.now()); }   /* (27 Dec) the snail tucks into its shell */
             if (skin().toast || skin().apple || skin().burger || skin().pine) crumbBurst(bx, by, skin().crumbs);   /* (27 Dec) a few crumbs */
             if (skin().jamdonut) jamSquish(bx, by, col);   // (1 Dec) the jam oozes out   // (30 Nov) squeeze a bee: a drop of honey
             if (skin().slot) { const si = Logic.idx(gx, gy); SLOT_NUM.set(si, Math.floor(Math.random() * FRUITS)); SLOT_SPIN.set(si, { t0: performance.now(), D: 700 }); Sound.slotCoins(); }   // (28 Nov) touch a reel and it spins
