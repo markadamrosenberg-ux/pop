@@ -927,7 +927,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 27 Dec, 4:25am: Snails, slow antennae</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 27 Dec, 4:45am: Turtles</div>
       </div>
     </div>
   </div>
@@ -4419,7 +4419,15 @@ const NEW_SKINS = [
       if (!HAND && window._animPos && SNAIL_HIDE.size) { const k = dandeCell(window._animPos[0], window._animPos[1]), t0 = SNAIL_HIDE.get(k);
         if (t0 != null) { const u = (performance.now() - t0) / 1000; if (u > 2.6) SNAIL_HIDE.delete(k); else hid = u < 0.25 ? u / 0.25 : u < 2.0 ? 1 : 1 - (u - 2.0) / 0.6; } }
       drawSnailLive(ctx, s * 0.5, i, t, seed, hid); },
+  },  { name: 'Turtles', turtle: true, still: true, dry: true, squish: 0.9, fixedColours: true, colours: ['#5a7a26', '#3a6a2a', '#7a5226', '#a06a1c', '#2a7064'],   // (27 Dec, Mark) olive, forest, brown, tortoiseshell, sea green
+    /* on the standard black board; heads poke out and look around; squeeze one and it tucks its head in */
+    draw(ctx, s, c, i) { ctx.save(); ctx.translate(0, -s * 0.06); drawTurtleBody(ctx, s * 0.57, i); ctx.restore(); },   /* a bit bigger to fill the square */
+    anim(ctx, s, c, i, t, seed) { let hid = 0;
+      if (!HAND && window._animPos && TURTLE_HIDE.size) { const k = dandeCell(window._animPos[0], window._animPos[1]), t0 = TURTLE_HIDE.get(k);
+        if (t0 != null) { const u = (performance.now() - t0) / 1000; if (u > 3) TURTLE_HIDE.delete(k); else hid = u < 0.2 ? u / 0.2 : u < 2.2 ? 1 : 1 - (u - 2.2) / 0.8; } }
+      ctx.save(); ctx.translate(0, -s * 0.06); drawTurtleHead(ctx, s * 0.57, i, t, seed, hid); ctx.restore(); },
   },
+
 
 
 
@@ -5531,7 +5539,7 @@ function newGame() {
   // looks you haven't seen yet come first, so every game can show you something new (Mark, 25 Nov)
   if (typeof Library !== 'undefined') state.skinOrder = state.skinOrder.filter(i => !Library.has(i)).concat(state.skinOrder.filter(i => Library.has(i)));
   if (games <= 1 || navigator.webdriver) { state.skinOrder.splice(state.skinOrder.indexOf(0), 1); state.skinOrder.unshift(0); }
-  for (const fl of ['toast', 'apple', 'burger', 'pine', 'snail']) { const pc = SKINS.findIndex(k => k[fl]); if (pc >= 0) { state.skinOrder = state.skinOrder.filter(i => i !== pc); state.skinOrder.unshift(pc); } }   // TEST PAGE: start on the newest looks
+  for (const fl of ['toast', 'apple', 'burger', 'pine', 'snail', 'turtle']) { const pc = SKINS.findIndex(k => k[fl]); if (pc >= 0) { state.skinOrder = state.skinOrder.filter(i => i !== pc); state.skinOrder.unshift(pc); } }   // TEST PAGE: start on the newest looks
   { const gx = SKINS.findIndex(k => k.name === 'Galaxy'); if (gx >= 0) state.skinOrder = state.skinOrder.filter(i => i !== gx); }   // (13 Dec, Mark) Galaxy is gone: the bubbles got lost against it
   { const pk = SKINS.findIndex(k => k.slot);   // (11 Dec, Mark + ChatGPT) Pokies is rare and late: never before frame 16, and at most once a week
     if (pk >= 0 && !window.POKIES_ON) state.skinOrder = state.skinOrder.filter(i => i !== pk);   // (12 Dec, Mark) off for the App Store launch (gambling rating); set POKIES_ON to bring it back
@@ -9908,6 +9916,70 @@ function drawSnailLive(x, r, idx, t, seed, hidden) {   // the body and eye stalk
   x.restore();
 }
 
+/* (27 Dec, Mark) Turtles: domed shells with scutes, stubby legs, and a head that slowly pokes out, looks around and pulls back in.
+   Squeeze one and it tucks its head right in for a moment. The shell is the ball; the head is drawn live. */
+const TURTLE_IMG = new Map(), TURTLE_HIDE = new Map();
+const TURTLE_SHELLS = [
+  ['#8fae4a', '#5a7a26', '#2e4410', '#c8d888'],   // olive
+  ['#5f9a4a', '#3a6a2a', '#1a3a12', '#a8d090'],   // forest green
+  ['#b08048', '#7a5226', '#3e2610', '#e0b880'],   // brown
+  ['#d8a040', '#a06a1c', '#4e300a', '#f4d090'],   // tortoiseshell gold
+  ['#4aa090', '#2a7064', '#103a32', '#9ad8c8'],   // sea green
+];
+const TURTLE_SKIN = ['#9cb070', '#6e8a48', '#3e5428'];
+function turtleDome(x, R) { x.beginPath(); x.moveTo(-R * 0.78, R * 0.42); x.bezierCurveTo(-R * 0.8, -R * 0.42, R * 0.7, -R * 0.42, R * 0.7, R * 0.42); x.closePath(); }
+function paintTurtle(x, r, idx) {   // shell, legs and tail (the head is live)
+  const R = r * 0.98, C = TURTLE_SHELLS[idx % TURTLE_SHELLS.length], S = TURTLE_SKIN, rnd = seeded(503 + idx * 29);
+  x.fillStyle = 'rgba(0,0,0,0.3)'; x.beginPath(); x.ellipse(0, R * 0.76, R * 0.85, R * 0.08, 0, 0, Math.PI * 2); x.fill();
+  const leg = (lx, back) => { const lg = x.createLinearGradient(lx, R * 0.35, lx, R * 0.75); lg.addColorStop(0, S[0]); lg.addColorStop(1, S[2]);
+    x.fillStyle = lg; x.beginPath(); x.moveTo(lx - R * 0.13, R * 0.38); x.lineTo(lx + R * 0.13, R * 0.38); x.quadraticCurveTo(lx + R * 0.16, R * 0.62, lx + R * (back ? 0.08 : 0.2), R * 0.73);
+    x.lineTo(lx - R * (back ? 0.2 : 0.08), R * 0.73); x.quadraticCurveTo(lx - R * 0.17, R * 0.6, lx - R * 0.13, R * 0.38); x.fill();
+    x.fillStyle = 'rgba(40,50,20,0.35)'; for (let k = 0; k < 5; k++) { x.beginPath(); x.arc(lx + (rnd() - 0.5) * R * 0.18, R * (0.48 + rnd() * 0.2), R * 0.02, 0, Math.PI * 2); x.fill(); }
+    x.fillStyle = '#e8e0c0'; for (let k = -1; k <= 1; k++) { x.beginPath(); x.arc(lx + k * R * 0.06 + (back ? -R * 0.06 : R * 0.06), R * 0.73, R * 0.022, 0, Math.PI * 2); x.fill(); } };   // little claws
+  leg(-R * 0.5, true); leg(R * 0.42, false);
+  x.fillStyle = S[1]; x.beginPath(); x.moveTo(-R * 0.74, R * 0.3); x.quadraticCurveTo(-R * 0.98, R * 0.38, -R * 0.95, R * 0.48); x.quadraticCurveTo(-R * 0.82, R * 0.44, -R * 0.7, R * 0.42); x.fill();   // tail
+  // the shell's lower rim, then the dome
+  x.fillStyle = C[2]; x.beginPath(); x.ellipse(-R * 0.04, R * 0.42, R * 0.8, R * 0.09, 0, 0, Math.PI * 2); x.fill();
+  x.fillStyle = 'rgba(240,220,160,0.5)'; x.beginPath(); x.ellipse(-R * 0.04, R * 0.46, R * 0.72, R * 0.05, 0, 0, Math.PI); x.fill();
+  const g = x.createRadialGradient(-R * 0.25, -R * 0.15, R * 0.05, -R * 0.04, R * 0.1, R * 0.9); g.addColorStop(0, C[3]); g.addColorStop(0.45, C[0]); g.addColorStop(0.8, C[1]); g.addColorStop(1, C[2]);
+  x.fillStyle = g; turtleDome(x, R); x.fill();
+  x.save(); turtleDome(x, R); x.clip();
+  // the scutes: a row of big plates along the top and smaller ones round the edge, each with growth rings
+  const plates = [[-R * 0.42, -R * 0.02, R * 0.2], [-R * 0.04, -R * 0.12, R * 0.22], [R * 0.34, -R * 0.02, R * 0.2], [-R * 0.62, R * 0.28, R * 0.13], [-R * 0.3, R * 0.3, R * 0.14], [R * 0.02, R * 0.31, R * 0.14], [R * 0.33, R * 0.3, R * 0.14], [R * 0.58, R * 0.28, R * 0.12]];
+  plates.forEach(([px, py, pr], k) => { x.beginPath(); for (let j = 0; j < 6; j++) { const a = j / 6 * Math.PI * 2 + Math.PI / 6; x.lineTo(px + Math.cos(a) * pr * 1.15, py + Math.sin(a) * pr * 0.78); } x.closePath();
+    const pg = x.createRadialGradient(px - pr * 0.3, py - pr * 0.3, 0, px, py, pr * 1.2); pg.addColorStop(0, rgba(C[3], 0.55)); pg.addColorStop(1, rgba(C[1], 0.2)); x.fillStyle = pg; x.fill();
+    x.strokeStyle = rgba(C[2], 0.8); x.lineWidth = Math.max(0.8, R * 0.025); x.stroke();
+    for (let q = 1; q <= 2; q++) { x.beginPath(); for (let j = 0; j < 6; j++) { const a = j / 6 * Math.PI * 2 + Math.PI / 6, s2 = 1 - q * 0.28; x.lineTo(px + Math.cos(a) * pr * 1.15 * s2, py + Math.sin(a) * pr * 0.78 * s2); } x.closePath(); x.strokeStyle = rgba(C[2], 0.3); x.lineWidth = Math.max(0.5, R * 0.01); x.stroke(); }
+    if (idx === 3) { x.fillStyle = 'rgba(90,40,5,0.35)'; for (let j = 0; j < 3; j++) { x.beginPath(); x.ellipse(px + (rnd() - 0.5) * pr, py + (rnd() - 0.5) * pr * 0.6, pr * 0.3, pr * 0.15, rnd() * 3, 0, Math.PI * 2); x.fill(); } } });   // tortoiseshell mottling
+  x.restore();
+  x.fillStyle = 'rgba(255,255,255,0.4)'; x.beginPath(); x.ellipse(-R * 0.3, -R * 0.14, R * 0.25, R * 0.07, -0.3, 0, Math.PI * 2); x.fill();   // the shine on the dome
+}
+function drawTurtleBody(x, r, idx) {
+  const key = (idx % TURTLE_SHELLS.length) + '|' + Math.round(r * 2); let im = TURTLE_IMG.get(key);
+  if (!im) { const S = Math.ceil(r * 2.3) * 2, cv = document.createElement('canvas'); cv.width = S; cv.height = S; const g = cv.getContext('2d'); g.scale(2, 2); g.translate(S / 4, S / 4); paintTurtle(g, r, idx); im = cv; if (TURTLE_IMG.size > 60) TURTLE_IMG.clear(); TURTLE_IMG.set(key, im); }
+  x.drawImage(im, -im.width / 4, -im.height / 4, im.width / 2, im.height / 2);
+}
+function drawTurtleHead(x, r, idx, t, seed, hidden) {   // the head slowly pokes out, looks up and down, and pulls back in now and then
+  const R = r * 0.98, S = TURTLE_SKIN;
+  const cyc = (t * 0.09 + seed * 0.29) % 1, peek = cyc < 0.8 ? 1 : cyc < 0.85 ? 1 - (cyc - 0.8) / 0.05 : cyc < 0.93 ? 0 : (cyc - 0.93) / 0.07;   // tucks in every so often
+  const out = Math.max(0, Math.min(1, (0.55 + 0.45 * Math.sin(t * 0.5 + seed)) * peek * (1 - hidden)));
+  if (out < 0.04) return;
+  const pitch = Math.sin(t * 0.37 + seed * 1.3) * 0.3 - 0.15, nx = R * 0.6, ny = R * 0.24, len = R * (0.12 + 0.3 * out);
+  const hx = nx + Math.cos(pitch) * len, hy = ny + Math.sin(pitch) * len;
+  x.save();
+  x.strokeStyle = S[1]; x.lineWidth = R * 0.2; x.lineCap = 'round'; x.beginPath(); x.moveTo(nx + R * 0.03, ny + R * 0.03); x.lineTo(hx, hy); x.stroke();   // the neck
+  x.strokeStyle = 'rgba(40,50,20,0.3)'; x.lineWidth = R * 0.015; for (let k = 1; k <= 3; k++) { const u = k / 4, px = nx + (hx - nx) * u, py = ny + (hy - ny) * u; x.beginPath(); x.arc(px, py, R * 0.08, Math.PI * 0.6, Math.PI * 1.4); x.stroke(); }   // wrinkles
+  x.translate(hx, hy); x.rotate(pitch);
+  const hg = x.createRadialGradient(-R * 0.02, -R * 0.06, 0, 0, 0, R * 0.2); hg.addColorStop(0, S[0]); hg.addColorStop(1, S[1]);
+  x.fillStyle = hg; x.beginPath(); x.ellipse(R * 0.06, 0, R * 0.19, R * 0.14, 0, 0, Math.PI * 2); x.fill();
+  x.fillStyle = 'rgba(60,80,30,0.35)'; for (let k = 0; k < 5; k++) { x.beginPath(); x.arc(R * (-0.02 + k * 0.04), -R * (0.06 - (k % 2) * 0.03), R * 0.018, 0, Math.PI * 2); x.fill(); }   // speckles
+  const blink = (t * 0.7 + seed) % 4 < 0.12;
+  if (blink) { x.strokeStyle = '#1e2a10'; x.lineWidth = R * 0.02; x.beginPath(); x.moveTo(R * 0.07, -R * 0.04); x.lineTo(R * 0.15, -R * 0.04); x.stroke(); }
+  else { x.fillStyle = '#121a08'; x.beginPath(); x.arc(R * 0.11, -R * 0.04, R * 0.045, 0, Math.PI * 2); x.fill(); x.fillStyle = 'rgba(255,255,255,0.9)'; x.beginPath(); x.arc(R * 0.095, -R * 0.055, R * 0.016, 0, Math.PI * 2); x.fill(); }
+  x.strokeStyle = '#2e3e16'; x.lineWidth = R * 0.016; x.beginPath(); x.moveTo(R * 0.13, R * 0.05); x.quadraticCurveTo(R * 0.2, R * 0.08, R * 0.24, R * 0.03); x.stroke();   // a little smile
+  x.restore();
+}
+
 function drawJamDonut(x, r, col, seed) {   // (1 Dec, v2) a plump bakery jam donut: a fluffy golden ball rolled in sugar, jam bulging out of the piping hole
   const R0 = r * 0.9, rnd = seeded(53 + seed * 11);
   x.fillStyle = 'rgba(0,0,0,0.22)'; x.beginPath(); x.ellipse(0, R0 * 0.72, R0 * 0.8, R0 * 0.22, 0, 0, Math.PI * 2); x.fill();
@@ -14090,6 +14162,7 @@ const Input = (() => {
             if (skin().morph) PEEK.set(Logic.idx(gx, gy), performance.now());   // (2 Dec) Sneezers: the nose squashes with the honk
             if (skin().fizz) fizzSquish(bx, by, col);
             if (sn === 'Snow Globes') snowSquish(bx, by);
+            if (skin().turtle) { const ti = Logic.idx(gx, gy), t0 = TURTLE_HIDE.get(ti); if (t0 == null || performance.now() - t0 > 2200) TURTLE_HIDE.set(ti, performance.now()); }   /* (27 Dec) the turtle tucks its head in */
             if (skin().snail) { const si = Logic.idx(gx, gy), t0 = SNAIL_HIDE.get(si); if (t0 == null || performance.now() - t0 > 2000) SNAIL_HIDE.set(si, performance.now()); }   /* (27 Dec) the snail tucks into its shell */
             if (skin().toast || skin().apple || skin().burger || skin().pine) crumbBurst(bx, by, skin().crumbs);   /* (27 Dec) a few crumbs */
             if (skin().jamdonut) jamSquish(bx, by, col);   // (1 Dec) the jam oozes out   // (30 Nov) squeeze a bee: a drop of honey
