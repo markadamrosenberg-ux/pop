@@ -927,7 +927,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 27 Dec, 9:35am: Mushrooms, slicing pineapples</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 27 Dec, 9:55am: premium mushrooms, seen from above</div>
       </div>
     </div>
   </div>
@@ -10030,32 +10030,36 @@ const MUSH_KINDS = [
   ['#d29aff', '#8a3ce8', '#46108a'],   // purple
   ['#ff9ad8', '#f0389e', '#9a0e5a'],   // pink
 ];
-function paintMush(x, r, idx) {
-  const R = r * 0.98, C = MUSH_KINDS[idx % MUSH_KINDS.length], rnd = seeded(613 + idx * 37);
-  x.fillStyle = 'rgba(0,0,0,0.3)'; x.beginPath(); x.ellipse(0, R * 0.86, R * 0.36, R * 0.07, 0, 0, Math.PI * 2); x.fill();
-  // the stem: thick, cream, glowing a little, wider at the foot
-  const sg = x.createLinearGradient(-R * 0.25, 0, R * 0.25, 0); sg.addColorStop(0, '#f0c890'); sg.addColorStop(0.45, '#fff4dc'); sg.addColorStop(1, '#e8b880');
-  x.fillStyle = sg; x.beginPath(); x.moveTo(-R * 0.2, R * 0.1); x.quadraticCurveTo(-R * 0.24, R * 0.55, -R * 0.3, R * 0.78); x.quadraticCurveTo(0, R * 0.92, R * 0.3, R * 0.78); x.quadraticCurveTo(R * 0.24, R * 0.55, R * 0.2, R * 0.1); x.closePath(); x.fill();
-  const glow = x.createRadialGradient(0, R * 0.2, 0, 0, R * 0.2, R * 0.5); glow.addColorStop(0, 'rgba(255,200,120,0.55)'); glow.addColorStop(1, 'rgba(255,200,120,0)'); x.fillStyle = glow; x.fillRect(-R * 0.5, -R * 0.1, R, R * 0.7);
-  // the underside: warm, frilly gills just under the rim
-  const ug = x.createLinearGradient(0, R * 0.02, 0, R * 0.2); ug.addColorStop(0, '#ffb060'); ug.addColorStop(1, '#ffe0a8');
-  x.fillStyle = ug; x.beginPath(); x.ellipse(0, R * 0.1, R * 0.72, R * 0.14, 0, 0, Math.PI * 2); x.fill();
-  x.strokeStyle = 'rgba(200,110,30,0.55)'; x.lineWidth = Math.max(0.5, R * 0.012);
-  for (let k = -9; k <= 9; k++) { const gx = k / 9 * R * 0.66; x.beginPath(); x.moveTo(gx * 0.4, R * 0.18); x.lineTo(gx, R * 0.06 + Math.abs(k) * R * 0.003); x.stroke(); }
-  // the cap: a glossy dome, light on top, deep at the rim, with a bright rim edge
-  const cap = () => { x.beginPath(); x.moveTo(-R * 0.82, R * 0.06); x.bezierCurveTo(-R * 0.9, -R * 0.55, -R * 0.45, -R * 0.86, 0, -R * 0.86); x.bezierCurveTo(R * 0.45, -R * 0.86, R * 0.9, -R * 0.55, R * 0.82, R * 0.06);
-    x.quadraticCurveTo(R * 0.6, R * 0.16, 0, R * 0.14); x.quadraticCurveTo(-R * 0.6, R * 0.16, -R * 0.82, R * 0.06); x.closePath(); };
-  const cg = x.createRadialGradient(-R * 0.25, -R * 0.55, R * 0.05, 0, -R * 0.2, R * 0.95); cg.addColorStop(0, C[0]); cg.addColorStop(0.55, C[1]); cg.addColorStop(1, C[2]);
-  x.fillStyle = cg; cap(); x.fill();
+function paintMush(x, r, idx) {   // (27 Dec, Mark: "note the angle and premium feel") seen a little from above: a plump, glossy, soft-lit dome with spots wrapping round it, a thick rounded rim and a short stubby stem
+  const R = r * 0.98, C = MUSH_KINDS[idx % MUSH_KINDS.length];
+  const W = R * 0.82, top = -R * 0.72, rimY = R * 0.22, rimH = R * 0.2;   // the dome's half width, its crown, and the rim (an ellipse, as we look down on it)
+  x.fillStyle = 'rgba(0,0,0,0.35)'; x.beginPath(); x.ellipse(0, R * 0.9, R * 0.36, R * 0.07, 0, 0, Math.PI * 2); x.fill();
+  // stem: short, thick, warm cream
+  const sg = x.createLinearGradient(-R * 0.3, 0, R * 0.3, 0); sg.addColorStop(0, '#e8a868'); sg.addColorStop(0.4, '#ffe6c0'); sg.addColorStop(1, '#d89050');
+  x.fillStyle = sg; x.beginPath(); x.moveTo(-R * 0.24, R * 0.4); x.quadraticCurveTo(-R * 0.3, R * 0.72, -R * 0.25, R * 0.84); x.quadraticCurveTo(0, R * 0.96, R * 0.25, R * 0.84); x.quadraticCurveTo(R * 0.3, R * 0.72, R * 0.24, R * 0.4); x.closePath(); x.fill();
+  x.fillStyle = 'rgba(255,255,255,0.35)'; x.beginPath(); x.ellipse(-R * 0.09, R * 0.66, R * 0.05, R * 0.12, 0, 0, Math.PI * 2); x.fill();
+  // a soft warm glow under the rim, lighting the top of the stem
+  const ug = x.createRadialGradient(0, rimY + rimH * 0.7, 0, 0, rimY + rimH * 0.7, R * 0.5); ug.addColorStop(0, 'rgba(255,190,110,0.85)'); ug.addColorStop(1, 'rgba(255,190,110,0)');
+  x.fillStyle = ug; x.beginPath(); x.ellipse(0, rimY + rimH * 0.65, R * 0.5, R * 0.16, 0, 0, Math.PI * 2); x.fill();
+  // the cap
+  const cap = () => { x.beginPath(); x.ellipse(0, rimY, W, rimY - top, 0, Math.PI, Math.PI * 2); x.ellipse(0, rimY, W, rimH, 0, 0, Math.PI); x.closePath(); };   // a round puffy dome   // the front of the rim bulges down towards us
+  x.save(); x.shadowColor = rgba(C[1], 0.55); x.shadowBlur = R * 0.25;   // a soft coloured bloom around it
+  const cg = x.createRadialGradient(-R * 0.22, top + R * 0.3, R * 0.04, 0, rimY * 0.4, R * 1.0); cg.addColorStop(0, C[0]); cg.addColorStop(0.5, C[1]); cg.addColorStop(1, C[2]);
+  x.fillStyle = cg; cap(); x.fill(); x.restore();
   x.save(); cap(); x.clip();
-  const sp = [[-0.42, -0.5, 0.11], [0.05, -0.66, 0.1], [0.45, -0.46, 0.1], [-0.12, -0.32, 0.13], [0.3, -0.18, 0.09], [-0.55, -0.12, 0.08], [0.62, -0.05, 0.07], [-0.3, -0.72, 0.06], [0.28, -0.72, 0.055], [-0.02, -0.06, 0.07]];
-  sp.forEach(([sx, sy, sr]) => { const sq = 1 - Math.abs(sx) * 0.35, rr = R * sr; x.fillStyle = 'rgba(255,255,255,0.95)'; x.beginPath(); x.ellipse(R * sx, R * sy, rr * sq, rr * 0.85, 0, 0, Math.PI * 2); x.fill();
-    x.fillStyle = rgba(C[2], 0.25); x.beginPath(); x.ellipse(R * sx + rr * 0.15, R * sy + rr * 0.2, rr * sq * 0.9, rr * 0.6, 0, 0, Math.PI); x.fill(); });   // white spots, a touch of shade on each
-  for (let k = 0; k < 14; k++) { x.fillStyle = 'rgba(255,255,255,0.6)'; x.beginPath(); x.arc((rnd() - 0.5) * R * 1.4, -R * (0.1 + rnd() * 0.65), Math.max(0.4, R * 0.012), 0, Math.PI * 2); x.fill(); }   // a little sparkle
-  const rimL = x.createLinearGradient(0, -R * 0.1, 0, R * 0.14); rimL.addColorStop(0, 'rgba(0,0,0,0)'); rimL.addColorStop(1, rgba(C[0], 0.6)); x.fillStyle = rimL; x.fillRect(-R, -R * 0.1, R * 2, R * 0.3);   // light glowing up from underneath
+  // spots placed on the dome and squeezed as they turn away from us, so they wrap round it
+  const sp = [[0, 0.16, 0.19], [-0.58, 0.46, 0.17], [0.56, 0.42, 0.17], [-0.12, 0.76, 0.18], [0.45, 0.88, 0.15], [-0.78, 0.9, 0.12]];   // a few big spots
+  sp.forEach(([u, v, sr]) => { const yTop = top + (rimY + rimH * Math.sqrt(Math.max(0, 1 - u * u)) - top) * v, cx = u * W * Math.sin(Math.min(1, 0.35 + v * 0.75) * Math.PI / 2);
+    const fx = Math.sqrt(Math.max(0.12, 1 - u * u * 0.9)), fy = 0.55 + 0.45 * Math.sin(v * Math.PI * 0.9), rr = R * sr;
+    x.fillStyle = 'rgba(255,255,255,0.97)'; x.beginPath(); x.ellipse(cx, yTop, rr * fx, rr * fy, u * 0.25, 0, Math.PI * 2); x.fill();
+    x.fillStyle = rgba(C[2], 0.18); x.beginPath(); x.ellipse(cx + rr * 0.12, yTop + rr * fy * 0.35, rr * fx * 0.85, rr * fy * 0.5, 0, 0, Math.PI); x.fill(); });
+  // shading for depth: darker round the edge and the rim, a band of warm light reflected up onto the rim's front
+  const ed = x.createRadialGradient(-R * 0.15, top + R * 0.35, R * 0.35, 0, top + R * 0.45, R * 1.05); ed.addColorStop(0, 'rgba(0,0,0,0)'); ed.addColorStop(1, 'rgba(0,0,0,0.32)'); x.fillStyle = ed; x.fillRect(-R, -R, R * 2, R * 1.6);
+  const rl = x.createLinearGradient(0, rimY, 0, rimY + rimH); rl.addColorStop(0, 'rgba(255,255,255,0)'); rl.addColorStop(1, rgba(C[0], 0.6)); x.fillStyle = rl; x.fillRect(-R, rimY, R * 2, rimH);
   x.restore();
-  x.fillStyle = 'rgba(255,255,255,0.55)'; x.beginPath(); x.ellipse(-R * 0.36, -R * 0.62, R * 0.2, R * 0.08, -0.5, 0, Math.PI * 2); x.fill();   // the gloss
-  x.fillStyle = 'rgba(255,255,255,0.9)'; x.beginPath(); x.ellipse(-R * 0.42, -R * 0.66, R * 0.06, R * 0.025, -0.5, 0, Math.PI * 2); x.fill();
+  x.strokeStyle = 'rgba(255,255,255,0.35)'; x.lineWidth = Math.max(0.6, R * 0.022); x.beginPath(); x.moveTo(-W * 0.96, rimY - R * 0.15); x.bezierCurveTo(-W * 1.0, top + R * 0.15, -W * 0.5, top + R * 0.02, -R * 0.05, top + R * 0.02); x.stroke();   // rim light on the upper left
+  const gl = x.createRadialGradient(-R * 0.3, top + R * 0.22, 0, -R * 0.3, top + R * 0.22, R * 0.32); gl.addColorStop(0, 'rgba(255,255,255,0.6)'); gl.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gl; x.beginPath(); x.arc(-R * 0.3, top + R * 0.22, R * 0.32, 0, Math.PI * 2); x.fill();   // soft gloss
+  x.fillStyle = 'rgba(255,255,255,0.9)'; x.beginPath(); x.ellipse(-R * 0.36, top + R * 0.16, R * 0.07, R * 0.03, -0.5, 0, Math.PI * 2); x.fill();
 }
 function drawMush(x, r, idx) {
   const key = (idx % MUSH_KINDS.length) + '|' + Math.round(r * 2); let im = MUSH_IMG.get(key);
