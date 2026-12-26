@@ -927,7 +927,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">same as live</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 27 Dec, 4:25am: Snails, slow antennae</div>
       </div>
     </div>
   </div>
@@ -4412,7 +4412,15 @@ const NEW_SKINS = [
     crumbs: ['#ffe27a', '#ffd24a', '#f0a818', '#4f9a2e'],
     /* on the standard black board */
     draw(ctx, s, c, i) { drawPine(ctx, s * 0.5, i); },
+  },  { name: 'Snails', snail: true, still: true, dry: true, squish: 0.9, fixedColours: true, colours: ['#a8682a', '#c88a1a', '#b0501c', '#c8b088', '#64381c'],   // (27 Dec, Mark) caramel, golden, rusty, creamy, chocolate shells
+    /* on the standard black board; squeeze one and it tucks into its shell for a moment */
+    draw(ctx, s, c, i) { drawSnailShell(ctx, s * 0.5, i); },
+    anim(ctx, s, c, i, t, seed) { let hid = 0;
+      if (!HAND && window._animPos && SNAIL_HIDE.size) { const k = dandeCell(window._animPos[0], window._animPos[1]), t0 = SNAIL_HIDE.get(k);
+        if (t0 != null) { const u = (performance.now() - t0) / 1000; if (u > 2.6) SNAIL_HIDE.delete(k); else hid = u < 0.25 ? u / 0.25 : u < 2.0 ? 1 : 1 - (u - 2.0) / 0.6; } }
+      drawSnailLive(ctx, s * 0.5, i, t, seed, hid); },
   },
+
 
 
   { name: 'Bumblebees', bee: true, still: true, quietClear: true, dry: true, squish: 0.4, fixedColours: true, colours: ['#f7c531', '#f4b928', '#f9cc3a', '#f2b020', '#f8c22e', '#f6c02c'],   // (2 Dec) one colour per bee picture
@@ -5523,7 +5531,7 @@ function newGame() {
   // looks you haven't seen yet come first, so every game can show you something new (Mark, 25 Nov)
   if (typeof Library !== 'undefined') state.skinOrder = state.skinOrder.filter(i => !Library.has(i)).concat(state.skinOrder.filter(i => Library.has(i)));
   if (games <= 1 || navigator.webdriver) { state.skinOrder.splice(state.skinOrder.indexOf(0), 1); state.skinOrder.unshift(0); }
-  for (const fl of ['toast', 'apple', 'burger', 'pine']) { const pc = SKINS.findIndex(k => k[fl]); if (pc >= 0) { state.skinOrder = state.skinOrder.filter(i => i !== pc); state.skinOrder.unshift(pc); } }   // TEST PAGE: start on the newest looks
+  for (const fl of ['toast', 'apple', 'burger', 'pine', 'snail']) { const pc = SKINS.findIndex(k => k[fl]); if (pc >= 0) { state.skinOrder = state.skinOrder.filter(i => i !== pc); state.skinOrder.unshift(pc); } }   // TEST PAGE: start on the newest looks
   { const gx = SKINS.findIndex(k => k.name === 'Galaxy'); if (gx >= 0) state.skinOrder = state.skinOrder.filter(i => i !== gx); }   // (13 Dec, Mark) Galaxy is gone: the bubbles got lost against it
   { const pk = SKINS.findIndex(k => k.slot);   // (11 Dec, Mark + ChatGPT) Pokies is rare and late: never before frame 16, and at most once a week
     if (pk >= 0 && !window.POKIES_ON) state.skinOrder = state.skinOrder.filter(i => i !== pk);   // (12 Dec, Mark) off for the App Store launch (gambling rating); set POKIES_ON to bring it back
@@ -9833,6 +9841,73 @@ function drawPine(x, r, idx) {
   x.drawImage(im, -im.width / 4, -im.height / 4, im.width / 2, im.height / 2);
 }
 
+/* (27 Dec, Mark) Snails: spiral shells in five colours on a soft slimy body, eye stalks waving.
+   Squeeze one and it pulls back into its shell for a moment. The shell is the ball; the body and eyes are drawn live on top. */
+const SNAIL_IMG = new Map(), SNAIL_HIDE = new Map();
+const SNAIL_SHELLS = [
+  ['#e0b070', '#a8682a', '#5a3010', '#f4d8a0'],   // caramel
+  ['#f2c84a', '#c88a1a', '#6a4206', '#fff0b0'],   // golden
+  ['#e88a4a', '#b0501c', '#5a2206', '#ffc89a'],   // rusty orange
+  ['#f4ead0', '#c8b088', '#6a5230', '#ffffff'],   // creamy with bands
+  ['#9a6a4a', '#64381c', '#2a1406', '#d8a880'],   // chocolate
+];
+const SNAIL_SHELL_C = R => [-R * 0.12, -R * 0.08, R * 0.56];   // centre x, centre y, radius
+function paintSnailShell(x, R, idx) {
+  const [sx, sy, sr] = SNAIL_SHELL_C(R), C = SNAIL_SHELLS[idx % SNAIL_SHELLS.length];
+  const g = x.createRadialGradient(sx - sr * 0.35, sy - sr * 0.4, sr * 0.05, sx, sy, sr * 1.05); g.addColorStop(0, C[3]); g.addColorStop(0.35, C[0]); g.addColorStop(0.75, C[1]); g.addColorStop(1, C[2]);
+  x.fillStyle = g; x.beginPath(); x.arc(sx, sy, sr, 0, Math.PI * 2); x.fill();
+  x.save(); x.beginPath(); x.arc(sx, sy, sr, 0, Math.PI * 2); x.clip();
+  // the spiral, winding in to the centre, with a darker band following it
+  const turns = 2.6, steps = 120, ox = sx + sr * 0.1, oy = sy + sr * 0.05;
+  const spiral = (off) => { x.beginPath(); for (let k = 0; k <= steps; k++) { const u = k / steps, a = u * turns * Math.PI * 2 + off, rr = sr * (1 - u) * 0.98; const px = ox + Math.cos(a) * rr, py = oy + Math.sin(a) * rr * 0.95; k ? x.lineTo(px, py) : x.moveTo(px, py); } };
+  x.strokeStyle = rgba(C[2], 0.35); x.lineWidth = sr * 0.16; spiral(0.5); x.stroke();
+  x.strokeStyle = rgba(C[2], 0.85); x.lineWidth = Math.max(1, sr * 0.045); spiral(0); x.stroke();
+  x.strokeStyle = rgba(C[3], 0.55); x.lineWidth = Math.max(0.6, sr * 0.02); spiral(-0.12); x.stroke();
+  for (let k = 0; k < 26; k++) { const a = k / 26 * Math.PI * 2; x.strokeStyle = rgba(C[2], 0.2); x.lineWidth = Math.max(0.5, sr * 0.012);   // fine growth ridges
+    x.beginPath(); x.moveTo(ox + Math.cos(a) * sr * 0.5, oy + Math.sin(a) * sr * 0.5); x.lineTo(ox + Math.cos(a) * sr * 1.05, oy + Math.sin(a) * sr * 1.05); x.stroke(); }
+  const rim = x.createRadialGradient(sx, sy, sr * 0.65, sx, sy, sr * 1.02); rim.addColorStop(0, 'rgba(0,0,0,0)'); rim.addColorStop(1, 'rgba(30,10,0,0.4)'); x.fillStyle = rim; x.fillRect(sx - sr, sy - sr, sr * 2, sr * 2);
+  x.restore();
+  x.fillStyle = 'rgba(255,255,255,0.55)'; x.beginPath(); x.ellipse(sx - sr * 0.42, sy - sr * 0.48, sr * 0.24, sr * 0.11, -0.7, 0, Math.PI * 2); x.fill();   // a glossy shine
+  x.fillStyle = 'rgba(255,255,255,0.9)'; x.beginPath(); x.ellipse(sx - sr * 0.5, sy - sr * 0.52, sr * 0.07, sr * 0.035, -0.7, 0, Math.PI * 2); x.fill();
+}
+function paintSnailBody(x, R) {   // the soft foot and head, with the shell's circle cut out so it sits behind
+  const [sx, sy, sr] = SNAIL_SHELL_C(R);
+  x.fillStyle = 'rgba(0,0,0,0.25)'; x.beginPath(); x.ellipse(0, R * 0.74, R * 0.9, R * 0.08, 0, 0, Math.PI * 2); x.fill();
+  const bg = x.createLinearGradient(0, R * 0.2, 0, R * 0.75); bg.addColorStop(0, '#d9c8b0'); bg.addColorStop(0.5, '#b8a088'); bg.addColorStop(1, '#8a7258');
+  x.fillStyle = bg; x.beginPath();
+  x.moveTo(-R * 0.92, R * 0.66); x.quadraticCurveTo(-R * 0.7, R * 0.42, -R * 0.2, R * 0.42); x.lineTo(R * 0.42, R * 0.4);
+  x.bezierCurveTo(R * 0.5, R * 0.05, R * 0.62, -R * 0.18, R * 0.78, -R * 0.12);   // the neck rising to the head
+  x.bezierCurveTo(R * 0.98, -R * 0.05, R * 0.95, R * 0.3, R * 0.88, R * 0.5);
+  x.quadraticCurveTo(R * 0.84, R * 0.72, R * 0.5, R * 0.72); x.lineTo(-R * 0.75, R * 0.72); x.quadraticCurveTo(-R * 0.95, R * 0.72, -R * 0.92, R * 0.66); x.fill();
+  x.fillStyle = 'rgba(255,255,255,0.35)'; x.beginPath(); x.ellipse(R * 0.7, -R * 0.02, R * 0.08, R * 0.04, -0.4, 0, Math.PI * 2); x.fill();   // a slimy shine
+  x.fillStyle = 'rgba(255,255,255,0.22)'; x.fillRect(-R * 0.7, R * 0.47, R * 1.3, R * 0.03);
+  for (let k = 0; k < 12; k++) { x.fillStyle = 'rgba(90,70,50,0.25)'; x.beginPath(); x.arc(-R * 0.6 + k * R * 0.12, R * 0.6, R * 0.02, 0, Math.PI * 2); x.fill(); }   // its bumpy skin
+  x.fillStyle = 'rgba(200,220,230,0.25)'; x.beginPath(); x.ellipse(-R * 0.95, R * 0.72, R * 0.18, R * 0.03, 0, 0, Math.PI * 2); x.fill();   // a trail of slime
+  x.save(); x.globalCompositeOperation = 'destination-out'; x.beginPath(); x.arc(sx, sy, sr * 0.985, 0, Math.PI * 2); x.fill(); x.restore();
+}
+function snailImg(kind, r, idx) {
+  const key = kind + (idx % SNAIL_SHELLS.length) + '|' + Math.round(r * 2); let im = SNAIL_IMG.get(key);
+  if (!im) { const S = Math.ceil(r * 2.3) * 2, cv = document.createElement('canvas'); cv.width = S; cv.height = S; const g = cv.getContext('2d'); g.scale(2, 2); g.translate(S / 4, S / 4);
+    if (kind === 's') paintSnailShell(g, r * 0.98, idx); else paintSnailBody(g, r * 0.98); im = cv; if (SNAIL_IMG.size > 80) SNAIL_IMG.clear(); SNAIL_IMG.set(key, im); }
+  return im;
+}
+function drawSnailShell(x, r, idx) { const im = snailImg('s', r, idx); x.drawImage(im, -im.width / 4, -im.height / 4, im.width / 2, im.height / 2); }
+function drawSnailLive(x, r, idx, t, seed, hidden) {   // the body and eye stalks: out and waving, or tucked away
+  if (hidden >= 1) return; const R = r * 0.98, k = 1 - hidden;
+  x.save(); x.globalAlpha *= k; const im = snailImg('b', r, idx), sl = (1 - k) * R * 0.3; x.translate(-sl, 0); x.drawImage(im, -im.width / 4, -im.height / 4, im.width / 2, im.height / 2);
+  // two long eye stalks and two little feelers, swaying slowly (27 Dec, Mark: slow), each on its own time
+  const hx = R * 0.8, hy = -R * 0.1;
+  [[-0.35, 0.55, 0], [0.15, 0.6, 1.7]].forEach(([lean, len, ph]) => { const a = -Math.PI / 2 + lean + (Math.sin(t * 0.6 + seed + ph) * 0.2 + Math.sin(t * 0.23 + seed * 2 + ph) * 0.08), L = R * len * k;
+    const ex = hx + Math.cos(a) * L, ey = hy + Math.sin(a) * L;
+    x.strokeStyle = '#a89078'; x.lineWidth = R * 0.07; x.lineCap = 'round'; x.beginPath(); x.moveTo(hx, hy); x.quadraticCurveTo(hx + Math.cos(a) * L * 0.5 + R * 0.05, hy + Math.sin(a) * L * 0.5, ex, ey); x.stroke();
+    x.fillStyle = '#3a2a1e'; x.beginPath(); x.arc(ex, ey, R * 0.065, 0, Math.PI * 2); x.fill();
+    x.fillStyle = 'rgba(255,255,255,0.8)'; x.beginPath(); x.arc(ex - R * 0.02, ey - R * 0.02, R * 0.02, 0, Math.PI * 2); x.fill(); });
+  [[0.5, 0.2, 0.9], [0.85, 0.18, 2.3]].forEach(([lean, len, ph]) => { const a = -Math.PI / 2 + lean + Math.sin(t * 0.8 + seed + ph) * 0.22, L = R * len * k;
+    x.strokeStyle = '#a89078'; x.lineWidth = R * 0.045; x.beginPath(); x.moveTo(hx + R * 0.08, hy + R * 0.12); x.lineTo(hx + R * 0.08 + Math.cos(a) * L, hy + R * 0.12 + Math.sin(a) * L); x.stroke(); });
+  x.fillStyle = '#4a3828'; x.beginPath(); x.arc(hx + R * 0.12, hy + R * 0.2, R * 0.025, 0, Math.PI * 2); x.fill();   // a little smile-ish mouth
+  x.restore();
+}
+
 function drawJamDonut(x, r, col, seed) {   // (1 Dec, v2) a plump bakery jam donut: a fluffy golden ball rolled in sugar, jam bulging out of the piping hole
   const R0 = r * 0.9, rnd = seeded(53 + seed * 11);
   x.fillStyle = 'rgba(0,0,0,0.22)'; x.beginPath(); x.ellipse(0, R0 * 0.72, R0 * 0.8, R0 * 0.22, 0, 0, Math.PI * 2); x.fill();
@@ -14015,6 +14090,7 @@ const Input = (() => {
             if (skin().morph) PEEK.set(Logic.idx(gx, gy), performance.now());   // (2 Dec) Sneezers: the nose squashes with the honk
             if (skin().fizz) fizzSquish(bx, by, col);
             if (sn === 'Snow Globes') snowSquish(bx, by);
+            if (skin().snail) { const si = Logic.idx(gx, gy), t0 = SNAIL_HIDE.get(si); if (t0 == null || performance.now() - t0 > 2000) SNAIL_HIDE.set(si, performance.now()); }   /* (27 Dec) the snail tucks into its shell */
             if (skin().toast || skin().apple || skin().burger || skin().pine) crumbBurst(bx, by, skin().crumbs);   /* (27 Dec) a few crumbs */
             if (skin().jamdonut) jamSquish(bx, by, col);   // (1 Dec) the jam oozes out   // (30 Nov) squeeze a bee: a drop of honey
             if (skin().slot) { const si = Logic.idx(gx, gy); SLOT_NUM.set(si, Math.floor(Math.random() * FRUITS)); SLOT_SPIN.set(si, { t0: performance.now(), D: 700 }); Sound.slotCoins(); }   // (28 Nov) touch a reel and it spins
