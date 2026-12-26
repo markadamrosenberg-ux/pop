@@ -927,7 +927,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 27 Dec, 3:55am: Pineapples</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 27 Dec, 4:05am: tall spiky whole pineapples</div>
       </div>
     </div>
   </div>
@@ -4408,7 +4408,7 @@ const NEW_SKINS = [
     crumbs: ['#f6c272', '#d98a35', '#fff4d6', '#6dbb2c'],
     /* on the standard black board */
     draw(ctx, s, c, i) { drawBurger(ctx, s * 0.5, i); },
-  },  { name: 'Pineapples', pine: true, chomp: true, still: true, dry: true, squish: 1.1, fixedColours: true, colours: ['#e09a1c', '#ffd24a', '#d8801a', '#d4102a', '#b8a52a'],   // (27 Dec, Mark) whole pineapples and pineapple rings
+  },  { name: 'Pineapples', pine: true, chomp: true, still: true, dry: true, squish: 1.1, fixedColours: true, colours: ['#e8a12a', '#d97b1c', '#cf8e20', '#d9a630', '#c9761e'],   // (27 Dec, Mark) tall whole pineapples, golden to amber, spiky crowns
     crumbs: ['#ffe27a', '#ffd24a', '#f0a818', '#4f9a2e'],
     /* on the standard black board */
     draw(ctx, s, c, i) { drawPine(ctx, s * 0.5, i); },
@@ -9777,65 +9777,54 @@ function drawBurger(x, r, idx) {
   x.drawImage(im, -im.width / 4, -im.height / 4, im.width / 2, im.height / 2);
 }
 
-/* (27 Dec, Mark) Pineapples: some whole with a spiky crown, some cut into juicy rings (one with a cherry). Drawn once per kind and size. */
+/* (27 Dec, Mark) Pineapples: tall, whole, golden pineapples with a big spiky crown. Drawn once per kind and size. */
 const PINE_IMG = new Map();
 const PINE_KINDS = [
-  { whole: true, body: ['#ffd35a', '#e09a1c', '#9a5a0c'] },   // ripe and golden
-  { ring: true },
-  { whole: true, body: ['#ffc04a', '#d8801a', '#8a4608'] },   // extra ripe
-  { ring: true, cherry: true },
-  { whole: true, body: ['#e9e070', '#b8a52a', '#6e6a12'] },   // still a bit green
+  ['#ffd866', '#e8a12a', '#8a4f0c'],   // golden
+  ['#ffbf55', '#d97b1c', '#7a3a06'],   // ripe, more orange
+  ['#ffcf5a', '#cf8e20', '#6e4208'],   // deep gold
+  ['#f7dc6a', '#d9a630', '#7a5a10'],   // bright yellow-gold
+  ['#ffc870', '#c9761e', '#6a3006'],   // amber
 ];
 function paintPine(x, r, idx) {
-  const R = r * 0.98, K = PINE_KINDS[idx % PINE_KINDS.length], rnd = seeded(211 + idx * 41);
-  if (K.whole) {
-    const bw = R * 0.6, bh = R * 0.62, cy = R * 0.28;
-    x.fillStyle = 'rgba(0,0,0,0.3)'; x.beginPath(); x.ellipse(0, cy + bh * 0.98, bw * 0.95, R * 0.08, 0, 0, Math.PI * 2); x.fill();
-    // the crown: stiff spiky leaves fanning up
-    const leaves = 11; for (let k = 0; k < leaves; k++) { const u = k / (leaves - 1) - 0.5, a = -Math.PI / 2 + u * 1.9, len = R * (0.42 + (1 - Math.abs(u) * 1.6) * 0.32 + rnd() * 0.06), base = cy - bh * 0.88;
-      const tx = Math.cos(a) * len, ty = base + Math.sin(a) * len, wdt = R * 0.075;
-      const lg = x.createLinearGradient(0, base, tx, ty); lg.addColorStop(0, '#2f6e1c'); lg.addColorStop(0.6, '#4f9a2e'); lg.addColorStop(1, '#a8d86a');
-      x.fillStyle = lg; x.beginPath(); x.moveTo(-wdt * Math.sin(a), base + wdt * Math.cos(a) * 0.4); x.quadraticCurveTo(tx * 0.5 - wdt * Math.sin(a), base + (ty - base) * 0.5, tx, ty);
-      x.quadraticCurveTo(tx * 0.5 + wdt * Math.sin(a), base + (ty - base) * 0.5, wdt * Math.sin(a), base - wdt * Math.cos(a) * 0.4); x.closePath(); x.fill();
-      x.strokeStyle = 'rgba(200,240,160,0.35)'; x.lineWidth = R * 0.01; x.beginPath(); x.moveTo(0, base); x.lineTo(tx * 0.9, base + (ty - base) * 0.9); x.stroke(); }
-    // the body
-    const g = x.createRadialGradient(-bw * 0.35, cy - bh * 0.35, R * 0.04, 0, cy, bw * 1.25); g.addColorStop(0, K.body[0]); g.addColorStop(0.55, K.body[1]); g.addColorStop(1, K.body[2]);
-    x.fillStyle = g; x.beginPath(); x.ellipse(0, cy, bw, bh, 0, 0, Math.PI * 2); x.fill();
-    x.save(); x.beginPath(); x.ellipse(0, cy, bw, bh, 0, 0, Math.PI * 2); x.clip();
-    // the diamond pattern of scales, each with a little spiky eye
-    const st = R * 0.16;
-    x.strokeStyle = 'rgba(90,50,5,0.55)'; x.lineWidth = R * 0.018;
-    for (let k = -8; k <= 8; k++) { x.beginPath(); x.moveTo(-bw + k * st, cy - bh); x.lineTo(-bw + k * st + bh * 2 * 0.75, cy + bh); x.stroke();
-      x.beginPath(); x.moveTo(bw - k * st, cy - bh); x.lineTo(bw - k * st - bh * 2 * 0.75, cy + bh); x.stroke(); }
-    for (let row = -5; row <= 5; row++) for (let col = -5; col <= 5; col++) {
-      const px = col * st * 0.5 * 1.0 + (row % 2 ? st * 0.25 : 0), py = cy + row * st * 0.67 * 0.5 * 1.0;
-      const ex = (col * st + (row % 2 ? st / 2 : 0)) * 0.5, ey = cy + row * st * 0.335 * 2;
-      if ((ex / bw) ** 2 + ((ey - cy) / bh) ** 2 > 1) continue;
-      x.fillStyle = 'rgba(110,60,10,0.6)'; x.beginPath(); x.ellipse(ex, ey, R * 0.025, R * 0.018, 0, 0, Math.PI * 2); x.fill();
-      x.fillStyle = 'rgba(255,240,170,0.45)'; x.beginPath(); x.ellipse(ex - R * 0.02, ey - R * 0.03, R * 0.03, R * 0.012, -0.5, 0, Math.PI * 2); x.fill(); }
-    const rim = x.createRadialGradient(0, cy, bw * 0.6, 0, cy, bw * 1.1); rim.addColorStop(0, 'rgba(0,0,0,0)'); rim.addColorStop(1, 'rgba(60,25,0,0.45)'); x.fillStyle = rim; x.fillRect(-bw, cy - bh, bw * 2, bh * 2);
-    x.restore();
-    x.fillStyle = 'rgba(255,255,255,0.3)'; x.beginPath(); x.ellipse(-bw * 0.45, cy - bh * 0.35, bw * 0.16, bh * 0.32, 0.25, 0, Math.PI * 2); x.fill();
-  } else {
-    const RR = R * 0.86;
-    x.fillStyle = 'rgba(0,0,0,0.3)'; x.beginPath(); x.ellipse(0, RR * 0.95, RR * 0.85, R * 0.09, 0, 0, Math.PI * 2); x.fill();
-    // the skin round the edge, bumpy and golden brown
-    x.fillStyle = '#b8741c'; x.beginPath(); for (let k = 0; k <= 48; k++) { const a = k / 48 * Math.PI * 2, rr = RR * (1 + (k % 2) * 0.025); k ? x.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : x.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); } x.fill();
-    // the juicy flesh, lighter in the middle, with fibres running out from the core
-    const fg = x.createRadialGradient(-RR * 0.2, -RR * 0.25, RR * 0.1, 0, 0, RR * 0.95); fg.addColorStop(0, '#fff0a0'); fg.addColorStop(0.5, '#ffd24a'); fg.addColorStop(1, '#f0a818');
-    x.fillStyle = fg; x.beginPath(); x.arc(0, 0, RR * 0.9, 0, Math.PI * 2); x.fill();
-    x.strokeStyle = 'rgba(210,140,10,0.35)'; x.lineWidth = R * 0.012; for (let k = 0; k < 36; k++) { const a = k / 36 * Math.PI * 2 + rnd() * 0.05; x.beginPath(); x.moveTo(Math.cos(a) * RR * 0.32, Math.sin(a) * RR * 0.32); x.lineTo(Math.cos(a) * RR * 0.86, Math.sin(a) * RR * 0.86); x.stroke(); }
-    x.fillStyle = 'rgba(230,160,20,0.5)'; for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2; x.beginPath(); x.ellipse(Math.cos(a) * RR * 0.8, Math.sin(a) * RR * 0.8, R * 0.035, R * 0.02, a, 0, Math.PI * 2); x.fill(); }   // the eyes cut through near the skin
-    x.fillStyle = '#ffeb9a'; x.beginPath(); x.arc(0, 0, RR * 0.34, 0, Math.PI * 2); x.fill();   // the firmer core ring
-    // the hole in the middle (see-through)
-    x.save(); x.globalCompositeOperation = 'destination-out'; x.beginPath(); x.arc(0, 0, RR * 0.24, 0, Math.PI * 2); x.fill(); x.restore();
-    x.strokeStyle = 'rgba(200,130,10,0.6)'; x.lineWidth = R * 0.02; x.beginPath(); x.arc(0, 0, RR * 0.24, 0, Math.PI * 2); x.stroke();
-    if (K.cherry) { const cg = x.createRadialGradient(-RR * 0.08, -RR * 0.08, 0, 0, 0, RR * 0.26); cg.addColorStop(0, '#ff6a7a'); cg.addColorStop(0.5, '#d4102a'); cg.addColorStop(1, '#7a0010');
-      x.fillStyle = cg; x.beginPath(); x.arc(0, 0, RR * 0.25, 0, Math.PI * 2); x.fill(); x.fillStyle = 'rgba(255,255,255,0.85)'; x.beginPath(); x.ellipse(-RR * 0.09, -RR * 0.1, RR * 0.06, RR * 0.035, -0.6, 0, Math.PI * 2); x.fill(); }
-    // wet shine
-    x.fillStyle = 'rgba(255,255,255,0.5)'; x.beginPath(); x.ellipse(-RR * 0.45, -RR * 0.45, RR * 0.25, RR * 0.08, -0.75, 0, Math.PI * 2); x.fill();
-    x.fillStyle = 'rgba(255,255,255,0.8)'; for (let k = 0; k < 8; k++) { x.beginPath(); x.arc((rnd() - 0.5) * RR * 1.3, (rnd() - 0.5) * RR * 1.3, R * 0.012, 0, Math.PI * 2); x.fill(); }   // juice droplets
+  const R = r * 0.98, C = PINE_KINDS[idx % PINE_KINDS.length], rnd = seeded(211 + idx * 41);
+  const bw = R * 0.44, bh = R * 0.56, cy = R * 0.36, top = cy - bh;
+  x.fillStyle = 'rgba(0,0,0,0.32)'; x.beginPath(); x.ellipse(0, cy + bh * 0.97, bw * 1.05, R * 0.07, 0, 0, Math.PI * 2); x.fill();
+  // the crown: lots of long, stiff, pointed leaves, the back ones darker, the outer ones curving out
+  const leaf = (a, len, w, dark) => {
+    const bx = Math.cos(a) * bw * 0.18, by = top + bh * 0.06, tx = bx + Math.cos(a) * len, ty = by + Math.sin(a) * len, nx = -Math.sin(a), ny = Math.cos(a);
+    const bend = (Math.cos(a) > 0 ? 1 : -1) * len * 0.12 * Math.abs(Math.cos(a));
+    const lg = x.createLinearGradient(bx, by, tx, ty); lg.addColorStop(0, dark ? '#1e4a2a' : '#2f6a3c'); lg.addColorStop(0.55, dark ? '#3c7a4c' : '#5a9a5e'); lg.addColorStop(1, dark ? '#7aa87a' : '#a9cf8e');
+    x.fillStyle = lg; x.beginPath(); x.moveTo(bx + nx * w, by + ny * w);
+    x.quadraticCurveTo((bx + tx) / 2 + nx * w * 0.6 + bend, (by + ty) / 2 + ny * w * 0.6 + Math.abs(bend) * 0.4, tx, ty);
+    x.quadraticCurveTo((bx + tx) / 2 - nx * w * 0.6 + bend, (by + ty) / 2 - ny * w * 0.6 + Math.abs(bend) * 0.4, bx - nx * w, by - ny * w); x.closePath(); x.fill();
+    x.strokeStyle = 'rgba(15,45,20,0.45)'; x.lineWidth = Math.max(0.5, R * 0.008); x.stroke();   // the fine serrated edge
+    x.strokeStyle = 'rgba(210,240,190,0.35)'; x.lineWidth = Math.max(0.4, R * 0.008); x.beginPath(); x.moveTo(bx, by); x.quadraticCurveTo((bx + tx) / 2 + bend, (by + ty) / 2 + Math.abs(bend) * 0.4, tx, ty); x.stroke();
+  };
+  const back = [], front = [];
+  for (let k = 0; k < 13; k++) { const u = k / 12 - 0.5; back.push([-Math.PI / 2 + u * 2.3 + (rnd() - 0.5) * 0.1, R * (0.5 + (1 - Math.abs(u) * 1.5) * 0.24 + rnd() * 0.06), R * 0.05]); }
+  for (let k = 0; k < 9; k++) { const u = k / 8 - 0.5; front.push([-Math.PI / 2 + u * 1.9 + (rnd() - 0.5) * 0.1, R * (0.36 + (1 - Math.abs(u) * 1.4) * 0.2 + rnd() * 0.05), R * 0.06]); }
+  back.forEach(([a, l, w]) => leaf(a, l, w, true)); front.forEach(([a, l, w]) => leaf(a, l, w, false));
+  // the body: rounded, a touch narrower at the top
+  const body = () => { x.beginPath(); x.moveTo(0, top); x.bezierCurveTo(bw * 0.85, top, bw * 1.05, cy - bh * 0.3, bw, cy + bh * 0.2); x.bezierCurveTo(bw * 0.95, cy + bh * 0.85, bw * 0.5, cy + bh, 0, cy + bh);
+    x.bezierCurveTo(-bw * 0.5, cy + bh, -bw * 0.95, cy + bh * 0.85, -bw, cy + bh * 0.2); x.bezierCurveTo(-bw * 1.05, cy - bh * 0.3, -bw * 0.85, top, 0, top); x.closePath(); };
+  const g = x.createRadialGradient(-bw * 0.3, cy - bh * 0.25, R * 0.03, 0, cy, bw * 1.35); g.addColorStop(0, C[0]); g.addColorStop(0.55, C[1]); g.addColorStop(1, C[2]);
+  x.fillStyle = g; body(); x.fill();
+  x.save(); body(); x.clip();
+  // the scales: rows of raised diamond eyes, squeezed at the sides so the fruit looks round, each with a dark centre and a little spike
+  const rows = 9, cols = 5, sy = bh * 2 / rows;
+  for (let row = 0; row <= rows; row++) for (let col = -cols; col <= cols; col++) {
+    const v = (col + (row % 2 ? 0.5 : 0)) / cols, ey = top + row * sy + sy * 0.3; if (Math.abs(v) > 1.05) continue;
+    const ex = Math.sin(v * Math.PI / 2) * bw * 1.02, sq = Math.max(0.2, Math.cos(v * Math.PI / 2)), w = bw / cols * 1.05 * sq, h = sy * 0.62;
+    const sg = x.createRadialGradient(ex - w * 0.3, ey - h * 0.35, 0, ex, ey, Math.max(w, h)); sg.addColorStop(0, rgba(C[0], 0.9)); sg.addColorStop(0.6, rgba(C[1], 0.6)); sg.addColorStop(1, rgba(C[2], 0.85));
+    x.fillStyle = sg; x.beginPath(); x.moveTo(ex, ey - h); x.lineTo(ex + w, ey); x.lineTo(ex, ey + h); x.lineTo(ex - w, ey); x.closePath(); x.fill();
+    x.strokeStyle = rgba(C[2], 0.75); x.lineWidth = Math.max(0.5, R * 0.012); x.stroke();
+    x.fillStyle = 'rgba(70,35,5,0.75)'; x.beginPath(); x.ellipse(ex, ey + h * 0.1, w * 0.28, h * 0.22, 0, 0, Math.PI * 2); x.fill();   // the eye
+    x.fillStyle = 'rgba(60,30,5,0.85)'; x.beginPath(); x.moveTo(ex - w * 0.12, ey - h * 0.05); x.lineTo(ex, ey - h * 0.55); x.lineTo(ex + w * 0.12, ey - h * 0.05); x.fill();   // the little spike
   }
+  const rim = x.createRadialGradient(0, cy, bw * 0.55, 0, cy, bw * 1.15); rim.addColorStop(0, 'rgba(0,0,0,0)'); rim.addColorStop(1, 'rgba(50,20,0,0.5)'); x.fillStyle = rim; x.fillRect(-bw * 1.2, top, bw * 2.4, bh * 2.1);
+  x.restore();
+  x.fillStyle = 'rgba(255,250,220,0.28)'; x.beginPath(); x.ellipse(-bw * 0.42, cy - bh * 0.2, bw * 0.15, bh * 0.38, 0.12, 0, Math.PI * 2); x.fill();   // the light catching one side
 }
 function drawPine(x, r, idx) {
   const key = (idx % PINE_KINDS.length) + '|' + Math.round(r * 2);
