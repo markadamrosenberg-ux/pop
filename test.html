@@ -927,7 +927,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 27 Dec, 9:20am: bright pineapples that slice in half with juice</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 27 Dec, 9:35am: Mushrooms, slicing pineapples</div>
       </div>
     </div>
   </div>
@@ -4436,7 +4436,11 @@ const NEW_SKINS = [
       if (!HAND && window._animPos && TURTLE_HIDE.size) { const k = dandeCell(window._animPos[0], window._animPos[1]), t0 = TURTLE_HIDE.get(k);
         if (t0 != null) { const u = (performance.now() - t0) / 1000; if (u > 3) TURTLE_HIDE.delete(k); else hid = u < 0.2 ? u / 0.2 : u < 2.2 ? 1 : 1 - (u - 2.2) / 0.8; } }
       ctx.save(); ctx.translate(0, -s * 0.06); drawTurtleHead(ctx, s * 0.57, i, t, seed, hid); ctx.restore(); },
+  },  { name: 'Mushrooms', mush: true, still: true, dry: true, squish: 1, fixedColours: true, colours: ['#e8221c', '#ffb21c', '#3cc028', '#1e78f0', '#8a3ce8', '#f0389e'],   // (27 Dec, Mark) glossy spotted toadstools, from his picture
+    /* on the standard black board */
+    draw(ctx, s, c, i) { drawMush(ctx, s * 0.5, i); },
   },
+
 
 
 
@@ -5549,7 +5553,7 @@ function newGame() {
   // looks you haven't seen yet come first, so every game can show you something new (Mark, 25 Nov)
   if (typeof Library !== 'undefined') state.skinOrder = state.skinOrder.filter(i => !Library.has(i)).concat(state.skinOrder.filter(i => Library.has(i)));
   if (games <= 1 || navigator.webdriver) { state.skinOrder.splice(state.skinOrder.indexOf(0), 1); state.skinOrder.unshift(0); }
-  for (const fl of ['toast', 'apple', 'burger', 'pine', 'snail', 'turtle']) { const pc = SKINS.findIndex(k => k[fl]); if (pc >= 0) { state.skinOrder = state.skinOrder.filter(i => i !== pc); state.skinOrder.unshift(pc); } }   // TEST PAGE: start on the newest looks
+  for (const fl of ['toast', 'apple', 'burger', 'pine', 'snail', 'turtle', 'mush']) { const pc = SKINS.findIndex(k => k[fl]); if (pc >= 0) { state.skinOrder = state.skinOrder.filter(i => i !== pc); state.skinOrder.unshift(pc); } }   // TEST PAGE: start on the newest looks
   { const gx = SKINS.findIndex(k => k.name === 'Galaxy'); if (gx >= 0) state.skinOrder = state.skinOrder.filter(i => i !== gx); }   // (13 Dec, Mark) Galaxy is gone: the bubbles got lost against it
   { const pk = SKINS.findIndex(k => k.slot);   // (11 Dec, Mark + ChatGPT) Pokies is rare and late: never before frame 16, and at most once a week
     if (pk >= 0 && !window.POKIES_ON) state.skinOrder = state.skinOrder.filter(i => i !== pk);   // (12 Dec, Mark) off for the App Store launch (gambling rating); set POKIES_ON to bring it back
@@ -10013,6 +10017,50 @@ function drawTurtleHead(x, r, idx, t, seed, hidden) {   // the head slowly pokes
   else { x.fillStyle = '#121a08'; x.beginPath(); x.arc(R * 0.11, -R * 0.04, R * 0.045, 0, Math.PI * 2); x.fill(); x.fillStyle = 'rgba(255,255,255,0.9)'; x.beginPath(); x.arc(R * 0.095, -R * 0.055, R * 0.016, 0, Math.PI * 2); x.fill(); }
   x.strokeStyle = '#2e3e16'; x.lineWidth = R * 0.016; x.beginPath(); x.moveTo(R * 0.13, R * 0.05); x.quadraticCurveTo(R * 0.2, R * 0.08, R * 0.24, R * 0.03); x.stroke();   // a little smile
   x.restore();
+}
+
+/* (27 Dec, Mark) Mushrooms, from his picture: glossy toadstools in red, yellow, green, blue, purple and pink, white spots,
+   a warm glowing frilly underside and a soft cream stem. Drawn once per colour and size. */
+const MUSH_IMG = new Map();
+const MUSH_KINDS = [
+  ['#ff6a5a', '#e8221c', '#8a0a0c'],   // red
+  ['#ffe27a', '#ffb21c', '#c86a06'],   // yellow
+  ['#a8f07a', '#3cc028', '#16700e'],   // green
+  ['#7ac8ff', '#1e78f0', '#0a3a9a'],   // blue
+  ['#d29aff', '#8a3ce8', '#46108a'],   // purple
+  ['#ff9ad8', '#f0389e', '#9a0e5a'],   // pink
+];
+function paintMush(x, r, idx) {
+  const R = r * 0.98, C = MUSH_KINDS[idx % MUSH_KINDS.length], rnd = seeded(613 + idx * 37);
+  x.fillStyle = 'rgba(0,0,0,0.3)'; x.beginPath(); x.ellipse(0, R * 0.86, R * 0.36, R * 0.07, 0, 0, Math.PI * 2); x.fill();
+  // the stem: thick, cream, glowing a little, wider at the foot
+  const sg = x.createLinearGradient(-R * 0.25, 0, R * 0.25, 0); sg.addColorStop(0, '#f0c890'); sg.addColorStop(0.45, '#fff4dc'); sg.addColorStop(1, '#e8b880');
+  x.fillStyle = sg; x.beginPath(); x.moveTo(-R * 0.2, R * 0.1); x.quadraticCurveTo(-R * 0.24, R * 0.55, -R * 0.3, R * 0.78); x.quadraticCurveTo(0, R * 0.92, R * 0.3, R * 0.78); x.quadraticCurveTo(R * 0.24, R * 0.55, R * 0.2, R * 0.1); x.closePath(); x.fill();
+  const glow = x.createRadialGradient(0, R * 0.2, 0, 0, R * 0.2, R * 0.5); glow.addColorStop(0, 'rgba(255,200,120,0.55)'); glow.addColorStop(1, 'rgba(255,200,120,0)'); x.fillStyle = glow; x.fillRect(-R * 0.5, -R * 0.1, R, R * 0.7);
+  // the underside: warm, frilly gills just under the rim
+  const ug = x.createLinearGradient(0, R * 0.02, 0, R * 0.2); ug.addColorStop(0, '#ffb060'); ug.addColorStop(1, '#ffe0a8');
+  x.fillStyle = ug; x.beginPath(); x.ellipse(0, R * 0.1, R * 0.72, R * 0.14, 0, 0, Math.PI * 2); x.fill();
+  x.strokeStyle = 'rgba(200,110,30,0.55)'; x.lineWidth = Math.max(0.5, R * 0.012);
+  for (let k = -9; k <= 9; k++) { const gx = k / 9 * R * 0.66; x.beginPath(); x.moveTo(gx * 0.4, R * 0.18); x.lineTo(gx, R * 0.06 + Math.abs(k) * R * 0.003); x.stroke(); }
+  // the cap: a glossy dome, light on top, deep at the rim, with a bright rim edge
+  const cap = () => { x.beginPath(); x.moveTo(-R * 0.82, R * 0.06); x.bezierCurveTo(-R * 0.9, -R * 0.55, -R * 0.45, -R * 0.86, 0, -R * 0.86); x.bezierCurveTo(R * 0.45, -R * 0.86, R * 0.9, -R * 0.55, R * 0.82, R * 0.06);
+    x.quadraticCurveTo(R * 0.6, R * 0.16, 0, R * 0.14); x.quadraticCurveTo(-R * 0.6, R * 0.16, -R * 0.82, R * 0.06); x.closePath(); };
+  const cg = x.createRadialGradient(-R * 0.25, -R * 0.55, R * 0.05, 0, -R * 0.2, R * 0.95); cg.addColorStop(0, C[0]); cg.addColorStop(0.55, C[1]); cg.addColorStop(1, C[2]);
+  x.fillStyle = cg; cap(); x.fill();
+  x.save(); cap(); x.clip();
+  const sp = [[-0.42, -0.5, 0.11], [0.05, -0.66, 0.1], [0.45, -0.46, 0.1], [-0.12, -0.32, 0.13], [0.3, -0.18, 0.09], [-0.55, -0.12, 0.08], [0.62, -0.05, 0.07], [-0.3, -0.72, 0.06], [0.28, -0.72, 0.055], [-0.02, -0.06, 0.07]];
+  sp.forEach(([sx, sy, sr]) => { const sq = 1 - Math.abs(sx) * 0.35, rr = R * sr; x.fillStyle = 'rgba(255,255,255,0.95)'; x.beginPath(); x.ellipse(R * sx, R * sy, rr * sq, rr * 0.85, 0, 0, Math.PI * 2); x.fill();
+    x.fillStyle = rgba(C[2], 0.25); x.beginPath(); x.ellipse(R * sx + rr * 0.15, R * sy + rr * 0.2, rr * sq * 0.9, rr * 0.6, 0, 0, Math.PI); x.fill(); });   // white spots, a touch of shade on each
+  for (let k = 0; k < 14; k++) { x.fillStyle = 'rgba(255,255,255,0.6)'; x.beginPath(); x.arc((rnd() - 0.5) * R * 1.4, -R * (0.1 + rnd() * 0.65), Math.max(0.4, R * 0.012), 0, Math.PI * 2); x.fill(); }   // a little sparkle
+  const rimL = x.createLinearGradient(0, -R * 0.1, 0, R * 0.14); rimL.addColorStop(0, 'rgba(0,0,0,0)'); rimL.addColorStop(1, rgba(C[0], 0.6)); x.fillStyle = rimL; x.fillRect(-R, -R * 0.1, R * 2, R * 0.3);   // light glowing up from underneath
+  x.restore();
+  x.fillStyle = 'rgba(255,255,255,0.55)'; x.beginPath(); x.ellipse(-R * 0.36, -R * 0.62, R * 0.2, R * 0.08, -0.5, 0, Math.PI * 2); x.fill();   // the gloss
+  x.fillStyle = 'rgba(255,255,255,0.9)'; x.beginPath(); x.ellipse(-R * 0.42, -R * 0.66, R * 0.06, R * 0.025, -0.5, 0, Math.PI * 2); x.fill();
+}
+function drawMush(x, r, idx) {
+  const key = (idx % MUSH_KINDS.length) + '|' + Math.round(r * 2); let im = MUSH_IMG.get(key);
+  if (!im) { const S = Math.ceil(r * 2.3) * 2, cv = document.createElement('canvas'); cv.width = S; cv.height = S; const g = cv.getContext('2d'); g.scale(2, 2); g.translate(S / 4, S / 4); paintMush(g, r, idx); im = cv; if (MUSH_IMG.size > 70) MUSH_IMG.clear(); MUSH_IMG.set(key, im); }
+  x.drawImage(im, -im.width / 4, -im.height / 4, im.width / 2, im.height / 2);
 }
 
 function drawJamDonut(x, r, col, seed) {   // (1 Dec, v2) a plump bakery jam donut: a fluffy golden ball rolled in sugar, jam bulging out of the piping hole
