@@ -927,7 +927,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 27 Dec, 3:45am: Hamburgers</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 27 Dec, 3:55am: Pineapples</div>
       </div>
     </div>
   </div>
@@ -4408,7 +4408,12 @@ const NEW_SKINS = [
     crumbs: ['#f6c272', '#d98a35', '#fff4d6', '#6dbb2c'],
     /* on the standard black board */
     draw(ctx, s, c, i) { drawBurger(ctx, s * 0.5, i); },
+  },  { name: 'Pineapples', pine: true, chomp: true, still: true, dry: true, squish: 1.1, fixedColours: true, colours: ['#e09a1c', '#ffd24a', '#d8801a', '#d4102a', '#b8a52a'],   // (27 Dec, Mark) whole pineapples and pineapple rings
+    crumbs: ['#ffe27a', '#ffd24a', '#f0a818', '#4f9a2e'],
+    /* on the standard black board */
+    draw(ctx, s, c, i) { drawPine(ctx, s * 0.5, i); },
   },
+
 
   { name: 'Bumblebees', bee: true, still: true, quietClear: true, dry: true, squish: 0.4, fixedColours: true, colours: ['#f7c531', '#f4b928', '#f9cc3a', '#f2b020', '#f8c22e', '#f6c02c'],   // (2 Dec) one colour per bee picture
     theme: { bgEdge: '#140c02', glow: ['#3a2508', '#1e1304', '#0a0602'], glowAlpha: 1, blobs: [], pool: 0,
@@ -5518,7 +5523,7 @@ function newGame() {
   // looks you haven't seen yet come first, so every game can show you something new (Mark, 25 Nov)
   if (typeof Library !== 'undefined') state.skinOrder = state.skinOrder.filter(i => !Library.has(i)).concat(state.skinOrder.filter(i => Library.has(i)));
   if (games <= 1 || navigator.webdriver) { state.skinOrder.splice(state.skinOrder.indexOf(0), 1); state.skinOrder.unshift(0); }
-  for (const fl of ['toast', 'apple', 'burger']) { const pc = SKINS.findIndex(k => k[fl]); if (pc >= 0) { state.skinOrder = state.skinOrder.filter(i => i !== pc); state.skinOrder.unshift(pc); } }   // TEST PAGE: start on the newest looks
+  for (const fl of ['toast', 'apple', 'burger', 'pine']) { const pc = SKINS.findIndex(k => k[fl]); if (pc >= 0) { state.skinOrder = state.skinOrder.filter(i => i !== pc); state.skinOrder.unshift(pc); } }   // TEST PAGE: start on the newest looks
   { const gx = SKINS.findIndex(k => k.name === 'Galaxy'); if (gx >= 0) state.skinOrder = state.skinOrder.filter(i => i !== gx); }   // (13 Dec, Mark) Galaxy is gone: the bubbles got lost against it
   { const pk = SKINS.findIndex(k => k.slot);   // (11 Dec, Mark + ChatGPT) Pokies is rare and late: never before frame 16, and at most once a week
     if (pk >= 0 && !window.POKIES_ON) state.skinOrder = state.skinOrder.filter(i => i !== pk);   // (12 Dec, Mark) off for the App Store launch (gambling rating); set POKIES_ON to bring it back
@@ -9772,6 +9777,73 @@ function drawBurger(x, r, idx) {
   x.drawImage(im, -im.width / 4, -im.height / 4, im.width / 2, im.height / 2);
 }
 
+/* (27 Dec, Mark) Pineapples: some whole with a spiky crown, some cut into juicy rings (one with a cherry). Drawn once per kind and size. */
+const PINE_IMG = new Map();
+const PINE_KINDS = [
+  { whole: true, body: ['#ffd35a', '#e09a1c', '#9a5a0c'] },   // ripe and golden
+  { ring: true },
+  { whole: true, body: ['#ffc04a', '#d8801a', '#8a4608'] },   // extra ripe
+  { ring: true, cherry: true },
+  { whole: true, body: ['#e9e070', '#b8a52a', '#6e6a12'] },   // still a bit green
+];
+function paintPine(x, r, idx) {
+  const R = r * 0.98, K = PINE_KINDS[idx % PINE_KINDS.length], rnd = seeded(211 + idx * 41);
+  if (K.whole) {
+    const bw = R * 0.6, bh = R * 0.62, cy = R * 0.28;
+    x.fillStyle = 'rgba(0,0,0,0.3)'; x.beginPath(); x.ellipse(0, cy + bh * 0.98, bw * 0.95, R * 0.08, 0, 0, Math.PI * 2); x.fill();
+    // the crown: stiff spiky leaves fanning up
+    const leaves = 11; for (let k = 0; k < leaves; k++) { const u = k / (leaves - 1) - 0.5, a = -Math.PI / 2 + u * 1.9, len = R * (0.42 + (1 - Math.abs(u) * 1.6) * 0.32 + rnd() * 0.06), base = cy - bh * 0.88;
+      const tx = Math.cos(a) * len, ty = base + Math.sin(a) * len, wdt = R * 0.075;
+      const lg = x.createLinearGradient(0, base, tx, ty); lg.addColorStop(0, '#2f6e1c'); lg.addColorStop(0.6, '#4f9a2e'); lg.addColorStop(1, '#a8d86a');
+      x.fillStyle = lg; x.beginPath(); x.moveTo(-wdt * Math.sin(a), base + wdt * Math.cos(a) * 0.4); x.quadraticCurveTo(tx * 0.5 - wdt * Math.sin(a), base + (ty - base) * 0.5, tx, ty);
+      x.quadraticCurveTo(tx * 0.5 + wdt * Math.sin(a), base + (ty - base) * 0.5, wdt * Math.sin(a), base - wdt * Math.cos(a) * 0.4); x.closePath(); x.fill();
+      x.strokeStyle = 'rgba(200,240,160,0.35)'; x.lineWidth = R * 0.01; x.beginPath(); x.moveTo(0, base); x.lineTo(tx * 0.9, base + (ty - base) * 0.9); x.stroke(); }
+    // the body
+    const g = x.createRadialGradient(-bw * 0.35, cy - bh * 0.35, R * 0.04, 0, cy, bw * 1.25); g.addColorStop(0, K.body[0]); g.addColorStop(0.55, K.body[1]); g.addColorStop(1, K.body[2]);
+    x.fillStyle = g; x.beginPath(); x.ellipse(0, cy, bw, bh, 0, 0, Math.PI * 2); x.fill();
+    x.save(); x.beginPath(); x.ellipse(0, cy, bw, bh, 0, 0, Math.PI * 2); x.clip();
+    // the diamond pattern of scales, each with a little spiky eye
+    const st = R * 0.16;
+    x.strokeStyle = 'rgba(90,50,5,0.55)'; x.lineWidth = R * 0.018;
+    for (let k = -8; k <= 8; k++) { x.beginPath(); x.moveTo(-bw + k * st, cy - bh); x.lineTo(-bw + k * st + bh * 2 * 0.75, cy + bh); x.stroke();
+      x.beginPath(); x.moveTo(bw - k * st, cy - bh); x.lineTo(bw - k * st - bh * 2 * 0.75, cy + bh); x.stroke(); }
+    for (let row = -5; row <= 5; row++) for (let col = -5; col <= 5; col++) {
+      const px = col * st * 0.5 * 1.0 + (row % 2 ? st * 0.25 : 0), py = cy + row * st * 0.67 * 0.5 * 1.0;
+      const ex = (col * st + (row % 2 ? st / 2 : 0)) * 0.5, ey = cy + row * st * 0.335 * 2;
+      if ((ex / bw) ** 2 + ((ey - cy) / bh) ** 2 > 1) continue;
+      x.fillStyle = 'rgba(110,60,10,0.6)'; x.beginPath(); x.ellipse(ex, ey, R * 0.025, R * 0.018, 0, 0, Math.PI * 2); x.fill();
+      x.fillStyle = 'rgba(255,240,170,0.45)'; x.beginPath(); x.ellipse(ex - R * 0.02, ey - R * 0.03, R * 0.03, R * 0.012, -0.5, 0, Math.PI * 2); x.fill(); }
+    const rim = x.createRadialGradient(0, cy, bw * 0.6, 0, cy, bw * 1.1); rim.addColorStop(0, 'rgba(0,0,0,0)'); rim.addColorStop(1, 'rgba(60,25,0,0.45)'); x.fillStyle = rim; x.fillRect(-bw, cy - bh, bw * 2, bh * 2);
+    x.restore();
+    x.fillStyle = 'rgba(255,255,255,0.3)'; x.beginPath(); x.ellipse(-bw * 0.45, cy - bh * 0.35, bw * 0.16, bh * 0.32, 0.25, 0, Math.PI * 2); x.fill();
+  } else {
+    const RR = R * 0.86;
+    x.fillStyle = 'rgba(0,0,0,0.3)'; x.beginPath(); x.ellipse(0, RR * 0.95, RR * 0.85, R * 0.09, 0, 0, Math.PI * 2); x.fill();
+    // the skin round the edge, bumpy and golden brown
+    x.fillStyle = '#b8741c'; x.beginPath(); for (let k = 0; k <= 48; k++) { const a = k / 48 * Math.PI * 2, rr = RR * (1 + (k % 2) * 0.025); k ? x.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : x.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); } x.fill();
+    // the juicy flesh, lighter in the middle, with fibres running out from the core
+    const fg = x.createRadialGradient(-RR * 0.2, -RR * 0.25, RR * 0.1, 0, 0, RR * 0.95); fg.addColorStop(0, '#fff0a0'); fg.addColorStop(0.5, '#ffd24a'); fg.addColorStop(1, '#f0a818');
+    x.fillStyle = fg; x.beginPath(); x.arc(0, 0, RR * 0.9, 0, Math.PI * 2); x.fill();
+    x.strokeStyle = 'rgba(210,140,10,0.35)'; x.lineWidth = R * 0.012; for (let k = 0; k < 36; k++) { const a = k / 36 * Math.PI * 2 + rnd() * 0.05; x.beginPath(); x.moveTo(Math.cos(a) * RR * 0.32, Math.sin(a) * RR * 0.32); x.lineTo(Math.cos(a) * RR * 0.86, Math.sin(a) * RR * 0.86); x.stroke(); }
+    x.fillStyle = 'rgba(230,160,20,0.5)'; for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2; x.beginPath(); x.ellipse(Math.cos(a) * RR * 0.8, Math.sin(a) * RR * 0.8, R * 0.035, R * 0.02, a, 0, Math.PI * 2); x.fill(); }   // the eyes cut through near the skin
+    x.fillStyle = '#ffeb9a'; x.beginPath(); x.arc(0, 0, RR * 0.34, 0, Math.PI * 2); x.fill();   // the firmer core ring
+    // the hole in the middle (see-through)
+    x.save(); x.globalCompositeOperation = 'destination-out'; x.beginPath(); x.arc(0, 0, RR * 0.24, 0, Math.PI * 2); x.fill(); x.restore();
+    x.strokeStyle = 'rgba(200,130,10,0.6)'; x.lineWidth = R * 0.02; x.beginPath(); x.arc(0, 0, RR * 0.24, 0, Math.PI * 2); x.stroke();
+    if (K.cherry) { const cg = x.createRadialGradient(-RR * 0.08, -RR * 0.08, 0, 0, 0, RR * 0.26); cg.addColorStop(0, '#ff6a7a'); cg.addColorStop(0.5, '#d4102a'); cg.addColorStop(1, '#7a0010');
+      x.fillStyle = cg; x.beginPath(); x.arc(0, 0, RR * 0.25, 0, Math.PI * 2); x.fill(); x.fillStyle = 'rgba(255,255,255,0.85)'; x.beginPath(); x.ellipse(-RR * 0.09, -RR * 0.1, RR * 0.06, RR * 0.035, -0.6, 0, Math.PI * 2); x.fill(); }
+    // wet shine
+    x.fillStyle = 'rgba(255,255,255,0.5)'; x.beginPath(); x.ellipse(-RR * 0.45, -RR * 0.45, RR * 0.25, RR * 0.08, -0.75, 0, Math.PI * 2); x.fill();
+    x.fillStyle = 'rgba(255,255,255,0.8)'; for (let k = 0; k < 8; k++) { x.beginPath(); x.arc((rnd() - 0.5) * RR * 1.3, (rnd() - 0.5) * RR * 1.3, R * 0.012, 0, Math.PI * 2); x.fill(); }   // juice droplets
+  }
+}
+function drawPine(x, r, idx) {
+  const key = (idx % PINE_KINDS.length) + '|' + Math.round(r * 2);
+  let im = PINE_IMG.get(key);
+  if (!im) { const S = Math.ceil(r * 2.3) * 2, cv = document.createElement('canvas'); cv.width = S; cv.height = S; const g = cv.getContext('2d'); g.scale(2, 2); g.translate(S / 4, S / 4); paintPine(g, r, idx); im = cv; if (PINE_IMG.size > 60) PINE_IMG.clear(); PINE_IMG.set(key, im); }
+  x.drawImage(im, -im.width / 4, -im.height / 4, im.width / 2, im.height / 2);
+}
+
 function drawJamDonut(x, r, col, seed) {   // (1 Dec, v2) a plump bakery jam donut: a fluffy golden ball rolled in sugar, jam bulging out of the piping hole
   const R0 = r * 0.9, rnd = seeded(53 + seed * 11);
   x.fillStyle = 'rgba(0,0,0,0.22)'; x.beginPath(); x.ellipse(0, R0 * 0.72, R0 * 0.8, R0 * 0.22, 0, 0, Math.PI * 2); x.fill();
@@ -13954,7 +14026,7 @@ const Input = (() => {
             if (skin().morph) PEEK.set(Logic.idx(gx, gy), performance.now());   // (2 Dec) Sneezers: the nose squashes with the honk
             if (skin().fizz) fizzSquish(bx, by, col);
             if (sn === 'Snow Globes') snowSquish(bx, by);
-            if (skin().toast || skin().apple || skin().burger) crumbBurst(bx, by, skin().crumbs);   /* (27 Dec) a few crumbs */
+            if (skin().toast || skin().apple || skin().burger || skin().pine) crumbBurst(bx, by, skin().crumbs);   /* (27 Dec) a few crumbs */
             if (skin().jamdonut) jamSquish(bx, by, col);   // (1 Dec) the jam oozes out   // (30 Nov) squeeze a bee: a drop of honey
             if (skin().slot) { const si = Logic.idx(gx, gy); SLOT_NUM.set(si, Math.floor(Math.random() * FRUITS)); SLOT_SPIN.set(si, { t0: performance.now(), D: 700 }); Sound.slotCoins(); }   // (28 Nov) touch a reel and it spins
             if (skin().spin) LOLLY.set(Logic.idx(gx, gy), performance.now());   // (10 Dec, Mark) lollipops whizz round
