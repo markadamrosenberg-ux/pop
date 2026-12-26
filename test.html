@@ -927,7 +927,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 27 Dec, 3:25am: Toast and Apples on black</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 27 Dec, 3:40am: wiggling worms, a worm that crawls apple to apple</div>
       </div>
     </div>
   </div>
@@ -4403,6 +4403,7 @@ const NEW_SKINS = [
     crumbs: ['#fffbe6', '#f5ecc0', '#d0141f', '#6fbf2a'],
     /* (27 Dec, Mark) on the standard black board */
     draw(ctx, s, c, i) { drawApple(ctx, s * 0.5, i); },
+    anim(ctx, s, c, i, t, seed) { const K = APPLE_KINDS[i % APPLE_KINDS.length], R = s * 0.5 * 0.95; if (K.worm) appleWorm(ctx, R, K, t, seed); if (!HAND && window._animPos && NIBBLE.size) { const n = NIBBLE.get(dandeCell(window._animPos[0], window._animPos[1])); if (n) appleNibbles(ctx, R, n); } },
   },
   { name: 'Bumblebees', bee: true, still: true, quietClear: true, dry: true, squish: 0.4, fixedColours: true, colours: ['#f7c531', '#f4b928', '#f9cc3a', '#f2b020', '#f8c22e', '#f6c02c'],   // (2 Dec) one colour per bee picture
     theme: { bgEdge: '#140c02', glow: ['#3a2508', '#1e1304', '#0a0602'], glowAlpha: 1, blobs: [], pool: 0,
@@ -9562,7 +9563,7 @@ function applePath(x, R) {   // two soft shoulders with a dip at the stem, taper
   x.bezierCurveTo(-R * 0.55, R * 0.92, -R * 0.93, R * 0.5, -R * 0.95, -R * 0.12);
   x.bezierCurveTo(-R * 0.98, -R * 0.82, -R * 0.3, -R * 0.9, 0, -R * 0.62); x.closePath();
 }
-function paintApple(x, r, idx) {
+function paintApple(x, r, idx, live = true) {
   const R = r * 0.95, K = APPLE_KINDS[idx % APPLE_KINDS.length], rnd = seeded(331 + idx * 97), [hi, mid, lo] = K.skin;
   x.fillStyle = 'rgba(0,0,0,0.3)'; x.beginPath(); x.ellipse(0, R * 0.86, R * 0.7, R * 0.12, 0, 0, Math.PI * 2); x.fill();
   // the body: lit from the top left, deep and rich on the shaded side
@@ -9599,11 +9600,18 @@ function paintApple(x, r, idx) {
   const lg = x.createLinearGradient(0, -R * 0.15, 0, R * 0.15); lg.addColorStop(0, '#8fe05a'); lg.addColorStop(1, '#2e8a1c');
   x.fillStyle = lg; x.beginPath(); x.moveTo(0, 0); x.quadraticCurveTo(R * 0.25, -R * 0.24, R * 0.55, 0); x.quadraticCurveTo(R * 0.25, R * 0.2, 0, 0); x.fill();
   x.strokeStyle = 'rgba(20,80,10,0.6)'; x.lineWidth = R * 0.015; x.beginPath(); x.moveTo(0, 0); x.lineTo(R * 0.5, 0); x.stroke(); x.restore();
-  if (K.worm) {   // a little worm poking out of a hole, peering round
+  if (K.worm && !K.bite) { const wx = R * 0.42, wy = R * 0.18; x.fillStyle = '#3a1a08'; x.beginPath(); x.ellipse(wx, wy, R * 0.11, R * 0.08, 0, 0, Math.PI * 2); x.fill(); }   // the hole
+  if (K.worm && live) appleWorm(x, R, K, 0, 0);
+}
+/* (27 Dec, Mark) "have the worm moving around a bit": it sways, bobs its head, and now and then ducks back into the apple */
+function appleWorm(x, R, K, t, seed) {
+  {
     const wx = K.bite ? R * 0.27 : R * 0.42, wy = K.bite ? R * 0.1 : R * 0.18;
-    if (!K.bite) { x.fillStyle = '#3a1a08'; x.beginPath(); x.ellipse(wx, wy, R * 0.11, R * 0.08, 0, 0, Math.PI * 2); x.fill(); }   // the hole
-    x.save(); x.translate(wx, wy);
-    const seg = [[0, 0], [R * 0.06, -R * 0.12], [R * 0.16, -R * 0.2], [R * 0.28, -R * 0.22]];
+    const cyc = (t * 0.22 + seed * 0.37) % 1, out = cyc < 0.82 ? 1 : cyc < 0.88 ? 1 - (cyc - 0.82) / 0.06 : cyc < 0.94 ? 0 : (cyc - 0.94) / 0.06;   // pops back in for a moment
+    if (out <= 0.02) return;
+    x.save(); x.translate(wx, wy); x.scale(out, out);
+    const sw = Math.sin(t * 2.6 + seed) * 0.5, bob = Math.sin(t * 5.2 + seed * 2) * R * 0.025;
+    const seg = [[0, 0], [R * (0.06 + sw * 0.03), -R * 0.12], [R * (0.16 + sw * 0.08), -R * 0.2 + bob * 0.5], [R * (0.28 + sw * 0.12), -R * 0.22 + bob]];
     seg.forEach(([sx, sy], k) => { const sr = R * (0.085 + k * 0.006); const wg = x.createRadialGradient(sx - sr * 0.3, sy - sr * 0.3, 0, sx, sy, sr); wg.addColorStop(0, '#ffd1dc'); wg.addColorStop(1, '#e27a96');
       x.fillStyle = wg; x.beginPath(); x.arc(sx, sy, sr, 0, Math.PI * 2); x.fill(); });
     const [hx, hy] = seg[3];
@@ -9613,10 +9621,62 @@ function paintApple(x, r, idx) {
     x.restore();
   }
 }
+/* (27 Dec, Mark) "one per few rows climbs slowly from apple to apple taking tiny bites along the way":
+   every 2 to 4 rows cleared on Apples, a worm comes out and inches its way across the board, apple to apple (mostly upwards),
+   taking a tiny bite out of each one it crosses, then burrows into the last. Never more than one at a time. */
+const NIBBLE = new Map();   // board cell -> the little bites taken out of that apple
+let CRAWL = null, crawlRows = 0, crawlNext = 3;
+function appleNibbles(x, R, list) {
+  list.forEach(a => { const bx = Math.cos(a) * R * 0.82, by = Math.sin(a) * R * 0.78;
+    x.fillStyle = '#f7efc6'; x.beginPath(); x.arc(bx, by, R * 0.21, 0, Math.PI * 2); x.fill();
+    x.strokeStyle = 'rgba(120,80,20,0.5)'; x.lineWidth = R * 0.02; x.beginPath(); x.arc(bx, by, R * 0.21, a + 1.6, a + 4.7); x.stroke();
+    x.fillStyle = '#1e1e1e'; x.beginPath(); x.arc(bx + Math.cos(a) * R * 0.12, by + Math.sin(a) * R * 0.12, R * 0.17, 0, Math.PI * 2); x.fill(); });   // a bite-shaped notch
+}
+function crawlRowsCleared(n) {
+  if (!n || !skin().apple || settings.reduced) return;
+  crawlRows += n; if (crawlRows < crawlNext || CRAWL) return;
+  crawlRows = 0; crawlNext = 2 + Math.floor(Math.random() * 3);
+  const filled = []; for (let i = 0; i < N * N; i++) if (state.grid[i]) filled.push(i);
+  if (filled.length < 3) return;
+  let best = null;
+  for (let tries = 0; tries < 12; tries++) {   // find a winding path of touching apples, favouring up and sideways
+    const path = [filled[Math.floor(Math.random() * filled.length)]], seen = new Set(path);
+    while (path.length < 6) { const c = path[path.length - 1], gx = c % N, gy = Math.floor(c / N);
+      const nb = [[0, -1, 3], [1, 0, 2], [-1, 0, 2], [0, 1, 1]].map(([dx, dy, w]) => [gx + dx, gy + dy, w]).filter(([x2, y2]) => x2 >= 0 && y2 >= 0 && x2 < N && y2 < N && state.grid[y2 * N + x2] && !seen.has(y2 * N + x2));
+      if (!nb.length) break; let tot = nb.reduce((a, q) => a + q[2], 0), pick = Math.random() * tot, ch = nb[0]; for (const q of nb) { pick -= q[2]; if (pick <= 0) { ch = q; break; } }
+      const ni = ch[1] * N + ch[0]; path.push(ni); seen.add(ni); }
+    if (!best || path.length > best.length) best = path;
+  }
+  if (best.length < 2) return;
+  CRAWL = { path: best, t0: performance.now() + 900, per: 2200, done: -1 };
+}
+function drawCrawl(now) {
+  if (NIBBLE.size) for (const k of NIBBLE.keys()) if (!state.grid[k]) NIBBLE.delete(k);   // a fresh apple in that square is whole
+  const C = CRAWL; if (!C) return; if (!skin().apple || state.over) { CRAWL = null; return; }
+  const n = C.path.length, u = (now - C.t0) / C.per; if (u < 0) return;
+  const end = n - 1 + 0.9; if (u > end) { CRAWL = null; return; }
+  const k = Math.min(n - 1, Math.floor(u));
+  if (k > C.done) { C.done = k; const ci = C.path[k];   // arrived on an apple: a tiny bite
+    if (!state.grid[ci]) { CRAWL = null; return; }
+    const list = NIBBLE.get(ci) || []; if (list.length < 3) { list.push(Math.random() * Math.PI * 2); NIBBLE.set(ci, list); }
+    try { Sound.crunch(((ci % N) - 3.5) / 3.5 * 0.6, 1.6); } catch (_) {} }
+  const at = v => { const kk = Math.max(0, Math.min(n - 1, v)), a = Math.floor(kk), b = Math.min(n - 1, a + 1), f = kk - a, e = f * f * (3 - 2 * f);
+    const [ax, ay] = cellCentre(C.path[a] % N, Math.floor(C.path[a] / N)), [bx, by] = cellCentre(C.path[b] % N, Math.floor(C.path[b] / N)); return [ax + (bx - ax) * e, ay + (by - ay) * e]; };
+  const R = L.c * 0.5, burrow = u > n - 1 ? 1 - (u - (n - 1)) / 0.9 : 1, emerge = Math.min(1, u / 0.5), sz = Math.max(0.01, Math.min(burrow, emerge));
+  const pts = []; for (let j = 0; j < 7; j++) { const v = u - j * 0.09, [px, py] = at(v), inch = Math.max(0, Math.sin((u * 2 - j * 0.14) * Math.PI)) * R * 0.12 * (j > 1 && j < 6 ? 1 : 0.3); pts.push([px, py - inch - R * 0.05]); }
+  ctx.save();
+  for (let j = pts.length - 1; j >= 0; j--) { const [px, py] = pts[j], sr = R * (0.21 - j * 0.013) * sz;
+    const wg = ctx.createRadialGradient(px - sr * 0.3, py - sr * 0.3, 0, px, py, sr); wg.addColorStop(0, '#ffd1dc'); wg.addColorStop(1, '#d9708e');
+    ctx.fillStyle = wg; ctx.beginPath(); ctx.arc(px, py, sr, 0, Math.PI * 2); ctx.fill(); }
+  const [hx, hy] = pts[0], dir = pts[0][0] >= pts[2][0] ? 1 : -1, e = R * 0.07 * sz;
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(hx + dir * e * 0.6, hy - e, e, 0, Math.PI * 2); ctx.arc(hx + dir * e * 2.6, hy - e, e, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(hx + dir * e * 0.9, hy - e * 0.9, e * 0.5, 0, Math.PI * 2); ctx.arc(hx + dir * e * 2.9, hy - e * 0.9, e * 0.5, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
 function drawApple(x, r, idx) {
   const key = (idx % APPLE_KINDS.length) + '|' + Math.round(r * 2);
   let im = APPLE_IMG.get(key);
-  if (!im) { const S = Math.ceil(r * 2.3) * 2, cv = document.createElement('canvas'); cv.width = S; cv.height = S; const g = cv.getContext('2d'); g.scale(2, 2); g.translate(S / 4, S / 4); paintApple(g, r, idx); im = cv; if (APPLE_IMG.size > 60) APPLE_IMG.clear(); APPLE_IMG.set(key, im); }
+  if (!im) { const S = Math.ceil(r * 2.3) * 2, cv = document.createElement('canvas'); cv.width = S; cv.height = S; const g = cv.getContext('2d'); g.scale(2, 2); g.translate(S / 4, S / 4); paintApple(g, r, idx, false); im = cv; if (APPLE_IMG.size > 60) APPLE_IMG.clear(); APPLE_IMG.set(key, im); }
   x.drawImage(im, -im.width / 4, -im.height / 4, im.width / 2, im.height / 2);
 }
 
@@ -12064,6 +12124,7 @@ function playResult(res, pointerGesture) {
   const placed = new Set(res.piece.shape.cells.map(([x, y]) => Logic.idx(res.gx + x, res.gy + y)));
   if (DANDE_KEEP.size) { placed.forEach(i => DANDE_KEEP.delete(i)); (res.cleared || []).forEach(c2 => DANDE_KEEP.delete(c2.y * N + c2.x)); }
   if (POOL_CELL.size) (res.cleared || []).forEach(c2 => POOL_CELL.delete(c2.y * N + c2.x));   // fresh dandelions are full; cleared ones are gone
+  try { crawlRowsCleared(res.lines | 0); } catch (_) {}   /* (27 Dec) Apples: a worm sets off every few rows */
   try { SquishMe.placed(res); } catch (_) {}   // (28 Nov) "Squish me!" once a row is done, if they haven't squished this look yet
   FX.land.push({ t0: now, cells: res.piece.shape.cells.map(([x, y]) => cellCentre(res.gx + x, res.gy + y)) });
   for (const [x, y] of res.piece.shape.cells) FX.settle.set(Logic.idx(res.gx + x, res.gy + y), { t0: now + (x + y) * CONFIG.feel.rippleMs, amp: CONFIG.feel.landAmp });
@@ -12974,7 +13035,7 @@ function draw(now) {
   if (SKINS[state.skin % SKINS.length].lights) drawWires(now);
   try { lastFew(now); drawDiamondSparkles(now); } catch (_) {}
   try { if (MGA || MGG || MGR || state.mg) mgDraw(now); } catch (e) { logGlitch(e); }
-  { const dtp = Math.min(50, now - petalLast); petalLast = now; if (PETALS.length) drawPetals(now, dtp); if (TREEFALL.length) drawTreeFall(now); try { if (skin().space) ufoSign(now); if (skin().cloud) cloudIdle(now); if (skin().hit === 'marble' && !(draw._mbp > now)) { draw._mbp = now + 2000; for (let n = 0; n < 8; n++) Sound.prime('mb' + n); for (let n = 0; n < 3; n++) Sound.prime('mbr' + n); for (let n = 0; n < 5; n++) Sound.prime('mbs' + n); } } catch (_) {}   /* (8 Dec) have the marble clinks ready before the first piece lands */ try { if (skin().tree) { if (APPLES.length) drawApplePile(now); treeCritter(now); treeHop(now); }   /* (7 Dec, Mark) the dog's gone */ else if (APPLES.length) APPLES.length = 0; } catch (_) {} if (SPARKS.length) drawSparks(now, dtp); if (DETS.length) drawDets(now); if (FLIERS.length) drawFliers(now, dtp); if (SEEDS.length) drawSeeds(now, dtp); if (SLICES.length) drawSlices(now); if (SHARDS.length) drawShards(now, dtp); if (SMOKE.length) drawSmoke(now); if (FOUNT.length) drawFountains(now); fishJumps(now); drawStain(now); if (WINS.length) drawWins(now); if (SLOTWINS.length) drawSlotWins(now); if (DISCS.length) drawDiscs(now, dtp); if (STREAMS.length) drawStreams(now, dtp); if (SOAPS.length) drawSoaps(now, dtp); if (MONEY.length) drawMoney(now, dtp); if (NOTESP.length) drawNotesP(now, dtp); if (CRUMBS.length) drawCrumbs(now, dtp); HOOP.draw(now, 'back'); if (FLYERS2.length) drawFlyers2(now); HOOP.draw(now, 'front'); if (FOOD.length) drawFood(now, dtp2()); if (WEATHER.length) drawWeather(now); if (skin().pool || PoolBreak.active()) { PoolBreak.check(); PoolBreak.draw(now, dtp); } }
+  { const dtp = Math.min(50, now - petalLast); petalLast = now; if (PETALS.length) drawPetals(now, dtp); if (TREEFALL.length) drawTreeFall(now); try { if (skin().apple || NIBBLE.size) drawCrawl(now); if (skin().space) ufoSign(now); if (skin().cloud) cloudIdle(now); if (skin().hit === 'marble' && !(draw._mbp > now)) { draw._mbp = now + 2000; for (let n = 0; n < 8; n++) Sound.prime('mb' + n); for (let n = 0; n < 3; n++) Sound.prime('mbr' + n); for (let n = 0; n < 5; n++) Sound.prime('mbs' + n); } } catch (_) {}   /* (8 Dec) have the marble clinks ready before the first piece lands */ try { if (skin().tree) { if (APPLES.length) drawApplePile(now); treeCritter(now); treeHop(now); }   /* (7 Dec, Mark) the dog's gone */ else if (APPLES.length) APPLES.length = 0; } catch (_) {} if (SPARKS.length) drawSparks(now, dtp); if (DETS.length) drawDets(now); if (FLIERS.length) drawFliers(now, dtp); if (SEEDS.length) drawSeeds(now, dtp); if (SLICES.length) drawSlices(now); if (SHARDS.length) drawShards(now, dtp); if (SMOKE.length) drawSmoke(now); if (FOUNT.length) drawFountains(now); fishJumps(now); drawStain(now); if (WINS.length) drawWins(now); if (SLOTWINS.length) drawSlotWins(now); if (DISCS.length) drawDiscs(now, dtp); if (STREAMS.length) drawStreams(now, dtp); if (SOAPS.length) drawSoaps(now, dtp); if (MONEY.length) drawMoney(now, dtp); if (NOTESP.length) drawNotesP(now, dtp); if (CRUMBS.length) drawCrumbs(now, dtp); HOOP.draw(now, 'back'); if (FLYERS2.length) drawFlyers2(now); HOOP.draw(now, 'front'); if (FOOD.length) drawFood(now, dtp2()); if (WEATHER.length) drawWeather(now); if (skin().pool || PoolBreak.active()) { PoolBreak.check(); PoolBreak.draw(now, dtp); } }
   // dragged piece on top
   const d = Input.dragDraw();
   if (d) {
