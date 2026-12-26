@@ -927,7 +927,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 27 Dec, 4:05am: tall spiky whole pineapples</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 27 Dec, 4:10am: pineapples with fewer leaves</div>
       </div>
     </div>
   </div>
@@ -9790,7 +9790,7 @@ function paintPine(x, r, idx) {
   const R = r * 0.98, C = PINE_KINDS[idx % PINE_KINDS.length], rnd = seeded(211 + idx * 41);
   const bw = R * 0.44, bh = R * 0.56, cy = R * 0.36, top = cy - bh;
   x.fillStyle = 'rgba(0,0,0,0.32)'; x.beginPath(); x.ellipse(0, cy + bh * 0.97, bw * 1.05, R * 0.07, 0, 0, Math.PI * 2); x.fill();
-  // the crown: lots of long, stiff, pointed leaves, the back ones darker, the outer ones curving out
+  // the crown: (27 Dec, Mark: a few less) long, stiff, pointed leaves, the back ones darker, the outer ones curving out
   const leaf = (a, len, w, dark) => {
     const bx = Math.cos(a) * bw * 0.18, by = top + bh * 0.06, tx = bx + Math.cos(a) * len, ty = by + Math.sin(a) * len, nx = -Math.sin(a), ny = Math.cos(a);
     const bend = (Math.cos(a) > 0 ? 1 : -1) * len * 0.12 * Math.abs(Math.cos(a));
@@ -9802,8 +9802,8 @@ function paintPine(x, r, idx) {
     x.strokeStyle = 'rgba(210,240,190,0.35)'; x.lineWidth = Math.max(0.4, R * 0.008); x.beginPath(); x.moveTo(bx, by); x.quadraticCurveTo((bx + tx) / 2 + bend, (by + ty) / 2 + Math.abs(bend) * 0.4, tx, ty); x.stroke();
   };
   const back = [], front = [];
-  for (let k = 0; k < 13; k++) { const u = k / 12 - 0.5; back.push([-Math.PI / 2 + u * 2.3 + (rnd() - 0.5) * 0.1, R * (0.5 + (1 - Math.abs(u) * 1.5) * 0.24 + rnd() * 0.06), R * 0.05]); }
-  for (let k = 0; k < 9; k++) { const u = k / 8 - 0.5; front.push([-Math.PI / 2 + u * 1.9 + (rnd() - 0.5) * 0.1, R * (0.36 + (1 - Math.abs(u) * 1.4) * 0.2 + rnd() * 0.05), R * 0.06]); }
+  for (let k = 0; k < 8; k++) { const u = k / 7 - 0.5; back.push([-Math.PI / 2 + u * 2.3 + (rnd() - 0.5) * 0.1, R * (0.5 + (1 - Math.abs(u) * 1.5) * 0.24 + rnd() * 0.06), R * 0.05]); }
+  for (let k = 0; k < 5; k++) { const u = k / 4 - 0.5; front.push([-Math.PI / 2 + u * 1.9 + (rnd() - 0.5) * 0.1, R * (0.36 + (1 - Math.abs(u) * 1.4) * 0.2 + rnd() * 0.05), R * 0.06]); }
   back.forEach(([a, l, w]) => leaf(a, l, w, true)); front.forEach(([a, l, w]) => leaf(a, l, w, false));
   // the body: rounded, a touch narrower at the top
   const body = () => { x.beginPath(); x.moveTo(0, top); x.bezierCurveTo(bw * 0.85, top, bw * 1.05, cy - bh * 0.3, bw, cy + bh * 0.2); x.bezierCurveTo(bw * 0.95, cy + bh * 0.85, bw * 0.5, cy + bh, 0, cy + bh);
