@@ -927,7 +927,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 27 Dec, 4:45am: Turtles</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 27 Dec, 4:55am: bigger, rounder 3D snail shells</div>
       </div>
     </div>
   </div>
@@ -9859,24 +9859,31 @@ const SNAIL_SHELLS = [
   ['#f4ead0', '#c8b088', '#6a5230', '#ffffff'],   // creamy with bands
   ['#9a6a4a', '#64381c', '#2a1406', '#d8a880'],   // chocolate
 ];
-const SNAIL_SHELL_C = R => [-R * 0.12, -R * 0.08, R * 0.56];   // centre x, centre y, radius
-function paintSnailShell(x, R, idx) {
+const SNAIL_SHELL_C = R => [-R * 0.1, -R * 0.14, R * 0.72];   // centre x, centre y, radius (27 Dec, Mark: much bigger and rounder)
+function paintSnailShell(x, R, idx) {   // (27 Dec, Mark: "more 3D") lit like a ball from the top left, the spiral raised, a rim of light and a deep shadow underneath
   const [sx, sy, sr] = SNAIL_SHELL_C(R), C = SNAIL_SHELLS[idx % SNAIL_SHELLS.length];
-  const g = x.createRadialGradient(sx - sr * 0.35, sy - sr * 0.4, sr * 0.05, sx, sy, sr * 1.05); g.addColorStop(0, C[3]); g.addColorStop(0.35, C[0]); g.addColorStop(0.75, C[1]); g.addColorStop(1, C[2]);
+  const g = x.createRadialGradient(sx - sr * 0.4, sy - sr * 0.45, sr * 0.02, sx + sr * 0.1, sy + sr * 0.12, sr * 1.1);
+  g.addColorStop(0, C[3]); g.addColorStop(0.22, C[0]); g.addColorStop(0.6, C[1]); g.addColorStop(0.9, C[2]); g.addColorStop(1, '#1a0c04');
   x.fillStyle = g; x.beginPath(); x.arc(sx, sy, sr, 0, Math.PI * 2); x.fill();
   x.save(); x.beginPath(); x.arc(sx, sy, sr, 0, Math.PI * 2); x.clip();
-  // the spiral, winding in to the centre, with a darker band following it
-  const turns = 2.6, steps = 120, ox = sx + sr * 0.1, oy = sy + sr * 0.05;
-  const spiral = (off) => { x.beginPath(); for (let k = 0; k <= steps; k++) { const u = k / steps, a = u * turns * Math.PI * 2 + off, rr = sr * (1 - u) * 0.98; const px = ox + Math.cos(a) * rr, py = oy + Math.sin(a) * rr * 0.95; k ? x.lineTo(px, py) : x.moveTo(px, py); } };
-  x.strokeStyle = rgba(C[2], 0.35); x.lineWidth = sr * 0.16; spiral(0.5); x.stroke();
-  x.strokeStyle = rgba(C[2], 0.85); x.lineWidth = Math.max(1, sr * 0.045); spiral(0); x.stroke();
-  x.strokeStyle = rgba(C[3], 0.55); x.lineWidth = Math.max(0.6, sr * 0.02); spiral(-0.12); x.stroke();
-  for (let k = 0; k < 26; k++) { const a = k / 26 * Math.PI * 2; x.strokeStyle = rgba(C[2], 0.2); x.lineWidth = Math.max(0.5, sr * 0.012);   // fine growth ridges
-    x.beginPath(); x.moveTo(ox + Math.cos(a) * sr * 0.5, oy + Math.sin(a) * sr * 0.5); x.lineTo(ox + Math.cos(a) * sr * 1.05, oy + Math.sin(a) * sr * 1.05); x.stroke(); }
-  const rim = x.createRadialGradient(sx, sy, sr * 0.65, sx, sy, sr * 1.02); rim.addColorStop(0, 'rgba(0,0,0,0)'); rim.addColorStop(1, 'rgba(30,10,0,0.4)'); x.fillStyle = rim; x.fillRect(sx - sr, sy - sr, sr * 2, sr * 2);
+  // the spiral, its centre turned a little towards us, each coil raised: a dark groove below, a light edge above
+  const turns = 2.7, steps = 160, ox = sx + sr * 0.18, oy = sy + sr * 0.06;
+  const spiral = (dx, dy) => { x.beginPath(); for (let k = 0; k <= steps; k++) { const u = k / steps, a = u * turns * Math.PI * 2 + 0.4, rr = sr * Math.pow(1 - u, 0.92) * 1.02;
+    const px = ox + dx + Math.cos(a) * rr * (1 - 0.18 * u), py = oy + dy + Math.sin(a) * rr * 0.96; k ? x.lineTo(px, py) : x.moveTo(px, py); } };
+  x.lineCap = 'round';
+  x.strokeStyle = rgba(C[2], 0.28); x.lineWidth = sr * 0.2; spiral(sr * 0.04, sr * 0.05); x.stroke();   // the shading inside each coil
+  x.strokeStyle = 'rgba(20,8,2,0.55)'; x.lineWidth = Math.max(1, sr * 0.05); spiral(sr * 0.015, sr * 0.02); x.stroke();   // the groove
+  x.strokeStyle = rgba(C[3], 0.75); x.lineWidth = Math.max(0.7, sr * 0.025); spiral(-sr * 0.02, -sr * 0.025); x.stroke();   // the raised edge catching the light
+  for (let k = 0; k < 34; k++) { const a = k / 34 * Math.PI * 2; x.strokeStyle = rgba(C[2], 0.16); x.lineWidth = Math.max(0.5, sr * 0.01);   // fine growth lines
+    x.beginPath(); x.moveTo(ox + Math.cos(a) * sr * 0.45, oy + Math.sin(a) * sr * 0.45); x.quadraticCurveTo(ox + Math.cos(a + 0.15) * sr * 0.8, oy + Math.sin(a + 0.15) * sr * 0.8, ox + Math.cos(a + 0.1) * sr * 1.1, oy + Math.sin(a + 0.1) * sr * 1.1); x.stroke(); }
+  const sh = x.createRadialGradient(sx - sr * 0.35, sy - sr * 0.4, sr * 0.5, sx, sy, sr * 1.05); sh.addColorStop(0, 'rgba(0,0,0,0)'); sh.addColorStop(0.75, 'rgba(20,8,0,0.15)'); sh.addColorStop(1, 'rgba(20,8,0,0.6)');
+  x.fillStyle = sh; x.fillRect(sx - sr, sy - sr, sr * 2, sr * 2);   // the shadow side, so it reads as a ball
   x.restore();
-  x.fillStyle = 'rgba(255,255,255,0.55)'; x.beginPath(); x.ellipse(sx - sr * 0.42, sy - sr * 0.48, sr * 0.24, sr * 0.11, -0.7, 0, Math.PI * 2); x.fill();   // a glossy shine
-  x.fillStyle = 'rgba(255,255,255,0.9)'; x.beginPath(); x.ellipse(sx - sr * 0.5, sy - sr * 0.52, sr * 0.07, sr * 0.035, -0.7, 0, Math.PI * 2); x.fill();
+  x.strokeStyle = 'rgba(255,245,220,0.45)'; x.lineWidth = Math.max(0.8, sr * 0.03); x.beginPath(); x.arc(sx, sy, sr * 0.97, Math.PI * 0.95, Math.PI * 1.55); x.stroke();   // a rim of light on the top left
+  const sp = x.createRadialGradient(sx - sr * 0.42, sy - sr * 0.48, 0, sx - sr * 0.42, sy - sr * 0.48, sr * 0.38); sp.addColorStop(0, 'rgba(255,255,255,0.6)'); sp.addColorStop(1, 'rgba(255,255,255,0)');
+  x.fillStyle = sp; x.beginPath(); x.arc(sx - sr * 0.42, sy - sr * 0.48, sr * 0.38, 0, Math.PI * 2); x.fill();   // a soft glow of reflected light
+  x.fillStyle = 'rgba(255,255,255,0.92)'; x.beginPath(); x.ellipse(sx - sr * 0.46, sy - sr * 0.5, sr * 0.11, sr * 0.055, -0.7, 0, Math.PI * 2); x.fill();   // the sharp glint
+  x.fillStyle = 'rgba(255,255,255,0.25)'; x.beginPath(); x.ellipse(sx + sr * 0.55, sy + sr * 0.5, sr * 0.12, sr * 0.05, -0.8, 0, Math.PI * 2); x.fill();   // light bouncing off the ground
 }
 function paintSnailBody(x, R) {   // the soft foot and head, with the shell's circle cut out so it sits behind
   const [sx, sy, sr] = SNAIL_SHELL_C(R);
@@ -9891,6 +9898,7 @@ function paintSnailBody(x, R) {   // the soft foot and head, with the shell's ci
   x.fillStyle = 'rgba(255,255,255,0.22)'; x.fillRect(-R * 0.7, R * 0.47, R * 1.3, R * 0.03);
   for (let k = 0; k < 12; k++) { x.fillStyle = 'rgba(90,70,50,0.25)'; x.beginPath(); x.arc(-R * 0.6 + k * R * 0.12, R * 0.6, R * 0.02, 0, Math.PI * 2); x.fill(); }   // its bumpy skin
   x.fillStyle = 'rgba(200,220,230,0.25)'; x.beginPath(); x.ellipse(-R * 0.95, R * 0.72, R * 0.18, R * 0.03, 0, 0, Math.PI * 2); x.fill();   // a trail of slime
+  { const ao = x.createRadialGradient(sx + sr * 0.1, sy + sr * 0.9, 0, sx + sr * 0.1, sy + sr * 0.9, sr * 0.7); ao.addColorStop(0, 'rgba(30,15,5,0.55)'); ao.addColorStop(1, 'rgba(30,15,5,0)'); x.fillStyle = ao; x.fillRect(sx - sr, sy, sr * 2.2, sr * 1.6); }   // the shell's shadow on its body
   x.save(); x.globalCompositeOperation = 'destination-out'; x.beginPath(); x.arc(sx, sy, sr * 0.985, 0, Math.PI * 2); x.fill(); x.restore();
 }
 function snailImg(kind, r, idx) {
