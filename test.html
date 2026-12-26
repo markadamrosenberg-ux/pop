@@ -927,7 +927,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 27 Dec, 11:30am: bigger, brighter photo pieces</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 27 Dec, 12pm: one softer slice sound per pineapple row</div>
       </div>
     </div>
   </div>
@@ -3036,9 +3036,9 @@ const Sound = (() => {
     ballRollSnd() { if (!ok()) return; const t = ac.currentTime; noise(t, { type: 'lowpass', f: 500, q: 0.6, peak: 0.06, attack: 0.03, decay: 0.3 }); },
     slice(pan = 0) {   /* (27 Dec, Mark) a quick swish of the knife and a crisp chop */
       if (!ok()) return; const t = ac.currentTime; if (t - (this._slAt || 0) < 0.05) return; this._slAt = t;
-      if (playSample('pslice' + (1 + Math.floor(Math.random() * 3)), 0, 0.55, R(0.94, 1.06))) return;   /* (27 Dec, Mark) his recorded slice; the made-up one below only if it hasn't loaded */
-      noise(t, { type: 'bandpass', f: 2500, f2: 6500, q: 1.2, peak: 0.07, attack: 0.04, decay: 0.12, pan });
-      noise(t + 0.15, { type: 'lowpass', f: 1400, q: 0.8, peak: 0.12, attack: 0.002, decay: 0.07, pan }); tone(t + 0.15, { f: 180, f2: 110, type: 'sine', peak: 0.08, attack: 0.002, decay: 0.09, pan });
+      if (playSample('pslice' + (1 + Math.floor(Math.random() * 3)), 0, 0.3, R(0.94, 1.06))) return;   /* (27 Dec, Mark) his recorded slice; the made-up one below only if it hasn't loaded */
+      noise(t, { type: 'bandpass', f: 2500, f2: 6500, q: 1.2, peak: 0.04, attack: 0.04, decay: 0.12, pan });
+      noise(t + 0.15, { type: 'lowpass', f: 1400, q: 0.8, peak: 0.07, attack: 0.002, decay: 0.07, pan }); tone(t + 0.15, { f: 180, f2: 110, type: 'sine', peak: 0.045, attack: 0.002, decay: 0.09, pan });
     },
     juice(pan = 0) {   /* the juicy squelch as it falls apart */
       if (!ok()) return; const t = ac.currentTime; if (t - (this._juAt || 0) < 0.06) return; this._juAt = t;
@@ -12670,6 +12670,11 @@ function playResult(res, pointerGesture) {
     const n = res.cleared.length;
     const share = res.linePts / n;
     let maxDelay = 0;
+    /* (27 Dec, Mark) pineapples: one slice sound per cleared row, not per pineapple; it rides on the first pineapple cut in each line, later lines a beat apart */
+    const sliceSnd = new Map();
+    if (skin().slice) { let k = 0;
+      res.rows.forEach(y => { const gx = ox < 3.5 ? 0 : 7; if (!sliceSnd.has(gx + ',' + y)) sliceSnd.set(gx + ',' + y, k++); });
+      res.cols.forEach(x => { const gy = oy < 3.5 ? 0 : 7; if (!sliceSnd.has(x + ',' + gy)) sliceSnd.set(x + ',' + gy, k++); }); }
     res.cleared.forEach(cell => {
       // pop in order along the line, starting from the end nearest where the piece landed
       let d = Infinity;
@@ -12678,7 +12683,7 @@ function playResult(res, pointerGesture) {
       const delay = skin().candle && !settings.reduced ? faceShock + 670 : Math.round(d) * stagger + faceShock +   /* (28 Nov) candles: the whole row is blown out together */ (settings.reduced ? 40 : 150) + (skin().lights && !settings.reduced ? 380 : 0) + (skin().candle && !settings.reduced ? 520 + Math.round(d) * 40 : 0) + (skin().vinyl && !settings.reduced ? 350 : 0) + (skin().wheel && !settings.reduced ? 900 : 0) + (skin().slot && !settings.reduced ? 1900 : 0);   // festoon bulbs flicker for a moment before they go   // the finished line lights up first, then pops (25 Nov)
       maxDelay = Math.max(maxDelay, delay);
       const dir = res.rows.includes(cell.y) && !res.cols.includes(cell.x) ? Math.sign(cell.x - ox) : 0;
-      FX.pops.push({ gx: cell.x, gy: cell.y, colour: cell.v - 1, skin: state.skin, t0: now + delay, burst: false, rank: Math.round(d), share, combo: res.combo, I: res.lines > 1 ? intensity : Math.min(intensity, 0.8), dir });
+      FX.pops.push({ gx: cell.x, gy: cell.y, colour: cell.v - 1, skin: state.skin, t0: now + delay, burst: false, rank: Math.round(d), share, combo: res.combo, I: res.lines > 1 ? intensity : Math.min(intensity, 0.8), dir, snd: sliceSnd.get(cell.x + ',' + cell.y) });
     });
     // after the pops, a ripple of light runs along each cleared line in the same direction
     const waveAt = maxDelay + (settings.reduced ? 30 : T.squashMs);
@@ -13287,7 +13292,7 @@ function draw(now) {
     if (SKINS[p.skin % SKINS.length].slice && !settings.reduced) {   /* (27 Dec, Mark) pineapples: a quick slash of the knife, then each one falls apart in two halves with a spray of juice */
       const left = p.t0 - now;
       if (left > 0) { ctx.save(); ctx.translate(x, y); drawPine(ctx, c * 0.48, p.colour);
-        if (left < 200) { const u = 1 - left / 200; if (!p.sw) { p.sw = 1; Sound.slice(((p.gx - 3.5) / 3.5) * 0.6); }
+        if (left < 200) { const u = 1 - left / 200; if (!p.sw) { p.sw = 1; if (p.snd != null) { const pan = ((p.gx - 3.5) / 3.5) * 0.6; setTimeout(() => Sound.slice(pan), p.snd * 180); } }
           ctx.rotate(-1.15); ctx.strokeStyle = `rgba(255,255,255,${0.9 * (1 - u * 0.4)})`; ctx.lineWidth = c * 0.05; ctx.lineCap = 'round'; ctx.shadowColor = 'rgba(255,255,255,0.9)'; ctx.shadowBlur = c * 0.2;
           ctx.beginPath(); ctx.moveTo(-c * 0.6, 0); ctx.lineTo(-c * 0.6 + c * 1.2 * u, 0); ctx.stroke(); }
         ctx.restore(); }
