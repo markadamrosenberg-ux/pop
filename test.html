@@ -927,7 +927,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 27 Dec, 1:30pm: brighter, fresher lighting</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 27 Dec, 1:40pm: bigger turtle eyes</div>
       </div>
     </div>
   </div>
@@ -10069,7 +10069,7 @@ function photoTurtleHead(x, r, idx, t, seed) {
   const u = w * k, Q = (fx, fy) => [(fx - 0.8) * w * k, (fy - 0.62) * h * k], mood = idx % 5;
   toonCheek(x, ...Q(0.865, 0.6), u * 0.035);
   const m0 = Q(0.875, 0.625), m1 = Q(0.965, 0.6); toonMouth(x, m0[0], m0[1], m1[0], m1[1], u, mood, t, sd);
-  toonEye(x, ...Q(0.832, 0.505), u * 0.056, mood, t, sd, toonBlink(t, sd, mood === 2) * (mood === 1 && ((t + sd) % 7) < 0.35 ? 0.1 : 1), ['#d8c68a', '#b8a468']);
+  toonEye(x, ...Q(0.832, 0.5), u * 0.068, mood, t, sd, toonBlink(t, sd, mood === 2) * (mood === 1 && ((t + sd) % 7) < 0.35 ? 0.1 : 1), ['#d8c68a', '#b8a468']);
   x.restore();
 }
 /* (27 Dec, Mark) more character for the photo turtles and snails: big glossy cartoon eyes that look around and blink,
