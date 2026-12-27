@@ -927,7 +927,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 27 Dec, 2pm: turtles, snail eyes, burger drips, whole apples</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 27 Dec, 2:15pm: squarer mushroom caps</div>
       </div>
     </div>
   </div>
@@ -10201,7 +10201,7 @@ const MUSH_KINDS = [
 ];
 function paintMush(x, r, idx) {   // (27 Dec, Mark: "note the angle and premium feel") seen a little from above: a plump, glossy, soft-lit dome with spots wrapping round it, a thick rounded rim and a short stubby stem
   const R = r * 0.98, C = MUSH_KINDS[idx % MUSH_KINDS.length];
-  const W = R * 0.82, top = -R * 0.72, rimY = R * 0.22, rimH = R * 0.2;   // the dome's half width, its crown, and the rim (an ellipse, as we look down on it)
+  const W = R * 0.95, top = -R * 0.86, rimY = R * 0.24, rimH = R * 0.19, cr = R * 0.42;   // (27 Dec, Mark) a squarer, fuller cap with rounded corners, still umbrella-like   // the dome's half width, its crown, and the rim (an ellipse, as we look down on it)
   x.fillStyle = 'rgba(0,0,0,0.35)'; x.beginPath(); x.ellipse(0, R * 0.9, R * 0.36, R * 0.07, 0, 0, Math.PI * 2); x.fill();
   // stem: short, thick, warm cream
   const sg = x.createLinearGradient(-R * 0.3, 0, R * 0.3, 0); sg.addColorStop(0, '#e8a868'); sg.addColorStop(0.4, '#ffe6c0'); sg.addColorStop(1, '#d89050');
@@ -10211,7 +10211,13 @@ function paintMush(x, r, idx) {   // (27 Dec, Mark: "note the angle and premium 
   const ug = x.createRadialGradient(0, rimY + rimH * 0.7, 0, 0, rimY + rimH * 0.7, R * 0.5); ug.addColorStop(0, 'rgba(255,190,110,0.85)'); ug.addColorStop(1, 'rgba(255,190,110,0)');
   x.fillStyle = ug; x.beginPath(); x.ellipse(0, rimY + rimH * 0.65, R * 0.5, R * 0.16, 0, 0, Math.PI * 2); x.fill();
   // the cap
-  const cap = () => { x.beginPath(); x.ellipse(0, rimY, W, rimY - top, 0, Math.PI, Math.PI * 2); x.ellipse(0, rimY, W, rimH, 0, 0, Math.PI); x.closePath(); };   // a round puffy dome   // the front of the rim bulges down towards us
+  const cap = () => { x.beginPath(); x.moveTo(-W, rimY);
+    x.bezierCurveTo(-W * 1.03, rimY - (rimY - top) * 0.35, -W * 1.0, top + cr * 0.9, -W * 0.97, top + cr);   // gently bowed sides
+    x.quadraticCurveTo(-W * 0.95, top, -W + cr, top - R * 0.01);                                           // a soft rounded corner
+    x.quadraticCurveTo(0, top - R * 0.07, W - cr, top - R * 0.01);                                          // a broad, slightly domed top
+    x.quadraticCurveTo(W * 0.95, top, W * 0.97, top + cr);
+    x.bezierCurveTo(W * 1.0, top + cr * 0.9, W * 1.03, rimY - (rimY - top) * 0.35, W, rimY);
+    x.ellipse(0, rimY, W, rimH, 0, 0, Math.PI); x.closePath(); };   // a round puffy dome   // the front of the rim bulges down towards us
   x.save(); x.shadowColor = rgba(C[1], 0.55); x.shadowBlur = R * 0.25;   // a soft coloured bloom around it
   const cg = x.createRadialGradient(-R * 0.22, top + R * 0.3, R * 0.04, 0, rimY * 0.4, R * 1.0); cg.addColorStop(0, C[0]); cg.addColorStop(0.5, C[1]); cg.addColorStop(1, C[2]);
   x.fillStyle = cg; cap(); x.fill(); x.restore();
