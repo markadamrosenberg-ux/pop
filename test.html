@@ -927,7 +927,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 27 Dec, 3pm: new Paintballs look; mushroom paint squish</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 27 Dec, 3:15pm: burger squish juice, bigger turtles, snails and tray pieces</div>
       </div>
     </div>
   </div>
@@ -4675,7 +4675,7 @@ function applyPalette() {
 // Visual theme for a skin: its own preset over the default look. CONFIG.themes = false shows the default everywhere.
 const DEFAULT_THEME = {
   bgEdge: '#07080d', glow: null, glowAlpha: 0, blobs: null, pool: 0.82,
-  cellTop: 'rgba(255,255,255,0.10)', cellBot: 'rgba(255,255,255,0.155)', cellStroke: 'rgba(255,255,255,0.12)',   // (27 Dec, Mark) a touch lighter, more inviting
+  cellTop: 'rgba(255,255,255,0.12)', cellBot: 'rgba(255,255,255,0.18)', cellStroke: 'rgba(255,255,255,0.13)',   // (27 Dec, Mark) a touch lighter, more inviting
   boardFill: 'rgba(255,255,255,0.03)', border: '#00e5d4', ink: 'rgba(255,255,255,0.55)', ballRim: null, ballShadow: 0,
 };
 const themeFor = sk => (CONFIG.themes !== false && sk && sk.theme) ? Object.assign({}, DEFAULT_THEME, sk.theme) : DEFAULT_THEME;
@@ -7003,7 +7003,7 @@ function layout() {
   L.T = T;
   L.slotW = B / 3;
   for (const id of ['comboRing', 'comboRingGlow']) { const e = document.getElementById(id); if (e) Object.assign(e.style, { left: (L.bx - 4) + 'px', top: (L.by - 4) + 'px', width: (B + 8) + 'px', height: (B + 8) + 'px' }); }
-  L.tc = Math.min(L.c * 0.82, L.T * 0.92 / 3.2);   // tray pieces a touch bigger so shapes read at a glance (25 Nov)
+  L.tc = Math.min(L.c * 0.94, L.T * 0.95 / 2.85);   // (27 Dec, Mark) the pieces below the board ~15% bigger   // tray pieces a touch bigger so shapes read at a glance (25 Nov)
   spriteCache.clear();
   buildBoardBg();
   BG.resize();
@@ -9875,8 +9875,11 @@ function paintBurger(x, r, idx) {
    Each burger has its own sauce: tomato, smoky barbecue, cheese, golden pineapple juice and mayo. */
 const BURGER_DRIP = [['#e8402a', '#9a1408'], ['#a8541e', '#5a2408'], ['#ffc83a', '#d88a10'], ['#ffd040', '#e09a18'], ['#fffaf0', '#d8cfbc']];
 const BURGER_DRIP_X = [[0.4, 0.66], [0.58, 0.36], [0.44, 0.62], [0.52, 0.34], [0.38, 0.6]];
+const BURGER_SQ = new Map();
 function burgerDrips(x, r, idx, t, seed) {
   const im = foodImg('burger' + idx); if (!im) return;
+  if (!HAND && window._animPos && BURGER_SQ.size) { const key = dandeCell(window._animPos[0], window._animPos[1]), t0 = BURGER_SQ.get(key);
+    if (t0 != null) { const u = (performance.now() - t0) / 1000; if (u > 2.6) BURGER_SQ.delete(key); else burgerSquishJuice(x, r, idx, u, im); } }
   const w = im.naturalWidth, h = im.naturalHeight, k = r * 2 * (PHOTO_FIT.burger || 1) / Math.max(w, h), P = (fx, fy) => [-w * k / 2 + fx * w * k, -h * k / 2 + fy * h * k];
   const [c0, c1] = BURGER_DRIP[idx], u = w * k, sd = (seed || 0) * 0.83 + idx;
   BURGER_DRIP_X[idx].forEach((fx, n) => {
@@ -9893,6 +9896,22 @@ function burgerDrips(x, r, idx, t, seed) {
     x.fillStyle = 'rgba(255,255,255,0.65)'; x.beginPath(); x.ellipse(sx - bulb * 0.35, sy + len - bulb * 0.2, bulb * 0.28, bulb * 0.4, -0.3, 0, Math.PI * 2); x.fill();   // a glossy shine
     x.restore();
   });
+}
+/* squeezed: a run of sauce, juice and meat juice oozes out between the layers and down the front, stopping at the bottom bun */
+function burgerSquishJuice(x, r, idx, u, im) {
+  const w = im.naturalWidth, h = im.naturalHeight, k = r * 2 * (PHOTO_FIT.burger || 1) / Math.max(w, h), P = (fx, fy) => [-w * k / 2 + fx * w * k, -h * k / 2 + fy * h * k], uu = w * k;
+  const cols = [BURGER_DRIP[idx], ['#a0521c', '#4e2008'], ['#f6b04a', '#b86a14'], BURGER_DRIP[idx], ['#8a4014', '#401806']];
+  const xs = [0.22, 0.36, 0.5, 0.63, 0.77], ys = [0.6, 0.57, 0.62, 0.58, 0.6], fade = u < 1.9 ? 1 : 1 - (u - 1.9) / 0.7;
+  xs.forEach((fx, n) => { const d = Math.max(0, u - n * 0.07), grow = Math.min(1, d / 0.55), e = 1 - Math.pow(1 - grow, 3);
+    const [sx, sy] = P(fx, ys[n]), len = h * k * (0.12 + 0.07 * ((n * 37) % 3) / 2) * e, wd = uu * (0.03 + 0.01 * (n % 2)), bulb = uu * 0.024 * (0.6 + 0.4 * e), [c0, c1] = cols[n];
+    if (len < 1) return;
+    x.save(); x.globalAlpha = 0.95 * fade;
+    const g = x.createLinearGradient(sx - wd, 0, sx + wd, 0); g.addColorStop(0, c1); g.addColorStop(0.45, c0); g.addColorStop(1, c1);
+    x.fillStyle = g; x.beginPath(); x.moveTo(sx - wd * 1.4, sy - uu * 0.01);
+    x.bezierCurveTo(sx - wd, sy + len * 0.4, sx - bulb * 0.6, sy + len * 0.75, sx - bulb, sy + len); x.arc(sx, sy + len, bulb, Math.PI, 0, true);
+    x.bezierCurveTo(sx + bulb * 0.6, sy + len * 0.75, sx + wd, sy + len * 0.4, sx + wd * 1.4, sy - uu * 0.01); x.closePath(); x.fill();
+    x.fillStyle = 'rgba(255,255,255,0.6)'; x.beginPath(); x.ellipse(sx - bulb * 0.35, sy + len - bulb * 0.2, bulb * 0.28, bulb * 0.42, -0.3, 0, Math.PI * 2); x.fill();
+    x.restore(); });
 }
 function drawBurger(x, r, idx) {
   if (drawPhotoFood(x, 'burger' + (idx % 5), r)) return;
@@ -10338,7 +10357,7 @@ const FOOD_IMG = {};
 function foodImg(n) { const im = FOOD_IMG[n]; return im && im.complete && im.naturalWidth ? im : null; }
 /* (27 Dec, Mark) trimmed pictures fitted by their own shape, 10-15% bigger than before; the apples are the size benchmark.
    FIT = the largest side as a share of the cell: shapes with empty corners (turtles, snails, pineapples) can go a little wider */
-const PHOTO_FIT = { toast: 1.0, burger: 1.01, pine: 1.02, turtle: 1.03, snail: 1.03 };   // as big as fits with a hair of space between neighbours
+const PHOTO_FIT = { toast: 1.0, burger: 1.01, pine: 1.02, turtle: 1.09, snail: 1.09 };   // (27 Dec, Mark) turtles and snails ~10% bigger   // as big as fits with a hair of space between neighbours
 function drawPhotoFood(x, n, r) { const im = foodImg(n); if (!im) return false;
   const f = PHOTO_FIT[n.replace(/\d+$/, '')] || 1, w = im.naturalWidth, h = im.naturalHeight, k = r * 2 * f / Math.max(w, h);
   x.drawImage(im, -w * k / 2, -h * k / 2, w * k, h * k); return true; }
@@ -13769,7 +13788,7 @@ function draw(now) {
 // tray size for a piece: as big as the slot allows, wide or tall pieces shrink to fit
 function trayCell(p) {
   if (!p || !p.shape) return L.tc;
-  return Math.min(L.tc, L.slotW * 0.9 / p.shape.w, L.T * 0.9 / p.shape.h);
+  return Math.min(L.tc, L.slotW * 0.93 / p.shape.w, L.T * 0.93 / p.shape.h);
 }
 function drawMysteryOrb(cx, cy, k, now, golden = false) {
   const t = now / 1000, red = settings.reduced;
@@ -14561,7 +14580,9 @@ const Input = (() => {
             if (sn === 'Snow Globes') snowSquish(bx, by);
             if (skin().turtle) { const ti = Logic.idx(gx, gy), t0 = TURTLE_HIDE.get(ti); if (t0 == null || performance.now() - t0 > 2200) TURTLE_HIDE.set(ti, performance.now()); }   /* (27 Dec) the turtle tucks its head in */
             if (skin().snail) { const si = Logic.idx(gx, gy), t0 = SNAIL_HIDE.get(si); if (t0 == null || performance.now() - t0 > 2000) SNAIL_HIDE.set(si, performance.now()); }   /* (27 Dec) the snail tucks into its shell */
-            if (skin().toast || skin().apple || skin().burger || skin().pine) crumbBurst(bx, by, skin().crumbs);   /* (27 Dec) a few crumbs */
+            if (skin().toast || skin().apple || skin().pine) crumbBurst(bx, by, skin().crumbs);
+            if (skin().burger) BURGER_SQ.set(Logic.idx(gx, gy), performance.now());   /* (27 Dec, Mark) sauce and meat juice run down the burger itself */
+            if (skin().paint) try { Sound.paintSplat(0, (gx - 3.5) / 3.5 * 0.6); } catch (_) {}   /* (27 Dec) a few crumbs */
             if (skin().jamdonut) jamSquish(bx, by, col);   // (1 Dec) the jam oozes out   // (30 Nov) squeeze a bee: a drop of honey
             if (skin().slot) { const si = Logic.idx(gx, gy); SLOT_NUM.set(si, Math.floor(Math.random() * FRUITS)); SLOT_SPIN.set(si, { t0: performance.now(), D: 700 }); Sound.slotCoins(); }   // (28 Nov) touch a reel and it spins
             if (skin().spin) LOLLY.set(Logic.idx(gx, gy), performance.now());   // (10 Dec, Mark) lollipops whizz round
