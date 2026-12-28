@@ -932,7 +932,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 29 Dec, 6:10am: Suns yellow and orange, Ice Cubes blue and white</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 29 Dec, 6:30am: ice melts a bit, cubes smash into 500 pieces</div>
       </div>
     </div>
   </div>
@@ -2823,6 +2823,13 @@ const Sound = (() => {
       for (let j = 0; j < k; j++) { const at = t + 0.012 + j * R(0.045, 0.09), f = R(2300, 3600), p = pan + R(-0.25, 0.25);
         tone(at, { f, f2: f * 0.995, type: 'sine', peak: R(0.02, 0.035), attack: 0.001, decay: R(0.18, 0.32), pan: p });
         tone(at, { f: f * 2.76, f2: f * 2.74, type: 'sine', peak: 0.008, attack: 0.001, decay: 0.12, pan: p }); }
+    },
+    iceSmash(pan = 0) {   /* (29 Dec, Mark) an ice cube smashing: a sharp crack, a glassy crunch and tinkling bits */
+      if (!ok()) return; const t = ac.currentTime; if (t - (this._ism || 0) < 0.035) return; this._ism = t;
+      noise(t, { type: 'highpass', f: 3200, q: 0.7, peak: 0.07, attack: 0.001, decay: 0.07, pan });
+      noise(t + 0.005, { type: 'bandpass', f: 1800, f2: 900, q: 0.8, peak: 0.05, attack: 0.002, decay: 0.14, pan });
+      for (let j = 0; j < 5; j++) { const at = t + 0.02 + j * R(0.02, 0.06) + Math.random() * 0.05, f = R(3000, 6200), p = pan + R(-0.35, 0.35);
+        tone(at, { f, f2: f * 0.99, type: 'sine', peak: R(0.008, 0.02), attack: 0.001, decay: R(0.08, 0.2), pan: p }); }
     },
     flare(pan = 0) {   // (3 Dec) squeeze a candle: a real-sounding flame, a soft WHOOMPH as it catches, a flickering roar and a few crackles
       if (!ok()) return; const t = ac.currentTime; if (t - (this._fl || 0) < 0.15) return; this._fl = t;
@@ -10472,11 +10479,47 @@ function drawIceCube(x, r, idx, melt) {
   if (!im) { const S2 = Math.ceil(r * 2.3) * 2, cv = document.createElement('canvas'); cv.width = S2; cv.height = S2; const g = cv.getContext('2d'); g.scale(2, 2); g.translate(S2 / 4, S2 / 4); paintIceCube(g, r, idx, mq); im = cv; if (ICE_IMG.size > 200) ICE_IMG.clear(); ICE_IMG.set(key, im); }
   x.drawImage(im, -im.width / 4, -im.height / 4, im.width / 2, im.height / 2);
 }
+/* (29 Dec, Mark) when a row clears, each ice cube smashes into 500 pieces: tinted shards and bright glints that fly out, tumble and fall */
+const ICE_SH = { N: 9000, n: 0, x: new Float32Array(9000), y: new Float32Array(9000), vx: new Float32Array(9000), vy: new Float32Array(9000), a: new Float32Array(9000), va: new Float32Array(9000), s: new Float32Array(9000), bursts: [] };
+function iceSmash(bx, by, col) {
+  const S = ICE_SH, c = L.c, n = settings.reduced ? 120 : 500;
+  if (S.n + n > S.N) { S.n = 0; S.bursts.length = 0; }
+  const i0 = S.n;
+  for (let k = 0; k < n; k++) { const i = S.n++, ang = Math.random() * Math.PI * 2, sp = c * (0.6 + Math.pow(Math.random(), 1.6) * 7.5);
+    S.x[i] = bx + (Math.random() - 0.5) * c * 0.7; S.y[i] = by + (Math.random() - 0.5) * c * 0.7;
+    S.vx[i] = Math.cos(ang) * sp; S.vy[i] = Math.sin(ang) * sp - c * 2.2;
+    S.a[i] = Math.random() * 6.28; S.va[i] = (Math.random() - 0.5) * 28; S.s[i] = k < 14 ? c * (0.09 + Math.random() * 0.08) : c * (0.012 + Math.pow(Math.random(), 2.2) * 0.07); if (k < 14) { S.vx[i] *= 0.45; S.vy[i] *= 0.45; S.va[i] *= 0.35; } }   /* a few big chunks, the rest small bits */
+  S.bursts.push({ i0, n, t0: performance.now(), col, max: 1.25 });
+  try { Sound.iceSmash((bx / Math.max(1, innerWidth) - 0.5) * 1.2); } catch (e) {}
+}
+function iceShardsStep(dt) {
+  const S = ICE_SH, c = L.c, g = c * 16, drag = 1 - 1.4 * dt; if (!S.bursts.length) return;
+  const now = performance.now(); S.bursts = S.bursts.filter(b => (now - b.t0) / 1000 < b.max); if (!S.bursts.length) { S.n = 0; return; }
+  for (const b of S.bursts) for (let i = b.i0, e = b.i0 + b.n; i < e; i++) { S.vx[i] *= drag; S.vy[i] = S.vy[i] * drag + g * dt; S.x[i] += S.vx[i] * dt; S.y[i] += S.vy[i] * dt; S.a[i] += S.va[i] * dt; }
+}
+function iceShardsDraw(x) {
+  const S = ICE_SH; if (!S.bursts.length) return; const now = performance.now();
+  x.save();
+  for (const b of S.bursts) {
+    const age = (now - b.t0) / 1000, al = Math.max(0, 1 - Math.pow(age / b.max, 1.5));
+    x.globalAlpha = al; x.fillStyle = rgba(b.col, 0.75);
+    x.beginPath();
+    for (let i = b.i0, e = b.i0 + b.n; i < e; i++) { if (i % 5 === 0) continue; const r = S.s[i], ca = Math.cos(S.a[i]) * r, sa = Math.sin(S.a[i]) * r, px = S.x[i], py = S.y[i];
+      x.moveTo(px + ca, py + sa); x.lineTo(px - sa * 0.7 - ca * 0.4, py + ca * 0.7 - sa * 0.4); x.lineTo(px + sa * 0.5 - ca * 0.8, py - ca * 0.5 - sa * 0.8); x.closePath(); }
+    x.fill();
+    x.fillStyle = 'rgba(255,255,255,0.95)'; x.beginPath();
+    for (let i = b.i0, e = b.i0 + b.n; i < e; i += 5) { const r = S.s[i] * 0.8, ca = Math.cos(S.a[i]) * r, sa = Math.sin(S.a[i]) * r, px = S.x[i], py = S.y[i];
+      x.moveTo(px + ca, py + sa); x.lineTo(px - sa * 0.6 - ca * 0.5, py + ca * 0.6 - sa * 0.5); x.lineTo(px + sa * 0.6 - ca * 0.5, py - ca * 0.6 - sa * 0.5); x.closePath(); }
+    x.fill();
+    if (age < 0.12) { const fl = 1 - age / 0.12, i = b.i0, cx = S.x[i] - S.vx[i] * age, gr = x.createRadialGradient(cx, S.y[i], 0, cx, S.y[i], L.c * 0.9); gr.addColorStop(0, `rgba(255,255,255,${0.7 * fl})`); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.globalAlpha = 1; x.fillStyle = gr; x.beginPath(); x.arc(cx, S.y[i], L.c * 0.9, 0, Math.PI * 2); x.fill(); }
+  }
+  x.restore();
+}
 function iceMelt(cx, cy) {   // how far a cube on the board has melted, 0 to 1
   const now = performance.now(), key = dandeCell(cx, cy);
   if (now - iceSweep > 700) { iceSweep = now; for (const k of ICE_T.keys()) if (!state.grid[k]) ICE_T.delete(k); }
   let t0 = ICE_T.get(key); if (t0 == null) { t0 = now; ICE_T.set(key, t0); }
-  const age = (now - t0) / 1000; return Math.max(0, Math.min(1, (age - 25) / 95));
+  const age = (now - t0) / 1000; return Math.max(0, Math.min(0.55, (age - 6) / 90));   /* (29 Dec, Mark) melts a bit as it sits there: starts after about 6 s, softens to about half over 50 s, then stays a cube */
 }
 function drawSunfire(x, r, idx) {
   const key = idx + '|' + Math.round(r * 2); let im = SUN_IMG.get(key);
@@ -13267,6 +13310,7 @@ function updateFX(now, dt) {
       else if (sk.candle) { snuffCandle(x, y, p.gx < 3.5 ? 1 : -1); Sound.snuff(((p.gx - 3.5) / 3.5) * 0.6); }
       else if (sk.drum) drumBurst(x, y, sk.colours[p.colour % sk.colours.length]);   // the tom fill says it all
       else if (sk.lights) { shatterBulb(x, y, sk.colours[p.colour % sk.colours.length]); Sound.bulbPop(((p.gx - 3.5) / 3.5) * 0.6); }
+      else if (sk.ice) iceSmash(x, y, sk.colours[p.colour % sk.colours.length]);   /* (29 Dec, Mark) smash into 500 pieces */
       else if (sk.diamond) diamondSparkle(x, y, sk.colours[p.colour % sk.colours.length], 0.8);
       else if (sk.gold) diamondSparkle(x, y, '#ffd23f', 0.6);   // gold glints, not water   // (10 Dec, Mark) sparkle, not water
       else if (!sk.dry) spawnSplash(x, y, sk.colours[p.colour % sk.colours.length], p.I || 1, p.dir || 0);   // dry looks (dandelions) make their own effect instead of a splash
@@ -13276,6 +13320,7 @@ function updateFX(now, dt) {
   }
   FX.pops = FX.pops.filter(p => !p.burst);
   // particles
+  iceShardsStep(dt);
   const g = L.c * 30;
   for (const p of FX.particles) {
     p.life += dt;
@@ -13792,6 +13837,7 @@ function draw(now) {
   drawWaterfall(now);
 
   // particles
+  iceShardsDraw(ctx);
   for (const p of FX.particles) {
     const a = 1 - p.life / p.max;
     if (p.k === 'sprinkle') {
