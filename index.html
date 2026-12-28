@@ -932,7 +932,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Version 28 Dec, 7:20am</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Version 28 Dec, 3pm</div>
       </div>
     </div>
   </div>
@@ -985,7 +985,7 @@ const CONFIG = {
   // board clean, pays boardClearBonus, changes the bubble style and the next frame starts.
   // Clearing the whole board yourself also finishes the frame, with perfectBonus on top.
   // Frame n needs targets[n] lines (then +step a frame, up to maxTarget). Early frames are quick on purpose.
-  frames: { enabled: true, targets: [4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11], step: 1, maxTarget: 16, perfectBonus: 10000 },   // a frame finishes after this many lines (or a full board clear): quick early frames so you see new looks (Mark, 25 Nov)
+  frames: { enabled: true, targets: [4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11], step: 1, maxTarget: 12,   /* (28 Dec, Mark) tops out at 12 lines, was 16 */ perfectBonus: 10000 },   // a frame finishes after this many lines (or a full board clear): quick early frames so you see new looks (Mark, 25 Nov)
 
   // Starter board: each frame begins with full rows at the bottom with pieces carved out of them.
   // The frame clears when the whole board is empty. plan[n] = [rows, pieces, shape tier] for frame n
@@ -1043,7 +1043,7 @@ const CONFIG = {
     normalFrom: 12,                // ...easing off a bit each frame until normal at frame 10 (Mark, 25 Nov: easy start, slowly harder)
     // Planned hands: early on, the dealer plays three pieces ahead and deals the set that clears the most,
     // so the pieces you need show up. Full strength for planFull frames, fading out by planUntil.
-    plan: { planFull: 5, planUntil: 11, chance: 0.9, pick: 2 },   // (30 Nov) a little longer and a little more often
+    plan: { planFull: 5, planUntil: 20, chance: 0.9, pick: 2 },   // (28 Dec, Mark) planned help now fades out slowly, by frame 20   // (30 Nov) a little longer and a little more often
     // early-game help for playtesting: Strong / Medium / Light (chosen in settings)
     presets: {
       strong: { clearChance: 0.9, lineChance: 0.95, smallBias: 1.8, bigBias: 0.35 },
@@ -1053,9 +1053,9 @@ const CONFIG = {
     level: 'strong',
     get easy() { return this.presets[this.level] || this.presets.strong; },
     normal: { clearChance: 0.4, lineChance: 0.8, smallBias: 1.1, bigBias: 0.9 },    // frames 5-8 (lineChance was 0.6: the piece you need turns up most of the time, Mark 25 Nov)
-    hardFrom: 10, hardFull: 16,
-    pressure: { from: 15, full: 40 },   // moves into a frame: help fades and pieces get bigger, so stalling ends the game     // then the help tapers to `hard` by frame 16, so games do end
-    hard: { clearChance: 0, lineChance: 0.12, smallBias: 0.6, bigBias: 1.8 },   // (3 Dec, Mark: late games went round in circles) no free clears late on: random, bigger pieces. Every hand still fits somewhere if you work it out, or you lose
+    hardFrom: 10, hardFull: 16,   // (28 Dec) no longer used: the climb is the smooth curve in newTray
+    pressure: { from: 25, full: 70 },   // (28 Dec, Mark) gentler: stalling still tightens things, but slowly   // moves into a frame: help fades and pieces get bigger, so stalling ends the game     // then the help tapers to `hard` by frame 16, so games do end
+    hard: { clearChance: 0, lineChance: 0.3, smallBias: 0.8, bigBias: 1.4 },   // (28 Dec, Mark) hard but fair: skill decides how far you go   // (3 Dec, Mark: late games went round in circles) no free clears late on: random, bigger pieces. Every hand still fits somewhere if you work it out, or you lose
     // clearChance: if one piece can empty the whole board, how often it's dealt
     // lineChance: how often a piece that completes a line is dealt
     // smallBias / bigBias: weight multipliers for 1-3 cell pieces and 6+ cell pieces
@@ -1352,9 +1352,9 @@ const Logic = (() => {
     const A = CONFIG.assist;
     let lv = null;
     if (A && A.enabled) {
-      const k = Math.max(0, Math.min(1, (boardClears - A.easyFrames + 1) / Math.max(1, A.normalFrom - A.easyFrames + 1)));
+      const k0 = Math.max(0, Math.min(1, (boardClears - 3) / 22)), k = k0 * k0 * (3 - 2 * k0);   // (28 Dec, Mark) the early help fades smoothly over frames 3 to 25: no cliff at frame 10
       const e = A.easy, n = A.normal; lv = {};
-      const k2 = Math.max(0, Math.min(1, (boardClears - (A.hardFrom || 99)) / Math.max(1, (A.hardFull || 100) - (A.hardFrom || 99))));
+      const k2 = 1 - Math.exp(-Math.max(0, boardClears - 8) / 55);   // (28 Dec, Mark) then a slow, steady climb: about 20% of the way at frame 20, half by 50, 80% by 100, levelling off around 200
       for (const key of Object.keys(n)) lv[key] = (e[key] + (n[key] - e[key]) * k) * (1 - k2) + (A.hard ? A.hard[key] : n[key]) * k2;
       // (30 Nov) 15% easier all round: more pieces that clear lines, a little less weight on the big awkward ones
       const ez = 1 - k2;   // (3 Dec) the 15% easier boost fades out as the hard frames arrive
@@ -1368,7 +1368,7 @@ const Logic = (() => {
       }
     }
     // (3 Dec, Mark) a long game has to come to an end: past about 150 moves the pieces keep getting bigger and the line help keeps shrinking
-    if (lv && typeof state !== 'undefined') { const g = state.lateStart == null || (typeof breatherFrame === 'function' && breatherFrame()) ? 0 : Math.max(0, Math.min(1, ((state.gameMoves | 0) - state.lateStart - 100) / 250));   /* (4 Dec) counted from frame 10, once the easy start is over */ if (g > 0) { lv.bigBias *= 1 + 1.5 * g; lv.smallBias *= 1 - 0.6 * g; lv.lineChance *= 1 - 0.7 * g; lv.clearChance *= 1 - g; } }
+    if (lv && typeof state !== 'undefined') { const g = true ||   /* (28 Dec, Mark) switched off: no forced ending, a good player can keep going */ (typeof breatherFrame === 'function' && breatherFrame()) ? 0 : Math.max(0, Math.min(1, ((state.gameMoves | 0) - state.lateStart - 100) / 250));   /* (4 Dec) counted from frame 10, once the easy start is over */ if (g > 0) { lv.bigBias *= 1 + 1.5 * g; lv.smallBias *= 1 - 0.6 * g; lv.lineChance *= 1 - 0.7 * g; lv.clearChance *= 1 - g; } }
     const roomFor = new Set(SHAPES.filter(s => s.special && anyFit(grid, s)).map(s => s.id));
     const weightOf = s => (s.special && !roomFor.has(s.id) ? 0 : s.weight) * (!lv ? 1 : s.cells.length <= 3 ? lv.smallBias : s.cells.length >= 6 ? lv.bigBias : 1);
     const help = lv ? helperShapes(grid, lv.clearChance > 0 || grid.reduce((a, v) => a + (v ? 1 : 0), 0) <= 12) : null;
@@ -4984,7 +4984,8 @@ const Backdrops = (() => {
 })();
 const frameTarget = (n = state.boardClears) => {
   const F = CONFIG.frames, t = F.targets;
-  return n < t.length ? t[n] : Math.min(F.maxTarget, t[t.length - 1] + F.step * (n - t.length + 1));
+  const base = n < t.length ? t[n] : Math.min(F.maxTarget, t[t.length - 1] + F.step * (n - t.length + 1));
+  return n === (state.boardClears | 0) && n >= 12 && typeof breatherFrame === 'function' && breatherFrame() ? Math.min(5, base) : base;   // (28 Dec) breather and relief frames: 5 lines
 };
 // A new frame's starter board: a block of full rows at the bottom with pieces carved out of it.
 // The carved pieces are exactly what you're dealt, so filling every gap empties the board.
@@ -5185,7 +5186,13 @@ function earnLook() { return;   // (4 Dec, Mark) the look only ever changes when
 // (4 Dec, Mark) the first 10 frames are plain Block Blast: frames move on after a few lines, no golden balls, pins, stars, mystery pieces, free moves or Keep going.
 // The extras arrive one at a time after that, as the game gets harder.
 function early() { return (state.boardClears | 0) < 10; }
-function breatherFrame() { const fr = (state.boardClears | 0) + 1; return fr >= 13 && (fr - 13) % 4 === 0; }   // (8 Dec, Mark) after frame 10 the game gets harder, so every 4th frame (13, 17, 21...) is a breather: easy pieces to win the player back
+function breatherFrame() { const fr = (state.boardClears | 0) + 1; return (state.reliefLeft | 0) > 0 || (fr >= 15 && (fr - 15) % 5 === 0); }   // (28 Dec, Mark) a breather every 5th frame from 15, plus relief frames after a struggle
+/* (28 Dec, Mark) after a frame you really had to fight for, the next 2 (or 3 after a long fight) are relief frames:
+   friendly pieces and only 5 lines to clear, so about 10 pieces finishes one. A relief frame never sets off another. */
+function reliefAfterFrame(moves) {
+  if ((state.reliefLeft | 0) > 0) { state.reliefLeft--; return; }
+  if ((state.boardClears | 0) >= 12 && moves >= 30) state.reliefLeft = moves >= 50 ? 3 : 2;
+}   // (8 Dec, Mark) after frame 10 the game gets harder, so every 4th frame (13, 17, 21...) is a breather: easy pieces to win the player back
 function needHelp() { return ((state.boardClears | 0) > 0 || (state.frameMoves | 0) >= 8) && playerStuck(); }
 function playerStuck() {
   const filled = state.grid.filter(Boolean).length, N = CONFIG.gridSize; if (filled >= 34) return true;
@@ -5306,7 +5313,7 @@ function serialise() {
   return { grid: state.grid, tray: state.tray.map(packPiece),
     score: state.score, combo: state.combo, sinceClear: state.sinceClear, skin: state.skin, skinOrder: state.skinOrder, boardClears: state.boardClears, frameLines: state.frameLines,
     mysteryLines: state.mysteryLines, mysteryCount: state.mysteryCount, mysteryPending: state.mysteryPending, mysterySinceFrame: state.mysterySinceFrame, rescueGiven: !!state.rescueGiven, shelfStar: state.shelfStar,
-    goldenEarned: !!state.goldenEarned, pinsGame: state.pinsGame | 0, mystAt: state.mystAt || 0, giftDue: !!state.giftDue, gameMoves: state.gameMoves | 0, lateStart: state.lateStart, combosGame: state.combosGame | 0, eggKind: state._eggKind || null, eggFrame: state._eggFrame, flowerKind: state._flowerKind || null, pid: state.pid, nextPid: state.nextPid, golden: state.golden || null, goldenDone: !!state.goldenDone, goldenDue: !!state.goldenDue, frameMoves: state.frameMoves | 0, goldenAt: state.goldenAt | 0, goldenFrames: state.goldenFrames || [], goldenFrame: !!state.goldenFrame, bonusFrame: state.bonusFrame == null ? -1 : state.bonusFrame, helpFrames: state.helpFrames || [], gapQueue: state.gapQueue || [], puzzlePure: !!state.puzzlePure, frameStart: state.frameStart | 0, repo: state.repo, continues: state.continues | 0, tainted: !!state.tainted, bgOffset: state.bgOffset | 0, tutorial: !!state.tutorial, easyTest: !!state.easyTest, swaps: state.swaps | 0, luckUsed: !!state.luckUsed, mg: state.mg || null, mgPending: !!state.mgPending };
+    goldenEarned: !!state.goldenEarned, pinsGame: state.pinsGame | 0, mystAt: state.mystAt || 0, giftDue: !!state.giftDue, gameMoves: state.gameMoves | 0, reliefLeft: state.reliefLeft | 0, frameMoves: state.frameMoves | 0, lateStart: state.lateStart, combosGame: state.combosGame | 0, eggKind: state._eggKind || null, eggFrame: state._eggFrame, flowerKind: state._flowerKind || null, pid: state.pid, nextPid: state.nextPid, golden: state.golden || null, goldenDone: !!state.goldenDone, goldenDue: !!state.goldenDue, frameMoves: state.frameMoves | 0, goldenAt: state.goldenAt | 0, goldenFrames: state.goldenFrames || [], goldenFrame: !!state.goldenFrame, bonusFrame: state.bonusFrame == null ? -1 : state.bonusFrame, helpFrames: state.helpFrames || [], gapQueue: state.gapQueue || [], puzzlePure: !!state.puzzlePure, frameStart: state.frameStart | 0, repo: state.repo, continues: state.continues | 0, tainted: !!state.tainted, bgOffset: state.bgOffset | 0, tutorial: !!state.tutorial, easyTest: !!state.easyTest, swaps: state.swaps | 0, luckUsed: !!state.luckUsed, mg: state.mg || null, mgPending: !!state.mgPending };
 }
 function saveGame() { if (state.over) Store.set('game', { ...serialise(), over: true, reported: !!FX.gameOverAt }); else Store.set('game', serialise()); }   /* (14 Dec, Mark) a finished game stays saved, so reopening shows its end instead of a silent new game */
 function restoreGame() {
@@ -5326,7 +5333,7 @@ function restoreGame() {
   state.pid = validPids(g.pid, state.grid) ? g.pid.slice() : fixedPids(state.grid);
   state.nextPid = Math.max(g.nextPid | 0, 1, ...state.pid) + (validPids(g.pid, state.grid) ? 0 : 1);
   state.continues = g.continues | 0; state.tainted = !!g.tainted; state.gapQueue = Array.isArray(g.gapQueue) ? g.gapQueue.slice() : []; state.puzzlePure = !!g.puzzlePure; state.golden = g.golden && state.grid[g.golden.i] ? { ...g.golden } : null; state.goldenDone = !!g.goldenDone; state.goldenDue = !!g.goldenDue; state.frameMoves = g.frameMoves | 0; state.goldenAt = g.goldenAt | 0; state.goldenFrames = Array.isArray(g.goldenFrames) ? g.goldenFrames : []; state.goldenFrame = !!g.goldenFrame; state.bonusFrame = g.bonusFrame == null ? -1 : g.bonusFrame; state.helpFrames = Array.isArray(g.helpFrames) ? g.helpFrames.slice() : []; state.frameStart = g.frameStart | 0;
-  state.giftDue = !!g.giftDue; state.gameMoves = g.gameMoves | 0; state.combosGame = g.combosGame | 0; state.lateStart = g.lateStart == null ? ((g.boardClears | 0) >= 10 ? Math.max(0, (g.gameMoves | 0) - 100) : null) : g.lateStart;
+  state.giftDue = !!g.giftDue; state.gameMoves = g.gameMoves | 0; state.reliefLeft = g.reliefLeft | 0; state.combosGame = g.combosGame | 0; state.lateStart = g.lateStart == null ? ((g.boardClears | 0) >= 10 ? Math.max(0, (g.gameMoves | 0) - 100) : null) : g.lateStart;
   state.repo = CONFIG.reposition.enabled ? Math.max(0, Math.min(CONFIG.reposition.maxCharges, g.repo | 0)) : 0;
   if (state.tray.every(p => !p)) refillTray(false);
   shownTarget = shownScore = state.score;
@@ -5580,7 +5587,7 @@ function newGame() {
   state.score = 0; state.combo = 0; state.sinceClear = 0; state.over = false; state.boardClears = 0; state.frameLines = 0; state.goldenFrames = []; state.bonusFrame = -1; state.helpFrames = []; nextGFrame(); rollGolden();
   state.mysteryLines = 0; state.mysteryCount = 0; state.mystAt = 0; state.mysteryPending = false; state.mysterySinceFrame = 0; state.rescueGiven = false; state.shelfStar = -1;
   state.golden = null; state.goldenDone = false; state.goldenDue = false; state.frameMoves = 0; rollGolden();
-  state.pid = new Array(N * N).fill(0); state.nextPid = 1; state.repo = 0; Store.set('freeMoves', 0); Store.set('pins', 0); Store.set('triplePins', 0); Store.set('pinSpare', 0); state.gameMoves = 0; state.lateStart = null; state.combosGame = 0;   // (13 Dec, Mark) every game starts fresh: Pops and free Moves no longer carry over state.rescue = false; state.continues = 0; state.tainted = false;
+  state.pid = new Array(N * N).fill(0); state.nextPid = 1; state.repo = 0; Store.set('freeMoves', 0); Store.set('pins', 0); Store.set('triplePins', 0); Store.set('pinSpare', 0); state.reliefLeft = 0; state.gameMoves = 0; state.lateStart = null; state.combosGame = 0;   // (13 Dec, Mark) every game starts fresh: Pops and free Moves no longer carry over state.rescue = false; state.continues = 0; state.tainted = false;
   Input.cancelRepo(); Input.cancelPin();
   state.skin = 0; state.lockSkin = null; state.easyTest = false; state.bgFrame = 0; state.swaps = 0; state.bgOffset = Math.floor(Math.random() * 1000);
   if (typeof Library !== 'undefined') Library.see(0);
@@ -6892,7 +6899,7 @@ function move(slot, gx, gy, repo = null) {
   const G = CONFIG.golden;
   state.frameMoves = (state.frameMoves | 0) + 1;
   if (softFrame) state.frameMoves = 0;
-  if (waterfall) { state.lastFrameMoves = state.frameMoves | 0; state.golden = null; state.frameMoves = 0; state.goldenDone = false; state.goldenDue = false; nextGFrame(); rollGolden(); }
+  if (waterfall) { state.lastFrameMoves = state.frameMoves | 0; try { reliefAfterFrame(state.frameMoves | 0); } catch (_) {} state.golden = null; state.frameMoves = 0; state.goldenDone = false; state.goldenDue = false; nextGFrame(); rollGolden(); }
   else if (G.enabled) {
     if (state.golden) {
       if (res.cleared.some(q => Logic.idx(q.x, q.y) === state.golden.i)) {
