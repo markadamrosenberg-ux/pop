@@ -932,7 +932,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 29 Dec, 6:45am: new Suns and Ice Cubes looks</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 29 Dec, 6:10am: Suns yellow and orange, Ice Cubes blue and white</div>
       </div>
     </div>
   </div>
@@ -4502,11 +4502,11 @@ const NEW_SKINS = [
   },  { name: 'Paintballs', paint: true, still: true, dry: true, squish: 1, fixedColours: true, colours: ['#ff2d3c', '#ffb000', '#22c84a', '#1e8cff', '#9a3cff', '#ff3fa8'],   // (27 Dec, Mark) little bags of paint; drop them and they splat into the square
     /* on the standard black board */
     draw(ctx, s, c, i) { drawSplat(ctx, s * 0.5, i); },
-  },  { name: 'Suns', sunfire: true, still: true, dry: true, squish: 0.3, fixedColours: true, colours: ['#ffc928', '#ff7a1a', '#ff3a2a', '#4aa8ff', '#c050ff'],   // (29 Dec, Mark) flaming hot glowing suns, little flames shooting out; squish one and it lights up the sky around it, with the sound of fire
+  },  { name: 'Suns', sunfire: true, still: true, dry: true, squish: 0.3, fixedColours: true, colours: ['#ffe94a', '#ffc81e', '#ffa31a', '#ff7f1a', '#ff5a12'],   // (29 Dec, Mark) flaming hot glowing suns, little flames shooting out; squish one and it lights up the sky around it, with the sound of fire
     /* on the standard black board */
     draw(ctx, s, c, i) { drawSunfire(ctx, s * 0.5, i % 5); },
     anim(ctx, s, c, i, t, seed) { sunFlames(ctx, s * 0.5, i % 5, t, seed); },
-  },  { name: 'Ice Cubes', ice: true, still: true, dry: true, squish: 0.25, fixedColours: true, colours: ['#5ad8ff', '#5cf0b0', '#ff7ab8', '#ffe066', '#b48cff'],   // (29 Dec, Mark) clear, icy cubes (lightly tinted so they read apart) that clink like ice in a glass, and slowly melt on the board
+  },  { name: 'Ice Cubes', ice: true, still: true, dry: true, squish: 0.25, fixedColours: true, colours: ['#ffffff', '#cdeeff', '#7cc8ff', '#3e98ff', '#1f5fe0'],   // (29 Dec, Mark) clear, icy cubes (lightly tinted so they read apart) that clink like ice in a glass, and slowly melt on the board
     /* on the standard black board */
     draw(ctx, s, c, i) { drawIceCube(ctx, s * 0.5, i % 5, 0); },
   },
@@ -10414,8 +10414,8 @@ function paintLanding(x, y, c, colour, t, seed) {
 }
 /* (29 Dec, Mark) SUNS: a white-hot core, glowing surface with soft granules, a warm halo; small flames lick out from the rim all the time.
    Five star colours so they read apart at a glance: golden, orange, red giant, blue-hot and violet. */
-const SUN_PAL = [['#fff7c8', '#ffcf2e', '#ff8a00', '#ffb000'], ['#ffe4a8', '#ff8f1e', '#e04a00', '#ff6a00'], ['#ffd0b0', '#ff4e2c', '#b81010', '#ff2a1a'],
-                 ['#ffffff', '#a8dcff', '#2a78ff', '#48a8ff'], ['#ffe6ff', '#e488ff', '#8a2ae0', '#c050ff']];
+const SUN_PAL = [['#fffbe0', '#fff06a', '#ffd21a', '#fff27a'], ['#fff6c8', '#ffd52e', '#f0a800', '#ffc800'], ['#fff0b8', '#ffb81e', '#e07a00', '#ffa600'],
+                 ['#ffe4a8', '#ff8f1e', '#d85400', '#ff7a00'], ['#ffd8a0', '#ff6a10', '#b83800', '#ff5200']];   // (29 Dec, Mark) yellow and orange only
 const SUN_IMG = new Map(), SUN_SQ = new Map();
 function paintSunfire(x, r, idx) {
   const [hot, mid, edge, glow] = SUN_PAL[idx], R = r * 0.72;
@@ -10448,8 +10448,8 @@ function paintIceCube(x, r, idx, melt) {   // a clear ice cube seen a little fro
     x.fillStyle = `rgba(255,255,255,${0.55 * m})`; x.beginPath(); x.ellipse(-r * 0.35, py - r * 0.02, r * 0.12, r * 0.02, 0, 0, Math.PI * 2); x.fill(); }
   // a soft coloured glow through the ice
   const gl = x.createRadialGradient(0, C[1], 0, 0, C[1], r); gl.addColorStop(0, rgba(col, 0.28)); gl.addColorStop(1, rgba(col, 0)); x.fillStyle = gl; x.beginPath(); x.arc(0, C[1], r, 0, Math.PI * 2); x.fill();
-  face([D, C, C2, D2], rgba(shade(col, -10), 0.48));                                   // left face
-  face([C, B, B2, C2], rgba(shade(col, -45), 0.55));                                   // right face, in shadow
+  face([D, C, C2, D2], rgba(shade(col, 8), 0.5));                                   // left face
+  face([C, B, B2, C2], rgba(shade(col, -22), 0.55));                                   // right face, in shadow
   const tg = x.createLinearGradient(-w, y0, w, y0 + 2 * hT); tg.addColorStop(0, 'rgba(255,255,255,0.8)'); tg.addColorStop(1, rgba(shade(col, 80), 0.6));
   face([A, B, C, D], tg);                                                             // top face catching the light
   // the frosty, cloudy heart, a crack and tiny bubbles inside
