@@ -932,7 +932,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Version 29 Dec, 8:30am</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Version 30 Dec, 10pm</div>
       </div>
     </div>
   </div>
@@ -2418,6 +2418,12 @@ const Sound = (() => {
       const n = 22 + lines * 6;
       for (let i = 0; i < n; i++) { const d = Math.pow(Math.random(), 2.2) * 1.1; pin(hit + 0.005 + d, k * (1 - d * 0.6) * R(0.5, 1)); }
       noise(hit + 0.05, { type: 'bandpass', f: 600, q: 0.8, peak: 0.06 * k, attack: 0.05, decay: 0.9 });    // pins rolling and sliding
+    },
+    say(text, pitch = 1.1, rate = 1) {   /* (30 Dec, Mark) a spoken line, in an Aussie voice where the phone has one */
+      if (!(settings.sfx > 0)) return;
+      try { if (!window.speechSynthesis) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text);
+        const vs = speechSynthesis.getVoices(), v = vs.find(q => /en[-_]AU/i.test(q.lang)) || vs.find(q => /en[-_]GB/i.test(q.lang)) || vs.find(q => /^en/i.test(q.lang));
+        if (v) u.voice = v; u.rate = rate; u.pitch = pitch; const sv = settings.sfx > 1 ? settings.sfx / 100 : settings.sfx; u.volume = Math.min(1, sv + 0.15); speechSynthesis.speak(u); } catch (_) {}
     },
     // cricket: an appeal of "Howzat!" and the crowd roaring
     howzat(lines = 1) {
@@ -4705,7 +4711,8 @@ if (CONFIG.newLooks) SKINS.push(...NEW_SKINS);
 for (const nm of CONFIG.dropLooks || []) { const k = SKINS.findIndex(x => x.name === nm); if (k >= 0) SKINS.splice(k, 1); }   // looks taken out   // trying out the new looks
 SKINS.forEach(k => { k.baseColours = k.colours.slice(); });
 function applyPalette() {
-  try { if (state._lastPaletteSkin !== state.skin) { if (SKINS[state.skin % SKINS.length].hatch) state._eggKind = null; if (SKINS[state.skin % SKINS.length].bloom) state._flowerKind = null; } state._lastPaletteSkin = state.skin; } catch (_) {}   // arriving at an Eggs frame: a new surprise; it then stays the same right through the frame, including its final clear
+  try { if (state._lastPaletteSkin !== state.skin) { if (SKINS[state.skin % SKINS.length].hatch) state._eggKind = null; if (SKINS[state.skin % SKINS.length].bloom) state._flowerKind = null; } if (state._lastPaletteSkin !== undefined && state._lastPaletteSkin !== state.skin && SKINS[state.skin % SKINS.length].apple && state._applesFrame !== state.boardClears && !state.mg && !state.over) { state._applesFrame = state.boardClears; state._applesRow = false; setTimeout(() => { try { if (!skin().apple || state.over) return; Quip.show('DO YOU LIKE APPLES?', L.bx + L.B / 2, L.by + L.B * 0.22); Sound.say('Do you like apples?', 1.1, 0.95); } catch (_) {} }, 900); }   /* (30 Dec, Mark) Apples comes up: "Do you like apples?" */
+    state._lastPaletteSkin = state.skin; } catch (_) {}   // arriving at an Eggs frame: a new surprise; it then stays the same right through the frame, including its final clear
   const sk = skin(), f = state.boardClears, P = CONFIG.palettes !== false && f > 0 && !sk.fixedColours ? PALETTES[(f - 1) % PALETTES.length] : null;
   const cols = P ? P.slice(0, sk.baseColours.length) : sk.baseColours;
   if (sk.colours.join() === cols.join()) return;
@@ -12950,6 +12957,13 @@ const Quip = (() => {
     clearsSince++;
     if (!res || !res.lines) return;
     // golden ball and frame moments take priority; a busy screen gets no remark
+    if (skin().apple && state._applesFrame === state.boardClears && !state._applesRow && !res.waterfall) { state._applesRow = true; const mid = L.by + L.B / 2, y = cy > mid ? L.by + L.B * 0.22 : L.by + L.B * 0.78; setTimeout(() => { show('HOW DO YOU LIKE THEM APPLES?', L.bx + L.B / 2, y); try { Sound.say('How do you like them apples?', 1.05, 0.95); } catch (_) {} }, 220); return true; }   /* (30 Dec, Mark) the first row after Apples comes up */
+    if (skin().apple && !res.waterfall && !showing && performance.now() - lastAt > 3500) {   /* (30 Dec, Mark) Apples has its own lines on row clears, spoken too */
+      const APPLE = ["SHE'S APPLES!", 'SWEET AS APPLE PIE!', 'APPLEDOP!', 'DO YOU LIKE APPLES?', 'HOW DO YOU LIKE THEM APPLES!', 'JUICY SWEET!', 'AN APPLE A DAY!', 'CRUNCH THAT!', "DON'T BITE OFF MORE THAN YOU CAN CRUNCH!"];
+      if (!bags.apple || !bags.apple.length) { bags.apple = APPLE.slice().sort(() => Math.random() - 0.5); if (bags.apple[0] === lastText) bags.apple.push(bags.apple.shift()); }
+      const t = bags.apple.shift(), mid = L.by + L.B / 2, y = cy > mid ? L.by + L.B * 0.22 : L.by + L.B * 0.78;
+      setTimeout(() => { show(t, L.bx + L.B / 2, y); try { Sound.say(t.toLowerCase().replace("dop", "-dop"), 1.05, 0.95); } catch (_) {} }, 220); return true;
+    }
     if (res.waterfall || res.golden || res.frameBubble || res.mysteryGranted || showing) return false;
     const cat = decide(res); if (!cat) return false;
     const good = res.lines >= 2 || cat === 'save';   // (12 Dec, Mark) good moves always get a line: up to 3 a frame, 4 s apart; ordinary clears at most 1 a frame. (13 Dec) a great escape counts as good
