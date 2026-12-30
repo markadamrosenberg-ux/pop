@@ -932,7 +932,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 30 Dec, 5:45pm: Apples asks Do you like apples?</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 30 Dec, 9:55pm: more Apples lines on row clears</div>
       </div>
     </div>
   </div>
@@ -12959,6 +12959,12 @@ const Quip = (() => {
     if (!res || !res.lines) return;
     // golden ball and frame moments take priority; a busy screen gets no remark
     if (skin().apple && state._applesFrame === state.boardClears && !state._applesRow && !res.waterfall) { state._applesRow = true; const mid = L.by + L.B / 2, y = cy > mid ? L.by + L.B * 0.22 : L.by + L.B * 0.78; setTimeout(() => { show('HOW DO YOU LIKE THEM APPLES?', L.bx + L.B / 2, y); try { Sound.say('How do you like them apples?', 1.05, 0.95); } catch (_) {} }, 220); return true; }   /* (30 Dec, Mark) the first row after Apples comes up */
+    if (skin().apple && !res.waterfall && !showing && performance.now() - lastAt > 3500) {   /* (30 Dec, Mark) Apples has its own lines on row clears, spoken too */
+      const APPLE = ["SHE'S APPLES!", 'SWEET AS APPLE PIE!', 'APPLEDOP!', 'DO YOU LIKE APPLES?', 'HOW DO YOU LIKE THEM APPLES!', 'JUICY SWEET!', 'AN APPLE A DAY!', 'CRUNCH THAT!'];
+      if (!bags.apple || !bags.apple.length) { bags.apple = APPLE.slice().sort(() => Math.random() - 0.5); if (bags.apple[0] === lastText) bags.apple.push(bags.apple.shift()); }
+      const t = bags.apple.shift(), mid = L.by + L.B / 2, y = cy > mid ? L.by + L.B * 0.22 : L.by + L.B * 0.78;
+      setTimeout(() => { show(t, L.bx + L.B / 2, y); try { Sound.say(t.toLowerCase().replace("dop", "-dop"), 1.05, 0.95); } catch (_) {} }, 220); return true;
+    }
     if (res.waterfall || res.golden || res.frameBubble || res.mysteryGranted || showing) return false;
     const cat = decide(res); if (!cat) return false;
     const good = res.lines >= 2 || cat === 'save';   // (12 Dec, Mark) good moves always get a line: up to 3 a frame, 4 s apart; ordinary clears at most 1 a frame. (13 Dec) a great escape counts as good
