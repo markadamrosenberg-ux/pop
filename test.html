@@ -966,7 +966,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 2 Jan, 8am: Collection redesign</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 2 Jan, 9:15am: ice cubes with more depth</div>
       </div>
     </div>
   </div>
@@ -10979,47 +10979,94 @@ function paintSunfire(x, r, idx) {
    On the board they slowly melt: after about 25 seconds they soften, round off and sink a little, with a puddle spreading under them
    (by about 2 minutes). They still fill their square, so the game plays the same. */
 const ICE_IMG = new Map(), ICE_T = new Map(); let iceSweep = 0;
-function paintIceCube(x, r, idx, melt) {   // a clear ice cube seen a little from above: three faces, soft rounded edges, a frosty heart
-  const col = SKINS.find(k => k.ice).colours[idx % 5], m = melt;
-  const S = r * (0.75 - 0.13 * m), w = S * 0.98, hT = S * (0.5 - 0.1 * m), d = S * (0.98 - 0.3 * m), y0 = -S + r * 0.02 + r * 0.22 * m, rd = r * (0.1 + 0.22 * m);
-  const A = [0, y0], B = [w, y0 + hT], C = [0, y0 + 2 * hT], D = [-w, y0 + hT], B2 = [w, B[1] + d], C2 = [0, C[1] + d], D2 = [-w, D[1] + d];
-  const poly = (pts) => { x.beginPath(); pts.forEach(([px, py], k) => k ? x.lineTo(px, py) : x.moveTo(px, py)); x.closePath(); };
-  const face = (pts, fill) => { poly(pts); x.fillStyle = fill; x.lineJoin = 'round'; x.lineWidth = rd; x.strokeStyle = fill; x.fill(); x.stroke(); };
-  // the puddle as it melts
-  if (m > 0.02) { const pm = Math.min(1, m * 2.2), py = C2[1] + r * 0.03, prx = r * (0.5 + 0.42 * pm), pry = r * (0.1 + 0.1 * pm);
-    const pg = x.createRadialGradient(0, py, 0, 0, py, prx); pg.addColorStop(0, rgba(shade(col, 40), 0.55 * pm)); pg.addColorStop(0.75, rgba('#cfeeff', 0.35 * pm)); pg.addColorStop(1, 'rgba(210,240,255,0)');
-    x.fillStyle = pg; x.beginPath(); x.ellipse(0, py, prx, pry, 0, 0, Math.PI * 2); x.fill();
-    x.strokeStyle = `rgba(235,250,255,${0.55 * pm})`; x.lineWidth = r * 0.025; x.beginPath(); x.ellipse(0, py, prx * 0.9, pry * 0.85, 0, Math.PI * 0.05, Math.PI * 0.95); x.stroke();   // the wet rim catching the light
-    x.fillStyle = `rgba(255,255,255,${0.75 * pm})`; x.beginPath(); x.ellipse(-prx * 0.55, py + pry * 0.25, r * 0.13, r * 0.025, 0, 0, Math.PI * 2); x.fill(); }
-  // a soft coloured glow through the ice
-  const gl = x.createRadialGradient(0, C[1], 0, 0, C[1], r); gl.addColorStop(0, rgba(col, 0.28)); gl.addColorStop(1, rgba(col, 0)); x.fillStyle = gl; x.beginPath(); x.arc(0, C[1], r, 0, Math.PI * 2); x.fill();
-  face([D, C, C2, D2], rgba(shade(col, 8), 0.5));                                   // left face
-  face([C, B, B2, C2], rgba(shade(col, -22), 0.55));                                   // right face, in shadow
-  const tg = x.createLinearGradient(-w, y0, w, y0 + 2 * hT); tg.addColorStop(0, 'rgba(255,255,255,0.8)'); tg.addColorStop(1, rgba(shade(col, 80), 0.6));
-  face([A, B, C, D], tg);                                                             // top face catching the light
-  // the frosty, cloudy heart, a crack and tiny bubbles inside
-  x.save(); poly([A, B, B2, C2, D2, D]); x.clip();
-  const core = x.createRadialGradient(-w * 0.15, C[1] + d * 0.35, 0, 0, C[1] + d * 0.3, S * 0.75); core.addColorStop(0, 'rgba(255,255,255,0.6)'); core.addColorStop(0.55, 'rgba(240,250,255,0.2)'); core.addColorStop(1, 'rgba(255,255,255,0)');
-  x.fillStyle = core; x.fillRect(-w, y0, w * 2, 2 * hT + d);
-  x.strokeStyle = 'rgba(255,255,255,0.5)'; x.lineWidth = r * 0.02; x.beginPath(); x.moveTo(-w * 0.7, D[1] + d * 0.25); x.lineTo(-w * 0.35, D[1] + d * 0.5); x.lineTo(-w * 0.2, D[1] + d * 0.42); x.lineTo(-w * 0.05, C[1] + d * 0.62); x.stroke();
-  x.fillStyle = 'rgba(255,255,255,0.75)'; [[0.45, 0.35, 0.04], [-0.55, 0.7, 0.035], [0.25, 0.75, 0.028], [-0.2, 0.25, 0.022]].forEach(([fx, fy, br]) => { x.beginPath(); x.arc(w * fx, C[1] + d * fy - (fx < 0 ? hT * 0.5 : 0), r * br, 0, Math.PI * 2); x.fill(); });
-  x.restore();
-  // bright glassy edges
-  x.lineCap = 'round'; x.lineJoin = 'round'; x.strokeStyle = 'rgba(255,255,255,0.9)'; x.lineWidth = r * 0.035;
-  x.beginPath(); x.moveTo(D[0] + rd * 0.3, D[1]); x.lineTo(A[0], A[1] - rd * 0.3); x.lineTo(B[0] - rd * 0.3, B[1]); x.stroke();
-  x.strokeStyle = 'rgba(255,255,255,0.7)'; x.lineWidth = r * 0.025; x.beginPath(); x.moveTo(C[0], C[1] + rd * 0.3); x.lineTo(C2[0], C2[1] - rd * 0.2); x.stroke();
-  x.beginPath(); x.moveTo(D[0], D[1]); x.lineTo(C[0], C[1]); x.lineTo(B[0], B[1]); x.stroke();
-  x.fillStyle = 'rgba(255,255,255,0.85)'; x.beginPath(); x.ellipse(-w * 0.55, D[1] + d * 0.35, r * 0.035, r * 0.13, 0.25, 0, Math.PI * 2); x.fill();   // a shine down the left face
-  if (m > 0.1) { x.fillStyle = `rgba(255,255,255,${0.35 * m})`; x.beginPath(); x.ellipse(w * 0.35, B[1] + d * 0.3, r * 0.05, r * 0.2, -0.4, 0, Math.PI * 2); x.fill(); }   // a wet sheen down the right face
+/* (2 Jan, Mark) ice cubes with depth and character: each cube is a real rounded block of ice, ray traced pixel by pixel
+   once and kept: light bends through it, the thick middle looks deeper, edges catch the light, frosty clouds and a blue
+   glow sit inside, and water drops and trapped bubbles are added on top. */
+const ICE_TILT = 0.4, ICE_CAM = 4.2, ICE_K = 0.9 / 4.2;   // a camera a little above, with real perspective
+function iceBox(m) { return { bx: 0.68 * (1 - 0.18 * m), by: 0.56 * (1 - 0.35 * m), bz: 0.68 * (1 - 0.18 * m), rr: 0.16 + 0.2 * m, cy: -(0.56 - 0.56 * (1 - 0.35 * m)) }; }
+function iceGeom(r, m) {   // where the cube's front face sits on screen, for the drips and puddle
+  const B = iceBox(m), c = Math.cos(ICE_TILT), sn = Math.sin(ICE_TILT);
+  const P = (x0, y, z) => { y += B.cy; const yc = y * c + z * sn, zc = -y * sn + z * c + ICE_CAM; return [x0 / (zc * ICE_K) * r, -yc / (zc * ICE_K) * r]; };
+  const [fx, y1] = P(B.bx, B.by, -B.bz), [, yb] = P(B.bx, -B.by, -B.bz), [, yt] = P(B.bx, B.by, B.bz);
+  return { fw: fx * 2, fh: yb - y1, th: y1 - yt, inset: 0, y1, rd: B.rr * r / (ICE_CAM * ICE_K), floor: yb + r * 0.04 };
 }
-/* (29 Dec, Mark) melting you can see: water drips run down the faces, swell at the bottom edge and drop into the puddle with a little ring */
+function iceRender(col, idx, m, R) {   // R = image half-size in pixels
+  const W = R * 2, cv = document.createElement('canvas'); cv.width = cv.height = W; const x = cv.getContext('2d'), img = x.createImageData(W, W), D = img.data;
+  const B = iceBox(m), c = Math.cos(ICE_TILT), sn = Math.sin(ICE_TILT), [tr, tg, tb] = hexToRgb(col).map(v => v / 255);
+  const clear = idx === 0, ab = [(1 - tr) * 2.4 + (clear ? 0.35 : 0.05), (1 - tg) * 2.4 + (clear ? 0.25 : 0.03), (1 - tb) * 2.4 + 0.02];
+  const glow = clear ? [0.55, 0.7, 0.85] : [0.25 + tr * 0.3, 0.6 + tg * 0.3, 1.0];
+  const sdf = (px, py, pz) => { const qx = Math.abs(px) - B.bx + B.rr, qy = Math.abs(py - B.cy) - B.by + B.rr, qz = Math.abs(pz) - B.bz + B.rr;
+    return Math.hypot(Math.max(qx, 0), Math.max(qy, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qy, qz), 0) - B.rr; };
+  const h3 = (a, b, d) => { const n = Math.sin(a * 127.1 + b * 311.7 + d * 74.7 + idx * 17.3) * 43758.5453; return n - Math.floor(n); };
+  const n3 = (px, py, pz) => { const ix = Math.floor(px), iy = Math.floor(py), iz = Math.floor(pz), fx = px - ix, fy = py - iy, fz = pz - iz, ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy), uz = fz * fz * (3 - 2 * fz);
+    const l = (a, b2, t) => a + (b2 - a) * t;
+    return l(l(l(h3(ix, iy, iz), h3(ix + 1, iy, iz), ux), l(h3(ix, iy + 1, iz), h3(ix + 1, iy + 1, iz), ux), uy), l(l(h3(ix, iy, iz + 1), h3(ix + 1, iy, iz + 1), ux), l(h3(ix, iy + 1, iz + 1), h3(ix + 1, iy + 1, iz + 1), ux), uy), uz); };
+  const L = [-0.45, 0.8, -0.4], Ln = Math.hypot(...L); L[0] /= Ln; L[1] /= Ln; L[2] /= Ln;
+  const env = (dx, dy, dz) => {   // a bright sky above, soft light at the sides, a dark board below, one big window light
+    const k = Math.max(0, Math.min(1, dy * 1.4 + 0.35)), sp = Math.pow(Math.max(0, dx * L[0] + dy * L[1] + dz * L[2]), 40) * 3.5;
+    return dy < -0.25 ? [0.04 + sp, 0.06 + sp, 0.1 + sp] : [0.35 + 0.6 * k + sp, 0.45 + 0.52 * k + sp, 0.58 + 0.42 * k + sp]; };
+  for (let py = 0; py < W; py++) for (let px = 0; px < W; px++) {
+    const u = (px + 0.5) / W * 2 - 1, v = (py + 0.5) / W * 2 - 1;
+    const cx0 = u * ICE_K, cy0 = -v * ICE_K, cl = Math.hypot(cx0, cy0, 1), dcx = cx0 / cl, dcy = cy0 / cl, dcz = 1 / cl;
+    const ox = 0, oy = -(-ICE_CAM) * sn, oz = (-ICE_CAM) * c;   // the camera, tilted to look down a little
+    const dx = dcx, dy = dcy * c - dcz * sn, dz = dcy * sn + dcz * c;
+    let t = ICE_CAM - 1.4, hit = false; for (let i = 0; i < 48; i++) { const d = sdf(ox + dx * t, oy + dy * t, oz + dz * t); if (d < 0.002) { hit = true; break; } t += d; if (t > ICE_CAM + 2) break; }
+    if (!hit) continue;
+    const hx = ox + dx * t, hy = oy + dy * t, hz = oz + dz * t, e = 0.003;
+    let nx = sdf(hx + e, hy, hz) - sdf(hx - e, hy, hz), ny = sdf(hx, hy + e, hz) - sdf(hx, hy - e, hz), nz = sdf(hx, hy, hz + e) - sdf(hx, hy, hz - e); const nl = Math.hypot(nx, ny, nz) || 1; nx /= nl; ny /= nl; nz /= nl;
+    const cs = -(dx * nx + dy * ny + dz * nz), F = 0.05 + 0.95 * Math.pow(1 - Math.max(0, cs), 4);
+    const rx = dx + 2 * cs * nx, ry = dy + 2 * cs * ny, rz = dz + 2 * cs * nz, refl = env(rx, ry, rz);
+    // bend into the ice and find how far the light travels inside
+    const eta = 1 / 1.31, k2 = 1 - eta * eta * (1 - cs * cs), tx = eta * dx + (eta * cs - Math.sqrt(Math.max(0, k2))) * nx, ty = eta * dy + (eta * cs - Math.sqrt(Math.max(0, k2))) * ny, tz = eta * dz + (eta * cs - Math.sqrt(Math.max(0, k2))) * nz;
+    let s2 = 0.01, cloud = 0; for (let i = 0; i < 40; i++) { const d = -sdf(hx + tx * s2, hy + ty * s2, hz + tz * s2); if (d < 0.002) break; s2 += Math.max(d, 0.01); }
+    for (let i = 1; i <= 5; i++) { const q = s2 * i / 6, wx = hx + tx * q, wy = hy + ty * q, wz = hz + tz * q, nn = n3(wx * 3.2 + 5, wy * 3.2, wz * 3.2) * 0.65 + n3(wx * 7, wy * 7 + 3, wz * 7) * 0.35;
+      cloud += Math.max(0, Math.min(1, (nn - 0.6) / 0.2)); }
+    cloud /= 5;
+    const ex = hx + tx * s2, ey = hy + ty * s2, low = Math.max(0, Math.min(1, (B.cy + B.by - ey) / (2 * B.by)));   // how near the bottom the light leaves
+    const envIn = env(tx, ty, tz);
+    let R0 = 0, G0 = 0, B0 = 0; const T = [Math.exp(-ab[0] * s2), Math.exp(-ab[1] * s2), Math.exp(-ab[2] * s2)];
+    const gl = 0.45 + 1.15 * low * low;
+    R0 = (envIn[0] * 0.5 + glow[0] * gl) * T[0] + cloud * 0.4; G0 = (envIn[1] * 0.5 + glow[1] * gl) * T[1] + cloud * 0.45; B0 = (envIn[2] * 0.5 + glow[2] * gl) * T[2] + cloud * 0.5;
+    const frost = Math.max(0, ny) * 0.45 + Math.pow(1 - Math.abs(nz), 6) * 0.2; R0 += frost * 0.9; G0 += frost * 0.95; B0 += frost;   // the top catches the light and looks frosty; edges glint
+    R0 = R0 * (1 - F) + refl[0] * F; G0 = G0 * (1 - F) + refl[1] * F; B0 = B0 * (1 - F) + refl[2] * F;
+    const spec = Math.pow(Math.max(0, rx * L[0] + ry * L[1] + rz * L[2]), 90) * 1.6, rim = Math.pow(1 - Math.max(0, cs), 3) * 0.55; R0 += spec + rim * 0.85; G0 += spec + rim * 0.95; B0 += spec + rim;   // bright glassy rims
+    const o = (py * W + px) * 4; D[o] = Math.min(255, R0 * 255); D[o + 1] = Math.min(255, G0 * 255); D[o + 2] = Math.min(255, B0 * 255); D[o + 3] = 255 * (0.86 + 0.14 * F);
+  }
+  x.putImageData(img, 0, 0); return cv;
+}
+function paintIceCube(x, r, idx, melt) {
+  const m = melt, col = SKINS.find(k => k.ice).colours[idx % 5], G = iceGeom(r, m), hw = G.fw / 2, y1 = G.y1, fh = G.fh;
+  const deep = idx >= 3, clear = idx === 0, glowC = clear ? 'rgba(210,235,255,' : deep ? 'rgba(60,150,255,' : 'rgba(120,210,255,';
+  const rnd = seeded(77 + idx * 13);
+  // the puddle as it melts, then a glowing halo under the cube
+  if (m > 0.02) { const pm = Math.min(1, m * 2.2), py = G.floor, prx = r * (0.62 + 0.36 * pm), pry = r * (0.12 + 0.1 * pm);
+    const pg = x.createRadialGradient(0, py, 0, 0, py, prx); pg.addColorStop(0, glowC + (0.5 * pm) + ')'); pg.addColorStop(0.75, `rgba(210,240,255,${0.3 * pm})`); pg.addColorStop(1, 'rgba(210,240,255,0)');
+    x.fillStyle = pg; x.beginPath(); x.ellipse(0, py, prx, pry, 0, 0, Math.PI * 2); x.fill();
+    x.strokeStyle = `rgba(240,252,255,${0.55 * pm})`; x.lineWidth = r * 0.025; x.beginPath(); x.ellipse(0, py, prx * 0.9, pry * 0.85, 0, Math.PI * 0.05, Math.PI * 0.95); x.stroke(); }
+  const hg = x.createRadialGradient(0, y1 + fh, 0, 0, y1 + fh, r * 0.7); hg.addColorStop(0, glowC + (clear ? 0.3 : 0.55) + ')'); hg.addColorStop(1, glowC + '0)');
+  x.fillStyle = hg; x.beginPath(); x.ellipse(0, y1 + fh, r * 0.7, r * 0.18, 0, 0, Math.PI * 2); x.fill();
+  // the ice itself, with a soft coloured glow around it
+  const tr = x.getTransform ? x.getTransform() : null, sc = tr ? Math.hypot(tr.a, tr.b) : 2, R = Math.max(12, Math.min(84, Math.round(r * sc)));
+  const im = iceRender(col, idx, m, R);
+  x.save(); x.shadowColor = glowC + (clear ? 0.5 : 0.8) + ')'; x.shadowBlur = r * 0.3; x.drawImage(im, -r, -r, r * 2, r * 2); x.restore();
+  // trapped bubbles, water drops and a sparkle
+  for (let k = 0; k < 5; k++) { const bx = (rnd() - 0.5) * G.fw * 0.75, by = y1 + fh * (0.2 + rnd() * 0.65), br = r * (0.015 + rnd() * 0.025);
+    x.strokeStyle = 'rgba(255,255,255,0.6)'; x.lineWidth = Math.max(0.5, r * 0.01); x.beginPath(); x.arc(bx, by, br, 0, Math.PI * 2); x.stroke();
+    x.fillStyle = 'rgba(255,255,255,0.75)'; x.beginPath(); x.arc(bx - br * 0.35, by - br * 0.35, br * 0.3, 0, Math.PI * 2); x.fill(); }
+  for (let k = 0; k < (m > 0.1 ? 6 : 4); k++) { const dx = (rnd() - 0.5) * G.fw * 0.75, dy = y1 + fh * (0.12 + rnd() * 0.72), dr = r * (0.025 + rnd() * 0.028);
+    x.fillStyle = 'rgba(10,40,90,0.28)'; x.beginPath(); x.ellipse(dx, dy, dr, dr * 1.2, 0, 0, Math.PI * 2); x.fill();
+    x.strokeStyle = 'rgba(255,255,255,0.6)'; x.lineWidth = Math.max(0.5, dr * 0.25); x.beginPath(); x.ellipse(dx, dy, dr, dr * 1.2, 0, Math.PI * 0.1, Math.PI * 0.9); x.stroke();
+    x.fillStyle = 'rgba(255,255,255,0.95)'; x.beginPath(); x.arc(dx - dr * 0.35, dy - dr * 0.45, dr * 0.32, 0, Math.PI * 2); x.fill(); }
+  x.save(); x.globalCompositeOperation = 'lighter'; const gx = -hw * 0.62, gy = y1 + G.rd * 0.1, gs = r * 0.1;
+  x.fillStyle = 'rgba(255,255,255,0.9)'; x.beginPath(); x.moveTo(gx, gy - gs); x.lineTo(gx + gs * 0.18, gy); x.lineTo(gx, gy + gs); x.lineTo(gx - gs * 0.18, gy); x.fill(); x.beginPath(); x.moveTo(gx - gs, gy); x.lineTo(gx, gy + gs * 0.18); x.lineTo(gx + gs, gy); x.lineTo(gx, gy - gs * 0.18); x.fill(); x.restore();
+}
 function iceDrips(x, r, m, t, seed) {
   if (m < 0.04) return; const pm = Math.min(1, m * 2.2);
-  const S = r * (0.75 - 0.13 * m), w = S * 0.98, hT = S * (0.5 - 0.1 * m), d = S * (0.98 - 0.3 * m), y0 = -S + r * 0.02 + r * 0.22 * m, floor = y0 + 2 * hT + d + r * 0.03;
+  const G = iceGeom(r, m), w = G.fw / 2, floor = G.floor;
   const drips = [[-0.55, 0], [0.42, 0.45], [-0.18, 0.75]].slice(0, m > 0.25 ? 3 : 2);
   for (const [fx, off] of drips) {
     const P = 2.1 + (seed % 7) * 0.13 + off, ph = ((t / 1000 + off * 1.7 + seed * 0.37) % P) / P, px = w * fx;
-    const top = y0 + hT + Math.abs(fx) * hT + r * 0.03, bot = y0 + hT + Math.abs(fx) * hT + d * (fx < 0 ? 1 : 0.98) - (fx < 0 ? 0 : 0) - r * 0.01, rr = r * (0.06 + 0.03 * pm);
+    const top = G.y1 + r * 0.05, bot = G.y1 + G.fh - r * 0.02, rr = r * (0.06 + 0.03 * pm);
     x.save();
     if (ph < 0.62) {   // running down the face, leaving a wet trail
       const q = ph / 0.62, y = top + (bot - top) * (q * q * 0.6 + q * 0.4), grow = 0.6 + 0.4 * q;
@@ -11036,7 +11083,7 @@ function iceDrips(x, r, m, t, seed) {
     x.restore();
   }
   // a glint sliding over the wet top
-  const gq = ((t / 1000 + seed) % 3.2) / 3.2; if (gq < 0.4) { const a = Math.sin(gq / 0.4 * Math.PI); x.fillStyle = `rgba(255,255,255,${0.55 * a})`; x.beginPath(); x.ellipse(-w * 0.4 + w * 0.8 * (gq / 0.4), y0 + hT, r * 0.09, r * 0.03, 0.45, 0, Math.PI * 2); x.fill(); }
+  const gq = ((t / 1000 + seed) % 3.2) / 3.2; if (gq < 0.4) { const a = Math.sin(gq / 0.4 * Math.PI); x.fillStyle = `rgba(255,255,255,${0.55 * a})`; x.beginPath(); x.ellipse(-w * 0.4 + w * 0.8 * (gq / 0.4), G.y1 - G.th * 0.5, r * 0.09, r * 0.03, 0.45, 0, Math.PI * 2); x.fill(); }
 }
 function iceDrop(x, px, py, rr, stretch) {   // a clear water drop: teardrop with a bright highlight
   const g = x.createRadialGradient(px - rr * 0.3, py - rr * 0.2, 0, px, py, rr * 1.3); g.addColorStop(0, 'rgba(255,255,255,0.95)'); g.addColorStop(0.45, 'rgba(200,236,255,0.75)'); g.addColorStop(1, 'rgba(120,190,255,0.35)');
@@ -11045,9 +11092,9 @@ function iceDrop(x, px, py, rr, stretch) {   // a clear water drop: teardrop wit
   x.strokeStyle = 'rgba(255,255,255,0.6)'; x.lineWidth = rr * 0.18; x.beginPath(); x.arc(px, py + rr * 0.1, rr * 0.92, Math.PI * 0.15, Math.PI * 0.85); x.stroke();
 }
 function drawIceCube(x, r, idx, melt) {
-  const mq = Math.round(melt * 12) / 12, key = idx + '|' + Math.round(r * 2) + '|' + mq; let im = ICE_IMG.get(key);
-  if (!im) { const S2 = Math.ceil(r * 2.3) * 2, cv = document.createElement('canvas'); cv.width = S2; cv.height = S2; const g = cv.getContext('2d'); g.scale(2, 2); g.translate(S2 / 4, S2 / 4); paintIceCube(g, r, idx, mq); im = cv; if (ICE_IMG.size > 200) ICE_IMG.clear(); ICE_IMG.set(key, im); }
-  x.drawImage(im, -im.width / 4, -im.height / 4, im.width / 2, im.height / 2);
+  const mq = Math.round(melt * 8) / 8, key = idx + '|' + Math.round(r * 2) + '|' + mq; let im = ICE_IMG.get(key);
+  if (!im) { const S2 = Math.ceil(r * 2.3) * 3, cv = document.createElement('canvas'); cv.width = S2; cv.height = S2; const g = cv.getContext('2d'); g.scale(3, 3); g.translate(S2 / 6, S2 / 6); paintIceCube(g, r, idx, mq); im = cv; if (ICE_IMG.size > 200) ICE_IMG.clear(); ICE_IMG.set(key, im); }
+  x.drawImage(im, -im.width / 6, -im.height / 6, im.width / 3, im.height / 3);
 }
 /* (29 Dec, Mark) when a row clears, each ice cube smashes into 500 pieces: tinted shards and bright glints that fly out, tumble and fall */
 const ICE_SH = { N: 9000, n: 0, x: new Float32Array(9000), y: new Float32Array(9000), vx: new Float32Array(9000), vy: new Float32Array(9000), a: new Float32Array(9000), va: new Float32Array(9000), s: new Float32Array(9000), bursts: [] };
