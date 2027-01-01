@@ -932,7 +932,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Version 30 Dec, 10pm</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Version 1 Jan, 10:45pm</div>
       </div>
     </div>
   </div>
@@ -3911,17 +3911,74 @@ function animDisco(ctx, s, c, i, t, seed) {
     if (q > 0.5) { const a = seed + k * 2.6; starGlint(ctx, Math.cos(a) * r * 0.45, Math.sin(a) * r * 0.45, r * 0.6 * (q - 0.5) * 2, (q - 0.5) * 2); }
   }
 }
-// opal fire: patches of colour drift and flash under the surface
-function animOpal(ctx, s, c, i, t, seed) {
-  const r = s * 0.45, fl = ['#ff3d8b', '#38f2d0', '#ffe14a', '#7a8cff', '#7cf03a'];
-  ctx.save(); ctx.beginPath(); ctx.arc(0, 0, r * 0.97, 0, Math.PI * 2); ctx.clip(); ctx.globalCompositeOperation = 'lighter';
-  for (let k = 0; k < 4; k++) {
-    const a = t * (0.5 + k * 0.15) + seed * 2 + k * 1.6, d = r * (0.25 + 0.15 * Math.sin(t * 0.7 + k)), x = Math.cos(a) * d, y = Math.sin(a) * d;
-    const g = ctx.createRadialGradient(x, y, 0, x, y, r * 0.35);
-    g.addColorStop(0, rgba(fl[(k + i) % fl.length], 0.35 * (0.6 + 0.4 * Math.sin(t * 2 + k + seed)))); g.addColorStop(1, rgba(fl[(k + i) % fl.length], 0));
-    ctx.fillStyle = g; ctx.fillRect(-r, -r, r * 2, r * 2);
+// (30 Dec, Mark) real opals: a polished black-opal cabochon with play of colour, the bright patchwork of spectral flashes
+// (harlequin and rolling flash) in a deep dark body, under a glassy dome. Drawn pixel by pixel once and kept.
+const OPAL_IMG = new Map();
+function opalImg(c, i, r, ph) {
+  const R = Math.max(8, Math.round(r)), key = c + '|' + (i % 7) + '|' + R + '|' + ph;
+  let cv = OPAL_IMG.get(key); if (cv) return cv;
+  const W = R * 2 + 2; cv = document.createElement('canvas'); cv.width = cv.height = W; const x = cv.getContext('2d');
+  const [cr, cg, cb] = hexToRgb(c), mx = Math.max(cr, cg, cb), mn = Math.min(cr, cg, cb);
+  let h0 = 0; if (mx !== mn) { const d = mx - mn; h0 = mx === cr ? ((cg - cb) / d) % 6 : mx === cg ? (cb - cr) / d + 2 : (cr - cg) / d + 4; h0 = (h0 * 60 + 360) % 360; }
+  const rnd = seeded(911 + (i % 7) * 37), N = 80, pts = [], rl = seeded(4242 + (i % 7) * 71 + ph * 977);
+  for (let k = 0; k < N; k++) {   // patches: same places in both phases, but which ones flash, and in what colour, changes as it tilts
+    const wide = rnd() < 0.3, hue = (h0 + (wide ? (rnd() * 360) : (rnd() - 0.5) * 120) + 360) % 360, lv = rl();
+    pts.push({ x: (rnd() * 2 - 1) * 1.15, y: (rnd() * 2 - 1) * 1.15, hue: (hue + (ph ? (rl() - 0.5) * 90 : 0) + 360) % 360, lit: lv < 0.62 ? 0.45 + rl() * 0.55 : lv < 0.8 ? 0.18 : 0.03, ang: rnd() * Math.PI, f: 14 + rnd() * 26, sp: rnd() * 6.3 }); }
+  // smooth value noise, for organic shapes and the fine sparkle inside the fire
+  const hsh = (a, b) => { const n = Math.sin(a * 127.1 + b * 311.7 + (i % 7) * 13.7) * 43758.5453; return n - Math.floor(n); };
+  const vn = (u, v) => { const iu = Math.floor(u), iv = Math.floor(v), fu = u - iu, fv = v - iv, su = fu * fu * (3 - 2 * fu), sv = fv * fv * (3 - 2 * fv);
+    const a = hsh(iu, iv), b = hsh(iu + 1, iv), c2 = hsh(iu, iv + 1), d = hsh(iu + 1, iv + 1); return a + (b - a) * su + (c2 - a) * sv + (a - b - c2 + d) * su * sv; };
+  const hueRgb = (hh, L) => { const f = n => { const k = (n + hh / 30) % 12, a = Math.min(L, 1 - L); return L - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); }; return [f(0) * 255, f(8) * 255, f(4) * 255]; };
+  const img = x.createImageData(W, W), D = img.data, ax = 1.0, ay = 0.9;   // a slightly oval stone
+  for (let py = 0; py < W; py++) for (let px = 0; px < W; px++) {
+    const u = (px - W / 2 + 0.5) / R / ax, v = (py - W / 2 + 0.5) / R / ay, d2 = u * u + v * v; if (d2 > 1) continue;
+    const z = Math.sqrt(1 - d2);
+    // organic, flame-like patches: the lookup point is pushed around by two layers of noise
+    const n1 = vn(u * 2.2 + 5, v * 2.2), n2 = vn(u * 2.2, v * 2.2 + 9), m1 = vn(u * 6 + 3, v * 6 - 4), m2 = vn(u * 6 - 7, v * 6 + 2);
+    const wu = u + (n1 - 0.5) * 0.7 + (m1 - 0.5) * 0.18, wv = v + (n2 - 0.5) * 0.7 + (m2 - 0.5) * 0.18;
+    let b1 = 9, b2 = 9, bi = 0, bj = 0; for (let k = 0; k < N; k++) { const dx = wu - pts[k].x, dy = wv - pts[k].y, dd = dx * dx + dy * dy; if (dd < b1) { b2 = b1; bj = bi; b1 = dd; bi = k; } else if (dd < b2) { b2 = dd; bj = k; } }
+    const P = pts[bi], Q = pts[bj], gap = Math.sqrt(b2) - Math.sqrt(b1), mix = 0.5 - 0.5 * Math.min(1, gap * 14);   // soft blend into the neighbour, no hard lines
+    const lin = wu * Math.cos(P.ang) + wv * Math.sin(P.ang);
+    const roll = 0.5 + 0.5 * Math.sin(lin * P.f + P.sp + (m1 - 0.5) * 3);   // rolling flash bands
+    const pin = vn(u * 22 + P.sp, v * 22), sparkle = Math.pow(pin, 3) * 1.2;   // fine pinfire
+    let lit = (P.lit * (1 - mix) + Q.lit * mix) * (0.3 + 0.55 * roll + sparkle * 0.6);
+    lit *= 0.75 + 0.5 * vn(u * 3 + 11, v * 3 - 5);
+    lit = Math.min(1.05, lit);
+    const hue = (P.hue + (roll - 0.5) * 40 + (pin - 0.5) * 30 + 360) % 360;   // colour shifts within each patch, like real iridescence
+    const [fr, fg, fb] = hueRgb(hue, 0.5 + 0.12 * sparkle);
+    // the dark body (black opal) tinted with the stone's colour, with a little milky depth
+    const haze = 0.25 * vn(u * 4 - 2, v * 4 + 6);
+    const br = 8 + cr * 0.05 + 30 * haze, bg = 10 + cg * 0.05 + 34 * haze, bb = 20 + cb * 0.07 + 44 * haze;
+    let r0 = br + (fr - br) * lit, g0 = bg + (fg - bg) * lit, b0 = bb + (fb - bb) * lit;
+    // dome lighting: brighter towards the top left, darker at the rim, a faint milky sheen at the very edge
+    const shade = 0.5 + 0.55 * z + 0.2 * (-u * 0.5 - v * 0.6) * z, rim = Math.pow(1 - z, 4) * 0.45;
+    r0 = r0 * shade + 150 * rim; g0 = g0 * shade + 170 * rim; b0 = b0 * shade + 200 * rim;
+    const o = (py * W + px) * 4, aa = Math.min(1, (1 - Math.sqrt(d2)) * R * 1.2);
+    D[o] = Math.min(255, r0); D[o + 1] = Math.min(255, g0); D[o + 2] = Math.min(255, b0); D[o + 3] = 255 * aa;
   }
-  ctx.restore();
+  x.putImageData(img, 0, 0);
+  // polished glass on top: a soft window reflection and a sharp highlight
+  x.save(); x.translate(W / 2, W / 2); x.scale(ax, ay);
+  const g = x.createLinearGradient(-R * 0.55, -R * 0.8, -R * 0.05, -R * 0.25); g.addColorStop(0, 'rgba(255,255,255,0.32)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  x.fillStyle = g; x.beginPath(); x.ellipse(-R * 0.3, -R * 0.5, R * 0.42, R * 0.2, -0.55, 0, Math.PI * 2); x.fill();
+  x.fillStyle = 'rgba(255,255,255,0.95)'; x.beginPath(); x.ellipse(-R * 0.38, -R * 0.5, R * 0.12, R * 0.06, -0.6, 0, Math.PI * 2); x.fill();
+  x.fillStyle = 'rgba(255,255,255,0.35)'; x.beginPath(); x.ellipse(R * 0.42, R * 0.5, R * 0.16, R * 0.05, -0.6, 0, Math.PI * 2); x.fill();
+  x.strokeStyle = 'rgba(0,0,0,0.5)'; x.lineWidth = R * 0.03; x.beginPath(); x.arc(0, 0, R * 0.99, 0, Math.PI * 2); x.stroke();
+  x.restore();
+  OPAL_IMG.set(key, cv); if (OPAL_IMG.size > 300) OPAL_IMG.delete(OPAL_IMG.keys().next().value);
+  return cv;
+}
+function drawOpalStone(ctx, r, c, i, ph, a = 1) {   // drawn at the screen's full sharpness
+  const m = ctx.getTransform ? ctx.getTransform() : null, k = Math.min(3, Math.max(1, m ? Math.round(Math.hypot(m.a, m.b) * 2) / 2 : (window.devicePixelRatio || 1)));
+  const cv = opalImg(c, i, r * k, ph), W = cv.width / k; ctx.save(); ctx.globalAlpha *= a; ctx.drawImage(cv, -W / 2, -W / 2, W, W); ctx.restore(); }
+// the play of colour shifts as it moves: the patches cross-fade to a second pattern and back, and a sheen slides across
+function animOpal(ctx, s, c, i, t, seed) {
+  const r = s * 0.45, k = 0.5 + 0.5 * Math.sin(t * 0.9 + seed * 1.7);
+  if (k > 0.04) drawOpalStone(ctx, r, c, i, 1, k);
+  const sw = ((t * 0.25 + seed * 0.13) % 1) * 2.4 - 1.2;
+  ctx.save(); ctx.beginPath(); ctx.ellipse(0, 0, r, r * 0.9, 0, 0, Math.PI * 2); ctx.clip(); ctx.globalCompositeOperation = 'lighter';
+  const g = ctx.createLinearGradient((sw - 0.3) * r, -r, (sw + 0.3) * r, r); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, 'rgba(200,240,255,0.16)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = g; ctx.fillRect(-r, -r, r * 2, r * 2); ctx.restore();
 }
 // neon hums: the glow pulses and every so often flickers
 function animNeon(ctx, s, c, i, t, seed) {
@@ -4287,20 +4344,8 @@ const NEW_SKINS = [
     } },
   { name: 'Opals', colours: NEW_COLS,
     anim: animOpal,
-    // precious opals: deep colour with flashes of every colour inside
-    draw(ctx, s, c, i) {
-      const r = s * 0.45, rnd = seeded(300 + i * 13);
-      ctx.save(); ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.clip();
-      ctx.fillStyle = nlFill(ctx, r, c, 0.25, 0.6); ctx.fillRect(-r, -r, r * 2, r * 2);
-      ctx.globalCompositeOperation = 'lighter';
-      const fl = ['#ff3d8b', '#38f2d0', '#ffe14a', '#7a8cff', '#7cf03a', '#ff9a3d'];
-      for (let k = 0; k < 26; k++) {
-        const a = rnd() * Math.PI * 2, d = Math.sqrt(rnd()) * r * 0.85, z = r * (0.08 + rnd() * 0.14);
-        ctx.fillStyle = rgba(fl[k % fl.length], 0.22 + rnd() * 0.25);
-        ctx.beginPath(); ctx.ellipse(Math.cos(a) * d, Math.sin(a) * d, z, z * 0.55, rnd() * 3, 0, Math.PI * 2); ctx.fill();
-      }
-      ctx.restore(); nlGloss(ctx, r, 0.8);
-    } },
+    // (30 Dec, Mark) precious black opals: play of colour in a dark polished stone
+    draw(ctx, s, c, i) { drawOpalStone(ctx, s * 0.45, c, i, 0); } },
   { name: 'Neon Rings', colours: NEW_COLS,
     anim: animNeon,
     // glowing arcade neon: a bright tube ring around a dark glass middle
@@ -8569,9 +8614,44 @@ const PoolBreak = (() => {
     balls.push({ x: L.ix + W * 0.2, y: cyy, vx: 0, vy: 0, n: 0, on: true, roll: 0, cue: true });
     st = { phase: 'wait', balls, rr, t0: performance.now() };
   }
-  function go() { if (!waiting()) return; const cue = st.balls.find(b => b.cue); cue.vx = L.c * 34; cue.vy = (Math.random() - 0.5) * L.c * 3; st.phase = 'run'; st.t0 = performance.now(); Sound.breakShot(); }
+  function go() { if (!waiting()) return; const cue = st.balls.find(b => b.cue); cue.vx = L.c * 34; cue.vy = (Math.random() - 0.5) * L.c * 3;
+    plan(); st.phase = 'run'; st.t0 = performance.now(); Sound.breakShot(); }
+  /* (1 Jan, Mark) the balls roll straight into their squares: the whole break is worked out the moment it's hit, each ball's
+     square is chosen from where it would stop, and as it rolls it is steered a little (only while moving) so it stops dead centre */
+  const H = 1 / 180;
+  function plan() {
+    const W = N * L.c, x0 = L.ix, y0 = L.iy, rr = st.rr, B = st.balls.map(b => ({ ...b })), n = B.length, path = B.map(() => []), dist = new Array(n).fill(0), clicks = [];
+    let step = 0;
+    for (;; step++) { const age = step * H;
+      B.forEach((b, k) => { if (!b.on) return; const ox = b.x, oy = b.y; b.x += b.vx * H; b.y += b.vy * H; const fr = Math.pow(age > 1.3 ? 0.12 : 0.5, H); b.vx *= fr; b.vy *= fr; b.roll += Math.hypot(b.vx, b.vy) * H / rr;
+        if (b.x < x0 + rr) { b.x = x0 + rr; b.vx = Math.abs(b.vx) * 0.8; } if (b.x > x0 + W - rr) { b.x = x0 + W - rr; b.vx = -Math.abs(b.vx) * 0.8; }
+        if (b.y < y0 + rr) { b.y = y0 + rr; b.vy = Math.abs(b.vy) * 0.8; } if (b.y > y0 + W - rr) { b.y = y0 + W - rr; b.vy = -Math.abs(b.vy) * 0.8; } });
+      for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) { const a = B[i], b = B[j]; if (!a.on || !b.on) continue; const dx = b.x - a.x, dy = b.y - a.y, dd = Math.hypot(dx, dy);
+        if (dd > 0 && dd < rr * 2) { const nx = dx / dd, ny = dy / dd, rel = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny, ov = (rr * 2 - dd) / 2;
+          a.x -= nx * ov; a.y -= ny * ov; b.x += nx * ov; b.y += ny * ov;
+          if (rel > 0) { a.vx -= rel * nx; a.vy -= rel * ny; b.vx += rel * nx; b.vy += rel * ny; if (rel > L.c * 2) clicks.push([step, Math.min(1, rel / (L.c * 20))]); } } }
+      B.forEach((b, k) => { const pr = path[k][path[k].length - 1]; if (pr) dist[k] += Math.hypot(b.x - pr[0], b.y - pr[1]); path[k].push([b.x, b.y, b.roll, dist[k]]); });
+      if (age > 2.2 || (age > 0.8 && !B.some(b => b.on && Math.hypot(b.vx, b.vy) > L.c * 0.4))) break; }
+    // choose squares from the resting places (same rules as before: nearest free square, never a full line)
+    const taken = new Set(), rowN = new Array(N).fill(0), colN = new Array(N).fill(0);
+    B.map((b, k) => k).filter(k => !B[k].cue).sort(() => Math.random() - 0.5).forEach(k => { const b = B[k], gx0 = Math.floor((b.x - x0) / L.c), gy0 = Math.floor((b.y - y0) / L.c); let best = -1, bd = 1e9;
+      for (let gy = 0; gy < N; gy++) for (let gx = 0; gx < N; gx++) { const i = gy * N + gx; if (taken.has(i) || rowN[gy] >= N - 2 || colN[gx] >= N - 2) continue;
+        const d = Math.hypot(gx - gx0, gy - gy0); if (d < bd && d <= 2.5) { bd = d; best = i; } }
+      const sb = st.balls[k];
+      if (best >= 0) { taken.add(best); rowN[Math.floor(best / N)]++; colN[best % N]++; const [tx, ty] = cellCentre(best % N, Math.floor(best / N)); sb.cell = best; sb.tx = tx; sb.ty = ty; }
+      else sb.cell = null; });
+    st.balls.forEach((sb, k) => { const pt = path[k], end = pt[pt.length - 1]; sb.path = pt; sb.total = end[3];
+      sb.dx = sb.cell != null ? sb.tx - end[0] : 0; sb.dy = sb.cell != null ? sb.ty - end[1] : 0; });
+    st.steps = step + 1; st.clicks = clicks; st.ci = 0;
+  }
+  function placeAt(b, idx) {   // where this ball is at this moment, steered towards its square by how far it has rolled so far
+    const pt = b.path[Math.min(idx, b.path.length - 1)], small = b.total < L.c * 0.5;
+    const w = small ? Math.min(1, idx / (b.path.length - 1)) : pt[3] / b.total, e = small ? w * w * (3 - 2 * w) : w;
+    b.x = pt[0] + b.dx * e; b.y = pt[1] + b.dy * e; b.roll = pt[2];
+  }
   // (30 Nov) once the balls stop, each one settles into the nearest free square and stays there as part of the board
   function settle() {
+    if (st.steps) { st.balls.forEach(b => { if (b.cue || b.cell == null) b.fade = true; }); st.phase = 'snap'; st.t1 = performance.now(); return; }   // (1 Jan) already in their squares
     const taken = new Set(), W = N * L.c, rowN = new Array(N).fill(0), colN = new Array(N).fill(0);
     const balls = st.balls.filter(b => b.on && !b.cue).sort(() => Math.random() - 0.5);
     balls.forEach(b => { const gx0 = Math.floor((b.x - L.ix) / L.c), gy0 = Math.floor((b.y - L.iy) / L.c); let best = -1, bd = 1e9;
@@ -8593,7 +8673,12 @@ const PoolBreak = (() => {
   function draw(now, dt) {
     if (!st) return; const d = Math.min(0.033, dt / 1000), W = N * L.c, x0 = L.ix, y0 = L.iy, rr = st.rr;
     const P = [[x0, y0], [x0 + W, y0], [x0, y0 + W / 2], [x0 + W, y0 + W / 2], [x0, y0 + W], [x0 + W, y0 + W]];
-    if (st.phase === 'run') {
+    if (st.phase === 'run' && st.steps) {   // (1 Jan) play back the planned break
+      const idx = Math.floor((now - st.t0) / 1000 / H);
+      while (st.ci < st.clicks.length && st.clicks[st.ci][0] <= idx) { try { Sound.ballClick(st.clicks[st.ci][1]); } catch (_) {} st.ci++; }
+      st.balls.forEach(b => { if (b.on && b.path) placeAt(b, idx); });
+      if (idx >= st.steps - 1) settle();
+    } else if (st.phase === 'run') {
       const age = (now - st.t0) / 1000;
       for (let step = 0; step < 3; step++) { const h = d / 3;
         st.balls.forEach(b => { if (!b.on) return; b.x += b.vx * h; b.y += b.vy * h; const fr = Math.pow(age > 1.3 ? 0.12 : 0.5, h); b.vx *= fr; b.vy *= fr; b.roll += Math.hypot(b.vx, b.vy) * h / rr;
@@ -8607,13 +8692,15 @@ const PoolBreak = (() => {
             if (rel > 0) { a.vx -= rel * nx; a.vy -= rel * ny; b.vx += rel * nx; b.vy += rel * ny; if (rel > L.c * 2) Sound.ballClick(Math.min(1, rel / (L.c * 20))); } } } }
       if (age > 2.2 || (age > 0.8 && !st.balls.some(b => b.on && Math.hypot(b.vx, b.vy) > L.c * 0.4))) settle();
     } else if (st.phase === 'snap') { const u = Math.min(1, (now - st.t1) / 320), e = u * u * (3 - 2 * u);
-      st.balls.forEach(b => { if (!b.on || b.tx == null) return; b.x += (b.tx - b.x) * e; b.y += (b.ty - b.y) * e; });
-      if (u >= 1) { commit(); return; } }
-    st.balls.forEach(b => { if (!b.on) return; ctx.save(); ctx.translate(b.x, b.y); drawPoolBall(ctx, rr, b.n, b.roll); ctx.restore(); });
+      if (!st.steps) st.balls.forEach(b => { if (!b.on || b.tx == null) return; b.x += (b.tx - b.x) * e; b.y += (b.ty - b.y) * e; });
+      if (u >= 1) { st.balls.forEach(b => { if (b.fade) b.on = false; }); commit(); return; }
+      st.fadeA = 1 - e; }
+    const grow = st.phase === 'snap' && st.steps ? 1 + (0.46 / 0.36 - 1) * (1 - st.fadeA) : 1;   // (1 Jan) swell to board size in place, so nothing jumps when they join the board
+    st.balls.forEach(b => { if (!b.on) return; ctx.save(); if (b.fade && st.phase === 'snap') ctx.globalAlpha = st.fadeA; ctx.translate(b.x, b.y); drawPoolBall(ctx, b.fade ? rr : rr * grow, b.n, b.roll); ctx.restore(); });
     if (st.phase === 'wait') { const a = 0.55 + 0.45 * Math.sin(now / 260); ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = '#ffffff'; ctx.font = `800 ${Math.round(L.c * 0.36)}px "Fredoka", Arial, sans-serif`; ctx.textAlign = 'center';
       ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 6; ctx.fillText('TAP THE WHITE BALL TO BREAK', L.ix + W / 2, L.iy + W * 0.2); ctx.restore(); }
   }
-  return { check, waiting, go, skip, draw, active: () => !!st };
+  return { check, waiting, go, skip, draw, active: () => !!st, rerack: () => { st = null; doneKey = -1; } };   // rerack: for the preview pages
 })();
 function releaseSlices(skinIdx, colour, x, y, delay) {   // (28 Nov) the slices pull apart slowly, so you can watch the cheese stretch between them
   const now = performance.now(), k = Math.floor(Math.random() * 6), a0 = k / 6 * Math.PI * 2 + 0.26;   // (28 Nov) just one slice pulls out; the rest of the pizza stays, then fades
