@@ -932,7 +932,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 30 Dec, 10:45pm: Opals look like real opals</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 1 Jan, 10:45pm: pool break balls stop right in their squares</div>
       </div>
     </div>
   </div>
@@ -8615,9 +8615,44 @@ const PoolBreak = (() => {
     balls.push({ x: L.ix + W * 0.2, y: cyy, vx: 0, vy: 0, n: 0, on: true, roll: 0, cue: true });
     st = { phase: 'wait', balls, rr, t0: performance.now() };
   }
-  function go() { if (!waiting()) return; const cue = st.balls.find(b => b.cue); cue.vx = L.c * 34; cue.vy = (Math.random() - 0.5) * L.c * 3; st.phase = 'run'; st.t0 = performance.now(); Sound.breakShot(); }
+  function go() { if (!waiting()) return; const cue = st.balls.find(b => b.cue); cue.vx = L.c * 34; cue.vy = (Math.random() - 0.5) * L.c * 3;
+    plan(); st.phase = 'run'; st.t0 = performance.now(); Sound.breakShot(); }
+  /* (1 Jan, Mark) the balls roll straight into their squares: the whole break is worked out the moment it's hit, each ball's
+     square is chosen from where it would stop, and as it rolls it is steered a little (only while moving) so it stops dead centre */
+  const H = 1 / 180;
+  function plan() {
+    const W = N * L.c, x0 = L.ix, y0 = L.iy, rr = st.rr, B = st.balls.map(b => ({ ...b })), n = B.length, path = B.map(() => []), dist = new Array(n).fill(0), clicks = [];
+    let step = 0;
+    for (;; step++) { const age = step * H;
+      B.forEach((b, k) => { if (!b.on) return; const ox = b.x, oy = b.y; b.x += b.vx * H; b.y += b.vy * H; const fr = Math.pow(age > 1.3 ? 0.12 : 0.5, H); b.vx *= fr; b.vy *= fr; b.roll += Math.hypot(b.vx, b.vy) * H / rr;
+        if (b.x < x0 + rr) { b.x = x0 + rr; b.vx = Math.abs(b.vx) * 0.8; } if (b.x > x0 + W - rr) { b.x = x0 + W - rr; b.vx = -Math.abs(b.vx) * 0.8; }
+        if (b.y < y0 + rr) { b.y = y0 + rr; b.vy = Math.abs(b.vy) * 0.8; } if (b.y > y0 + W - rr) { b.y = y0 + W - rr; b.vy = -Math.abs(b.vy) * 0.8; } });
+      for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) { const a = B[i], b = B[j]; if (!a.on || !b.on) continue; const dx = b.x - a.x, dy = b.y - a.y, dd = Math.hypot(dx, dy);
+        if (dd > 0 && dd < rr * 2) { const nx = dx / dd, ny = dy / dd, rel = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny, ov = (rr * 2 - dd) / 2;
+          a.x -= nx * ov; a.y -= ny * ov; b.x += nx * ov; b.y += ny * ov;
+          if (rel > 0) { a.vx -= rel * nx; a.vy -= rel * ny; b.vx += rel * nx; b.vy += rel * ny; if (rel > L.c * 2) clicks.push([step, Math.min(1, rel / (L.c * 20))]); } } }
+      B.forEach((b, k) => { const pr = path[k][path[k].length - 1]; if (pr) dist[k] += Math.hypot(b.x - pr[0], b.y - pr[1]); path[k].push([b.x, b.y, b.roll, dist[k]]); });
+      if (age > 2.2 || (age > 0.8 && !B.some(b => b.on && Math.hypot(b.vx, b.vy) > L.c * 0.4))) break; }
+    // choose squares from the resting places (same rules as before: nearest free square, never a full line)
+    const taken = new Set(), rowN = new Array(N).fill(0), colN = new Array(N).fill(0);
+    B.map((b, k) => k).filter(k => !B[k].cue).sort(() => Math.random() - 0.5).forEach(k => { const b = B[k], gx0 = Math.floor((b.x - x0) / L.c), gy0 = Math.floor((b.y - y0) / L.c); let best = -1, bd = 1e9;
+      for (let gy = 0; gy < N; gy++) for (let gx = 0; gx < N; gx++) { const i = gy * N + gx; if (taken.has(i) || rowN[gy] >= N - 2 || colN[gx] >= N - 2) continue;
+        const d = Math.hypot(gx - gx0, gy - gy0); if (d < bd && d <= 2.5) { bd = d; best = i; } }
+      const sb = st.balls[k];
+      if (best >= 0) { taken.add(best); rowN[Math.floor(best / N)]++; colN[best % N]++; const [tx, ty] = cellCentre(best % N, Math.floor(best / N)); sb.cell = best; sb.tx = tx; sb.ty = ty; }
+      else sb.cell = null; });
+    st.balls.forEach((sb, k) => { const pt = path[k], end = pt[pt.length - 1]; sb.path = pt; sb.total = end[3];
+      sb.dx = sb.cell != null ? sb.tx - end[0] : 0; sb.dy = sb.cell != null ? sb.ty - end[1] : 0; });
+    st.steps = step + 1; st.clicks = clicks; st.ci = 0;
+  }
+  function placeAt(b, idx) {   // where this ball is at this moment, steered towards its square by how far it has rolled so far
+    const pt = b.path[Math.min(idx, b.path.length - 1)], small = b.total < L.c * 0.5;
+    const w = small ? Math.min(1, idx / (b.path.length - 1)) : pt[3] / b.total, e = small ? w * w * (3 - 2 * w) : w;
+    b.x = pt[0] + b.dx * e; b.y = pt[1] + b.dy * e; b.roll = pt[2];
+  }
   // (30 Nov) once the balls stop, each one settles into the nearest free square and stays there as part of the board
   function settle() {
+    if (st.steps) { st.balls.forEach(b => { if (b.cue || b.cell == null) b.fade = true; }); st.phase = 'snap'; st.t1 = performance.now(); return; }   // (1 Jan) already in their squares
     const taken = new Set(), W = N * L.c, rowN = new Array(N).fill(0), colN = new Array(N).fill(0);
     const balls = st.balls.filter(b => b.on && !b.cue).sort(() => Math.random() - 0.5);
     balls.forEach(b => { const gx0 = Math.floor((b.x - L.ix) / L.c), gy0 = Math.floor((b.y - L.iy) / L.c); let best = -1, bd = 1e9;
@@ -8639,7 +8674,12 @@ const PoolBreak = (() => {
   function draw(now, dt) {
     if (!st) return; const d = Math.min(0.033, dt / 1000), W = N * L.c, x0 = L.ix, y0 = L.iy, rr = st.rr;
     const P = [[x0, y0], [x0 + W, y0], [x0, y0 + W / 2], [x0 + W, y0 + W / 2], [x0, y0 + W], [x0 + W, y0 + W]];
-    if (st.phase === 'run') {
+    if (st.phase === 'run' && st.steps) {   // (1 Jan) play back the planned break
+      const idx = Math.floor((now - st.t0) / 1000 / H);
+      while (st.ci < st.clicks.length && st.clicks[st.ci][0] <= idx) { try { Sound.ballClick(st.clicks[st.ci][1]); } catch (_) {} st.ci++; }
+      st.balls.forEach(b => { if (b.on && b.path) placeAt(b, idx); });
+      if (idx >= st.steps - 1) settle();
+    } else if (st.phase === 'run') {
       const age = (now - st.t0) / 1000;
       for (let step = 0; step < 3; step++) { const h = d / 3;
         st.balls.forEach(b => { if (!b.on) return; b.x += b.vx * h; b.y += b.vy * h; const fr = Math.pow(age > 1.3 ? 0.12 : 0.5, h); b.vx *= fr; b.vy *= fr; b.roll += Math.hypot(b.vx, b.vy) * h / rr;
@@ -8653,9 +8693,11 @@ const PoolBreak = (() => {
             if (rel > 0) { a.vx -= rel * nx; a.vy -= rel * ny; b.vx += rel * nx; b.vy += rel * ny; if (rel > L.c * 2) Sound.ballClick(Math.min(1, rel / (L.c * 20))); } } } }
       if (age > 2.2 || (age > 0.8 && !st.balls.some(b => b.on && Math.hypot(b.vx, b.vy) > L.c * 0.4))) settle();
     } else if (st.phase === 'snap') { const u = Math.min(1, (now - st.t1) / 320), e = u * u * (3 - 2 * u);
-      st.balls.forEach(b => { if (!b.on || b.tx == null) return; b.x += (b.tx - b.x) * e; b.y += (b.ty - b.y) * e; });
-      if (u >= 1) { commit(); return; } }
-    st.balls.forEach(b => { if (!b.on) return; ctx.save(); ctx.translate(b.x, b.y); drawPoolBall(ctx, rr, b.n, b.roll); ctx.restore(); });
+      if (!st.steps) st.balls.forEach(b => { if (!b.on || b.tx == null) return; b.x += (b.tx - b.x) * e; b.y += (b.ty - b.y) * e; });
+      if (u >= 1) { st.balls.forEach(b => { if (b.fade) b.on = false; }); commit(); return; }
+      st.fadeA = 1 - e; }
+    const grow = st.phase === 'snap' && st.steps ? 1 + (0.46 / 0.36 - 1) * (1 - st.fadeA) : 1;   // (1 Jan) swell to board size in place, so nothing jumps when they join the board
+    st.balls.forEach(b => { if (!b.on) return; ctx.save(); if (b.fade && st.phase === 'snap') ctx.globalAlpha = st.fadeA; ctx.translate(b.x, b.y); drawPoolBall(ctx, b.fade ? rr : rr * grow, b.n, b.roll); ctx.restore(); });
     if (st.phase === 'wait') { const a = 0.55 + 0.45 * Math.sin(now / 260); ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = '#ffffff'; ctx.font = `800 ${Math.round(L.c * 0.36)}px "Fredoka", Arial, sans-serif`; ctx.textAlign = 'center';
       ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 6; ctx.fillText('TAP THE WHITE BALL TO BREAK', L.ix + W / 2, L.iy + W * 0.2); ctx.restore(); }
   }
