@@ -966,7 +966,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 2 Jan, 9:15am: ice cubes with more depth</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 2 Jan, 9:30am: ice cubes from the corner</div>
       </div>
     </div>
   </div>
@@ -10982,20 +10982,24 @@ const ICE_IMG = new Map(), ICE_T = new Map(); let iceSweep = 0;
 /* (2 Jan, Mark) ice cubes with depth and character: each cube is a real rounded block of ice, ray traced pixel by pixel
    once and kept: light bends through it, the thick middle looks deeper, edges catch the light, frosty clouds and a blue
    glow sit inside, and water drops and trapped bubbles are added on top. */
-const ICE_TILT = 0.4, ICE_CAM = 4.2, ICE_K = 0.9 / 4.2;   // a camera a little above, with real perspective
-function iceBox(m) { return { bx: 0.68 * (1 - 0.18 * m), by: 0.56 * (1 - 0.35 * m), bz: 0.68 * (1 - 0.18 * m), rr: 0.16 + 0.2 * m, cy: -(0.56 - 0.56 * (1 - 0.35 * m)) }; }
+const ICE_TILT = 0.5, ICE_CAM = 4.2, ICE_K = 0.9 / 4.2, ICE_YAW = 0.72;   // a camera a little above, with real perspective, looking at a corner (Mark, 2 Jan)
+function iceBox(m) { return { bx: 0.54 * (1 - 0.18 * m), by: 0.5 * (1 - 0.35 * m), bz: 0.54 * (1 - 0.18 * m), rr: 0.13 + 0.2 * m, cy: 0.06 - (0.5 - 0.5 * (1 - 0.35 * m)) }; }
 function iceGeom(r, m) {   // where the cube's front face sits on screen, for the drips and puddle
   const B = iceBox(m), c = Math.cos(ICE_TILT), sn = Math.sin(ICE_TILT);
-  const P = (x0, y, z) => { y += B.cy; const yc = y * c + z * sn, zc = -y * sn + z * c + ICE_CAM; return [x0 / (zc * ICE_K) * r, -yc / (zc * ICE_K) * r]; };
-  const [fx, y1] = P(B.bx, B.by, -B.bz), [, yb] = P(B.bx, -B.by, -B.bz), [, yt] = P(B.bx, B.by, B.bz);
-  return { fw: fx * 2, fh: yb - y1, th: y1 - yt, inset: 0, y1, rd: B.rr * r / (ICE_CAM * ICE_K), floor: yb + r * 0.04 };
+  const cw = Math.cos(ICE_YAW), sw = Math.sin(ICE_YAW);
+  const P = (lx, y, lz) => { const x0 = lx * cw + lz * sw, z = -lx * sw + lz * cw; y += B.cy; const yc = y * c + z * sn, zc = -y * sn + z * c + ICE_CAM; return [x0 / (zc * ICE_K) * r, -yc / (zc * ICE_K) * r, z]; };
+  let minX = 1e9, maxX = -1e9, yt = 1e9, near = null;
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const top = P(sx * B.bx, B.by, sz * B.bz); minX = Math.min(minX, top[0]); maxX = Math.max(maxX, top[0]); yt = Math.min(yt, top[1]); if (!near || top[2] < near[2]) near = [sx, sz, top[2], top[1]]; }
+  const y1 = near[3], yb = P(near[0] * B.bx, -B.by, near[1] * B.bz)[1];
+  return { fw: (maxX - minX) * 0.62, fh: yb - y1, th: y1 - yt, inset: 0, y1, rd: B.rr * r / (ICE_CAM * ICE_K), floor: yb - r * 0.04 };
 }
 function iceRender(col, idx, m, R) {   // R = image half-size in pixels
   const W = R * 2, cv = document.createElement('canvas'); cv.width = cv.height = W; const x = cv.getContext('2d'), img = x.createImageData(W, W), D = img.data;
   const B = iceBox(m), c = Math.cos(ICE_TILT), sn = Math.sin(ICE_TILT), [tr, tg, tb] = hexToRgb(col).map(v => v / 255);
   const clear = idx === 0, ab = [(1 - tr) * 2.4 + (clear ? 0.35 : 0.05), (1 - tg) * 2.4 + (clear ? 0.25 : 0.03), (1 - tb) * 2.4 + 0.02];
   const glow = clear ? [0.55, 0.7, 0.85] : [0.25 + tr * 0.3, 0.6 + tg * 0.3, 1.0];
-  const sdf = (px, py, pz) => { const qx = Math.abs(px) - B.bx + B.rr, qy = Math.abs(py - B.cy) - B.by + B.rr, qz = Math.abs(pz) - B.bz + B.rr;
+  const cw = Math.cos(ICE_YAW), sw = Math.sin(ICE_YAW);
+  const sdf = (px0, py, pz0) => { const px = px0 * cw - pz0 * sw, pz = px0 * sw + pz0 * cw, qx = Math.abs(px) - B.bx + B.rr, qy = Math.abs(py - B.cy) - B.by + B.rr, qz = Math.abs(pz) - B.bz + B.rr;
     return Math.hypot(Math.max(qx, 0), Math.max(qy, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qy, qz), 0) - B.rr; };
   const h3 = (a, b, d) => { const n = Math.sin(a * 127.1 + b * 311.7 + d * 74.7 + idx * 17.3) * 43758.5453; return n - Math.floor(n); };
   const n3 = (px, py, pz) => { const ix = Math.floor(px), iy = Math.floor(py), iz = Math.floor(pz), fx = px - ix, fy = py - iy, fz = pz - iz, ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy), uz = fz * fz * (3 - 2 * fz);
@@ -11010,8 +11014,8 @@ function iceRender(col, idx, m, R) {   // R = image half-size in pixels
     const cx0 = u * ICE_K, cy0 = -v * ICE_K, cl = Math.hypot(cx0, cy0, 1), dcx = cx0 / cl, dcy = cy0 / cl, dcz = 1 / cl;
     const ox = 0, oy = -(-ICE_CAM) * sn, oz = (-ICE_CAM) * c;   // the camera, tilted to look down a little
     const dx = dcx, dy = dcy * c - dcz * sn, dz = dcy * sn + dcz * c;
-    let t = ICE_CAM - 1.4, hit = false; for (let i = 0; i < 48; i++) { const d = sdf(ox + dx * t, oy + dy * t, oz + dz * t); if (d < 0.002) { hit = true; break; } t += d; if (t > ICE_CAM + 2) break; }
-    if (!hit) continue;
+    let t = ICE_CAM - 1.4, hit = false, minD = 9; for (let i = 0; i < 48; i++) { const d = sdf(ox + dx * t, oy + dy * t, oz + dz * t); minD = Math.min(minD, d); if (d < 0.002) { hit = true; break; } t += d; if (t > ICE_CAM + 2) break; }
+    if (!hit) { const pix = 2.2 / W; if (minD < pix) { const o = (py * W + px) * 4, a = 1 - minD / pix; D[o] = 225; D[o + 1] = 240; D[o + 2] = 255; D[o + 3] = 200 * a; } continue; }   // soft, smooth outline
     const hx = ox + dx * t, hy = oy + dy * t, hz = oz + dz * t, e = 0.003;
     let nx = sdf(hx + e, hy, hz) - sdf(hx - e, hy, hz), ny = sdf(hx, hy + e, hz) - sdf(hx, hy - e, hz), nz = sdf(hx, hy, hz + e) - sdf(hx, hy, hz - e); const nl = Math.hypot(nx, ny, nz) || 1; nx /= nl; ny /= nl; nz /= nl;
     const cs = -(dx * nx + dy * ny + dz * nz), F = 0.05 + 0.95 * Math.pow(1 - Math.max(0, cs), 4);
@@ -11039,12 +11043,12 @@ function paintIceCube(x, r, idx, melt) {
   const deep = idx >= 3, clear = idx === 0, glowC = clear ? 'rgba(210,235,255,' : deep ? 'rgba(60,150,255,' : 'rgba(120,210,255,';
   const rnd = seeded(77 + idx * 13);
   // the puddle as it melts, then a glowing halo under the cube
-  if (m > 0.02) { const pm = Math.min(1, m * 2.2), py = G.floor, prx = r * (0.62 + 0.36 * pm), pry = r * (0.12 + 0.1 * pm);
+  if (m > 0.02) { const pm = Math.min(1, m * 2.2), py = G.floor - r * 0.1, prx = r * (0.62 + 0.36 * pm), pry = r * (0.12 + 0.1 * pm);
     const pg = x.createRadialGradient(0, py, 0, 0, py, prx); pg.addColorStop(0, glowC + (0.5 * pm) + ')'); pg.addColorStop(0.75, `rgba(210,240,255,${0.3 * pm})`); pg.addColorStop(1, 'rgba(210,240,255,0)');
     x.fillStyle = pg; x.beginPath(); x.ellipse(0, py, prx, pry, 0, 0, Math.PI * 2); x.fill();
     x.strokeStyle = `rgba(240,252,255,${0.55 * pm})`; x.lineWidth = r * 0.025; x.beginPath(); x.ellipse(0, py, prx * 0.9, pry * 0.85, 0, Math.PI * 0.05, Math.PI * 0.95); x.stroke(); }
-  const hg = x.createRadialGradient(0, y1 + fh, 0, 0, y1 + fh, r * 0.7); hg.addColorStop(0, glowC + (clear ? 0.3 : 0.55) + ')'); hg.addColorStop(1, glowC + '0)');
-  x.fillStyle = hg; x.beginPath(); x.ellipse(0, y1 + fh, r * 0.7, r * 0.18, 0, 0, Math.PI * 2); x.fill();
+  const hg = x.createRadialGradient(0, y1 + fh - r * 0.08, 0, 0, y1 + fh - r * 0.08, r * 0.7); hg.addColorStop(0, glowC + (clear ? 0.3 : 0.55) + ')'); hg.addColorStop(1, glowC + '0)');
+  x.fillStyle = hg; x.beginPath(); x.ellipse(0, y1 + fh - r * 0.08, r * 0.7, r * 0.18, 0, 0, Math.PI * 2); x.fill();
   // the ice itself, with a soft coloured glow around it
   const tr = x.getTransform ? x.getTransform() : null, sc = tr ? Math.hypot(tr.a, tr.b) : 2, R = Math.max(12, Math.min(84, Math.round(r * sc)));
   const im = iceRender(col, idx, m, R);
