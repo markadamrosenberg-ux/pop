@@ -932,7 +932,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">same as live</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 1 Jan, 11:20pm: drums play like a kit</div>
       </div>
     </div>
   </div>
@@ -2855,7 +2855,17 @@ const Sound = (() => {
       else if (part === 'crash') { noise(t, { type: 'highpass', f: 4500, q: 0.4, peak: 0.13 * big, attack: 0.002, decay: 1.4, pan }); noise(t, { type: 'bandpass', f: 8500, q: 0.8, peak: 0.06 * big, attack: 0.002, decay: 1.0, pan: -pan }); }
     },
     // (9 Dec, Mark) a real kit: each colour is its own drum. 0 black kick, 1 red tom, 2 blue conga, 3 gold hi-hat, 4 cream snare
-    kitPart(v) { return ['kick', 'tom1', 'conga', 'hihat', 'snare'][((v | 0) - 1 + 5) % 5]; },
+    kitPart(v) { return ['kick', 'tom1', 'crash', 'hihat', 'snare'][((v | 0) - 1 + 5) % 5]; },
+    /* (1 Jan, Mark) play it like a kit: every colour is always the same drum. Black kick, cream snare, gold hi-hat,
+       red toms (high tom on the left of the board, mid tom in the middle, floor tom on the right), blue cymbals (crash on the left, ride on the right) */
+    kitHit(v, gx = 3, pan = 0) {
+      const k = ((v | 0) - 1 + 5) % 5;
+      if (k === 0) this.drum('kick', 0, 1.1);
+      else if (k === 4) this.drum('snare', pan * 0.5, 1.05);
+      else if (k === 3) this.drum('hihat', 0.35, 1.2);
+      else if (k === 1) this.drum(gx <= 2 ? 'tom1' : gx <= 4 ? 'tom2' : 'floor', pan, 1);
+      else { if (gx <= 3) this.drum('crash', -0.35, 0.9); else this.drum('ride', 0.4, 1.2); }
+    },
     // (10 Dec, Mark) diamonds sound like crystal chime bars in F pentatonic: one bar when you squeeze,
     // a few bars when a piece lands, and a whole sweep of the bars when a row clears
     crystal(k, pan = 0, big = 1, delay = 0) { if (!ok()) return; const t = ac.currentTime + Math.max(0, delay);
@@ -3309,6 +3319,7 @@ const Sound = (() => {
       if (typeof skin === "function" && skin().hockey) { this.iceSlide(0.5); return; }   // (30 Nov) a puck spins with a little skid
       if (typeof skin === "function" && skin().pool) { if (t - (this._pbr || 0) > 0.4) { this._pbr = t; playSample('poolbreak', 0, 0.5, 1); } return; }   // (30 Nov) squeezing a pool ball: Mark's break shot   // (30 Nov) a ball spins on the felt
       if (typeof skin === "function" && skin().dandelion) { this.puff(1.5); return; }   // (29 Nov) dandelions: just a soft breath as the seeds blow
+      if (typeof skin === 'function' && skin().drum) { this.kitHit(window._sqV, window._sqCol | 0, pan); try { if (window._sqIdx != null) POPT.set(window._sqIdx, performance.now()); } catch (_) {} return; }   /* (1 Jan, Mark) drums: each colour is its own drum, and two fingers can play two drums at once */
       if (typeof skin === 'function' && skin().singer) { this.sing(window._sqCol | 0, pan, window._sqIdx); return; }   // (28 Nov) singers first, before the double-tap guard, so two fingers at once make a chord
       if (t - (this._sq || 0) < 0.06) return; this._sq = t;
       // the joke: every 6 to 10 squishes one of Mark's 11 recorded farts sneaks in, at the same volume as a squish.
@@ -13230,7 +13241,7 @@ function playResult(res, pointerGesture) {
   else if (skin().drum) {   // a single drum: a kick; a bigger piece: a quick roll that lands on the kick
     const n = res.piece.shape.cells.length;
     res.piece.shape.cells.forEach(([x, y], k) => POPT.set(Logic.idx(res.gx + x, res.gy + y), now + (n > 1 ? k * 70 : 0)));
-    Sound.drumPlace(n);
+    Sound.drumPlace(n, (res.piece.color | 0) + 1);   /* (1 Jan, Mark) a piece plays its own drum when it lands */
   }
   else if (skin().lights) {   // the bulbs flicker on, one after another, with a click
     res.piece.shape.cells.forEach(([x, y], k) => { const at = now + 60 + k * 90; POPT.set(Logic.idx(res.gx + x, res.gy + y), at); Sound.bulbOn((at - now) / 1000, (res.gx + x - 3.5) / 5); });
