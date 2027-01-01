@@ -467,21 +467,22 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 .libbar{height:8px;border-radius:5px;background:rgba(255,255,255,.1);overflow:hidden;margin:8px 0 0}.libbar i{display:block;height:100%;background:linear-gradient(90deg,#2ee6d6,#ff2d8a)}
 .libgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 /* (2 Jan) The Popadop Collection */
-.collbtn{gap:5px;padding:0 10px 0 7px;font-weight:700;font-size:13px;position:relative}
+.collbtn{gap:5px;padding:0 10px 0 7px;font-weight:800;font-size:14px;position:relative}
 .collbtn canvas{position:static !important;inset:auto;width:26px !important;height:26px !important;pointer-events:none;animation:collGlow 2.4s ease-in-out infinite}
-@keyframes collGlow{0%,100%{filter:drop-shadow(0 0 2px var(--cg,#5fd4ff))}50%{filter:drop-shadow(0 0 7px var(--cg,#5fd4ff))}}
-.collcard{width:min(92vw,380px);padding:22px 18px 18px}
-.collsub{font-size:14px;color:var(--muted);margin:2px 0 8px}.collsub b{color:#fff}
-.collbar{height:6px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden;margin:0 0 10px}.collbar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#5fd4ff,#3dffb0,#d49bff);transition:width .6s}
-.collstreak{font-size:13.5px;margin:0 0 8px;color:#ffd9a8}.collstreak b{color:#fff}
-.collhow{font-size:12.5px;line-height:1.35;color:var(--muted);margin:0 4px 12px}
-.collrow{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06);border-radius:18px;padding:10px 10px 12px;margin:0 0 10px}
-.collhead{display:flex;justify-content:space-between;align-items:baseline;margin:0 4px 8px;font-size:13px}.collhead b{font-size:15px}.collhead span{color:var(--muted)}
-.collrow canvas{position:static !important;inset:auto;display:block;width:100% !important;height:118px !important;pointer-events:none}
-.collunlock{display:none;margin:6px 0 4px;padding:14px 12px;border-radius:18px;background:rgba(255,255,255,.06)}
-.collunlock.show{display:block;animation:cardPop .45s cubic-bezier(.3,1.6,.5,1)}
-.cutier{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}.cuname{font-size:28px;font-weight:800;margin:2px 0 4px}.cunote{font-size:13px;color:var(--muted);margin:0 0 12px}
-.colltest{margin-top:10px;padding-top:10px;border-top:1px dashed rgba(255,255,255,.15)}.colltest .ctl{font-size:11px;color:var(--muted);margin-bottom:6px}
+@keyframes collGlow{0%,100%{filter:drop-shadow(0 0 2px var(--cg,#7fe7ff))}50%{filter:drop-shadow(0 0 8px var(--cg,#7fe7ff))}}
+.collcard{width:min(94vw,400px);padding:16px 14px 16px;background:linear-gradient(180deg,#1b2347,#10142a)}
+.colltop{display:flex;flex-direction:column;gap:2px;font-size:15px;margin:2px 40px 4px}.colllabel{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.collcount .cdbig{font-size:40px;font-weight:800;line-height:1.05;background:linear-gradient(90deg,#fff,#ffe9a8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.collcount .cdsmall{font-size:15px;color:#cfd8ff;margin-top:2px}
+.collchips{display:flex;gap:8px;justify-content:center;margin:10px 0 10px}.collchips span{font-size:13px;font-weight:700;padding:5px 10px;border-radius:20px;background:rgba(255,255,255,.1)}
+#collScene{position:static !important;inset:auto;display:block;width:100% !important;height:auto !important;aspect-ratio:1/1.22;pointer-events:auto;border-radius:26px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.collpanel{display:none;margin:12px 0 2px}.collpanel.show{display:block;animation:cardPop .45s cubic-bezier(.3,1.6,.5,1)}
+.cpnew{font-size:22px;font-weight:800}.cpsub{font-size:14px;color:#cfd8ff;margin:4px 0 12px;line-height:1.4}.cpsub b{color:#fff}
+.collcards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.ccard{border:2px solid transparent;border-radius:16px;background:rgba(255,255,255,.05);padding:4px 4px 6px;color:#fff;font:700 12px inherit;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+.ccard.on{border-color:rgba(255,255,255,.7)}.ccard[disabled]{cursor:default;color:var(--muted)}
+.ccard canvas{position:static !important;inset:auto;display:block;width:100% !important;height:64px !important;pointer-events:none}
+.colltest{margin-top:12px;padding-top:10px;border-top:1px dashed rgba(255,255,255,.15)}.colltest .ctl{font-size:11px;color:var(--muted);margin-bottom:6px}
 .colltest .cbtns{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.colltest button{border:0;border-radius:10px;background:rgba(255,255,255,.1);color:#fff;font:600 12px inherit;font-family:inherit;padding:7px 9px;cursor:pointer}
 .libcoll{grid-column:1/-1;background:linear-gradient(135deg,rgba(95,212,255,.12),rgba(212,155,255,.12)) !important;border:1px solid rgba(255,255,255,.12)}
 .libcoll b{font-size:14px}.libgrid .libcoll .cl{flex-direction:row !important;background:none !important;padding:0 !important;gap:6px}.libcoll .cl{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.libcoll button{border:0;border-radius:12px;background:rgba(255,255,255,.1);color:#fff;font:600 12px inherit;font-family:inherit;padding:6px 8px;cursor:pointer}
@@ -919,13 +920,12 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
     <div class="overlay" id="collCard" style="z-index:8">
       <div class="card setcard collcard">
         <button class="setx" id="collX" aria-label="Close">✕</button>
-        <h2>The Popadop Collection</h2>
-        <div class="collsub" id="collSub"></div>
-        <div class="collbar"><i id="collBarI"></i></div>
-        <div class="collstreak" id="collStreak"></div>
-        <div class="collhow">Play every day to collect a piece. Ten days in a row unlocks a look you can't get anywhere else. Miss a day and your streak saver covers it.</div>
-        <div id="collRows"></div>
-        <div id="collUnlock" class="collunlock"></div>
+        <div class="colltop"><span class="colllabel">The Popadop Collection</span><span><b id="collTitle">Chapter 1</b> · <b id="collTier">Exclusive</b></span></div>
+        <div class="collcount" id="collCount"></div>
+        <div class="collchips" id="collChips"></div>
+        <canvas id="collScene"></canvas>
+        <div id="collPanel" class="collpanel"></div>
+        <div class="collcards" id="collCards"></div>
         <div id="collTest" class="colltest"></div>
       </div>
     </div>
@@ -966,7 +966,7 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         </div>
         <button class="snew" id="restart2">New game</button>
         <button class="btn" id="closeSettings" hidden>Done</button>
-        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 2 Jan, 7am: The Popadop Collection</div>
+        <div id="buildTag" style="order:99;font-size:11px;font-weight:600;opacity:0.4;color:#9fb3c8;margin:14px 0 0">Test 2 Jan, 8am: Collection redesign</div>
       </div>
     </div>
   </div>
@@ -4908,223 +4908,288 @@ const COLL_SKINS = [
     anim: animStardust, draw(ctx, s, c, i) { drawStardust(ctx, s * 0.45, c, i); } },
 ];
 SKINS.push(...COLL_SKINS);   // (2 Jan) the Collection's looks go last, so saved games keep their look numbers
-// (2 Jan, Mark + ChatGPT) The Popadop Collection: each day in a row you play collects a piece.
-// Three chapters of nine squares; each day fills one square with a piece of a hidden picture, and the
-// tenth day of each chapter cracks open a new look that can't be found anywhere else.
-// Miss one day: a free streak saver covers it (one every 7 days). Miss more: spend 2 Pops to restore
-// the streak, or the chapter you're on starts again. Finished chapters and unlocked looks are never lost.
 const Collect = (() => {
-  const TOTAL = 30, MILE = [10, 20, 30];
+  // (2 Jan, Mark + ChatGPT) The Popadop Collection, v2: the chapter you're on is the star of the screen.
+  // A big mystery look floats at the top, glowing; nine big squares below fill in one a day.
+  // Each day in a row you play collects a piece (it just happens, on your first move of the day).
+  // Ten in a row cracks the mystery open into a look you can't get anywhere else.
+  // Miss one day: a free streak saver covers it (one every 7 days). Miss more: restore with Pops,
+  // or the chapter you're on starts again. Finished chapters and unlocked looks are never lost.
+  const TOTAL = 30, MILE = [10, 20, 30], SAVER_EVERY = 7, POPS_PER_DAY = 2;
   const CH = [
-    { tier: 'Exclusive', sky: ['#0b5a78', '#021b2e'], accent: '#5fd4ff', kind: 'sea' },
-    { tier: 'Rare', sky: ['#123f4a', '#030614'], accent: '#3dffb0', kind: 'aurora' },
-    { tier: 'Legendary', sky: ['#3a1466', '#05020f'], accent: '#d49bff', kind: 'stars' },
+    { tier: 'Exclusive', sky: ['#35d0f0', '#0b6fa8', '#053a66'], accent: '#7fe7ff', kind: 'sea', glow: 'rgba(127,231,255,' },
+    { tier: 'Rare', sky: ['#2ee6b4', '#1b5fa0', '#1a1050'], accent: '#5dffc0', kind: 'aurora', glow: 'rgba(93,255,192,' },
+    { tier: 'Legendary', sky: ['#e46bff', '#5a2bd1', '#150a45'], accent: '#e7a8ff', kind: 'stars', glow: 'rgba(231,168,255,' },
   ];
   const $ = id => document.getElementById(id);
-  const RESTORE = 2, SAVER_EVERY = 7;
   const dayNo = () => { const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 864e5) + (Store.get('collTestOff', 0) | 0); };
   const data = () => { const d = Store.get('coll', null); return d && typeof d.n === 'number' ? d : { n: 0, shown: 0, last: null, saverAt: -99, broke: null }; };
   const save = d => Store.set('coll', d);
   const count = () => Math.min(TOTAL, data().n);
   const pops = () => (Store.get('pins', 0) | 0) + (Store.get('pinSpare', 0) | 0);
-  const spendPops = k => { let a = Store.get('pins', 0) | 0, b = Store.get('pinSpare', 0) | 0; const fromA = Math.min(a, k); a -= fromA; b -= (k - fromA); Store.set('pins', a); Store.set('pinSpare', Math.max(0, b)); try { UI.update(true); } catch (_) {} };
+  const spendPops = k => { let a = Store.get('pins', 0) | 0, b = Store.get('pinSpare', 0) | 0; const fa = Math.min(a, k); a -= fa; b -= (k - fa); Store.set('pins', a); Store.set('pinSpare', Math.max(0, b)); try { UI.update(true); } catch (_) {} };
   const skinIdx = k => SKINS.findIndex(s => s.exclusive === k + 1);
   const isOpen = k => count() >= MILE[k];
+  const activeCh = () => Math.min(2, Math.floor(count() / 10));
   const testMode = () => !!window.COLL_TEST || /^(Test|Preview)/i.test((($('buildTag') || {}).textContent || '').trim()) || /colltest/.test(location.search);
   const dpr = () => Math.min(3, window.devicePixelRatio || 1);
-  // ---- the hidden picture behind each chapter's nine squares ----
+  const ease = u => 1 - Math.pow(1 - Math.max(0, Math.min(1, u)), 3);
+  // ---- the hidden picture the nine squares build up: bright, colourful, with the new look in it ----
   const HERO = new Map();
   function hero(k, S) {
     const key = k + '|' + S; let cv = HERO.get(key); if (cv) return cv;
     cv = document.createElement('canvas'); cv.width = cv.height = S; const x = cv.getContext('2d'), C = CH[k], rnd = seeded(500 + k * 17);
-    const bg = x.createLinearGradient(0, 0, 0, S); bg.addColorStop(0, C.sky[0]); bg.addColorStop(1, C.sky[1]); x.fillStyle = bg; x.fillRect(0, 0, S, S);
-    if (C.kind === 'sea') {   // sunbeams through water and rising bubbles
-      x.globalCompositeOperation = 'lighter';
-      for (let b = 0; b < 6; b++) { const x0 = S * (0.1 + b * 0.17), g = x.createLinearGradient(x0, 0, x0 + S * 0.2, S); g.addColorStop(0, 'rgba(160,240,255,0.18)'); g.addColorStop(1, 'rgba(160,240,255,0)');
-        x.fillStyle = g; x.beginPath(); x.moveTo(x0, 0); x.lineTo(x0 + S * 0.06, 0); x.lineTo(x0 + S * 0.3, S); x.lineTo(x0 + S * 0.16, S); x.fill(); }
-      for (let b = 0; b < 26; b++) { const bx = rnd() * S, by = rnd() * S, br = S * (0.006 + rnd() * 0.014); x.strokeStyle = 'rgba(200,245,255,0.5)'; x.lineWidth = Math.max(1, S * 0.003); x.beginPath(); x.arc(bx, by, br, 0, Math.PI * 2); x.stroke(); }
+    const bg = x.createLinearGradient(0, 0, 0, S); bg.addColorStop(0, C.sky[0]); bg.addColorStop(0.55, C.sky[1]); bg.addColorStop(1, C.sky[2]); x.fillStyle = bg; x.fillRect(0, 0, S, S);
+    x.globalCompositeOperation = 'lighter';
+    if (C.kind === 'sea') {
+      for (let b = 0; b < 7; b++) { const x0 = S * (-0.1 + b * 0.18), g = x.createLinearGradient(x0, 0, x0 + S * 0.25, S); g.addColorStop(0, 'rgba(230,255,255,0.32)'); g.addColorStop(1, 'rgba(230,255,255,0)');
+        x.fillStyle = g; x.beginPath(); x.moveTo(x0, 0); x.lineTo(x0 + S * 0.07, 0); x.lineTo(x0 + S * 0.34, S); x.lineTo(x0 + S * 0.19, S); x.fill(); }
+      for (let b = 0; b < 40; b++) { const bx = rnd() * S, by = rnd() * S, br = S * (0.005 + rnd() * 0.016); x.strokeStyle = 'rgba(230,255,255,0.65)'; x.lineWidth = Math.max(1, S * 0.003); x.beginPath(); x.arc(bx, by, br, 0, Math.PI * 2); x.stroke(); }
       x.globalCompositeOperation = 'source-over';
-      x.fillStyle = 'rgba(230,200,150,0.25)'; x.beginPath(); x.ellipse(S / 2, S * 1.02, S * 0.75, S * 0.16, 0, 0, Math.PI * 2); x.fill();   // the sandy floor
-    } else if (C.kind === 'aurora') {   // stars, ribbons of light and a dark mountain line
-      for (let b = 0; b < 60; b++) { x.fillStyle = `rgba(255,255,255,${0.3 + rnd() * 0.6})`; x.fillRect(rnd() * S, rnd() * S * 0.7, Math.max(1, S * 0.004), Math.max(1, S * 0.004)); }
-      x.globalCompositeOperation = 'lighter';
-      for (let b = 0; b < 3; b++) { x.strokeStyle = ['rgba(61,255,176,0.22)', 'rgba(56,200,255,0.16)', 'rgba(180,102,255,0.16)'][b]; x.lineWidth = S * 0.09; x.beginPath();
-        for (let s2 = 0; s2 <= 20; s2++) { const px = S * s2 / 20, py = S * (0.22 + b * 0.1) + Math.sin(s2 * 0.6 + b * 2) * S * 0.06; s2 ? x.lineTo(px, py) : x.moveTo(px, py); } x.stroke(); }
-      x.globalCompositeOperation = 'source-over'; x.fillStyle = '#02040c'; x.beginPath(); x.moveTo(0, S);
+      const sand = x.createLinearGradient(0, S * 0.85, 0, S); sand.addColorStop(0, 'rgba(255,225,170,0)'); sand.addColorStop(1, 'rgba(255,225,170,0.55)'); x.fillStyle = sand; x.fillRect(0, S * 0.8, S, S * 0.2);
+      for (let b = 0; b < 6; b++) { x.strokeStyle = ['#ff6fa8', '#ffb347', '#ff5f6d'][b % 3]; x.lineWidth = S * 0.018; x.lineCap = 'round'; const bx = S * (0.05 + b * 0.18); x.beginPath(); x.moveTo(bx, S); x.quadraticCurveTo(bx + S * 0.05, S * 0.9, bx - S * 0.02, S * 0.82); x.stroke(); }
+    } else if (C.kind === 'aurora') {
+      for (let b = 0; b < 80; b++) { x.fillStyle = `rgba(255,255,255,${0.4 + rnd() * 0.6})`; const z = Math.max(1, S * 0.004); x.fillRect(rnd() * S, rnd() * S * 0.7, z, z); }
+      for (let b = 0; b < 3; b++) { x.strokeStyle = ['rgba(61,255,176,0.38)', 'rgba(56,200,255,0.3)', 'rgba(220,120,255,0.3)'][b]; x.lineWidth = S * 0.12; x.beginPath();
+        for (let s2 = 0; s2 <= 20; s2++) { const px = S * s2 / 20, py = S * (0.2 + b * 0.11) + Math.sin(s2 * 0.6 + b * 2) * S * 0.07; s2 ? x.lineTo(px, py) : x.moveTo(px, py); } x.stroke(); }
+      x.globalCompositeOperation = 'source-over'; x.fillStyle = '#0a1233'; x.beginPath(); x.moveTo(0, S);
       for (let s2 = 0; s2 <= 12; s2++) x.lineTo(S * s2 / 12, S * (0.86 - (s2 % 2 ? 0.08 : 0) - rnd() * 0.05)); x.lineTo(S, S); x.fill();
-    } else {   // deep space: nebula and a field of stars
-      x.globalCompositeOperation = 'lighter';
-      for (let b = 0; b < 4; b++) { const nx = rnd() * S, ny = rnd() * S, g = x.createRadialGradient(nx, ny, 0, nx, ny, S * 0.4); g.addColorStop(0, ['rgba(255,90,200,0.18)', 'rgba(110,140,255,0.18)', 'rgba(255,170,80,0.12)', 'rgba(120,255,240,0.1)'][b]); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, S, S); }
-      for (let b = 0; b < 90; b++) { x.fillStyle = `rgba(255,255,255,${0.25 + rnd() * 0.7})`; const z = Math.max(1, S * (0.002 + rnd() * 0.004)); x.fillRect(rnd() * S, rnd() * S, z, z); }
+      x.fillStyle = 'rgba(255,255,255,0.8)'; for (let s2 = 0; s2 <= 12; s2 += 2) { const px = S * s2 / 12; x.beginPath(); x.moveTo(px - S * 0.03, S * 0.82); x.lineTo(px, S * 0.78); x.lineTo(px + S * 0.03, S * 0.82); x.fill(); }
+    } else {
+      for (let b = 0; b < 5; b++) { const nx = rnd() * S, ny = rnd() * S, g = x.createRadialGradient(nx, ny, 0, nx, ny, S * 0.45); g.addColorStop(0, ['rgba(255,110,210,0.35)', 'rgba(120,160,255,0.32)', 'rgba(255,190,90,0.25)', 'rgba(120,255,240,0.22)', 'rgba(255,255,255,0.15)'][b]); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, S, S); }
+      for (let b = 0; b < 120; b++) { x.fillStyle = `rgba(255,255,255,${0.35 + rnd() * 0.65})`; const z = Math.max(1, S * (0.002 + rnd() * 0.005)); x.fillRect(rnd() * S, rnd() * S, z, z); }
       x.globalCompositeOperation = 'source-over';
     }
     const sk = SKINS[skinIdx(k)];
-    if (sk) [[0.5, 0.52, 0.27, 0], [0.22, 0.26, 0.14, 1], [0.79, 0.27, 0.13, 2], [0.2, 0.77, 0.15, 3], [0.8, 0.76, 0.16, 4]].forEach(([u, v, r, ci]) => {
-      x.save(); x.setTransform(1, 0, 0, 1, S * u, S * v);
-      x.shadowColor = 'rgba(0,0,0,0.5)'; x.shadowBlur = S * 0.03; x.shadowOffsetY = S * 0.01;
+    if (sk) [[0.5, 0.5, 0.28, 0], [0.2, 0.22, 0.15, 1], [0.8, 0.24, 0.14, 2], [0.19, 0.78, 0.16, 3], [0.81, 0.77, 0.17, 4]].forEach(([u, v, r, ci]) => {
+      x.save(); x.setTransform(1, 0, 0, 1, S * u, S * v); x.shadowColor = 'rgba(0,0,0,0.35)'; x.shadowBlur = S * 0.03; x.shadowOffsetY = S * 0.012;
       sk.draw(x, (S * r) / 0.45, sk.colours[ci], ci); x.restore(); });
     HERO.set(key, cv); return cv;
   }
-  // ---- drawing one chapter: a 3 by 3 board and its mystery square ----
-  let rev = null, mil = null, raf = 0;
-  function silhouette(x, cx, cy, r, C, now, strong) {
-    const p = 0.55 + 0.45 * Math.sin(now / 420), glow = strong ? 1 : 0.55;
-    x.save(); x.shadowColor = C.accent; x.shadowBlur = r * (0.5 + 0.6 * p) * glow;
-    x.fillStyle = '#05060c'; x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.fill(); x.restore();
-    x.strokeStyle = C.accent; x.globalAlpha = (0.35 + 0.5 * p) * glow; x.lineWidth = Math.max(1.5, r * 0.06); x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.stroke(); x.globalAlpha = 1;
-    x.fillStyle = `rgba(255,255,255,${0.5 + 0.3 * p})`; x.font = `800 ${Math.round(r * 0.9)}px Fredoka, system-ui, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('?', cx, cy + r * 0.05);
+  // ---- the big scene: mystery look on top, the nine squares below ----
+  let view = 0, fly = null, big = null, raf = 0;
+  const particles = k => { const out = [], r = seeded(900 + k); for (let i = 0; i < 26; i++) out.push([r(), r(), 0.3 + r() * 0.7, r() * 6.28]); return out; };
+  const PTS = [particles(0), particles(1), particles(2)];
+  function layout(W, H) { const q = Math.min(W * 0.25, 92), gap = q * 0.1, G = q * 3 + gap * 2, gx = (W - G) / 2, gy = H - G - 14, my = gy * 0.5, mr = Math.min(W * 0.24, gy * 0.4); return { q, gap, G, gx, gy, mx: W / 2, my, mr }; }
+  function squareAt(Lo, j) { return [Lo.gx + (j % 3) * (Lo.q + Lo.gap), Lo.gy + Math.floor(j / 3) * (Lo.q + Lo.gap)]; }
+  function mystery(x, cx, cy, r, k, now, open, shake) {
+    const C = CH[k], bob = Math.sin(now / 900) * r * 0.06, sk = SKINS[skinIdx(k)];
+    cy += bob;
+    // halo and light rays
+    x.save(); x.globalCompositeOperation = 'lighter';
+    const p = 0.6 + 0.4 * Math.sin(now / 500), hg = x.createRadialGradient(cx, cy, r * 0.5, cx, cy, r * 2.3); hg.addColorStop(0, C.glow + (0.55 * p) + ')'); hg.addColorStop(1, C.glow + '0)'); x.fillStyle = hg; x.beginPath(); x.arc(cx, cy, r * 2.3, 0, Math.PI * 2); x.fill();
+    x.translate(cx, cy); x.rotate(now / 6000);
+    for (let i = 0; i < 12; i++) { x.rotate(Math.PI / 6); const g = x.createLinearGradient(0, 0, r * 2.2, 0); g.addColorStop(0, C.glow + '0.28)'); g.addColorStop(1, C.glow + '0)'); x.fillStyle = g; x.beginPath(); x.moveTo(r * 0.8, -r * 0.08); x.lineTo(r * 2.2, -r * 0.2); x.lineTo(r * 2.2, r * 0.2); x.lineTo(r * 0.8, r * 0.08); x.fill(); }
+    x.restore();
+    // orbiting sparkles
+    x.save(); x.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 8; i++) { const a = now / 1400 + i * 0.785, rr = r * (1.35 + 0.1 * Math.sin(now / 700 + i)), px = cx + Math.cos(a) * rr, py = cy + Math.sin(a) * rr * 0.45, s = r * 0.06 * (0.6 + 0.4 * Math.sin(now / 300 + i));
+      x.fillStyle = i % 2 ? '#fff' : C.accent; x.beginPath(); x.moveTo(px, py - s * 2); x.lineTo(px + s * 0.5, py); x.lineTo(px, py + s * 2); x.lineTo(px - s * 0.5, py); x.fill(); x.beginPath(); x.moveTo(px - s * 2, py); x.lineTo(px, py + s * 0.5); x.lineTo(px + s * 2, py); x.lineTo(px, py - s * 0.5); x.fill(); }
+    x.restore();
+    if (open && sk) {   // the look itself, turning through its colours
+      const ci = Math.floor(now / 1600) % 5; x.save(); x.translate(cx, cy); sk.draw(x, r / 0.45, sk.colours[ci], ci); if (sk.anim) sk.anim(x, r / 0.45, sk.colours[ci], ci, now / 1000, k + 3); x.restore();
+      return;
+    }
+    const sx = shake ? Math.sin(now / 18) * r * 0.06 * shake : 0, sy = shake ? Math.cos(now / 23) * r * 0.04 * shake : 0;
+    x.save(); x.translate(cx + sx, cy + sy);
+    // a dark glass orb with the look's shape hinted inside, glowing at the rim
+    const og = x.createRadialGradient(-r * 0.3, -r * 0.35, r * 0.1, 0, 0, r); og.addColorStop(0, '#2a3350'); og.addColorStop(0.7, '#0c1022'); og.addColorStop(1, '#05060e');
+    x.shadowColor = C.accent; x.shadowBlur = r * (0.6 + 0.4 * p); x.fillStyle = og; x.beginPath(); x.arc(0, 0, r, 0, Math.PI * 2); x.fill(); x.shadowBlur = 0;
+    x.strokeStyle = C.accent; x.lineWidth = Math.max(2, r * 0.05); x.globalAlpha = 0.6 + 0.4 * p; x.beginPath(); x.arc(0, 0, r, 0, Math.PI * 2); x.stroke(); x.globalAlpha = 1;
+    x.save(); x.beginPath(); x.arc(0, 0, r * 0.96, 0, Math.PI * 2); x.clip(); x.globalCompositeOperation = 'lighter';   // a swirl of the chapter's colour moving inside
+    for (let i = 0; i < 3; i++) { const a = now / (1800 + i * 500) + i * 2, g = x.createRadialGradient(Math.cos(a) * r * 0.4, Math.sin(a) * r * 0.4, 0, Math.cos(a) * r * 0.4, Math.sin(a) * r * 0.4, r * 0.7); g.addColorStop(0, C.glow + '0.35)'); g.addColorStop(1, C.glow + '0)'); x.fillStyle = g; x.fillRect(-r, -r, r * 2, r * 2); }
+    x.restore();
+    x.fillStyle = '#fff'; x.globalAlpha = 0.9; x.font = `800 ${Math.round(r * 0.95)}px Fredoka, system-ui, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('?', 0, r * 0.06); x.globalAlpha = 1;
+    x.fillStyle = 'rgba(255,255,255,0.8)'; x.beginPath(); x.ellipse(-r * 0.38, -r * 0.52, r * 0.18, r * 0.08, -0.6, 0, Math.PI * 2); x.fill();
+    if (shake) { x.strokeStyle = '#fff'; x.shadowColor = C.accent; x.shadowBlur = r * 0.3; x.lineWidth = Math.max(1.5, r * 0.035);
+      for (let c2 = 0; c2 < 7; c2++) { if (c2 / 7 > shake) break; const an = c2 * 0.9 + 0.3; let px = 0, py = 0; x.beginPath(); x.moveTo(0, 0);
+        for (let s2 = 1; s2 <= 3; s2++) { px += Math.cos(an + (s2 % 2 ? 0.4 : -0.4)) * r * 0.34; py += Math.sin(an + (s2 % 2 ? 0.4 : -0.4)) * r * 0.34; x.lineTo(px, py); } x.stroke(); } }
+    x.restore();
   }
-  function drawRow(cv, k, now) {
+  function drawScene(cv, now) {
     const D = dpr(), W = cv.clientWidth, H = cv.clientHeight; if (!W) return;
-    if (cv.width !== Math.round(W * D)) { cv.width = Math.round(W * D); cv.height = Math.round(H * D); }
+    if (cv.width !== Math.round(W * D) || cv.height !== Math.round(H * D)) { cv.width = Math.round(W * D); cv.height = Math.round(H * D); }
     const x = cv.getContext('2d'); x.setTransform(D, 0, 0, D, 0, 0); x.clearRect(0, 0, W, H);
-    const C = CH[k], n = count(), gap = 4, q = (H - gap * 2) / 3, B = q * 3 + gap * 2, bx = (W - B - 14 - H) / 2, my = 0, mx = bx + B + 14;
-    const S = Math.round(B * D), img = hero(k, S);
-    x.fillStyle = 'rgba(255,255,255,0.03)'; x.beginPath(); x.roundRect(bx - 3, -0, B + 6, B, 12); x.fill();
+    const k = view, C = CH[k], n = count(), Lo = layout(W, H);
+    // the chapter's world, bright and moving
+    const bg = x.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, C.sky[0]); bg.addColorStop(0.5, C.sky[1]); bg.addColorStop(1, C.sky[2]);
+    x.save(); x.beginPath(); x.roundRect(0, 0, W, H, 26); x.clip(); x.fillStyle = bg; x.fillRect(0, 0, W, H);
+    x.globalCompositeOperation = 'lighter';
+    if (C.kind === 'sea') for (let b = 0; b < 5; b++) { const sway = Math.sin(now / 2400 + b) * W * 0.05, x0 = W * (-0.1 + b * 0.26) + sway, g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(230,255,255,0.22)'); g.addColorStop(1, 'rgba(230,255,255,0)');
+      x.fillStyle = g; x.beginPath(); x.moveTo(x0, 0); x.lineTo(x0 + W * 0.08, 0); x.lineTo(x0 + W * 0.3, H); x.lineTo(x0 + W * 0.16, H); x.fill(); }
+    if (C.kind === 'aurora') for (let b = 0; b < 3; b++) { x.strokeStyle = ['rgba(61,255,176,0.22)', 'rgba(56,200,255,0.18)', 'rgba(220,120,255,0.18)'][b]; x.lineWidth = H * 0.1; x.beginPath();
+      for (let s2 = 0; s2 <= 24; s2++) { const px = W * s2 / 24, py = H * (0.12 + b * 0.08) + Math.sin(s2 * 0.5 + b * 2 + now / 1500) * H * 0.04; s2 ? x.lineTo(px, py) : x.moveTo(px, py); } x.stroke(); }
+    for (const [u, v, z, ph] of PTS[k]) {   // floating particles: bubbles rise, stars twinkle
+      if (C.kind === 'sea') { const y = ((v - now / (9000 / z)) % 1 + 1) % 1 * H, px = u * W + Math.sin(now / 900 + ph) * 6; x.strokeStyle = `rgba(230,255,255,${0.35 + 0.35 * z})`; x.lineWidth = 1.2; x.beginPath(); x.arc(px, y, 2 + z * 5, 0, Math.PI * 2); x.stroke(); }
+      else { const a = 0.3 + 0.7 * Math.abs(Math.sin(now / (600 + z * 900) + ph)), px = u * W, py = ((v + now / (30000 / z)) % 1) * H, s = 1 + z * 2.2; x.fillStyle = `rgba(255,255,255,${a})`; x.beginPath(); x.moveTo(px, py - s * 2); x.lineTo(px + s * 0.5, py); x.lineTo(px, py + s * 2); x.lineTo(px - s * 0.5, py); x.fill(); }
+    }
+    x.restore();
+    // the mystery look
+    const open = n >= MILE[k] && !(big && big.k === k && now - big.t0 < 2600);
+    let shake = 0, mx = Lo.mx, my = Lo.my, mr = Lo.mr;
+    if (big && big.k === k) { const t = (now - big.t0) / 1000; if (t < 2.6) { const g = ease(t / 0.6); my = Lo.my + (H * 0.42 - Lo.my) * g; mr = Lo.mr * (1 + 0.55 * g); shake = t > 0.6 ? Math.min(1, (t - 0.6) / 1.6) : 0; }
+      else { const u = ease((t - 2.6) / 0.7); my = H * 0.42 + (Lo.my - H * 0.42) * u; mr = Lo.mr * (1.55 - 0.55 * u); } }
+    // the nine squares (under the big reveal so it can cover them)
+    const S = Math.round(Lo.G * D), img = hero(k, S);
     for (let j = 0; j < 9; j++) {
-      const day = k * 10 + j + 1, gx = j % 3, gy = Math.floor(j / 3), sx = bx + gx * (q + gap), sy = gy * (q + gap);
-      let got = day <= n, a = 1, sc = 1;
-      if (rev && rev.day === day) { const t = (now - rev.t0) / 1000; if (t < 0) got = false; else { const e = Math.min(1, t / 0.55); a = e; sc = 1 + (1 - e) * (1 - e) * 0.9; } }
-      // the empty board square, like the game's own
-      const g = x.createLinearGradient(0, sy, 0, sy + q); g.addColorStop(0, 'rgba(255,255,255,0.10)'); g.addColorStop(1, 'rgba(255,255,255,0.16)');
-      x.fillStyle = g; x.beginPath(); x.roundRect(sx, sy, q, q, q * 0.22); x.fill(); x.strokeStyle = 'rgba(255,255,255,0.12)'; x.lineWidth = 1; x.stroke();
-      if (!got) {
-        const next = day === n + 1 && !rev;
-        x.fillStyle = next ? 'rgba(255,255,255,0.7)' : 'rgba(255,255,255,0.22)'; x.font = `700 ${Math.round(q * 0.32)}px Fredoka, system-ui, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(day), sx + q / 2, sy + q / 2 + 1);
-        if (next) { const p = 0.5 + 0.5 * Math.sin(now / 350); x.strokeStyle = `rgba(255,255,255,${0.25 + 0.45 * p})`; x.lineWidth = 2; x.beginPath(); x.roundRect(sx + 1, sy + 1, q - 2, q - 2, q * 0.22); x.stroke(); }
-        continue;
+      const day = k * 10 + j + 1, [sx, sy] = squareAt(Lo, j), q = Lo.q; let got = day <= n, sc = 1, glow = 0;
+      if (fly && fly.day === day) { const t = (now - fly.t0) / 1000; if (t < 0.9) got = false; else { const u = Math.min(1, (t - 0.9) / 0.45); sc = 1 + Math.sin(u * Math.PI) * 0.18; glow = 1 - u; } }
+      x.save(); x.translate(sx + q / 2, sy + q / 2); x.scale(sc, sc); x.translate(-(sx + q / 2), -(sy + q / 2));
+      if (got) {
+        x.shadowColor = glow ? C.accent : 'rgba(0,0,0,0.35)'; x.shadowBlur = glow ? q * 0.8 * glow : q * 0.12; x.shadowOffsetY = glow ? 0 : q * 0.04;
+        x.beginPath(); x.roundRect(sx, sy, q, q, q * 0.2); x.fillStyle = '#fff'; x.fill(); x.shadowBlur = 0; x.shadowOffsetY = 0;
+        x.save(); x.clip(); x.drawImage(img, (sx - Lo.gx) / Lo.G * S, (sy - Lo.gy) / Lo.G * S, q / Lo.G * S, q / Lo.G * S, sx, sy, q, q);
+        const sh = x.createLinearGradient(sx, sy, sx + q, sy + q); sh.addColorStop(0, 'rgba(255,255,255,0.35)'); sh.addColorStop(0.35, 'rgba(255,255,255,0)'); x.fillStyle = sh; x.fillRect(sx, sy, q, q);
+        const sw = ((now / 3000 + j * 0.13) % 1.6) - 0.3; if (sw > 0 && sw < 1) { const g = x.createLinearGradient(sx + q * (sw - 0.2), sy, sx + q * (sw + 0.2), sy + q); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, 'rgba(255,255,255,0.25)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(sx, sy, q, q); }
+        if (glow) { x.fillStyle = `rgba(255,255,255,${0.7 * glow})`; x.fillRect(sx, sy, q, q); }
+        x.restore(); x.strokeStyle = 'rgba(255,255,255,0.85)'; x.lineWidth = 2; x.beginPath(); x.roundRect(sx + 1, sy + 1, q - 2, q - 2, q * 0.2); x.stroke();
+      } else {
+        const next = day === n + 1 && !fly && !(big && big.k === k);
+        x.beginPath(); x.roundRect(sx, sy, q, q, q * 0.2); x.fillStyle = 'rgba(255,255,255,0.16)'; x.fill(); x.strokeStyle = 'rgba(255,255,255,0.35)'; x.lineWidth = 1.5; x.stroke();
+        if (next) { const p = 0.5 + 0.5 * Math.sin(now / 380); x.shadowColor = '#fff'; x.shadowBlur = 12 * p; x.strokeStyle = `rgba(255,255,255,${0.55 + 0.45 * p})`; x.lineWidth = 3; x.beginPath(); x.roundRect(sx + 1.5, sy + 1.5, q - 3, q - 3, q * 0.2); x.stroke(); x.shadowBlur = 0; }
+        x.fillStyle = next ? '#fff' : 'rgba(255,255,255,0.55)'; x.font = `700 ${Math.round(q * (next ? 0.13 : 0.3))}px Fredoka, system-ui, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
+        x.fillText(next ? 'TOMORROW' : String(day), sx + q / 2, sy + q / 2 + 1);
       }
-      x.save(); x.globalAlpha = a; x.translate(sx + q / 2, sy + q / 2); x.scale(sc, sc); x.translate(-(sx + q / 2), -(sy + q / 2));
-      if (rev && rev.day === day) { x.shadowColor = C.accent; x.shadowBlur = q * (1 - a) * 1.2; }
-      x.beginPath(); x.roundRect(sx, sy, q, q, q * 0.22); x.save(); x.clip();
-      x.drawImage(img, (gx * (q + gap)) / B * S, (gy * (q + gap)) / B * S, q / B * S, q / B * S, sx, sy, q, q);
-      const sh = x.createLinearGradient(0, sy, 0, sy + q); sh.addColorStop(0, 'rgba(255,255,255,0.16)'); sh.addColorStop(0.4, 'rgba(255,255,255,0)'); x.fillStyle = sh; x.fillRect(sx, sy, q, q);
-      x.restore(); x.strokeStyle = 'rgba(255,255,255,0.35)'; x.lineWidth = 1; x.stroke(); x.restore();
-      if (rev && rev.day === day) {   // sparkles flying out of the new square
-        const t = (now - rev.t0) / 1000; if (t > 0.15 && t < 1.4) { const u = (t - 0.15) / 1.25; x.save(); x.globalCompositeOperation = 'lighter';
-          for (let s2 = 0; s2 < 14; s2++) { const an = s2 / 14 * Math.PI * 2 + k, d = q * (0.3 + u * 1.3), px = sx + q / 2 + Math.cos(an) * d, py = sy + q / 2 + Math.sin(an) * d * 0.8, L = q * 0.12 * (1 - u);
-            x.strokeStyle = s2 % 2 ? `rgba(255,255,255,${1 - u})` : C.accent; x.globalAlpha = 1 - u; x.lineWidth = 1.5; x.beginPath(); x.moveTo(px - L, py); x.lineTo(px + L, py); x.moveTo(px, py - L); x.lineTo(px, py + L); x.stroke(); }
-          x.restore(); } }
+      x.restore();
     }
-    // the mystery square
-    const MS = H, cx = mx + MS / 2, cy = MS / 2, open = isOpen(k) && !(mil && mil.k === k && (now - mil.t0) / 1000 < 1.35);
-    const sg = x.createLinearGradient(0, 0, 0, MS); sg.addColorStop(0, C.sky[0]); sg.addColorStop(1, C.sky[1]);
-    x.save(); x.beginPath(); x.roundRect(mx, my, MS, MS, 18); x.fillStyle = open ? sg : 'rgba(255,255,255,0.05)'; x.fill();
-    x.strokeStyle = open ? 'rgba(255,255,255,0.4)' : C.accent; x.globalAlpha = open ? 1 : 0.45; x.lineWidth = open ? 1 : 1.5; x.stroke(); x.globalAlpha = 1; x.restore();
-    const sk = SKINS[skinIdx(k)];
-    if (open && sk) {
-      let sc = 1; if (mil && mil.k === k) { const t = (now - mil.t0) / 1000 - 1.35; if (t < 0.6) sc = t < 0 ? 0 : 1 + Math.sin(Math.min(1, t / 0.6) * Math.PI) * 0.18 - (1 - Math.min(1, t / 0.25)) * 0.6; }
-      x.save(); x.translate(cx, cy - MS * 0.05); x.scale(sc, sc); const s = MS * 0.62; sk.draw(x, s, sk.colours[Math.floor(now / 1400) % 5], Math.floor(now / 1400) % 5); if (sk.anim) sk.anim(x, s, sk.colours[Math.floor(now / 1400) % 5], Math.floor(now / 1400) % 5, now / 1000, k); x.restore();
-      x.fillStyle = '#fff'; x.font = `700 ${Math.round(MS * 0.11)}px Fredoka, system-ui, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(sk.name, cx, MS * 0.9);
-    } else {
-      let shx = 0, shy = 0, crack = 0;
-      if (mil && mil.k === k) { const t = (now - mil.t0) / 1000; if (t > 0) { const amp = Math.min(1, t / 1.1) * MS * 0.04; shx = Math.sin(t * 55) * amp; shy = Math.cos(t * 47) * amp * 0.6; crack = Math.min(1, t / 1.1); } }
-      silhouette(x, cx + shx, cy - MS * 0.06 + shy, MS * 0.28, C, now, n >= MILE[k] - 1 || crack > 0);
-      if (crack > 0) { x.save(); x.strokeStyle = `rgba(255,255,255,${0.5 + 0.5 * crack})`; x.shadowColor = C.accent; x.shadowBlur = 12; x.lineWidth = 2; const rr = MS * 0.28;
-        for (let c2 = 0; c2 < 6; c2++) { if (c2 / 6 > crack) break; const an = c2 * 1.05 + 0.4; x.beginPath(); x.moveTo(cx + shx, cy - MS * 0.06 + shy); let px = cx + shx, py = cy - MS * 0.06 + shy;
-          for (let s2 = 1; s2 <= 3; s2++) { px += Math.cos(an + (s2 % 2 ? 0.35 : -0.35)) * rr * 0.36; py += Math.sin(an + (s2 % 2 ? 0.35 : -0.35)) * rr * 0.36; x.lineTo(px, py); } x.stroke(); } x.restore(); }
-      x.fillStyle = 'rgba(255,255,255,0.75)'; x.font = `700 ${Math.round(MS * 0.1)}px Fredoka, system-ui, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('Day ' + MILE[k], cx, MS * 0.9);
-    }
-    if (mil && mil.k === k) {   // the burst of light as it opens
-      const t = (now - mil.t0) / 1000 - 1.2; if (t > 0 && t < 1.2) { const u = t / 1.2; x.save(); x.globalCompositeOperation = 'lighter';
-        const g2 = x.createRadialGradient(cx, cy, 0, cx, cy, MS * (0.3 + u)); g2.addColorStop(0, `rgba(255,255,255,${0.9 * (1 - u)})`); g2.addColorStop(0.4, C.accent + Math.round((1 - u) * 160).toString(16).padStart(2, '0')); g2.addColorStop(1, 'rgba(0,0,0,0)');
-        x.fillStyle = g2; x.beginPath(); x.arc(cx, cy, MS * (0.3 + u), 0, Math.PI * 2); x.fill();
-        for (let s2 = 0; s2 < 24; s2++) { const an = s2 / 24 * Math.PI * 2, d = MS * (0.2 + u * 0.9), px = cx + Math.cos(an) * d, py = cy + Math.sin(an) * d; x.fillStyle = s2 % 3 ? '#fff' : C.accent; x.globalAlpha = 1 - u; x.beginPath(); x.arc(px, py, 2.2 * (1 - u) + 0.6, 0, Math.PI * 2); x.fill(); }
+    // a piece flying down from the mystery into its square, trailing sparkles
+    if (fly && fly.k === k) { const t = (now - fly.t0) / 1000, j = fly.day - 1 - k * 10;
+      if (t < 0.9 && j >= 0 && j < 9) { const u = ease(t / 0.9), [sx, sy] = squareAt(Lo, j), tx = sx + Lo.q / 2, ty = sy + Lo.q / 2, px = Lo.mx + (tx - Lo.mx) * u, py = Lo.my + (ty - Lo.my) * u - Math.sin(u * Math.PI) * H * 0.08, s = Lo.q * (0.35 + 0.65 * u);
+        x.save(); x.globalCompositeOperation = 'lighter';
+        for (let i = 1; i < 9; i++) { const uu = ease(Math.max(0, t / 0.9 - i * 0.03)), qx = Lo.mx + (tx - Lo.mx) * uu, qy = Lo.my + (ty - Lo.my) * uu - Math.sin(uu * Math.PI) * H * 0.08; x.fillStyle = C.glow + (0.5 - i * 0.05) + ')'; x.beginPath(); x.arc(qx, qy, s * 0.25 * (1 - i / 10), 0, Math.PI * 2); x.fill(); }
+        x.restore(); x.save(); x.shadowColor = C.accent; x.shadowBlur = s; x.beginPath(); x.roundRect(px - s / 2, py - s / 2, s, s, s * 0.2); x.clip();
+        x.drawImage(img, (sx - Lo.gx) / Lo.G * S, (sy - Lo.gy) / Lo.G * S, Lo.q / Lo.G * S, Lo.q / Lo.G * S, px - s / 2, py - s / 2, s, s); x.restore(); }
+      if (t > 0.9 && t < 2) { const u = (t - 0.9) / 1.1, [sx, sy] = squareAt(Lo, j), cx2 = sx + Lo.q / 2, cy2 = sy + Lo.q / 2; x.save(); x.globalCompositeOperation = 'lighter';
+        x.strokeStyle = `rgba(255,255,255,${1 - u})`; x.lineWidth = 3 * (1 - u) + 0.5; x.beginPath(); x.arc(cx2, cy2, Lo.q * (0.5 + u * 0.9), 0, Math.PI * 2); x.stroke();
+        for (let i = 0; i < 16; i++) { const an = i / 16 * Math.PI * 2, d = Lo.q * (0.4 + u * 1.1), px = cx2 + Math.cos(an) * d, py = cy2 + Math.sin(an) * d, L = Lo.q * 0.1 * (1 - u);
+          x.strokeStyle = i % 2 ? '#fff' : C.accent; x.globalAlpha = 1 - u; x.lineWidth = 2; x.beginPath(); x.moveTo(px - L, py); x.lineTo(px + L, py); x.moveTo(px, py - L); x.lineTo(px, py + L); x.stroke(); }
         x.restore(); } }
+    // the big reveal: the grid pours light into the mystery, it cracks, and bursts open
+    if (big && big.k === k) { const t = (now - big.t0) / 1000;
+      if (t > 0.3 && t < 2.2) { x.save(); x.globalCompositeOperation = 'lighter'; for (let j = 0; j < 9; j++) { const [sx, sy] = squareAt(Lo, j), u = ((t - 0.3) * 1.3 + j * 0.11) % 1, px = sx + Lo.q / 2 + (mx - sx - Lo.q / 2) * u, py = sy + Lo.q / 2 + (my - sy - Lo.q / 2) * u;
+        x.fillStyle = C.glow + (0.9 * (1 - u)) + ')'; x.beginPath(); x.arc(px, py, 3 + 4 * (1 - u), 0, Math.PI * 2); x.fill(); } x.restore(); }
+      x.fillStyle = `rgba(0,0,0,${0.55 * Math.min(1, t / 0.6) * (t < 3.9 ? 1 : Math.max(0, 1 - (t - 3.9) / 0.6))})`; x.beginPath(); x.roundRect(0, 0, W, H, 26); x.fill(); }
+    mystery(x, mx, my, mr, k, now, open || (big && big.k === k && (now - big.t0) / 1000 >= 2.2), shake);
+    if (big && big.k === k) { const t = (now - big.t0) / 1000 - 2.2;
+      if (t > 0 && t < 1.6) { const u = t / 1.6; x.save(); x.globalCompositeOperation = 'lighter';
+        const g = x.createRadialGradient(mx, my, 0, mx, my, W * (0.2 + u)); g.addColorStop(0, `rgba(255,255,255,${(1 - u) * 0.95})`); g.addColorStop(0.35, C.glow + (0.7 * (1 - u)) + ')'); g.addColorStop(1, C.glow + '0)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+        for (let i = 0; i < 40; i++) { const an = i * 2.4, d = W * (0.1 + u * 0.7) * (0.6 + 0.4 * ((i * 37) % 10) / 10), px = mx + Math.cos(an) * d, py = my + Math.sin(an) * d * 0.8; x.fillStyle = i % 3 ? '#fff' : C.accent; x.globalAlpha = 1 - u; x.beginPath(); x.arc(px, py, 3 * (1 - u) + 0.8, 0, Math.PI * 2); x.fill(); }
+        const sk = SKINS[skinIdx(k)]; if (sk) for (let i = 0; i < 5; i++) { const an = i * 1.2566 + t * 1.5, d = mr * (1.2 + 1.8 * ease(u)), px = mx + Math.cos(an) * d, py = my + Math.sin(an) * d * 0.7; x.globalAlpha = 1 - u * 0.6; x.globalCompositeOperation = 'source-over'; x.save(); x.translate(px, py); sk.draw(x, mr * 0.7 / 0.45, sk.colours[i], i); x.restore(); }
+        x.restore(); }
+      if (t > 0.2) { const u = Math.min(1, (t - 0.2) / 0.5); if (t < 2.4) { x.save(); x.globalAlpha = Math.min(1, u) * (t > 1.8 ? 1 - (t - 1.8) / 0.6 : 1); x.textAlign = 'center'; x.textBaseline = 'middle';
+        x.fillStyle = C.accent; x.font = `800 ${Math.round(W * 0.045)}px Fredoka, system-ui, sans-serif`; x.fillText(C.tier.toUpperCase() + ' LOOK UNLOCKED', W / 2, H * 0.8);
+        const sk = SKINS[skinIdx(k)]; x.shadowColor = C.accent; x.shadowBlur = 20; x.fillStyle = '#fff'; x.font = `800 ${Math.round(W * 0.1 * (0.8 + 0.2 * u))}px Fredoka, system-ui, sans-serif`; x.fillText(sk ? sk.name : '', W / 2, H * 0.89); x.restore(); } } }
   }
-  // ---- the pop-up ----
+  // the little chapter cards under the scene: finished ones open again, future ones tease
+  function drawCard(cv, k, now) {
+    const D = dpr(), W = cv.clientWidth, H = cv.clientHeight; if (!W) return; if (cv.width !== Math.round(W * D)) { cv.width = Math.round(W * D); cv.height = Math.round(H * D); }
+    const x = cv.getContext('2d'); x.setTransform(D, 0, 0, D, 0, 0); x.clearRect(0, 0, W, H); const C = CH[k], opened = isOpen(k) && !(big && big.k === k && now - big.t0 < 2600), cur = k === activeCh() && !opened;
+    const bg = x.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, C.sky[0]); bg.addColorStop(1, C.sky[2]); x.save(); x.beginPath(); x.roundRect(0, 0, W, H, 14); x.clip();
+    x.globalAlpha = opened || cur ? 1 : 0.4; x.fillStyle = bg; x.fillRect(0, 0, W, H); x.globalAlpha = 1; x.restore();
+    const r = Math.min(W, H) * 0.26, sk = SKINS[skinIdx(k)];
+    if (opened && sk) { x.save(); x.translate(W / 2, H * 0.42); sk.draw(x, r / 0.45, sk.colours[Math.floor(now / 1600) % 5], Math.floor(now / 1600) % 5); x.restore(); }
+    else { x.save(); x.shadowColor = C.accent; x.shadowBlur = cur ? 14 : 6; x.fillStyle = '#070912'; x.beginPath(); x.arc(W / 2, H * 0.42, r, 0, Math.PI * 2); x.fill(); x.restore();
+      x.fillStyle = 'rgba(255,255,255,0.8)'; x.font = `800 ${Math.round(r)}px Fredoka, system-ui, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(opened || cur ? '?' : '🔒', W / 2, H * 0.44); }
+  }
+  function countdownHTML() {
+    const n = count(), d = data();
+    if (n >= TOTAL) return `<div class="cdbig">Collection complete!</div><div class="cdsmall">Every look is yours to keep</div>`;
+    const left = MILE[activeCh()] - n, tier = CH[activeCh()].tier.toLowerCase();
+    return left === 1 ? `<div class="cdbig">Unlocks tomorrow!</div><div class="cdsmall">Play tomorrow to open your ${tier} look</div>`
+      : `<div class="cdbig">${left} days</div><div class="cdsmall">until your next ${tier} look</div>`;
+  }
   function render() {
-    const n = count(), nextM = MILE.find(m => m > n), rows = $('collRows');
-    $('collSub').innerHTML = n >= TOTAL ? `<b>Collection complete!</b> All three looks are yours to keep.` :
-      `<b>${n} of ${TOTAL}</b> pieces collected · <b>${nextM - n}</b> more ${nextM - n === 1 ? 'day' : 'days'} to the next look`;
-    $('collBarI').style.width = Math.round(n / TOTAL * 100) + '%';
-    if (!rows.childElementCount) rows.innerHTML = CH.map((C, k) => `<div class="collrow"><div class="collhead"><b>Chapter ${k + 1}</b><span>${C.tier} look · day ${MILE[k]}</span></div><canvas data-k="${k}"></canvas></div>`).join('');
-    rows.querySelectorAll('.collhead span').forEach((sp, k) => { const sk = SKINS[skinIdx(k)]; sp.textContent = isOpen(k) && sk ? `${CH[k].tier} · ${sk.name}` : `${CH[k].tier} look · day ${MILE[k]}`; });
-    const d = data(), saverReady = dayNo() - d.saverAt >= SAVER_EVERY;
-    $('collStreak').innerHTML = `🔥 <b>${n % 10 === 0 && n ? 'Chapter done' : (n % 10) + ' in a row'}</b> · ${saverReady ? '🛟 Streak saver ready' : `🛟 Saver back in ${SAVER_EVERY - (dayNo() - d.saverAt)} ${SAVER_EVERY - (dayNo() - d.saverAt) === 1 ? 'day' : 'days'}`}`;
+    const n = count(), d = data(), saverReady = dayNo() - d.saverAt >= SAVER_EVERY;
+    const opening = big && performance.now() - big.t0 < 4000;
+    $('collCount').innerHTML = opening ? `<div class="cdbig">Day ${MILE[big.k]}!</div><div class="cdsmall">Your ${CH[big.k].tier.toLowerCase()} look is opening…</div>` : view === activeCh() || !isOpen(view) ? countdownHTML() : `<div class="cdbig">${SKINS[skinIdx(view)] ? SKINS[skinIdx(view)].name : ''}</div><div class="cdsmall">Chapter ${view + 1} · collected</div>`;
+    $('collChips').innerHTML = `<span>🔥 ${d.last != null && dayNo() - d.last <= 1 ? Math.max(1, n % 10 || 10) : 0} in a row</span><span>${saverReady ? '🛟 Saver ready' : '🛟 Saver in ' + (SAVER_EVERY - (dayNo() - d.saverAt)) + 'd'}</span>`;
+    $('collTitle').textContent = `Chapter ${view + 1}`;
+    $('collTier').textContent = CH[view].tier; $('collTier').style.color = CH[view].accent;
+    const cards = $('collCards'); if (!cards.childElementCount) cards.innerHTML = CH.map((_, k) => `<button class="ccard" data-k="${k}"><canvas></canvas><span></span></button>`).join('');
+    cards.querySelectorAll('.ccard').forEach((b, k) => { b.classList.toggle('on', k === view); b.disabled = !(isOpen(k) || k === activeCh());
+      b.querySelector('span').textContent = isOpen(k) ? (SKINS[skinIdx(k)] || {}).name : k === activeCh() ? 'Collecting' : `Day ${MILE[k]}`; });
     const t = $('collTest'); t.style.display = testMode() ? '' : 'none';
-    if (testMode()) t.innerHTML = `<div class="ctl">Test tools (test page only)</div><div class="cbtns"><button data-a="plus">Next day</button><button data-a="skip1">Miss 1 day</button><button data-a="skip3">Miss 3 days</button><button data-a="minus">Take a piece back</button><button data-a="m10">Day 10 unlock</button><button data-a="m20">Day 20</button><button data-a="m30">Day 30</button><button data-a="reset">Reset</button></div>`;
+    if (testMode() && !t.childElementCount) t.innerHTML = `<div class="ctl">Test tools (test page only)</div><div class="cbtns"><button data-a="plus">Next day</button><button data-a="skip1">Miss 1 day</button><button data-a="skip3">Miss 3 days</button><button data-a="m10">Day 10 reveal</button><button data-a="m20">Day 20</button><button data-a="m30">Day 30</button><button data-a="minus">Take a piece back</button><button data-a="reset">Reset</button></div>`;
   }
   function loop() { cancelAnimationFrame(raf); const step = () => { if (!$('collCard').classList.contains('show')) return; const now = performance.now();
-    $('collRows').querySelectorAll('canvas').forEach(cv => drawRow(cv, +cv.dataset.k, now)); raf = requestAnimationFrame(step); }; raf = requestAnimationFrame(step); }
-  function open() { hideUnlock(); render(); $('collCard').classList.add('show'); loop(); }
-  function close() { $('collCard').classList.remove('show'); rev = null; mil = null; hideUnlock(); }
-  function hideUnlock() { const u = $('collUnlock'); u.classList.remove('show'); u.innerHTML = ''; }
-  function showUnlock(k) {
-    const sk = SKINS[skinIdx(k)], u = $('collUnlock'); if (!sk) return;
-    u.innerHTML = `<div class="cutier" style="color:${CH[k].accent}">${CH[k].tier} look unlocked</div><div class="cuname">${sk.name}</div><div class="cunote">Yours to keep. It's in your Ball library.</div>
-      <button class="btn" id="collPlay">Play with it now</button><button class="btn ghost" id="collLater">Later</button>`;
-    u.classList.add('show'); setTimeout(() => u.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80); $('collPlay').onclick = () => { playWith(k); }; $('collLater').onclick = () => { Sound.pickup(); hideUnlock(); };
-  }
-  function chime(n) { try { const k0 = 2 + (n % 4); for (let j = 0; j < 4; j++) Sound.crystal(k0 + j * 2, -0.3 + j * 0.2, 0.55, j * 0.09); } catch (_) {} }
-  function reveal(day) {   // a new piece drops into its square; on days 10, 20 and 30 the mystery square then cracks open
-    open(); rev = { day, t0: performance.now() + 450 };
-    setTimeout(() => chime(day), 450);
-    const k = MILE.indexOf(day);
-    { const row = $('collRows').children[Math.floor((day - 1) / 10)]; if (row) setTimeout(() => row.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60); }
-    if (k >= 0) { mil = { k, t0: performance.now() + 1500 };   // stays locked until it cracks
-      setTimeout(() => { if (!$('collCard').classList.contains('show')) return; mil = { k, t0: performance.now() };
-        try { for (let j = 0; j < 6; j++) Sound.crystal(9 - (j % 3), 0, 0.25, j * 0.18); } catch (_) {}
-        setTimeout(() => { try { Sound.crystalSweep(2); } catch (_) {} try { Haptics.pulse(40); } catch (_) {} }, 1200);
-        setTimeout(() => { render(); showUnlock(k); }, 2300); }, 1500); }
+    drawScene($('collScene'), now); $('collCards').querySelectorAll('.ccard').forEach((b, k) => drawCard(b.querySelector('canvas'), k, now)); raf = requestAnimationFrame(step); }; raf = requestAnimationFrame(step); }
+  function open(v) { hidePanel(); view = v != null ? v : activeCh(); render(); $('collCard').classList.add('show'); $('collCard').querySelector('.collcard').scrollTop = 0; loop(); }
+  function close() { $('collCard').classList.remove('show'); fly = big = null; hidePanel(); }
+  function hidePanel() { const u = $('collPanel'); u.classList.remove('show'); u.innerHTML = ''; }
+  function panel(html, then) { const u = $('collPanel'); u.innerHTML = html; u.classList.add('show'); if (then) then(u); }
+  function chime(n) { try { const k0 = 2 + (n % 4); for (let j = 0; j < 5; j++) Sound.crystal(k0 + j * 2, -0.4 + j * 0.2, 0.55, j * 0.08); } catch (_) {} }
+  function reveal(day, first) {   // a new piece flies out of the mystery into its square
+    const k = Math.floor((day - 1) / 10), isM = MILE.includes(day);
+    if (isM) big = { k: MILE.indexOf(day), t0: performance.now() + 300 };
+    open(isM ? MILE.indexOf(day) : k);
+    if (isM) {
+      setTimeout(render, 4100);
+      try { for (let j = 0; j < 8; j++) Sound.crystal(9 - (j % 3), 0, 0.22 + j * 0.03, 0.6 + j * 0.2); } catch (_) {}
+      setTimeout(() => { try { Sound.crystalSweep(2); } catch (_) {} try { Haptics.pulse(50); } catch (_) {} }, 2500);
+      setTimeout(() => { render(); const sk = SKINS[skinIdx(big ? big.k : 0)], kk = MILE.indexOf(day);
+        panel(`<button class="btn" id="collPlay">Play with ${sk ? sk.name : 'it'} now</button><button class="btn ghost" id="collLater">Later</button>`, () => {
+          $('collPlay').onclick = () => playWith(kk); $('collLater').onclick = () => { Sound.pickup(); close(); }; }); }, 4300);
+    } else {
+      fly = { k, day, t0: performance.now() + 250 }; setTimeout(() => chime(day), 1100);
+      const left = MILE[k] - day;
+      setTimeout(() => panel(`<div class="cpnew">Piece ${day - k * 10} of 9 collected!</div><div class="cpsub">${first ? 'Play every day to collect them all and unlock the mystery look.<br>' : ''}${left === 1 ? '<b>Come back tomorrow to unlock it!</b>' : `Come back tomorrow for the next piece · <b>${left} days to go</b>`}</div>
+        <button class="btn" id="collGo">Keep playing</button>`, () => { $('collGo').onclick = () => { Sound.pickup(); close(); }; }), 1500);
+    }
     const d = data(); d.shown = Math.max(d.shown | 0, day); if (d.saved) { d.saved = false; try { UI.toast('🛟 Streak saver used: your streak is safe'); } catch (_) {} } save(d); icon();
   }
   function playWith(k) {
-    const i = skinIdx(k); if (i < 0) return;
-    Sound.pickup(); close();
+    const i = skinIdx(k); if (i < 0) return; Sound.pickup(); close();
     state.lockSkin = i; state.skin = i; try { Library.see(i); } catch (_) {} applyPalette(); try { boardBgKey = ''; } catch (_) {}
-    Store.set('collLock', SKINS[i].name); try { saveGame(); } catch (_) {}
-    try { UI.toast('Playing ' + SKINS[i].name + ' for the rest of this game'); } catch (_) {}
+    Store.set('collLock', SKINS[i].name); try { saveGame(); } catch (_) {} try { UI.toast('Playing ' + SKINS[i].name + ' for the rest of this game'); } catch (_) {}
   }
   function backToMix() { state.lockSkin = null; Store.set('collLock', null); try { saveGame(); } catch (_) {} try { UI.toast('Looks will change again from the next frame'); } catch (_) {} }
-  // the little button at the top: how many pieces, and the next mystery glowing
   function icon() {
-    const b = $('collBtn'), cv = $('collIcon'); if (!b || !cv) return; const n = count();
-    $('collN').textContent = n + '/' + TOTAL;
-    const k = Math.min(2, MILE.findIndex(m => m > n) < 0 ? 2 : MILE.findIndex(m => m > n)), D = dpr(), S = 26;
+    const b = $('collBtn'), cv = $('collIcon'); if (!b || !cv) return; const n = count(), k = activeCh(), D = dpr(), S = 26;
+    $('collN').textContent = n >= TOTAL ? '30/30' : (MILE[k] - n) + 'd';
     cv.width = S * D; cv.height = S * D; const x = cv.getContext('2d'); x.setTransform(D, 0, 0, D, 0, 0); x.clearRect(0, 0, S, S);
-    if (n >= TOTAL) { const sk = SKINS[skinIdx(2)]; if (sk) { x.translate(S / 2, S / 2); sk.draw(x, S * 0.98, sk.colours[0], 0); } }
-    else silhouette(x, S / 2, S / 2, S * 0.38, CH[k], 0, true);
+    const og = x.createRadialGradient(S * 0.35, S * 0.3, 1, S / 2, S / 2, S * 0.42); og.addColorStop(0, '#2a3350'); og.addColorStop(1, '#05060e');
+    x.fillStyle = og; x.beginPath(); x.arc(S / 2, S / 2, S * 0.4, 0, Math.PI * 2); x.fill(); x.strokeStyle = CH[k].accent; x.lineWidth = 2; x.stroke();
+    x.fillStyle = '#fff'; x.font = `800 ${Math.round(S * 0.42)}px Fredoka, system-ui, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('?', S / 2, S / 2 + 1);
     b.style.setProperty('--cg', CH[k].accent);
   }
   function played() {   // called on every move; the first move of a new day collects a piece
     const d = data(), t = dayNo(); if (d.last === t || d.broke) return;
     if (d.n >= TOTAL) { d.last = t; save(d); return; }
     const gap = d.last == null ? 1 : t - d.last;
-    if (gap === 2 && t - d.saverAt >= SAVER_EVERY) { d.saverAt = t; d.saved = true; }   // one missed day: the saver covers it
-    else if (gap >= 2) { d.broke = { missed: gap - 1, at: t }; d.last = t; save(d); whenCalm(() => brokeCard()); return; }   // streak broken: choose
-    d.n++; d.last = t; save(d); icon();
-    if (d.n > (d.shown | 0)) whenCalm(() => reveal(d.n));
+    if (gap === 2 && t - d.saverAt >= SAVER_EVERY) { d.saverAt = t; d.saved = true; }
+    else if (gap >= 2) { d.broke = { missed: gap - 1, at: t }; d.last = t; save(d); whenCalm(() => brokeCard()); return; }
+    const first = d.n === 0; d.n++; d.last = t; save(d); icon();
+    if (d.n > (d.shown | 0)) whenCalm(() => reveal(d.n, first));
   }
-  function brokeCard() {   // the streak broke: restore it with Pops, or start this chapter again (finished chapters stay)
-    const d = data(); if (!d.broke) return; open(); const u = $('collUnlock'), have = pops(), ch = Math.floor(d.n / 10), keep = ch * 10;
-    u.innerHTML = `<div class="cutier" style="color:#ffb86b">Streak broken</div><div class="cuname" style="font-size:22px">You missed ${d.broke.missed} ${d.broke.missed === 1 ? 'day' : 'days'}</div>
-      <div class="cunote">Restore your streak for ${RESTORE} Pops and carry on, or start Chapter ${Math.min(3, ch + 1)} again from day ${keep + 1}. ${keep ? 'Your finished chapters and looks are safe.' : ''}</div>
-      <button class="btn" id="collRestore" ${have >= RESTORE ? '' : 'disabled style="opacity:.5"'}>Restore for ${RESTORE} Pops (you have ${have})</button><button class="btn ghost" id="collRestart">Start the chapter again</button>`;
-    u.classList.add('show'); setTimeout(() => u.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80);
-    $('collRestore').onclick = () => { if (pops() < RESTORE) return; spendPops(RESTORE); const e = data(); e.broke = null; e.n = Math.min(TOTAL, e.n + 1); save(e); hideUnlock(); icon(); render(); reveal(e.n); };
-    $('collRestart').onclick = () => { Sound.pickup(); const e = data(); e.broke = null; e.n = Math.floor(e.n / 10) * 10 + 1; e.shown = e.n - 1; save(e); hideUnlock(); icon(); render(); reveal(e.n); };
+  function brokeCard() {
+    const d = data(); if (!d.broke) return; open(activeCh()); const have = pops(), cost = POPS_PER_DAY * d.broke.missed, keep = Math.floor(d.n / 10) * 10;
+    panel(`<div class="cpnew" style="color:#ffb86b">Streak broken</div><div class="cpsub">You missed ${d.broke.missed} ${d.broke.missed === 1 ? 'day' : 'days'}. Keep your ${d.n - keep} ${d.n - keep === 1 ? 'piece' : 'pieces'} with Pops, or start this chapter again.</div>
+      <button class="btn" id="collRestore" ${have >= cost ? '' : 'disabled style="opacity:.5"'}>Restore for ${cost} Pops (you have ${have})</button><button class="btn ghost" id="collRestart">Start the chapter again</button>`, () => {
+      $('collRestore').onclick = () => { if (pops() < cost) return; spendPops(cost); const e = data(); e.broke = null; e.n = Math.min(TOTAL, e.n + 1); save(e); hidePanel(); icon(); reveal(e.n); };
+      $('collRestart').onclick = () => { Sound.pickup(); const e = data(); e.broke = null; e.n = Math.floor(e.n / 10) * 10 + 1; e.shown = e.n - 1; save(e); hidePanel(); icon(); reveal(e.n); }; });
   }
-  function whenCalm(fn, tries = 0) {   // wait until no pop-up, celebration or frame clear is on screen
+  function whenCalm(fn, tries = 0) {
     const busy = document.querySelector('.overlay.show:not(#collCard)') || (typeof FX !== 'undefined' && FX.waterfall) || (typeof Celebrate !== 'undefined' && Celebrate.active && Celebrate.active());
     if (busy && tries < 40) return setTimeout(() => whenCalm(fn, tries + 1), 1500);
     setTimeout(fn, 700);
   }
-  function test(a) {   // test page only: move the calendar on and see what a player would see
-    Sound.pickup(); rev = mil = null; hideUnlock();
+  function test(a) {
+    Sound.pickup(); fly = big = null; hidePanel();
     const off = k => Store.set('collTestOff', (Store.get('collTestOff', 0) | 0) + k);
-    if (a === 'reset') { Store.set('coll', null); Store.set('collTestOff', 0); render(); icon(); return; }
-    if (a === 'minus') { const d = data(); d.n = Math.max(0, d.n - 1); d.shown = Math.min(d.shown, d.n); d.broke = null; save(d); render(); icon(); return; }
+    if (a === 'reset') { Store.set('coll', null); Store.set('collTestOff', 0); view = 0; render(); icon(); return; }
+    if (a === 'minus') { const d = data(); d.n = Math.max(0, d.n - 1); d.shown = Math.min(d.shown, d.n); d.broke = null; save(d); view = activeCh(); render(); icon(); return; }
     if (a === 'plus') { off(1); played(); render(); return; }
     if (a === 'skip1') { off(2); played(); render(); return; }
     if (a === 'skip3') { off(4); played(); render(); return; }
-    const m = { m10: 10, m20: 20, m30: 30 }[a]; if (m) { const d = data(); d.n = m; d.shown = m - 1; d.broke = null; d.last = dayNo(); save(d); render(); reveal(m); }
+    const m = { m10: 10, m20: 20, m30: 30 }[a]; if (m) { const d = data(); d.n = m; d.shown = m - 1; d.broke = null; d.last = dayNo(); save(d); reveal(m); }
   }
   function init() {
     icon();
     $('collBtn').addEventListener('click', () => { Sound.pickup(); open(); });
     $('collX').addEventListener('click', () => { Sound.pickup(); close(); });
     $('collTest').addEventListener('click', e => { const bt = e.target.closest('button'); if (bt) test(bt.dataset.a); });
+    $('collCards').addEventListener('click', e => { const bt = e.target.closest('.ccard'); if (!bt || bt.disabled) return; Sound.pickup(); fly = big = null; hidePanel(); view = +bt.dataset.k; render(); });
+    $('collScene').addEventListener('click', () => { if (isOpen(view) && !big) { playWith(view); } });
     const nm = Store.get('collLock', null); if (nm) { const i = SKINS.findIndex(s => s.name === nm); if (i >= 0 && state.skin === i) state.lockSkin = i; else Store.set('collLock', null); }
   }
   return { init, played, open, count, isOpen, skinIdx, playWith, backToMix, MILE, CH };
