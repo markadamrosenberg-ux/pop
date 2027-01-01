@@ -8701,7 +8701,7 @@ const PoolBreak = (() => {
     if (st.phase === 'wait') { const a = 0.55 + 0.45 * Math.sin(now / 260); ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = '#ffffff'; ctx.font = `800 ${Math.round(L.c * 0.36)}px "Fredoka", Arial, sans-serif`; ctx.textAlign = 'center';
       ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 6; ctx.fillText('TAP THE WHITE BALL TO BREAK', L.ix + W / 2, L.iy + W * 0.2); ctx.restore(); }
   }
-  return { check, waiting, go, skip, draw, active: () => !!st };
+  return { check, waiting, go, skip, draw, active: () => !!st, rerack: () => { st = null; doneKey = -1; } };   // rerack: for the preview pages
 })();
 function releaseSlices(skinIdx, colour, x, y, delay) {   // (28 Nov) the slices pull apart slowly, so you can watch the cheese stretch between them
   const now = performance.now(), k = Math.floor(Math.random() * 6), a0 = k / 6 * Math.PI * 2 + 0.26;   // (28 Nov) just one slice pulls out; the rest of the pizza stays, then fades
