@@ -473,6 +473,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 .collcard{width:min(92vw,380px);padding:22px 18px 18px}
 .collsub{font-size:14px;color:var(--muted);margin:2px 0 8px}.collsub b{color:#fff}
 .collbar{height:6px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden;margin:0 0 10px}.collbar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#5fd4ff,#3dffb0,#d49bff);transition:width .6s}
+.collstreak{font-size:13.5px;margin:0 0 8px;color:#ffd9a8}.collstreak b{color:#fff}
 .collhow{font-size:12.5px;line-height:1.35;color:var(--muted);margin:0 4px 12px}
 .collrow{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06);border-radius:18px;padding:10px 10px 12px;margin:0 0 10px}
 .collhead{display:flex;justify-content:space-between;align-items:baseline;margin:0 4px 8px;font-size:13px}.collhead b{font-size:15px}.collhead span{color:var(--muted)}
@@ -921,7 +922,8 @@ body.mgOn #mgCount{display:inline-block}body.mgOn .subline .best{display:none}
         <h2>The Popadop Collection</h2>
         <div class="collsub" id="collSub"></div>
         <div class="collbar"><i id="collBarI"></i></div>
-        <div class="collhow">Play on any day to collect a piece. Every tenth day unlocks a look you can't get anywhere else. Pieces are yours to keep.</div>
+        <div class="collstreak" id="collStreak"></div>
+        <div class="collhow">Play every day to collect a piece. Ten days in a row unlocks a look you can't get anywhere else. Miss a day and your streak saver covers it.</div>
         <div id="collRows"></div>
         <div id="collUnlock" class="collunlock"></div>
         <div id="collTest" class="colltest"></div>
@@ -4906,10 +4908,11 @@ const COLL_SKINS = [
     anim: animStardust, draw(ctx, s, c, i) { drawStardust(ctx, s * 0.45, c, i); } },
 ];
 SKINS.push(...COLL_SKINS);   // (2 Jan) the Collection's looks go last, so saved games keep their look numbers
-// (2 Jan, Mark + ChatGPT) The Popadop Collection: every different day you play collects a piece.
+// (2 Jan, Mark + ChatGPT) The Popadop Collection: each day in a row you play collects a piece.
 // Three chapters of nine squares; each day fills one square with a piece of a hidden picture, and the
-// tenth day of each chapter cracks open a new look that can't be found anywhere else. Counts days
-// played, not days in a row, and never takes anything away. Separate from the streak and its Pops.
+// tenth day of each chapter cracks open a new look that can't be found anywhere else.
+// Miss one day: a free streak saver covers it (one every 7 days). Miss more: spend 2 Pops to restore
+// the streak, or the chapter you're on starts again. Finished chapters and unlocked looks are never lost.
 const Collect = (() => {
   const TOTAL = 30, MILE = [10, 20, 30];
   const CH = [
@@ -4918,10 +4921,13 @@ const Collect = (() => {
     { tier: 'Legendary', sky: ['#3a1466', '#05020f'], accent: '#d49bff', kind: 'stars' },
   ];
   const $ = id => document.getElementById(id);
-  const today = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
-  const data = () => { const d = Store.get('coll', null); return d && Array.isArray(d.days) ? d : { days: [], shown: 0 }; };
+  const RESTORE = 2, SAVER_EVERY = 7;
+  const dayNo = () => { const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 864e5) + (Store.get('collTestOff', 0) | 0); };
+  const data = () => { const d = Store.get('coll', null); return d && typeof d.n === 'number' ? d : { n: 0, shown: 0, last: null, saverAt: -99, broke: null }; };
   const save = d => Store.set('coll', d);
-  const count = () => Math.min(TOTAL, data().days.length);
+  const count = () => Math.min(TOTAL, data().n);
+  const pops = () => (Store.get('pins', 0) | 0) + (Store.get('pinSpare', 0) | 0);
+  const spendPops = k => { let a = Store.get('pins', 0) | 0, b = Store.get('pinSpare', 0) | 0; const fromA = Math.min(a, k); a -= fromA; b -= (k - fromA); Store.set('pins', a); Store.set('pinSpare', Math.max(0, b)); try { UI.update(true); } catch (_) {} };
   const skinIdx = k => SKINS.findIndex(s => s.exclusive === k + 1);
   const isOpen = k => count() >= MILE[k];
   const testMode = () => !!window.COLL_TEST || /^(Test|Preview)/i.test((($('buildTag') || {}).textContent || '').trim()) || /colltest/.test(location.search);
@@ -5034,8 +5040,10 @@ const Collect = (() => {
     $('collBarI').style.width = Math.round(n / TOTAL * 100) + '%';
     if (!rows.childElementCount) rows.innerHTML = CH.map((C, k) => `<div class="collrow"><div class="collhead"><b>Chapter ${k + 1}</b><span>${C.tier} look · day ${MILE[k]}</span></div><canvas data-k="${k}"></canvas></div>`).join('');
     rows.querySelectorAll('.collhead span').forEach((sp, k) => { const sk = SKINS[skinIdx(k)]; sp.textContent = isOpen(k) && sk ? `${CH[k].tier} · ${sk.name}` : `${CH[k].tier} look · day ${MILE[k]}`; });
+    const d = data(), saverReady = dayNo() - d.saverAt >= SAVER_EVERY;
+    $('collStreak').innerHTML = `🔥 <b>${n % 10 === 0 && n ? 'Chapter done' : (n % 10) + ' in a row'}</b> · ${saverReady ? '🛟 Streak saver ready' : `🛟 Saver back in ${SAVER_EVERY - (dayNo() - d.saverAt)} ${SAVER_EVERY - (dayNo() - d.saverAt) === 1 ? 'day' : 'days'}`}`;
     const t = $('collTest'); t.style.display = testMode() ? '' : 'none';
-    if (testMode()) t.innerHTML = `<div class="ctl">Test tools (test page only)</div><div class="cbtns"><button data-a="minus">−1 day</button><button data-a="plus">+1 day</button><button data-a="m10">Day 10 unlock</button><button data-a="m20">Day 20</button><button data-a="m30">Day 30</button><button data-a="reset">Reset</button></div>`;
+    if (testMode()) t.innerHTML = `<div class="ctl">Test tools (test page only)</div><div class="cbtns"><button data-a="plus">Next day</button><button data-a="skip1">Miss 1 day</button><button data-a="skip3">Miss 3 days</button><button data-a="minus">Take a piece back</button><button data-a="m10">Day 10 unlock</button><button data-a="m20">Day 20</button><button data-a="m30">Day 30</button><button data-a="reset">Reset</button></div>`;
   }
   function loop() { cancelAnimationFrame(raf); const step = () => { if (!$('collCard').classList.contains('show')) return; const now = performance.now();
     $('collRows').querySelectorAll('canvas').forEach(cv => drawRow(cv, +cv.dataset.k, now)); raf = requestAnimationFrame(step); }; raf = requestAnimationFrame(step); }
@@ -5059,7 +5067,7 @@ const Collect = (() => {
         try { for (let j = 0; j < 6; j++) Sound.crystal(9 - (j % 3), 0, 0.25, j * 0.18); } catch (_) {}
         setTimeout(() => { try { Sound.crystalSweep(2); } catch (_) {} try { Haptics.pulse(40); } catch (_) {} }, 1200);
         setTimeout(() => { render(); showUnlock(k); }, 2300); }, 1500); }
-    const d = data(); d.shown = Math.max(d.shown | 0, day); save(d); icon();
+    const d = data(); d.shown = Math.max(d.shown | 0, day); if (d.saved) { d.saved = false; try { UI.toast('🛟 Streak saver used: your streak is safe'); } catch (_) {} } save(d); icon();
   }
   function playWith(k) {
     const i = skinIdx(k); if (i < 0) return;
@@ -5080,22 +5088,37 @@ const Collect = (() => {
     b.style.setProperty('--cg', CH[k].accent);
   }
   function played() {   // called on every move; the first move of a new day collects a piece
-    const d = data(), t = today(); if (d.days.includes(t)) return;
-    d.days.push(t); save(d); icon();
-    const n = Math.min(TOTAL, d.days.length); if (n > (d.shown | 0) && d.days.length <= TOTAL) whenCalm(() => reveal(n));
+    const d = data(), t = dayNo(); if (d.last === t || d.broke) return;
+    if (d.n >= TOTAL) { d.last = t; save(d); return; }
+    const gap = d.last == null ? 1 : t - d.last;
+    if (gap === 2 && t - d.saverAt >= SAVER_EVERY) { d.saverAt = t; d.saved = true; }   // one missed day: the saver covers it
+    else if (gap >= 2) { d.broke = { missed: gap - 1, at: t }; d.last = t; save(d); whenCalm(() => brokeCard()); return; }   // streak broken: choose
+    d.n++; d.last = t; save(d); icon();
+    if (d.n > (d.shown | 0)) whenCalm(() => reveal(d.n));
+  }
+  function brokeCard() {   // the streak broke: restore it with Pops, or start this chapter again (finished chapters stay)
+    const d = data(); if (!d.broke) return; open(); const u = $('collUnlock'), have = pops(), ch = Math.floor(d.n / 10), keep = ch * 10;
+    u.innerHTML = `<div class="cutier" style="color:#ffb86b">Streak broken</div><div class="cuname" style="font-size:22px">You missed ${d.broke.missed} ${d.broke.missed === 1 ? 'day' : 'days'}</div>
+      <div class="cunote">Restore your streak for ${RESTORE} Pops and carry on, or start Chapter ${Math.min(3, ch + 1)} again from day ${keep + 1}. ${keep ? 'Your finished chapters and looks are safe.' : ''}</div>
+      <button class="btn" id="collRestore" ${have >= RESTORE ? '' : 'disabled style="opacity:.5"'}>Restore for ${RESTORE} Pops (you have ${have})</button><button class="btn ghost" id="collRestart">Start the chapter again</button>`;
+    u.classList.add('show'); setTimeout(() => u.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80);
+    $('collRestore').onclick = () => { if (pops() < RESTORE) return; spendPops(RESTORE); const e = data(); e.broke = null; e.n = Math.min(TOTAL, e.n + 1); save(e); hideUnlock(); icon(); render(); reveal(e.n); };
+    $('collRestart').onclick = () => { Sound.pickup(); const e = data(); e.broke = null; e.n = Math.floor(e.n / 10) * 10 + 1; e.shown = e.n - 1; save(e); hideUnlock(); icon(); render(); reveal(e.n); };
   }
   function whenCalm(fn, tries = 0) {   // wait until no pop-up, celebration or frame clear is on screen
-    const busy = document.querySelector('.overlay.show') || (typeof FX !== 'undefined' && FX.waterfall) || (typeof Celebrate !== 'undefined' && Celebrate.active && Celebrate.active());
+    const busy = document.querySelector('.overlay.show:not(#collCard)') || (typeof FX !== 'undefined' && FX.waterfall) || (typeof Celebrate !== 'undefined' && Celebrate.active && Celebrate.active());
     if (busy && tries < 40) return setTimeout(() => whenCalm(fn, tries + 1), 1500);
     setTimeout(fn, 700);
   }
-  function test(a) {
-    const d = data(), fake = m => { d.days = []; for (let j = 0; j < m; j++) d.days.push('test-' + j); };
-    Sound.pickup();
-    if (a === 'reset') { d.days = []; d.shown = 0; save(d); rev = mil = null; hideUnlock(); render(); icon(); return; }
-    if (a === 'minus') { d.days.pop(); d.shown = Math.min(d.shown | 0, d.days.length); save(d); rev = mil = null; hideUnlock(); render(); icon(); return; }
-    if (a === 'plus') { if (d.days.length >= TOTAL) return; d.days.push('test-' + Date.now()); save(d); hideUnlock(); mil = null; reveal(Math.min(TOTAL, d.days.length)); render(); return; }
-    const m = { m10: 10, m20: 20, m30: 30 }[a]; if (m) { fake(m); d.shown = m - 1; save(d); hideUnlock(); mil = null; reveal(m); render(); }
+  function test(a) {   // test page only: move the calendar on and see what a player would see
+    Sound.pickup(); rev = mil = null; hideUnlock();
+    const off = k => Store.set('collTestOff', (Store.get('collTestOff', 0) | 0) + k);
+    if (a === 'reset') { Store.set('coll', null); Store.set('collTestOff', 0); render(); icon(); return; }
+    if (a === 'minus') { const d = data(); d.n = Math.max(0, d.n - 1); d.shown = Math.min(d.shown, d.n); d.broke = null; save(d); render(); icon(); return; }
+    if (a === 'plus') { off(1); played(); render(); return; }
+    if (a === 'skip1') { off(2); played(); render(); return; }
+    if (a === 'skip3') { off(4); played(); render(); return; }
+    const m = { m10: 10, m20: 20, m30: 30 }[a]; if (m) { const d = data(); d.n = m; d.shown = m - 1; d.broke = null; d.last = dayNo(); save(d); render(); reveal(m); }
   }
   function init() {
     icon();
@@ -15989,7 +16012,7 @@ const UI = (() => {
     const grid = $('libGrid'); grid.innerHTML = '';
     {   // (2 Jan) The Popadop Collection: the three looks only collectors can play
       const box = document.createElement('div'); box.className = 'libcoll'; const locked = state.lockSkin != null && SKINS[state.lockSkin] && SKINS[state.lockSkin].exclusive;
-      box.innerHTML = `<b>✨ The Popadop Collection</b><span style="color:var(--muted);font-size:12px">${Collect.count()} of 30 days collected</span><div class="cl">` +
+      box.innerHTML = `<b>✨ The Popadop Collection</b><span style="color:var(--muted);font-size:12px">${Collect.count()} of 30 pieces collected</span><div class="cl">` +
         [0, 1, 2].map(k => { const i = Collect.skinIdx(k), sk = SKINS[i]; return Collect.isOpen(k) && sk ? `<button data-ck="${k}">▶ ${sk.name}</button>` : `<button disabled>🔒 Day ${Collect.MILE[k]}</button>`; }).join('') +
         `<button data-ck="open">View collection</button>${locked ? '<button data-ck="mix">Back to changing looks</button>' : ''}</div>`;
       box.addEventListener('click', e => { const bt = e.target.closest('button'); if (!bt || bt.disabled) return; const v = bt.dataset.ck; libPick.classList.remove('show'); st.classList.remove('show');
